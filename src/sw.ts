@@ -22,9 +22,13 @@ self.addEventListener('notificationclick', (event) => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       for (const client of windows) {
         if ('focus' in client) {
-          await client.focus()
-          await client.navigate(url)
-          return
+          try {
+            const focused = await client.focus()
+            await focused.navigate(url)
+            return
+          } catch {
+            // Jendela yang belum dikendalikan service worker tidak bisa dipindah halamannya; buka jendela baru.
+          }
         }
       }
       await self.clients.openWindow(url)

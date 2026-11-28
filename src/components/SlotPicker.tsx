@@ -38,8 +38,10 @@ export function SlotPicker({
   const open = visible.filter((s) => s.status === 'tersedia')
   const hours = [...new Set(visible.map((s) => Math.floor(s.minutes / 60)))]
   const selectedHour = value !== null ? Math.floor(value / 60) : open.length > 0 ? Math.floor(open[0].minutes / 60) : (hours[0] ?? 0)
-  const [hourPick, setHourPick] = useState<{ date: string; hour: number } | null>(null)
-  const hour = hourPick?.date === date && hours.includes(hourPick.hour) ? hourPick.hour : selectedHour
+  // Jam yang diketuk pembeli berlaku selama pilihan jam ambil belum berubah. Kalau induknya memilih jam lain
+  // (misalnya tawaran jam berikutnya di jam sesudahnya), tampilan ikut ke jam itu.
+  const [hourPick, setHourPick] = useState<{ date: string; hour: number; value: number | null } | null>(null)
+  const hour = hourPick?.date === date && hourPick.value === value && hours.includes(hourPick.hour) ? hourPick.hour : selectedHour
   const inHour = visible.filter((s) => Math.floor(s.minutes / 60) === hour)
   const paused = visible.length > 0 && visible.every((s) => s.status === 'tutup')
 
@@ -71,7 +73,7 @@ export function SlotPicker({
                   key={h}
                   type="button"
                   aria-pressed={h === hour}
-                  onClick={() => setHourPick({ date, hour: h })}
+                  onClick={() => setHourPick({ date, hour: h, value })}
                   className={`tabular min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold transition-colors ${
                     h === hour ? 'border-accent bg-accent text-on-accent' : anyOpen ? 'border-line bg-surface text-ink' : 'border-line-soft bg-surface text-muted'
                   }`}

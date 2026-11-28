@@ -35,7 +35,9 @@ function Home() {
   const [query, setQuery] = useState('')
   const [chosen, setChosen] = useState<Chosen | null>(() => {
     const r = recalledSlot()
-    return r && (r.date === today || r.date === addDays(today, 1)) ? { date: r.date, minutes: Number(r.time) } : null
+    // Jam pilihan yang sudah lewat tidak dipakai lagi, supaya kartu tenant tidak menyaring dengan jam basi.
+    const past = r?.date === today && Number(r.time) <= wibMinutes(now)
+    return r && !past && (r.date === today || r.date === addDays(today, 1)) ? { date: r.date, minutes: Number(r.time) } : null
   })
 
   const tenants = useMemo(() => {
@@ -161,7 +163,7 @@ function MenuHit({ tenant, item }: { tenant: Tenant; item: MenuItem }) {
     <Link
       to="/tenant/$slug"
       params={{ slug: tenant.slug }}
-      search={{ menu: item.id }}
+      search={item.available ? { menu: item.id } : {}}
       className="flex h-full gap-3 rounded-xl border border-line-soft bg-surface p-3 transition-colors hover:border-line"
     >
       <FoodPhoto src={item.photo} className="size-16" />

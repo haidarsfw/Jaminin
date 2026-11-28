@@ -87,9 +87,11 @@ export const demo = {
       for (const n of s.notices) if (set.has(n.id)) n.read = true
     }),
   reset: () => {
-    const account = state.accountId
+    const { accountId, profile } = state
     state = freshState(Date.now())
-    state.accountId = account
+    state.accountId = accountId
+    // Nama pengambilan dan menit pengingat milik pembeli, bukan data contoh, jadi tidak ikut direset.
+    state.profile = profile
     persist(state)
     emit()
   },

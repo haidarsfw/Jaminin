@@ -96,6 +96,25 @@ Fitur ini ada di PRD sebagai P0, tetapi tidak dibuat di demo satu perangkat. Kep
 - Nama pengambilan bawaan akun Pembeli adalah "Pembeli". Bisa diganti di halaman Akun.
 - Halaman checkout di HP masih panjang. Tombol bayar akan dibuat menempel di bawah layar saat perombakan tampilan.
 
+## Putaran kedua
+
+Tinjauan kode independen atas `src/demo`, `src/routes`, `src/lib`, `src/components`, dan `src/features` menemukan lima masalah. Semuanya sudah diperbaiki:
+
+1. Saat jam yang dipilih penuh dan tawaran jam berikutnya jatuh di jam sesudahnya (contoh 11.55 penuh, ditawarkan 12.00), pemilih jam tetap menampilkan deretan jam 11, jadi pilihan baru tidak terlihat. Sekarang tampilan ikut pindah ke jam pilihan.
+2. Mengetuk kabar di perangkat bisa gagal membuka halaman kalau jendela Jaminin belum dikendalikan service worker. Sekarang Jaminin membuka jendela baru sebagai cadangan.
+3. Reset demo ikut menghapus nama pengambilan dan menit pengingat. Sekarang profil pembeli tetap tersimpan.
+4. Jam jeda yang sudah lewat (contoh 09.05 saat sudah 10.00) masih menyaring kartu tenant. Sekarang jam itu diabaikan.
+5. Hasil cari untuk menu yang habis membuka halaman tenant tanpa rincian menu. Sekarang tautannya hanya membuka halaman tenant, dan label "Habis" tetap terlihat.
+
+Riset tambahan:
+
+- Midtrans memakai batas bayar QRIS 15 menit secara bawaan dan tidak menyarankan di bawah 15 menit karena penjadwalnya kurang andal. Xendit memakai 48 jam untuk QR dinamis. PRD Jaminin memakai 5 menit supaya kuota jam ambil tidak tertahan lama. Untuk demo, 5 menit tetap dipakai. Untuk versi sungguhan, angka ini perlu dicocokkan dengan penyedia pembayaran.
+- Panduan QRIS dari EBANX menyarankan hitung mundur di halaman bayar dan pilihan simpan QR di HP, karena pembeli tidak bisa memindai layarnya sendiri. Jaminin sudah menampilkan hitung mundur. Tombol "Bayar sekarang" menggantikan pemindaian selama demo.
+- Uber Eats mengizinkan pesanan terjadwal sampai seminggu ke depan. Menurut sumber dari sisi penjual, DoorDash dan Uber Eats sering meneruskan pesanan terjadwal ke dapur sebagai pesanan biasa, beberapa saat sebelum jamnya. Jaminin membatasi ke hari ini dan besok sesuai PRD, dan papan penjual menampilkan pesanan per jam ambil sejak dibayar. Dapur jadi bisa merencanakan lebih awal.
+- Di tablet GrabFood, menandai pesanan siap memindahkannya ke bagian "Ready For Pick Up" dan mengirim kabar ke pembeli. Jaminin sudah memakai pola yang sama, ditambah kode ambil.
+
+Uji ulang sesudah perbaikan: 38 uji unit dan 21 uji ujung ke ujung lulus.
+
 ## Sumber
 
 - Baymard Institute, 3 temuan UX dari 1.100+ jam pengujian situs pesan antar dan takeout: https://baymard.com/blog/food-delivery-takeout-launch
@@ -112,3 +131,10 @@ Fitur ini ada di PRD sebagai P0, tetapi tidak dibuat di demo satu perangkat. Kep
 - Restaurant Dive, DoorDash menambah pelacakan untuk pesanan ambil sendiri: https://www.restaurantdive.com/news/doordash-adds-customer-tracking-for-pickup-orders/578413/
 - Just Eat, perombakan layar pelacakan pesanan: https://medium.com/jetux/redesigning-our-global-order-tracking-experience-1f0fd7c91418
 - Toast, ringkasan layar dapur: https://doc.toasttab.com/doc/platformguide/platformKDSOverview.html
+- Midtrans, integrasi GoPay QRIS dan batas waktu transaksi: https://docs.midtrans.com/docs/gopay-qris-pos-integration
+- Xendit, dokumentasi QR: https://docs.xendit.co/docs/qr
+- EBANX, QRIS untuk Indonesia: https://docs.ebanx.com/docs/pay-in/processing/payment-methods/country-specific/indonesia/qris
+- Uber, UberEATS Scheduled Orders: https://www.uber.com/en-GB/newsroom/ubereats-scheduled-orders
+- Otter, pesanan terjadwal dan ASAP di sisi dapur: https://helpdesk.tryotter.com/hc/en-us/articles/34199494930707
+- Grab, menandai pesanan siap di tablet: https://getgrab.freshservice.com/support/solutions/articles/7000037825-marking-an-order-ready
+
