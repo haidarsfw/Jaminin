@@ -25,6 +25,7 @@ import { Route as PesananIndexRouteImport } from './routes/pesanan.index'
 import { Route as PesananOrderIdRouteImport } from './routes/pesanan.$orderId'
 import { Route as TenantSlugRouteImport } from './routes/tenant.$slug'
 import { Route as TimIndexRouteImport } from './routes/tim.index'
+import { Route as TimLaporanRouteImport } from './routes/tim.laporan'
 import { Route as TimPenjualRouteImport } from './routes/tim.penjual'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const TimIndexRoute = TimIndexRouteImport.update({
   path: '/',
   getParentRoute: () => TimRoute,
 } as any)
+const TimLaporanRoute = TimLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => TimRoute,
+} as any)
 const TimPenjualRoute = TimPenjualRouteImport.update({
   id: '/penjual',
   path: '/penjual',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
   '/tenant/$slug': typeof TenantSlugRoute
+  '/tim/laporan': typeof TimLaporanRoute
   '/tim/penjual': typeof TimPenjualRoute
   '/penjual/': typeof PenjualIndexRoute
   '/pesanan/': typeof PesananIndexRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
   '/tenant/$slug': typeof TenantSlugRoute
+  '/tim/laporan': typeof TimLaporanRoute
   '/tim/penjual': typeof TimPenjualRoute
   '/penjual': typeof PenjualIndexRoute
   '/pesanan': typeof PesananIndexRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
   '/tenant/$slug': typeof TenantSlugRoute
+  '/tim/laporan': typeof TimLaporanRoute
   '/tim/penjual': typeof TimPenjualRoute
   '/penjual/': typeof PenjualIndexRoute
   '/pesanan/': typeof PesananIndexRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/penjual/setoran'
     | '/pesanan/$orderId'
     | '/tenant/$slug'
+    | '/tim/laporan'
     | '/tim/penjual'
     | '/penjual/'
     | '/pesanan/'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/penjual/setoran'
     | '/pesanan/$orderId'
     | '/tenant/$slug'
+    | '/tim/laporan'
     | '/tim/penjual'
     | '/penjual'
     | '/pesanan'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/penjual/setoran'
     | '/pesanan/$orderId'
     | '/tenant/$slug'
+    | '/tim/laporan'
     | '/tim/penjual'
     | '/penjual/'
     | '/pesanan/'
@@ -356,6 +368,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimIndexRouteImport
       parentRoute: typeof TimRoute
     }
+    '/tim/laporan': {
+      id: '/tim/laporan'
+      path: '/laporan'
+      fullPath: '/tim/laporan'
+      preLoaderRoute: typeof TimLaporanRouteImport
+      parentRoute: typeof TimRoute
+    }
     '/tim/penjual': {
       id: '/tim/penjual'
       path: '/penjual'
@@ -382,11 +401,13 @@ const PenjualRouteWithChildren =
   PenjualRoute._addFileChildren(PenjualRouteChildren)
 
 interface TimRouteChildren {
+  TimLaporanRoute: typeof TimLaporanRoute
   TimPenjualRoute: typeof TimPenjualRoute
   TimIndexRoute: typeof TimIndexRoute
 }
 
 const TimRouteChildren: TimRouteChildren = {
+  TimLaporanRoute: TimLaporanRoute,
   TimPenjualRoute: TimPenjualRoute,
   TimIndexRoute: TimIndexRoute,
 }

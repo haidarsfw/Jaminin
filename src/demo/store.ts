@@ -2,9 +2,9 @@
 // Data dibuat ulang otomatis kalau tanggalnya sudah lewat, supaya demo setiap hari mulai dari keadaan yang sama.
 import { useSyncExternalStore } from 'react'
 import * as engine from './engine'
-import { freshState, STATE_VERSION } from './seed'
+import { freshState, rolloverState, STATE_VERSION } from './seed'
 import { wibDate } from './time'
-import type { DemoState, Role } from './types'
+import type { DemoState, ReportCategory, ReportStatus, Role } from './types'
 
 const KEY = 'jaminin:demo'
 const listeners = new Set<() => void>()
@@ -17,6 +17,12 @@ function load(): DemoState {
     if (raw) {
       const parsed = JSON.parse(raw) as DemoState
       if (parsed.version === STATE_VERSION && parsed.seedDate === wibDate(now)) return parsed
+      // Dibuka lagi di hari berikutnya: pesanan Pembeli yang masih berjalan ikut dibawa.
+      if (parsed.version === STATE_VERSION) {
+        const next = rolloverState(parsed, now)
+        persist(next)
+        return next
+      }
     }
   } catch {
     // Data rusak atau penyimpanan diblokir: mulai dari data contoh.
@@ -78,6 +84,11 @@ export const demo = {
   setPaused: (tenantId: string, paused: boolean) => run((s) => engine.setPaused(s, tenantId, paused)),
   updateTenantSettings: (tenantId: string, settings: { quota?: number; cutoffMinutes?: number }) => run((s) => engine.updateTenantSettings(s, tenantId, settings)),
   setProfile: (profile: Partial<DemoState['profile']>) => run((s) => engine.setProfile(s, profile)),
+  markLineSoldOut: (orderId: string, itemId: string) => run((s, now) => void engine.markLineSoldOut(s, orderId, itemId, now)),
+  resolveSoldOut: (orderId: string, itemId: string, replacementId: string | null) => run((s, now) => void engine.resolveSoldOut(s, orderId, itemId, replacementId, now)),
+  createReport: (orderId: string, category: ReportCategory, story: string) => run((s, now) => engine.createReport(s, orderId, category, story, now).id),
+  updateReport: (reportId: string, change: { reply?: string; status?: ReportStatus }) => run((s, now) => void engine.updateReport(s, reportId, change, now)),
+  manualRefund: (orderId: string, amount: number, reason: string) => run((s, now) => void engine.manualRefund(s, orderId, amount, reason, now)),
   handover: (orderId: string, code: string) => run((s, now) => void engine.handover(s, orderId, code, now)),
   setItemAvailable: (itemId: string, available: boolean) => run((s) => engine.setItemAvailable(s, itemId, available)),
   reviewTenant: (tenantId: string, approve: boolean, reason = '') => run((s, now) => engine.reviewTenant(s, tenantId, approve, reason, now)),
@@ -98,7 +109,9 @@ export const demo = {
   tick: () => {
     const draft = structuredClone(state)
     if (wibDate(Date.now()) !== draft.seedDate) {
-      demo.reset()
+      state = rolloverState(draft, Date.now())
+      persist(state)
+      emit()
       return
     }
     if (engine.tick(draft, Date.now())) {

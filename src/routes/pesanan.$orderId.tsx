@@ -1,13 +1,14 @@
-import { CalendarDotsIcon, CheckCircleIcon, QrCodeIcon, ShareNetworkIcon, XCircleIcon } from '@phosphor-icons/react'
+import { CalendarDotsIcon, ChatTextIcon, CheckCircleIcon, QrCodeIcon, ShareNetworkIcon, XCircleIcon } from '@phosphor-icons/react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { SlotPicker } from '@/components/SlotPicker'
-import { Button, Card, confirmDialog, Dialog, EmptyState, Notice, PageHeader, StatusText, useNow } from '@/components/ui'
+import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
-import { canBuyerReschedule, pickupMs } from '@/demo/rules'
+import { replacementsFor } from '@/demo/engine'
+import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
-import type { Order } from '@/demo/types'
+import type { Order, ReportCategory } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { errorMessage } from '@/lib/errors'
 import { orderNo, rupiah } from '@/lib/format'
@@ -24,6 +25,7 @@ function OrderPage() {
   const [error, setError] = useState<string | null>(null)
   const [moving, setMoving] = useState(false)
   const [shared, setShared] = useState<string | null>(null)
+  const [reporting, setReporting] = useState(false)
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
   if (!o) return <EmptyState title="Pesanan tidak ditemukan" />
   const tenant = state.tenants.find((t) => t.id === o.tenantId)
@@ -102,9 +104,12 @@ function OrderPage() {
 
       {o.status === 'dibatalkan' && (
         <Notice tone="info" title={`Uang kembali ${rupiah(o.refunded)}`}>
-          Pesanan dibatalkan {o.endReason === 'belum_siap_jam_ambil' ? 'karena belum siap di jam ambil' : 'sebelum disiapkan'}. Uang kembali penuh, termasuk biaya layanan.
+          Pesanan dibatalkan {o.endReason === 'belum_siap_jam_ambil' ? 'karena belum siap di jam ambil' : o.endReason === 'menu_habis' ? 'karena menunya habis' : 'sebelum disiapkan'}. Uang kembali penuh, termasuk
+          biaya layanan.
         </Notice>
       )}
+
+      {o.soldOut && <SoldOutPanel order={o} onCancel={() => void cancel('Batalkan seluruh pesanan? Uang kembali penuh termasuk biaya layanan.')} />}
 
       {active && o.pickupCode && (
         <Card className="text-center">
@@ -166,14 +171,25 @@ function OrderPage() {
             <dd className="tabular">{rupiah(o.serviceFee)}</dd>
           </div>
           <div className="flex justify-between border-t border-line-soft pt-2 text-base font-bold">
-            <dt>{o.paidAt ? 'Dibayar' : 'Total'}</dt>
-            <dd className="tabular">{rupiah(o.total)}</dd>
+            <dt>Total</dt>
+            <dd className="tabular">{rupiah(o.status === 'dibatalkan' ? paidAmount(o) : o.total)}</dd>
           </div>
-          {o.refunded > 0 && (
-            <div className="flex justify-between font-semibold">
-              <dt>Uang kembali</dt>
-              <dd className="tabular">{rupiah(o.refunded)}</dd>
-            </div>
+          {o.paidAt && o.refunded > 0 && (
+            <>
+              <div className="flex justify-between">
+                <dt>Dibayar</dt>
+                <dd className="tabular">{rupiah(paidAmount(o))}</dd>
+              </div>
+              <div className="flex justify-between font-semibold">
+                <dt>Uang kembali</dt>
+                <dd className="tabular">{rupiah(o.refunded)}</dd>
+              </div>
+              {o.manualRefunds?.map((r, i) => (
+                <p key={i} className="text-muted">
+                  {rupiah(r.amount)} dari tim Jaminin: {r.reason}
+                </p>
+              ))}
+            </>
           )}
         </dl>
         <p className="text-sm text-muted">
@@ -186,7 +202,7 @@ function OrderPage() {
       {error && <Notice tone="error">{error}</Notice>}
 
       <div className="grid gap-2 sm:grid-cols-2">
-        {(o.status === 'disiapkan' || o.status === 'siap') && (
+        {(o.status === 'disiapkan' || o.status === 'siap') && !o.soldOut && (
           <Button
             icon={<CheckCircleIcon />}
             variant={o.status === 'siap' ? 'primary' : 'secondary'}
@@ -205,6 +221,13 @@ function OrderPage() {
         )}
       </div>
       {(o.status === 'selesai' || o.status === 'dibatalkan') && <RetryOrderButton order={o} label="Pesan lagi" />}
+      <Reports order={o} />
+      {o.paidAt && (
+        <Button icon={<ChatTextIcon />} full variant="quiet" onClick={() => setReporting(true)}>
+          Laporkan masalah
+        </Button>
+      )}
+      {reporting && <ReportDialog order={o} onClose={() => setReporting(false)} />}
       {o.status === 'diterima' && beforePickup && (
         <p className="text-sm text-muted">
           Sampai penjual mulai menyiapkan, pesanan bisa dibatalkan dengan uang kembali penuh{o.rescheduledFrom ? '' : ' atau digeser sekali ke jam lain'}.
@@ -212,6 +235,138 @@ function OrderPage() {
       )}
       {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}
     </div>
+  )
+}
+
+const CATEGORY: Record<ReportCategory, string> = { pesanan_salah: 'Pesanan salah', uang_belum_kembali: 'Uang belum kembali', lainnya: 'Lainnya' }
+const REPORT_STATUS = { baru: 'Baru', diproses: 'Diproses', selesai: 'Selesai' } as const
+
+// Menu habis setelah dibayar: pembeli memilih ganti (sama atau lebih murah), hapus, atau batal (PRD 9).
+function SoldOutPanel({ order: o, onCancel }: { order: Order; onCancel: () => void }) {
+  const state = useDemo()
+  const [error, setError] = useState<string | null>(null)
+  function resolve(itemId: string, replacementId: string | null) {
+    setError(null)
+    try {
+      demo.resolveSoldOut(o.id, itemId, replacementId)
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+  return (
+    <Notice tone="warn" title={`Ada menu yang habis. Pilih sebelum ${clockFromMs(o.soldOut!.deadline)}`}>
+      <p>Kalau tidak memilih sampai jam itu, menu yang habis dihapus dan uangnya kembali.</p>
+      {o.soldOut!.itemIds.map((itemId) => {
+        const line = o.lines.find((l) => l.itemId === itemId)
+        if (!line) return null
+        const options = replacementsFor(state, o, itemId)
+        return (
+          <div key={itemId} className="mt-3 space-y-2 rounded-lg border border-warn-ink/30 bg-surface p-3 text-ink">
+            <p className="font-semibold">
+              {line.quantity}x {line.name} habis
+            </p>
+            {options.length > 0 && (
+              <div className="space-y-1">
+                <p className="text-sm text-muted">Ganti dengan</p>
+                <div className="flex flex-wrap gap-2">
+                  {options.map((item) => (
+                    <Button key={item.id} small onClick={() => resolve(itemId, item.id)}>
+                      {item.name}, {rupiah(item.price)}
+                      {item.price < line.unitPrice ? ` (kembali ${rupiah((line.unitPrice - item.price) * line.quantity)})` : ''}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Button small variant="danger" onClick={() => resolve(itemId, null)}>
+              Hapus menu ini, uang {rupiah(line.unitPrice * line.quantity)} kembali
+            </Button>
+          </div>
+        )
+      })}
+      {error && (
+        <Notice tone="error" className="mt-2">
+          {error}
+        </Notice>
+      )}
+      <Button className="mt-3" small variant="danger" icon={<XCircleIcon />} onClick={onCancel}>
+        Batalkan seluruh pesanan
+      </Button>
+    </Notice>
+  )
+}
+
+function Reports({ order: o }: { order: Order }) {
+  const state = useDemo()
+  const list = state.reports.filter((r) => r.orderId === o.id)
+  if (list.length === 0) return null
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-lg font-bold">Laporan</h2>
+      {list.map((r) => (
+        <div key={r.id} className="space-y-1 border-t border-line-soft pt-3 first:border-t-0 first:pt-0">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold">{CATEGORY[r.category]}</p>
+            <StatusText tone={r.status === 'selesai' ? 'success' : 'info'}>{REPORT_STATUS[r.status]}</StatusText>
+          </div>
+          <p className="text-sm">{r.story}</p>
+          {r.replies.map((reply, i) => (
+            <p key={i} className="rounded-lg bg-canvas p-2 text-sm">
+              <span className="font-semibold">Tim Jaminin, {clockFromMs(reply.at)}:</span> {reply.text}
+            </p>
+          ))}
+        </div>
+      ))}
+    </Card>
+  )
+}
+
+// Laporan masalah (PRD 8.2): kategori dan cerita. Foto tidak disimpan di demo.
+function ReportDialog({ order: o, onClose }: { order: Order; onClose: () => void }) {
+  const [category, setCategory] = useState<ReportCategory>('pesanan_salah')
+  const [story, setStory] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
+  return (
+    <Dialog open onClose={onClose} title="Laporkan masalah" subtitle={`Pesanan ${orderNo(o.number)}`}>
+      {sent ? (
+        <div className="space-y-3">
+          <Notice tone="success">Laporan terkirim ke tim Jaminin. Balasannya muncul di halaman pesanan ini.</Notice>
+          <Button full onClick={onClose}>
+            Tutup
+          </Button>
+        </div>
+      ) : (
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            setError(null)
+            try {
+              demo.createReport(o.id, category, story)
+              setSent(true)
+            } catch (err) {
+              setError(errorMessage(err))
+            }
+          }}
+        >
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-semibold">Masalahnya</legend>
+            {(Object.keys(CATEGORY) as ReportCategory[]).map((c) => (
+              <Choice key={c} name="kategori" value={c} checked={category === c} onChange={() => setCategory(c)}>
+                {CATEGORY[c]}
+              </Choice>
+            ))}
+          </fieldset>
+          <Field label="Ceritakan" hint={`Sisa ${500 - story.length} karakter`} error={error}>
+            {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={story} onChange={(e) => setStory(e.target.value.slice(0, 500))} rows={4} />}
+          </Field>
+          <Button type="submit" variant="primary" full>
+            Kirim laporan
+          </Button>
+        </form>
+      )}
+    </Dialog>
   )
 }
 

@@ -285,6 +285,7 @@ function makeOrder(
     createdAt,
     payDeadline: createdAt + PAYMENT_WINDOW_MINUTES * MINUTE,
     paidAt,
+    paidTotal: subtotal + SERVICE_FEE,
     number: counters[key],
     pickupCode: randomCode(4, random),
     refunded: 0,
@@ -326,7 +327,7 @@ export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[];
   return { orders, counters }
 }
 
-export const STATE_VERSION = 3
+export const STATE_VERSION = 4
 
 export function freshState(nowMs: number): DemoState {
   const tenants = seedTenants(nowMs)
@@ -351,6 +352,34 @@ export function freshState(nowMs: number): DemoState {
     ],
     counters,
     seq: 1,
-    profile: { name: 'Pembeli', reminderMinutes: 5 },
+    profile: { name: 'Haidar', reminderMinutes: 5 },
+    reports: [],
   }
+}
+
+// Pergantian hari: data contoh dibuat ulang, tetapi pesanan Pembeli yang sudah dibayar untuk hari ini atau besok
+// ikut dibawa beserta profil dan akun yang sedang dipakai. Nomor urut pesanan contoh digeser supaya tidak bentrok.
+export function rolloverState(old: DemoState, nowMs: number): DemoState {
+  const next = freshState(nowMs)
+  const today = next.seedDate
+  next.accountId = old.accountId
+  if (old.profile) next.profile = old.profile
+  const kept = old.orders.filter((o) => o.buyer === 'pembeli' && o.paidAt && o.pickupDate >= today && ['diterima', 'disiapkan', 'siap'].includes(o.status))
+  for (const o of kept) {
+    const key = `${o.tenantId}|${o.pickupDate}`
+    const taken = new Set(kept.filter((k) => `${k.tenantId}|${k.pickupDate}` === key).map((k) => k.number))
+    const codes = new Set(kept.filter((k) => `${k.tenantId}|${k.pickupDate}` === key).map((k) => k.pickupCode))
+    for (const sample of next.orders) {
+      if (`${sample.tenantId}|${sample.pickupDate}` !== key) continue
+      while (taken.has(sample.number)) sample.number = (sample.number ?? 0) + 1
+      taken.add(sample.number)
+      while (codes.has(sample.pickupCode)) sample.pickupCode = randomCode(4)
+    }
+    next.counters[key] = Math.max(next.counters[key] ?? 0, ...[...taken].map((n) => n ?? 0))
+  }
+  next.orders.push(...kept)
+  next.reports = (old.reports ?? []).filter((r) => kept.some((o) => o.id === r.orderId))
+  next.notices.push(...old.notices.filter((n) => n.orderId && kept.some((o) => o.id === n.orderId)))
+  next.seq = Math.max(next.seq, old.seq)
+  return next
 }

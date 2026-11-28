@@ -7,6 +7,7 @@ import {
   linesSubtotal,
   NOTE_LIMIT,
   PAID_ACTIVE,
+  paidAmount,
   PAYMENT_WINDOW_MINUTES,
   pickupMs,
   priceLine,
@@ -16,8 +17,8 @@ import {
   slotsFor,
   normalizeCode,
 } from './rules'
-import { clockLabel, dayLabel, MINUTE, wibDate } from './time'
-import type { DemoState, Notice, NoticeKind, Order, OrderLine, Role } from './types'
+import { clockFromMs, clockLabel, dayLabel, MINUTE, wibDate } from './time'
+import type { DemoState, Notice, NoticeKind, Order, OrderLine, Report, ReportCategory, ReportStatus, Role } from './types'
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID')
 const orderNo = (n?: number) => (n ? `#${String(n).padStart(3, '0')}` : '')
@@ -152,6 +153,7 @@ export function payOrder(s: DemoState, orderId: string, now: number): Order {
   o.number = s.counters[key]
   o.status = 'diterima'
   o.paidAt = now
+  o.paidTotal = o.total
   o.pickupCode = uniqueCode(s, 4, (x) => (x.pickupDate === o.pickupDate && x.tenantId === o.tenantId ? x.pickupCode : undefined))
   const tenant = tenantOf(s, o.tenantId)
   notifyBuyer(s, now, o, 'pesanan_diterima', `Pesanan ${orderNo(o.number)} diterima`, `${tenant.name} akan menyiapkannya untuk ${pickupLabel(o, now)}.`)
@@ -168,9 +170,10 @@ export function cancelOrder(s: DemoState, orderId: string, now: number): Order {
     expire(s, o, now, 'dibatalkan_pembeli')
     return o
   }
-  const refund = o.total - o.refunded
+  const refund = paidAmount(o) - o.refunded
   o.status = 'dibatalkan'
-  o.endReason = now >= pickupMs(o) ? 'belum_siap_jam_ambil' : 'pembeli'
+  o.endReason = o.soldOut ? 'menu_habis' : now >= pickupMs(o) ? 'belum_siap_jam_ambil' : 'pembeli'
+  delete o.soldOut
   o.cancelledAt = now
   o.refunded += refund
   const tenant = tenantOf(s, o.tenantId)
@@ -182,6 +185,7 @@ export function cancelOrder(s: DemoState, orderId: string, now: number): Order {
 export function confirmReceived(s: DemoState, orderId: string, now: number): Order {
   const o = orderOf(s, orderId)
   if (o.status !== 'siap' && o.status !== 'disiapkan') throw new DemoError('not_ready_yet')
+  if (o.soldOut) throw new DemoError('waiting_buyer_choice')
   o.status = 'selesai'
   o.completedAt = now
   o.completedBy = 'pembeli'
@@ -266,6 +270,7 @@ export function sellerSetStatus(s: DemoState, orderId: string, status: 'disiapka
     notifyBuyer(s, now, o, 'mulai_disiapkan', `Pesanan ${orderNo(o.number)} mulai disiapkan`, `${tenant.name} sedang menyiapkan pesananmu.`)
   } else {
     if (o.status !== 'diterima' && o.status !== 'disiapkan') throw new DemoError('invalid_transition')
+    if (o.soldOut) throw new DemoError('waiting_buyer_choice')
     o.status = 'siap'
     o.preparingAt ??= now
     o.readyAt = now
@@ -277,7 +282,11 @@ export function sellerSetStatus(s: DemoState, orderId: string, status: 'disiapka
 // Tahap sekaligus untuk satu jam ambil. Pesanan yang belum bisa dipindah dilewati.
 export function sellerSetSlot(s: DemoState, tenantId: string, date: string, minutes: number, status: 'disiapkan' | 'siap', now: number): number {
   const targets = s.orders.filter(
-    (o) => o.tenantId === tenantId && o.pickupDate === date && o.pickupMinutes === minutes && (status === 'disiapkan' ? o.status === 'diterima' : o.status === 'diterima' || o.status === 'disiapkan'),
+    (o) =>
+      o.tenantId === tenantId &&
+      o.pickupDate === date &&
+      o.pickupMinutes === minutes &&
+      (status === 'disiapkan' ? o.status === 'diterima' : (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut),
   )
   for (const o of targets) sellerSetStatus(s, o.id, status, now)
   return targets.length
@@ -295,6 +304,7 @@ export function handover(s: DemoState, orderId: string, code: string, now: numbe
   const o = orderOf(s, orderId)
   if (!PAID_ACTIVE.has(o.status)) throw new DemoError('invalid_transition')
   requirePickupDay(o, now)
+  if (o.soldOut) throw new DemoError('waiting_buyer_choice')
   if (normalizeCode(code) !== o.pickupCode) throw new DemoError('wrong_pickup_code')
   o.status = 'selesai'
   o.completedAt = now
@@ -302,6 +312,134 @@ export function handover(s: DemoState, orderId: string, code: string, now: numbe
   o.preparingAt ??= now
   o.readyAt ??= now
   notifyBuyer(s, now, o, 'pesanan_selesai', `Pesanan ${orderNo(o.number)} sudah diambil`, `Selamat makan. Terima kasih sudah memesan di ${tenantOf(s, o.tenantId).name}.`)
+  return o
+}
+
+// Penjual menandai menu habis di pesanan yang sudah dibayar. Menu itu juga ditandai habis di daftar menu.
+// Pembeli memilih ganti, hapus, atau batal sampai 10 menit kemudian atau sampai jam ambil, mana yang lebih dulu
+// (PRD 9). Kalau jam ambil sudah lewat, pembeli tetap diberi 10 menit.
+export function markLineSoldOut(s: DemoState, orderId: string, itemId: string, now: number): Order {
+  const o = orderOf(s, orderId)
+  if (o.status !== 'diterima' && o.status !== 'disiapkan') throw new DemoError('invalid_transition')
+  const line = o.lines.find((l) => l.itemId === itemId)
+  if (!line) throw new DemoError('item_unavailable')
+  const tenant = tenantOf(s, o.tenantId)
+  const item = tenant.items.find((i) => i.id === itemId)
+  if (item) item.available = false
+  if (!o.soldOut) {
+    const atPickup = pickupMs(o)
+    o.soldOut = { itemIds: [], at: now, deadline: atPickup > now ? Math.min(now + 10 * MINUTE, atPickup) : now + 10 * MINUTE }
+  }
+  if (!o.soldOut.itemIds.includes(itemId)) o.soldOut.itemIds.push(itemId)
+  notifyBuyer(
+    s,
+    now,
+    o,
+    'menu_habis',
+    `${line.name} habis`,
+    `${tenant.name} kehabisan ${line.name}. Pilih ganti, hapus, atau batalkan sebelum ${clockFromMs(o.soldOut.deadline)}. Kalau tidak memilih, menu itu dihapus dan uangnya kembali.`,
+  )
+  return o
+}
+
+// Menu habis yang boleh jadi pengganti: dari tenant yang sama, tersedia, tanpa pilihan wajib, dan harganya sama
+// atau lebih murah dari menu yang habis.
+export function replacementsFor(s: DemoState, o: Order, itemId: string) {
+  const tenant = tenantOf(s, o.tenantId)
+  const lines = o.lines.filter((l) => l.itemId === itemId)
+  const ceiling = Math.min(...lines.map((l) => l.unitPrice))
+  return tenant.items.filter((i) => i.id !== itemId && i.available && i.price <= ceiling && i.optionGroups.every((g) => g.minSelect === 0))
+}
+
+function applyLineChange(s: DemoState, o: Order, itemId: string, replacementId: string | null, now: number, auto: boolean): number {
+  const before = linesSubtotal(o.lines)
+  const removed = o.lines.filter((l) => l.itemId === itemId)
+  const name = removed[0]?.name ?? ''
+  let replacementName = ''
+  if (replacementId) {
+    const replacement = replacementsFor(s, o, itemId).find((i) => i.id === replacementId)
+    if (!replacement) throw new DemoError('invalid_replacement')
+    replacementName = replacement.name
+    o.lines = o.lines.map((l) => (l.itemId === itemId ? priceLine(replacement, [], l.quantity) : l))
+  } else {
+    o.lines = o.lines.filter((l) => l.itemId !== itemId)
+  }
+  const refund = before - linesSubtotal(o.lines)
+  o.subtotal -= refund
+  o.total -= refund
+  o.refunded += refund
+  o.soldOut!.itemIds = o.soldOut!.itemIds.filter((id) => id !== itemId)
+  if (o.soldOut!.itemIds.length === 0) delete o.soldOut
+  const tenant = tenantOf(s, o.tenantId)
+  if (o.lines.length === 0) {
+    // Semua menu habis: pesanan batal dengan uang kembali penuh, potongan penjual tidak ditagih.
+    const rest = paidAmount(o) - o.refunded
+    o.refunded += rest
+    o.status = 'dibatalkan'
+    o.endReason = 'menu_habis'
+    o.cancelledAt = now
+    delete o.soldOut
+    notifyBuyer(s, now, o, 'uang_kembali', `Uang kembali ${rupiah(paidAmount(o))}`, `Pesanan ${orderNo(o.number)} di ${tenant.name} batal karena semua menunya habis. Uang kembali penuh.`)
+    notifySeller(s, now, o, 'pilihan_menu_habis', `Pesanan ${orderNo(o.number)} batal`, `Semua menu di pesanan ${o.pickupName} habis, jadi pesanan batal otomatis.`)
+    return refund + rest
+  }
+  const what = replacementId ? `mengganti ${name} dengan ${replacementName}` : `menghapus ${name}`
+  if (auto) notifyBuyer(s, now, o, 'menu_habis_otomatis', `${name} dihapus dari pesanan`, `Tidak ada pilihan sampai batas waktu, jadi ${name} dihapus. Uang kembali ${rupiah(refund)}.`)
+  else if (refund > 0) notifyBuyer(s, now, o, 'uang_kembali', `Uang kembali ${rupiah(refund)}`, `Pesanan ${orderNo(o.number)}: kamu ${what}.`)
+  notifySeller(s, now, o, 'pilihan_menu_habis', `Pesanan ${orderNo(o.number)}: menu habis`, auto ? `${name} dihapus otomatis karena pembeli tidak memilih.` : `${o.pickupName} ${what}.`)
+  return refund
+}
+
+// Pilihan pembeli atas menu yang habis: ganti dengan menu lain (sama atau lebih murah, selisihnya kembali) atau hapus.
+// Membatalkan seluruh pesanan memakai cancelOrder.
+export function resolveSoldOut(s: DemoState, orderId: string, itemId: string, replacementId: string | null, now: number): Order {
+  const o = orderOf(s, orderId)
+  if (!o.soldOut?.itemIds.includes(itemId)) throw new DemoError('nothing_to_resolve')
+  applyLineChange(s, o, itemId, replacementId, now, false)
+  return o
+}
+
+const STORY_LIMIT = 500
+
+// Laporan masalah dari pembeli (PRD 8.2). Foto tidak disimpan di demo karena data demo ada di penyimpanan browser.
+export function createReport(s: DemoState, orderId: string, category: ReportCategory, story: string, now: number): Report {
+  const o = orderOf(s, orderId)
+  if (o.buyer !== 'pembeli' || !o.paidAt) throw new DemoError('order_not_found')
+  const text = story.trim()
+  if (!text) throw new DemoError('story_required')
+  if (text.length > STORY_LIMIT) throw new DemoError('story_too_long')
+  const report: Report = { id: nextId(s, 'l'), orderId, tenantId: o.tenantId, category, story: text, status: 'baru', createdAt: now, replies: [] }
+  s.reports.unshift(report)
+  notify(s, now, 'tim', 'laporan_baru', 'Laporan baru', `${tenantOf(s, o.tenantId).name} ${orderNo(o.number)}: ${text.slice(0, 80)}`, '/tim/laporan', { orderId, tenantId: o.tenantId })
+  return report
+}
+
+// Tim membalas laporan dan mengubah statusnya. Balasan terlihat oleh pembeli di halaman pesanan.
+export function updateReport(s: DemoState, reportId: string, change: { reply?: string; status?: ReportStatus }, now: number): Report {
+  const r = s.reports.find((x) => x.id === reportId)
+  if (!r) throw new DemoError('report_not_found')
+  const reply = change.reply?.trim()
+  if (reply) {
+    if (reply.length > STORY_LIMIT) throw new DemoError('story_too_long')
+    r.replies.push({ text: reply, at: now })
+  }
+  if (change.status) r.status = change.status
+  const o = orderOf(s, r.orderId)
+  if (reply) notifyBuyer(s, now, o, 'balasan_laporan', 'Balasan laporan', reply)
+  return r
+}
+
+// Uang kembali manual dari tim, penuh atau sebagian, dengan alasan tertulis. Dibebankan ke setoran tenant (U10).
+export function manualRefund(s: DemoState, orderId: string, amount: number, reason: string, now: number): Order {
+  const o = orderOf(s, orderId)
+  if (!o.paidAt) throw new DemoError('order_not_found')
+  const left = paidAmount(o) - o.refunded
+  if (!Number.isInteger(amount) || amount < 1 || amount > left) throw new DemoError('invalid_amount')
+  const why = reason.trim()
+  if (!why) throw new DemoError('reason_required')
+  o.manualRefunds = [...(o.manualRefunds ?? []), { amount, reason: why, at: now }]
+  o.refunded += amount
+  notifyBuyer(s, now, o, 'uang_kembali', `Uang kembali ${rupiah(amount)}`, `Dari tim Jaminin untuk pesanan ${orderNo(o.number)}: ${why}`)
   return o
 }
 
@@ -332,6 +470,10 @@ export function reviewTenant(s: DemoState, tenantId: string, approve: boolean, r
 export function tick(s: DemoState, now: number): boolean {
   let changed = false
   for (const o of s.orders) {
+    if (o.soldOut && now >= o.soldOut.deadline && (o.status === 'diterima' || o.status === 'disiapkan')) {
+      for (const itemId of [...o.soldOut.itemIds]) if (o.soldOut) applyLineChange(s, o, itemId, null, now, true)
+      changed = true
+    }
     if (o.status === 'menunggu_bayar' && now > o.payDeadline) {
       expire(s, o, now, 'waktu_habis')
       changed = true

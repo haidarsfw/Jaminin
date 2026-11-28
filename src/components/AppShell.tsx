@@ -2,6 +2,7 @@ import {
   BellIcon,
   CaretDownIcon,
   ChartBarIcon,
+  ChatTextIcon,
   CheckIcon,
   ClipboardTextIcon,
   ForkKnifeIcon,
@@ -47,6 +48,7 @@ const NAV: Record<Role, NavItem[]> = {
   tim: [
     { to: '/tim', label: 'Ringkasan', icon: ChartBarIcon, exact: true },
     { to: '/tim/penjual', label: 'Penjual', icon: StorefrontIcon },
+    { to: '/tim/laporan', label: 'Laporan', icon: ChatTextIcon },
     { to: '/akun', label: 'Akun', icon: UserCircleIcon },
   ],
 }

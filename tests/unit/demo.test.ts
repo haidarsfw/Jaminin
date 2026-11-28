@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as engine from '../../src/demo/engine'
 import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
-import { freshState } from '../../src/demo/seed'
+import { freshState, rolloverState } from '../../src/demo/seed'
 import { clockLabel, MINUTE, wibDate, wibMinutes, wibToMs } from '../../src/demo/time'
 import type { DemoState } from '../../src/demo/types'
 
@@ -386,6 +386,118 @@ describe('foto contoh', () => {
       expect(files.has(t.photo!.replace('/foto/', '')), t.name).toBe(true)
       for (const i of t.items) expect(files.has(i.photo!.replace('/foto/', '')), i.name).toBe(true)
     }
+  })
+})
+
+const mama = 'mama-bento'
+const katsuMama = 'mama-bento--chicken-katsu'
+const wings = 'mama-bento--chicken-wings'
+const riceBowl = 'mama-bento--rice-bowl'
+
+function mamaOrder(s: DemoState, lines: { itemId: string; quantity: number }[], minutes = 11 * 60 + 30) {
+  const o = engine.createOrder(
+    s,
+    { tenantId: mama, pickupDate: '2026-12-01', pickupMinutes: minutes, lines: lines.map((l) => ({ ...l, optionIds: [] })), pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+    NOW,
+  )
+  return engine.payOrder(s, o.id, NOW)
+}
+
+describe('menu habis setelah dibayar', () => {
+  it('ganti dengan menu lebih murah: selisih kembali, penjual diberi tahu, potongan tetap', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 2 }])
+    engine.markLineSoldOut(s, o.id, katsuMama, NOW)
+    expect(s.tenants.find((t) => t.id === mama)!.items.find((i) => i.id === katsuMama)!.available).toBe(false)
+    expect(code(tryRun(() => engine.sellerSetStatus(s, o.id, 'siap', NOW)))).toBe('waiting_buyer_choice')
+    expect(engine.replacementsFor(s, s.orders[0], katsuMama).map((i) => i.id)).toContain(wings)
+    engine.resolveSoldOut(s, o.id, katsuMama, wings, NOW)
+    const after = s.orders[0]
+    expect(after.refunded).toBe(2 * 5000)
+    expect(orderMoney(after)).toEqual({ buyerPaid: 51000 - 10000, sellerGets: 40000 - 1000, jamininGets: 2000 })
+    expect(s.notices.some((n) => n.kind === 'pilihan_menu_habis' && n.to === 'penjual')).toBe(true)
+    expect(after.soldOut).toBeUndefined()
+  })
+
+  it('tidak memilih sampai batas waktu: menu dihapus otomatis dan uangnya kembali', () => {
+    const s = state()
+    const o = mamaOrder(s, [
+      { itemId: katsuMama, quantity: 1 },
+      { itemId: riceBowl, quantity: 1 },
+    ])
+    engine.markLineSoldOut(s, o.id, riceBowl, NOW)
+    expect(s.orders[0].soldOut!.deadline).toBe(NOW + 10 * MINUTE)
+    engine.tick(s, NOW + 10 * MINUTE)
+    expect(s.orders[0].lines.map((l) => l.itemId)).toEqual([katsuMama])
+    expect(s.orders[0].refunded).toBe(22000)
+    expect(s.notices.some((n) => n.kind === 'menu_habis_otomatis')).toBe(true)
+  })
+
+  it('semua menu habis lalu dihapus: pesanan batal dengan uang kembali penuh', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }])
+    engine.markLineSoldOut(s, o.id, katsuMama, NOW)
+    engine.resolveSoldOut(s, o.id, katsuMama, null, NOW)
+    expect(s.orders[0].status).toBe('dibatalkan')
+    expect(s.orders[0].endReason).toBe('menu_habis')
+    expect(s.orders[0].refunded).toBe(26000)
+    expect(orderMoney(s.orders[0])).toEqual({ buyerPaid: 0, sellerGets: 0, jamininGets: 0 })
+  })
+
+  it('pembeli boleh batal walau pesanan sedang disiapkan, dan uangnya kembali penuh', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }])
+    engine.sellerSetStatus(s, o.id, 'disiapkan', NOW)
+    engine.markLineSoldOut(s, o.id, katsuMama, NOW)
+    engine.cancelOrder(s, o.id, NOW)
+    expect(s.orders[0].refunded).toBe(26000)
+    expect(s.orders[0].endReason).toBe('menu_habis')
+  })
+
+  it('pengganti yang lebih mahal ditolak', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: wings, quantity: 1 }])
+    engine.markLineSoldOut(s, o.id, wings, NOW)
+    expect(code(tryRun(() => engine.resolveSoldOut(s, o.id, wings, katsuMama, NOW)))).toBe('invalid_replacement')
+  })
+})
+
+describe('laporan dan uang kembali manual', () => {
+  it('pembeli melapor, tim membalas, dan uang kembali sebagian dibebankan ke penjual', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }])
+    const r = engine.createReport(s, o.id, 'pesanan_salah', 'Sausnya tertukar', NOW)
+    expect(s.notices.some((n) => n.kind === 'laporan_baru' && n.to === 'tim')).toBe(true)
+    engine.updateReport(s, r.id, { reply: 'Maaf, kami kembalikan Rp5.000.', status: 'selesai' }, NOW)
+    expect(s.reports[0].status).toBe('selesai')
+    expect(s.notices.some((n) => n.kind === 'balasan_laporan' && n.to === 'pembeli')).toBe(true)
+    engine.manualRefund(s, o.id, 5000, 'Saus tertukar', NOW)
+    expect(orderMoney(s.orders[0])).toEqual({ buyerPaid: 21000, sellerGets: 25000 - 1000 - 5000, jamininGets: 2000 })
+    expect(code(tryRun(() => engine.manualRefund(s, o.id, 30000, 'Terlalu banyak', NOW)))).toBe('invalid_amount')
+    expect(code(tryRun(() => engine.manualRefund(s, o.id, 1000, ' ', NOW)))).toBe('reason_required')
+    expect(code(tryRun(() => engine.createReport(s, o.id, 'lainnya', '   ', NOW)))).toBe('story_required')
+  })
+})
+
+describe('pergantian hari', () => {
+  it('pesanan pembeli untuk hari ini dan besok terbawa tanpa nomor atau id bentrok', () => {
+    const s = state()
+    const tomorrow = engine.createOrder(
+      s,
+      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60 + 40, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+      NOW,
+    )
+    engine.payOrder(s, tomorrow.id, NOW)
+    engine.setProfile(s, { name: 'Haidar' })
+    const next = rolloverState(s, wibToMs('2026-12-02', 7 * 60))
+    const kept = next.orders.find((o) => o.id === tomorrow.id)!
+    expect(kept.status).toBe('diterima')
+    const sameDay = next.orders.filter((o) => o.tenantId === mama && o.pickupDate === '2026-12-02')
+    expect(new Set(sameDay.map((o) => o.number)).size).toBe(sameDay.length)
+    expect(new Set(sameDay.map((o) => o.pickupCode)).size).toBe(sameDay.length)
+    expect(new Set(next.orders.map((o) => o.id)).size).toBe(next.orders.length)
+    expect(next.profile.name).toBe('Haidar')
+    expect(next.seedDate).toBe('2026-12-02')
   })
 })
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Card, EmptyState, PageHeader, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
-import { orderMoney } from '@/demo/rules'
+import { manualRefundTotal, orderMoney } from '@/demo/rules'
 import { dayLabel, wibDate } from '@/demo/time'
 import { useActiveTenant } from '@/features/seller'
 import { rupiah } from '@/lib/format'
@@ -19,14 +19,15 @@ function PayoutPage() {
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const today = wibDate(now)
 
-  const days = new Map<string, { done: number; cancelled: number; sales: number; fee: number; net: number }>()
+  const days = new Map<string, { done: number; cancelled: number; sales: number; fee: number; charged: number; net: number }>()
   for (const o of state.orders) {
     if (o.tenantId !== tenant.id || !o.paidAt) continue
-    const d = days.get(o.pickupDate) ?? { done: 0, cancelled: 0, sales: 0, fee: 0, net: 0 }
+    const d = days.get(o.pickupDate) ?? { done: 0, cancelled: 0, sales: 0, fee: 0, charged: 0, net: 0 }
     if (o.status === 'selesai') {
       d.done += 1
       d.sales += o.subtotal
       d.fee += o.sellerFee
+      d.charged += manualRefundTotal(o)
       d.net += orderMoney(o).sellerGets
     } else if (o.status === 'dibatalkan') d.cancelled += 1
     days.set(o.pickupDate, d)
@@ -56,6 +57,12 @@ function PayoutPage() {
                     <dt>Potongan Jaminin (Rp1.000 x {d.done})</dt>
                     <dd className="tabular">-{rupiah(d.fee)}</dd>
                   </div>
+                  {d.charged > 0 && (
+                    <div className="flex justify-between">
+                      <dt>Uang kembali dibebankan ke tenant</dt>
+                      <dd className="tabular">-{rupiah(d.charged)}</dd>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-line-soft pt-2 text-base font-bold">
                     <dt>Diterima penjual</dt>
                     <dd className="tabular">{rupiah(d.net)}</dd>

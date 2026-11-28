@@ -105,9 +105,11 @@ export function pickupMs(order: Pick<Order, 'pickupDate' | 'pickupMinutes'>): nu
   return wibToMs(order.pickupDate, order.pickupMinutes)
 }
 
-// Pembeli boleh membatalkan sebelum pesanan disiapkan, atau mulai tepat jam ambil kalau pesanan belum siap.
+// Pembeli boleh membatalkan sebelum pesanan disiapkan, mulai tepat jam ambil kalau pesanan belum siap, atau saat
+// penjual menandai ada menu yang habis (PRD 9).
 export function canBuyerCancel(order: Order, nowMs: number): boolean {
   if (order.status === 'menunggu_bayar' || order.status === 'diterima') return true
+  if (order.soldOut && (order.status === 'disiapkan' || order.status === 'siap')) return true
   return order.status === 'disiapkan' && nowMs >= pickupMs(order)
 }
 
@@ -116,10 +118,20 @@ export function canBuyerReschedule(order: Order): boolean {
   return order.buyer === 'pembeli' && order.status === 'diterima' && !order.rescheduledFrom
 }
 
+export function paidAmount(order: Order): number {
+  return order.paidAt ? (order.paidTotal ?? order.total) : 0
+}
+
+export function manualRefundTotal(order: Order): number {
+  return (order.manualRefunds ?? []).reduce((sum, r) => sum + r.amount, 0)
+}
+
 // Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.
+// Menu yang dihapus karena habis sudah mengurangi subtotal; uang kembali manual dari tim dibebankan ke penjual (U10).
 export function orderMoney(order: Order): { buyerPaid: number; sellerGets: number; jamininGets: number } {
-  if (!order.paidAt || order.status === 'dibatalkan') return { buyerPaid: order.paidAt ? order.total - order.refunded : 0, sellerGets: 0, jamininGets: 0 }
-  return { buyerPaid: order.total, sellerGets: order.subtotal - order.sellerFee, jamininGets: order.serviceFee + order.sellerFee }
+  const buyerPaid = paidAmount(order) - order.refunded
+  if (!order.paidAt || order.status === 'dibatalkan') return { buyerPaid: Math.max(0, buyerPaid), sellerGets: 0, jamininGets: 0 }
+  return { buyerPaid, sellerGets: order.subtotal - order.sellerFee - manualRefundTotal(order), jamininGets: order.serviceFee + order.sellerFee }
 }
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'

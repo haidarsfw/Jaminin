@@ -55,6 +55,7 @@ export type EndReason =
   | 'dibatalkan_pembeli'
   | 'pembeli'
   | 'belum_siap_jam_ambil'
+  | 'menu_habis'
 
 export type OrderLine = {
   itemId: string
@@ -99,6 +100,27 @@ export type Order = {
   notReadyNotified?: boolean
   // Jam ambil sebelum digeser. Pembeli boleh menggeser sekali, sebelum pesanan disiapkan (PRD 9).
   rescheduledFrom?: { date: string; minutes: number }
+  // Yang dibayar saat lunas. Uang kembali (otomatis maupun manual dari tim) tercatat di refunded.
+  paidTotal?: number
+  // Menu yang ditandai habis oleh penjual setelah pesanan dibayar, menunggu pilihan pembeli sampai deadline (PRD 9).
+  soldOut?: { itemIds: string[]; at: number; deadline: number }
+  // Uang kembali manual dari tim, dibebankan ke setoran tenant (Usulan U10).
+  manualRefunds?: { amount: number; reason: string; at: number }[]
+}
+
+export type ReportCategory = 'pesanan_salah' | 'uang_belum_kembali' | 'lainnya'
+export type ReportStatus = 'baru' | 'diproses' | 'selesai'
+
+// Laporan masalah dari pembeli untuk satu pesanan, ditangani tim (PRD 8.2).
+export type Report = {
+  id: string
+  orderId: string
+  tenantId: string
+  category: ReportCategory
+  story: string
+  status: ReportStatus
+  createdAt: number
+  replies: { text: string; at: number }[]
 }
 
 export type NoticeKind =
@@ -107,6 +129,9 @@ export type NoticeKind =
   | 'siap_diambil'
   | 'pengingat_jam_ambil'
   | 'jam_digeser'
+  | 'menu_habis'
+  | 'menu_habis_otomatis'
+  | 'balasan_laporan'
   | 'belum_siap_boleh_batal'
   | 'uang_kembali'
   | 'waktu_bayar_habis'
@@ -115,6 +140,8 @@ export type NoticeKind =
   | 'pesanan_dibatalkan'
   | 'pesanan_digeser'
   | 'diterima_pembeli'
+  | 'pilihan_menu_habis'
+  | 'laporan_baru'
   | 'pendaftaran_baru'
   | 'pendaftaran_disetujui'
   | 'pendaftaran_ditolak'
@@ -144,4 +171,5 @@ export type DemoState = {
   seq: number
   // Profil akun Pembeli: nama pengambil bawaan di checkout dan menit pengingat sebelum jam ambil.
   profile: { name: string; reminderMinutes: 5 | 10 | 15 }
+  reports: Report[]
 }

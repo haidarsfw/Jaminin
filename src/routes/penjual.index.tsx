@@ -1,7 +1,7 @@
 import { CheckCircleIcon, CookingPotIcon, HandArrowUpIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, Input, Notice, StatusText, Switch, Tabs, useNow } from '@/components/ui'
+import { Button, Card, confirmDialog, Dialog, EmptyState, Field, Input, Notice, StatusText, Switch, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { findByCode } from '@/demo/engine'
@@ -210,13 +210,37 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
         <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
       </div>
       <ul className="space-y-1">
-        {o.lines.map((l, i) => (
-          <li key={i}>
-            <span className="font-semibold">{l.quantity}x</span> {l.name}
-            {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
-          </li>
-        ))}
+        {o.lines.map((l, i) => {
+          const waiting = o.soldOut?.itemIds.includes(l.itemId)
+          const canMark = (o.status === 'diterima' || o.status === 'disiapkan') && !waiting
+          return (
+            <li key={i} className="flex items-start justify-between gap-2">
+              <span className="min-w-0">
+                <span className="font-semibold">{l.quantity}x</span> {l.name}
+                {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
+                {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
+              </span>
+              {canMark && (
+                <Button
+                  small
+                  variant="quiet"
+                  onClick={async () => {
+                    if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
+                      onAct(() => demo.markLineSoldOut(o.id, l.itemId))
+                  }}
+                >
+                  Habis
+                </Button>
+              )}
+            </li>
+          )
+        })}
       </ul>
+      {o.soldOut && (
+        <p className="rounded-lg bg-warn-bg p-2 text-sm text-warn-ink">
+          Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
+        </p>
+      )}
       {o.note && <p className="rounded-lg bg-warn-bg p-2 text-sm text-warn-ink">Catatan: {o.note}</p>}
       <div className="flex flex-wrap gap-2">
         {today && o.status === 'diterima' && (
@@ -224,12 +248,12 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
             Mulai siapkan
           </Button>
         )}
-        {today && (o.status === 'diterima' || o.status === 'disiapkan') && (
+        {today && (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut && (
           <Button icon={<CheckCircleIcon />} small variant="primary" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
             Siap diambil
           </Button>
         )}
-        {today && (
+        {today && !o.soldOut && (
           <Button icon={<HandArrowUpIcon />} small variant={o.status === 'siap' ? 'primary' : 'secondary'} onClick={onHandover}>
             Serahkan
           </Button>

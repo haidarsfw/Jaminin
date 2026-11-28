@@ -22,6 +22,7 @@ function Dashboard() {
   const value = paid.reduce((sum, o) => sum + orderMoney(o).buyerPaid, 0)
   const revenue = paid.reduce((sum, o) => sum + orderMoney(o).jamininGets, 0)
   const pending = state.tenants.filter((t) => t.status === 'menunggu')
+  const newReports = state.reports.filter((r) => r.status === 'baru').length
 
   const perTenant = state.tenants
     .filter((t) => t.status === 'disetujui')
@@ -38,6 +39,11 @@ function Dashboard() {
   return (
     <div className="space-y-4">
       <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
+      {newReports > 0 && (
+        <Link to="/tim/laporan" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
+          {newReports} laporan baru dari pembeli
+        </Link>
+      )}
       {pending.length > 0 && (
         <Link to="/tim/penjual" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
           {pending.length} pendaftar penjual menunggu persetujuan

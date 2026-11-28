@@ -29,6 +29,13 @@ const MESSAGES: Record<string, string> = {
   cannot_reschedule: 'Jam ambil hanya bisa digeser sekali, sebelum penjual mulai menyiapkan.',
   same_slot: 'Itu jam ambil yang sekarang. Pilih jam lain.',
   invalid_setting: 'Nilai itu di luar batas yang diizinkan.',
+  waiting_buyer_choice: 'Ada menu habis yang masih menunggu pilihan pembeli. Tunggu pilihannya dulu.',
+  nothing_to_resolve: 'Menu ini sudah diselesaikan.',
+  invalid_replacement: 'Menu pengganti harus tersedia dan harganya sama atau lebih murah.',
+  story_required: 'Ceritakan masalahnya dulu.',
+  story_too_long: 'Cerita maksimal 500 karakter.',
+  report_not_found: 'Laporan tidak ditemukan.',
+  invalid_amount: 'Jumlah uang kembali harus antara Rp1 dan sisa yang sudah dibayar.',
 }
 
 export function errorMessage(error: unknown): string {
