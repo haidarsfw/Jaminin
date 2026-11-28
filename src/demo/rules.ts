@@ -1,0 +1,126 @@
+import { addDays, ceilToSlot, MINUTE, SLOT_MINUTES, wibDate, wibMinutes, wibToMs } from './time'
+import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
+
+// Angka dari PRD dan slide model bisnis.
+export const SERVICE_FEE = 1000
+export const SELLER_FEE = 1000
+export const PAYMENT_WINDOW_MINUTES = 5
+export const MAX_QUANTITY = 20
+export const NOTE_LIMIT = 200
+
+// Pesanan yang memakai kuota jam ambil. Pesanan kedaluwarsa dan batal melepas kuotanya.
+const HOLDS_QUOTA: ReadonlySet<OrderStatus> = new Set(['menunggu_bayar', 'diterima', 'disiapkan', 'siap', 'selesai'])
+export const ACTIVE: ReadonlySet<OrderStatus> = new Set(['menunggu_bayar', 'diterima', 'disiapkan', 'siap'])
+export const PAID_ACTIVE: ReadonlySet<OrderStatus> = new Set(['diterima', 'disiapkan', 'siap'])
+
+export class DemoError extends Error {
+  constructor(public code: string) {
+    super(code)
+  }
+}
+
+// Jam tercepat = sekarang + batas bayar + batas waktu pesan + lama menyiapkan terlama, dibulatkan ke 5 menit berikutnya.
+export function earliestPickup(nowMs: number, cutoffMinutes: number, maxPrepMinutes: number): number {
+  return ceilToSlot(nowMs + (PAYMENT_WINDOW_MINUTES + cutoffMinutes + Math.max(0, maxPrepMinutes)) * MINUTE)
+}
+
+export type SlotStatus = 'tersedia' | 'penuh' | 'lewat'
+export type Slot = { minutes: number; status: SlotStatus; remaining: number; quota: number }
+
+export function usedInSlot(orders: readonly Order[], tenantId: string, date: string, minutes: number): number {
+  let used = 0
+  for (const o of orders) {
+    if (o.tenantId === tenantId && o.pickupDate === date && o.pickupMinutes === minutes && HOLDS_QUOTA.has(o.status)) used += 1
+  }
+  return used
+}
+
+// Jam ambil tiap 5 menit pada satu tanggal (hanya hari ini atau besok). Jam ambil terakhir 5 menit sebelum tutup.
+export function slotsFor(tenant: Tenant, orders: readonly Order[], date: string, maxPrepMinutes: number, nowMs: number): Slot[] {
+  const today = wibDate(nowMs)
+  if (tenant.status !== 'disetujui' || (date !== today && date !== addDays(today, 1))) return []
+  const earliest = earliestPickup(nowMs, tenant.cutoffMinutes, maxPrepMinutes)
+  const slots: Slot[] = []
+  for (const range of tenant.hours) {
+    for (let t = Math.ceil(range.open / SLOT_MINUTES) * SLOT_MINUTES; t + SLOT_MINUTES <= range.close && t < 24 * 60; t += SLOT_MINUTES) {
+      const used = usedInSlot(orders, tenant.id, date, t)
+      const remaining = Math.max(tenant.quota - used, 0)
+      const status: SlotStatus = wibToMs(date, t) < earliest ? 'lewat' : remaining === 0 ? 'penuh' : 'tersedia'
+      slots.push({ minutes: t, status, remaining, quota: tenant.quota })
+    }
+  }
+  return slots
+}
+
+// Jam ambil tersedia paling cepat, hari ini lalu besok.
+export function firstAvailable(tenant: Tenant, orders: readonly Order[], maxPrepMinutes: number, nowMs: number): { date: string; minutes: number } | null {
+  const today = wibDate(nowMs)
+  for (const date of [today, addDays(today, 1)]) {
+    const slot = slotsFor(tenant, orders, date, maxPrepMinutes, nowMs).find((s) => s.status === 'tersedia')
+    if (slot) return { date, minutes: slot.minutes }
+  }
+  return null
+}
+
+export function isOpenNow(tenant: Tenant, nowMs: number): boolean {
+  const m = wibMinutes(nowMs)
+  return tenant.status === 'disetujui' && tenant.hours.some((r) => r.open <= m && m < r.close)
+}
+
+export function fastestPrep(tenant: Tenant): number | null {
+  const preps = tenant.items.filter((i) => i.available).map((i) => i.prepMinutes)
+  return preps.length > 0 ? Math.min(...preps) : null
+}
+
+// Harga satu menu beserta pilihan. Gagal kalau pilihan tidak sesuai aturan minimal dan maksimal tiap kelompok.
+export function priceLine(item: MenuItem, optionIds: readonly string[], quantity: number): OrderLine {
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) throw new DemoError('invalid_quantity')
+  const chosen = new Set(optionIds)
+  const known = new Set(item.optionGroups.flatMap((g) => g.options.map((o) => o.id)))
+  for (const id of chosen) if (!known.has(id)) throw new DemoError('invalid_option')
+  const options: OrderLine['options'] = []
+  for (const group of item.optionGroups) {
+    const picked = group.options.filter((o) => chosen.has(o.id))
+    if (picked.length < group.minSelect || picked.length > group.maxSelect) throw new DemoError('invalid_option_count')
+    for (const o of picked) options.push({ group: group.name, name: o.name, priceDelta: o.priceDelta })
+  }
+  const unitPrice = item.price + options.reduce((sum, o) => sum + o.priceDelta, 0)
+  return { itemId: item.id, name: item.name, quantity, unitPrice, prepMinutes: item.prepMinutes, options }
+}
+
+export function lineTotal(line: Pick<OrderLine, 'unitPrice' | 'quantity'>): number {
+  return line.unitPrice * line.quantity
+}
+
+export function linesSubtotal(lines: readonly OrderLine[]): number {
+  return lines.reduce((sum, l) => sum + lineTotal(l), 0)
+}
+
+export function pickupMs(order: Pick<Order, 'pickupDate' | 'pickupMinutes'>): number {
+  return wibToMs(order.pickupDate, order.pickupMinutes)
+}
+
+// Pembeli boleh membatalkan sebelum pesanan disiapkan, atau mulai tepat jam ambil kalau pesanan belum siap.
+export function canBuyerCancel(order: Order, nowMs: number): boolean {
+  if (order.status === 'menunggu_bayar' || order.status === 'diterima') return true
+  return order.status === 'disiapkan' && nowMs >= pickupMs(order)
+}
+
+// Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.
+export function orderMoney(order: Order): { buyerPaid: number; sellerGets: number; jamininGets: number } {
+  if (!order.paidAt || order.status === 'dibatalkan') return { buyerPaid: order.paidAt ? order.total - order.refunded : 0, sellerGets: 0, jamininGets: 0 }
+  return { buyerPaid: order.total, sellerGets: order.subtotal - order.sellerFee, jamininGets: order.serviceFee + order.sellerFee }
+}
+
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+
+// Kode tanpa huruf atau angka yang mirip (0/O, 1/I/L).
+export function randomCode(length: number, random: () => number = Math.random): string {
+  let out = ''
+  for (let i = 0; i < length; i += 1) out += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)]
+  return out
+}
+
+export function normalizeCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, '')
+}

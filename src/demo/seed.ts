@@ -1,0 +1,326 @@
+import { priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, PAYMENT_WINDOW_MINUTES } from './rules'
+import { addDays, ceilToSlot, MINUTE, wibDate, wibMinutes, wibToMs } from './time'
+import type { Category, DemoState, MenuItem, Order, OptionGroup, Tenant } from './types'
+
+// Data contoh: 8 tenant asli kantin BINUS @Bekasi dengan menu dan harga contoh, ditambah satu pendaftar baru
+// yang menunggu persetujuan tim. Selama demo semua tenant buka sepanjang hari.
+
+type SeedOption = { name: string; price_delta?: number }
+type SeedGroup = { name: string; min: number; max: number; options: SeedOption[] }
+type SeedItem = { name: string; price: number; prep: number; tags?: string[]; groups?: SeedGroup[]; description?: string }
+type SeedTenant = {
+  slug: string
+  name: string
+  type: Tenant['type']
+  description: string
+  categories: { name: string; items: SeedItem[] }[]
+}
+
+const suhu: SeedGroup = { name: 'Suhu', min: 1, max: 1, options: [{ name: 'Dingin' }, { name: 'Panas' }] }
+const pedasAngka: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{ name: 'Tidak pedas' }, { name: 'Level 1' }, { name: 'Level 2' }, { name: 'Level 3' }] }
+const pedasKata: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{ name: 'Tidak pedas' }, { name: 'Sedang' }, { name: 'Pedas' }] }
+const extraKeju: SeedGroup = { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra keju', price_delta: 3000 }] }
+
+const TENANTS: SeedTenant[] = [
+  {
+    slug: 'good-moments-coffee', name: 'Good Moments Coffee', type: 'minuman', description: 'Kopi, matcha, minuman lain, dan roti.',
+    categories: [
+      { name: 'Kopi', items: [
+        { name: 'Kopi Susu', price: 18000, prep: 4, groups: [suhu, { name: 'Gula', min: 1, max: 1, options: [{ name: 'Normal' }, { name: 'Kurang manis' }, { name: 'Tanpa gula' }] }, { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra shot', price_delta: 5000 }] }] },
+        { name: 'Americano', price: 15000, prep: 3, groups: [suhu] },
+      ] },
+      { name: 'Minuman lain', items: [{ name: 'Matcha Latte', price: 22000, prep: 5, tags: ['dingin'] }] },
+      { name: 'Roti', items: [{ name: 'Roti Mentega', price: 12000, prep: 2 }] },
+    ],
+  },
+  {
+    slug: 'pizzario-1-pizza', name: 'Pizzario 1$ Pizza', type: 'makanan', description: 'Pizza per potong.',
+    categories: [
+      { name: 'Pizza per potong', items: [
+        { name: 'Truffle Mushroom', price: 18000, prep: 8, tags: ['panas'], groups: [extraKeju] },
+        { name: 'Triple Cheese', price: 16000, prep: 8, tags: ['panas'] },
+        { name: 'Pepperoni', price: 17000, prep: 8, tags: ['panas'], groups: [extraKeju] },
+      ] },
+    ],
+  },
+  {
+    slug: 'mamadora-sweet-savoury', name: 'Mamadora Sweet & Savoury', type: 'keduanya', description: 'Waffle cokelat, vanili, susu, dan lainnya, serta air mineral.',
+    categories: [
+      { name: 'Waffle', items: [
+        { name: 'Waffle Choco Milky', price: 15000, prep: 7 },
+        { name: 'Waffle Chocolate', price: 15000, prep: 7 },
+        { name: 'Waffle Choco Oreo', price: 17000, prep: 7 },
+        { name: 'Waffle Choco Cheese', price: 17000, prep: 7 },
+        { name: 'Waffle Choco Banana', price: 17000, prep: 7 },
+      ] },
+      { name: 'Minuman', items: [{ name: 'Air Mineral', price: 5000, prep: 0, tags: ['dingin'] }] },
+    ],
+  },
+  {
+    slug: 'rustic-grill-bbq', name: 'Rustic Grill BBQ', type: 'makanan', description: 'Nasi ayam katsu, ayam grill, kentang, burger, spaghetti.',
+    categories: [
+      { name: 'Nasi', items: [
+        { name: 'Nasi Ayam Katsu', price: 25000, prep: 12, groups: [pedasAngka, extraKeju] },
+        { name: 'Nasi Ayam Grill', price: 27000, prep: 10, groups: [pedasAngka] },
+      ] },
+      { name: 'Lainnya', items: [
+        { name: 'Burger', price: 25000, prep: 9 },
+        { name: 'Spaghetti', price: 23000, prep: 10 },
+        { name: 'Kentang Goreng', price: 12000, prep: 6 },
+      ] },
+    ],
+  },
+  {
+    slug: 'bakso-malang-mahkota', name: 'Bakso Malang Mahkota', type: 'makanan', description: 'Bakso malang dengan kuah hangat.',
+    categories: [
+      { name: 'Bakso', items: [
+        { name: 'Bakso Malang', price: 20000, prep: 5, tags: ['panas'], groups: [{ name: 'Pilihan mi', min: 1, max: 1, options: [{ name: 'Mi kuning' }, { name: 'Bihun' }, { name: 'Tanpa mi' }] }] },
+      ] },
+    ],
+  },
+  {
+    slug: 'mama-bento', name: 'Mama Bento', type: 'makanan', description: 'Rice bowl, chicken katsu, teriyaki, chicken wings.',
+    categories: [
+      { name: 'Bento', items: [
+        { name: 'Rice Bowl', price: 22000, prep: 8 },
+        { name: 'Chicken Katsu', price: 25000, prep: 10 },
+        { name: 'Teriyaki', price: 25000, prep: 10 },
+        { name: 'Chicken Wings', price: 20000, prep: 9 },
+      ] },
+    ],
+  },
+  {
+    slug: 'mie-ayam-bangka-asen', name: 'Mie Ayam Bangka Asen', type: 'makanan', description: 'Mi ayam bangka.',
+    categories: [
+      { name: 'Mi ayam', items: [
+        { name: 'Mi Ayam', price: 18000, prep: 6, groups: [{ name: 'Tambahan', min: 0, max: 2, options: [{ name: 'Pangsit', price_delta: 3000 }, { name: 'Bakso', price_delta: 4000 }] }] },
+      ] },
+    ],
+  },
+  {
+    slug: 'warung-nusantara', name: 'Warung Nusantara', type: 'makanan', description: 'Nasi goreng tek tek, mi goreng tek tek, kwetiau.',
+    categories: [
+      { name: 'Tek tek', items: [
+        { name: 'Nasi Goreng Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
+        { name: 'Mie Goreng Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
+        { name: 'Kwetiau Goreng', price: 20000, prep: 9 },
+      ] },
+    ],
+  },
+]
+
+// Pendaftar baru, tokoh rekaan untuk menunjukkan alur persetujuan tim.
+const APPLICANT: SeedTenant = {
+  slug: 'dapur-bu-rini', name: 'Dapur Bu Rini', type: 'makanan', description: 'Nasi rames dan sayur rumahan.',
+  categories: [
+    { name: 'Nasi rames', items: [
+      { name: 'Nasi Rames Ayam', price: 20000, prep: 6 },
+      { name: 'Nasi Sayur Lodeh', price: 15000, prep: 5 },
+    ] },
+  ],
+}
+
+// Buka sepanjang hari selama demo: jam ambil terakhir 23.50.
+const ALL_DAY = [{ open: 0, close: 24 * 60 - 1 / 60 }]
+
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']): Tenant {
+  const categories: Category[] = []
+  const items: MenuItem[] = []
+  for (const cat of seed.categories) {
+    const categoryId = `${seed.slug}--${slugify(cat.name)}`
+    categories.push({ id: categoryId, name: cat.name })
+    for (const it of cat.items) {
+      const id = `${seed.slug}--${slugify(it.name)}`
+      const optionGroups: OptionGroup[] = (it.groups ?? []).map((g, gi) => ({
+        id: `${id}--g${gi}`,
+        name: g.name,
+        minSelect: g.min,
+        maxSelect: g.max,
+        options: g.options.map((o, oi) => ({ id: `${id}--g${gi}o${oi}`, name: o.name, priceDelta: o.price_delta ?? 0 })),
+      }))
+      items.push({ id, tenantId: seed.slug, categoryId, name: it.name, description: it.description, price: it.price, prepMinutes: it.prep, tags: it.tags ?? [], optionGroups, available: true })
+    }
+  }
+  return {
+    id: seed.slug,
+    slug: seed.slug,
+    name: seed.name,
+    description: seed.description,
+    kiosk: `Kantin BINUS @Bekasi, kios ${index + 1}`,
+    type: seed.type,
+    status,
+    cutoffMinutes: 5,
+    quota: 3,
+    hours: ALL_DAY.map((r) => ({ ...r })),
+    categories,
+    items,
+  }
+}
+
+export function seedTenants(nowMs: number): Tenant[] {
+  const sorted = [...TENANTS].sort((a, b) => a.name.localeCompare(b.name, 'id'))
+  const tenants = sorted.map((t, i) => buildTenant(t, i, 'disetujui'))
+  const applicant = buildTenant(APPLICANT, tenants.length, 'menunggu')
+  applicant.submittedAt = nowMs - 40 * MINUTE
+  return [...tenants, applicant]
+}
+
+// Pesanan contoh dari pembeli lain, dibuat relatif terhadap jam sekarang supaya papan penjual dan dasbor tidak kosong.
+type SampleSpec = { tenant: string; item: string; options?: string[]; qty?: number; name: string; offset: number; status: Order['status']; dining?: Order['dining'] }
+
+const TODAY_SAMPLES: SampleSpec[] = [
+  { tenant: 'mama-bento', item: 'Chicken Katsu', name: 'Raka', offset: -150, status: 'selesai' },
+  { tenant: 'rustic-grill-bbq', item: 'Nasi Ayam Grill', options: ['Level 1'], name: 'Nadia', offset: -120, status: 'selesai' },
+  { tenant: 'good-moments-coffee', item: 'Kopi Susu', options: ['Dingin', 'Kurang manis'], qty: 2, name: 'Bima', offset: -95, status: 'selesai' },
+  { tenant: 'mamadora-sweet-savoury', item: 'Waffle Choco Oreo', name: 'Salsa', offset: -60, status: 'selesai' },
+  { tenant: 'mama-bento', item: 'Teriyaki', name: 'Dimas', offset: -10, status: 'siap', dining: 'di_sini' },
+  { tenant: 'rustic-grill-bbq', item: 'Nasi Ayam Katsu', options: ['Level 2'], name: 'Putri', offset: 10, status: 'disiapkan' },
+  { tenant: 'mama-bento', item: 'Rice Bowl', name: 'Fajar', offset: 25, status: 'diterima' },
+  { tenant: 'good-moments-coffee', item: 'Matcha Latte', name: 'Alya', offset: 30, status: 'diterima' },
+  { tenant: 'mama-bento', item: 'Chicken Wings', qty: 2, name: 'Yoga', offset: 40, status: 'diterima' },
+  { tenant: 'rustic-grill-bbq', item: 'Burger', name: 'Citra', offset: 55, status: 'diterima' },
+]
+
+const PAST_SAMPLES: { tenant: string; item: string; options?: string[]; qty?: number }[] = [
+  { tenant: 'mama-bento', item: 'Chicken Katsu' },
+  { tenant: 'mama-bento', item: 'Teriyaki', qty: 2 },
+  { tenant: 'mama-bento', item: 'Rice Bowl' },
+  { tenant: 'rustic-grill-bbq', item: 'Nasi Ayam Katsu', options: ['Tidak pedas'] },
+  { tenant: 'rustic-grill-bbq', item: 'Spaghetti' },
+  { tenant: 'good-moments-coffee', item: 'Americano', options: ['Panas'] },
+  { tenant: 'warung-nusantara', item: 'Nasi Goreng Tek Tek', options: ['Sedang'] },
+  { tenant: 'mamadora-sweet-savoury', item: 'Waffle Chocolate' },
+  { tenant: 'bakso-malang-mahkota', item: 'Bakso Malang', options: ['Mi kuning'] },
+  { tenant: 'mie-ayam-bangka-asen', item: 'Mi Ayam', options: ['Pangsit'] },
+]
+
+const PAST_NAMES = ['Kevin', 'Laras', 'Hana', 'Rizky', 'Tasya', 'Gilang', 'Intan', 'Bayu', 'Sekar', 'Arif']
+
+// Pembangkit acak sederhana dengan benih tetap, supaya data contoh sama setiap kali demo di-reset.
+function seeded(seed: number): () => number {
+  let s = seed >>> 0
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 2 ** 32
+  }
+}
+
+function makeOrder(
+  tenant: Tenant,
+  spec: { item: string; options?: string[]; qty?: number },
+  pickupMs: number,
+  status: Order['status'],
+  name: string,
+  dining: Order['dining'],
+  random: () => number,
+  counters: Record<string, number>,
+  nowMs: number,
+): Order {
+  const item = tenant.items.find((i) => i.name === spec.item)
+  if (!item) throw new Error(`menu contoh tidak ada: ${spec.item}`)
+  const optionIds = (spec.options ?? []).map((label) => {
+    const opt = item.optionGroups.flatMap((g) => g.options).find((o) => o.name === label)
+    if (!opt) throw new Error(`pilihan contoh tidak ada: ${label}`)
+    return opt.id
+  })
+  // Kelompok wajib yang tidak disebut diisi pilihan pertama.
+  for (const g of item.optionGroups) {
+    if (g.minSelect > 0 && !g.options.some((o) => optionIds.includes(o.id))) optionIds.push(g.options[0].id)
+  }
+  const line = priceLine(item, optionIds, spec.qty ?? 1)
+  const pickupDate = wibDate(pickupMs)
+  const pickupMinutes = Math.round(wibMinutes(pickupMs))
+  const createdAt = pickupMs - (40 + Math.floor(random() * 50)) * MINUTE
+  const paidAt = createdAt + (1 + Math.floor(random() * 3)) * MINUTE
+  const key = `${tenant.id}|${pickupDate}`
+  counters[key] = (counters[key] ?? 0) + 1
+  const subtotal = linesSubtotal([line])
+  const order: Order = {
+    id: `contoh-${tenant.id}-${pickupDate}-${counters[key]}`,
+    tenantId: tenant.id,
+    buyer: 'lain',
+    pickupName: name,
+    pickupDate,
+    pickupMinutes,
+    dining,
+    note: '',
+    lines: [line],
+    subtotal,
+    serviceFee: SERVICE_FEE,
+    sellerFee: SELLER_FEE,
+    total: subtotal + SERVICE_FEE,
+    status,
+    paymentCode: randomCode(6, random),
+    createdAt,
+    payDeadline: createdAt + PAYMENT_WINDOW_MINUTES * MINUTE,
+    paidAt,
+    number: counters[key],
+    pickupCode: randomCode(4, random),
+    refunded: 0,
+  }
+  if (status === 'disiapkan' || status === 'siap' || status === 'selesai') order.preparingAt = Math.min(pickupMs - 8 * MINUTE, nowMs - MINUTE)
+  if (status === 'siap' || status === 'selesai') order.readyAt = Math.min(pickupMs - 2 * MINUTE, nowMs)
+  if (status === 'selesai') {
+    order.completedAt = pickupMs + 3 * MINUTE
+    order.completedBy = 'penjual'
+  }
+  return order
+}
+
+export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[]; counters: Record<string, number> } {
+  const random = seeded(20261201)
+  const counters: Record<string, number> = {}
+  const orders: Order[] = []
+  const byId = new Map(tenants.map((t) => [t.id, t]))
+  const base = ceilToSlot(nowMs)
+  const today = wibDate(nowMs)
+
+  // Dua hari sebelumnya: pesanan selesai untuk riwayat setoran dan dasbor.
+  for (const daysAgo of [2, 1]) {
+    const date = addDays(today, -daysAgo)
+    PAST_SAMPLES.forEach((spec, i) => {
+      const pickup = wibToMs(date, 11 * 60 + i * 25 + daysAgo * 5)
+      orders.push(makeOrder(byId.get(spec.tenant)!, spec, pickup, 'selesai', PAST_NAMES[(i + daysAgo) % PAST_NAMES.length], 'bungkus', random, counters, nowMs))
+    })
+  }
+
+  // Hari ini, diurutkan menurut jam ambil supaya nomor urut naik mengikuti jam.
+  const todaySamples = [...TODAY_SAMPLES].sort((a, b) => a.offset - b.offset)
+  for (const spec of todaySamples) {
+    const pickup = base + spec.offset * MINUTE
+    // Jam ambil yang jatuh ke kemarin (demo lewat tengah malam) dicatat sebagai pesanan selesai.
+    const status = wibDate(pickup) !== today && pickup < base ? 'selesai' : spec.status
+    orders.push(makeOrder(byId.get(spec.tenant)!, spec, pickup, status, spec.name, spec.dining ?? 'bungkus', random, counters, nowMs))
+  }
+  return { orders, counters }
+}
+
+export const STATE_VERSION = 1
+
+export function freshState(nowMs: number): DemoState {
+  const tenants = seedTenants(nowMs)
+  const { orders, counters } = seedOrders(tenants, nowMs)
+  return {
+    version: STATE_VERSION,
+    seedDate: wibDate(nowMs),
+    accountId: null,
+    tenants,
+    orders,
+    notices: [
+      {
+        id: 'n-daftar',
+        to: 'tim',
+        kind: 'pendaftaran_baru',
+        title: 'Pendaftar penjual baru',
+        body: 'Dapur Bu Rini menunggu persetujuan.',
+        url: '/tim/penjual',
+        at: nowMs - 40 * MINUTE,
+        read: false,
+      },
+    ],
+    counters,
+    seq: 1,
+  }
+}

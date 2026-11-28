@@ -1,0 +1,133 @@
+export type Role = 'pembeli' | 'penjual' | 'tim'
+
+export type Account = { id: Role; name: string; role: Role }
+
+export type Option = { id: string; name: string; priceDelta: number }
+export type OptionGroup = { id: string; name: string; minSelect: number; maxSelect: number; options: Option[] }
+
+export type MenuItem = {
+  id: string
+  tenantId: string
+  categoryId: string
+  name: string
+  description?: string
+  price: number
+  prepMinutes: number
+  tags: string[]
+  optionGroups: OptionGroup[]
+  photo?: string
+  available: boolean
+}
+
+export type Category = { id: string; name: string }
+
+// Rentang jam buka dalam menit sejak tengah malam WIB. close boleh pecahan (23.59.59).
+export type Range = { open: number; close: number }
+
+export type TenantStatus = 'menunggu' | 'disetujui' | 'ditolak'
+
+export type Tenant = {
+  id: string
+  slug: string
+  name: string
+  description: string
+  kiosk: string
+  type: 'makanan' | 'minuman' | 'keduanya'
+  status: TenantStatus
+  rejectReason?: string
+  // Batas waktu pesan: menit yang dibutuhkan penjual sebelum mulai menyiapkan.
+  cutoffMinutes: number
+  // Kuota pesanan per jam ambil.
+  quota: number
+  hours: Range[]
+  categories: Category[]
+  items: MenuItem[]
+  photo?: string
+  submittedAt?: number
+}
+
+export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'
+
+export type EndReason =
+  | 'waktu_habis'
+  | 'dibatalkan_pembeli'
+  | 'pembeli'
+  | 'belum_siap_jam_ambil'
+
+export type OrderLine = {
+  itemId: string
+  name: string
+  quantity: number
+  unitPrice: number
+  prepMinutes: number
+  options: { group: string; name: string; priceDelta: number }[]
+}
+
+export type Order = {
+  id: string
+  tenantId: string
+  buyer: Role | 'lain'
+  pickupName: string
+  pickupDate: string
+  pickupMinutes: number
+  dining: 'bungkus' | 'di_sini'
+  note: string
+  lines: OrderLine[]
+  subtotal: number
+  serviceFee: number
+  sellerFee: number
+  total: number
+  status: OrderStatus
+  endReason?: EndReason
+  paymentCode: string
+  createdAt: number
+  payDeadline: number
+  paidAt?: number
+  number?: number
+  pickupCode?: string
+  preparingAt?: number
+  readyAt?: number
+  completedAt?: number
+  completedBy?: 'penjual' | 'pembeli'
+  cancelledAt?: number
+  refunded: number
+  notReadyNotified?: boolean
+}
+
+export type NoticeKind =
+  | 'pesanan_diterima'
+  | 'mulai_disiapkan'
+  | 'siap_diambil'
+  | 'belum_siap_boleh_batal'
+  | 'uang_kembali'
+  | 'waktu_bayar_habis'
+  | 'pesanan_selesai'
+  | 'pesanan_baru'
+  | 'pesanan_dibatalkan'
+  | 'pendaftaran_baru'
+  | 'pendaftaran_disetujui'
+
+export type Notice = {
+  id: string
+  to: Role
+  tenantId?: string
+  orderId?: string
+  kind: NoticeKind
+  title: string
+  body: string
+  url: string
+  at: number
+  read: boolean
+}
+
+export type DemoState = {
+  version: number
+  seedDate: string
+  accountId: Role | null
+  tenants: Tenant[]
+  orders: Order[]
+  notices: Notice[]
+  // Nomor urut terakhir per tenant per tanggal ambil, kunci "tenantId|YYYY-MM-DD".
+  counters: Record<string, number>
+  seq: number
+}
