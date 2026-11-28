@@ -1,6 +1,42 @@
 {
   "version": 1,
   "skills": {
+    "antislop": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop/SKILL.md",
+      "computedHash": "9a4dd83e94117b0447353f5c057f088c22eb886ba163a5e6b820409c38761b28"
+    },
+    "antislop-code": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-code/SKILL.md",
+      "computedHash": "5b261268cfc67005fa32295577d9ce84fe18bed2a6908ca03055503423b139e6"
+    },
+    "antislop-copywriting": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-copywriting/SKILL.md",
+      "computedHash": "49d2227840293577250b16860cc3a78a5d9e6b9e726e7a98a09b883d4c2c178c"
+    },
+    "antislop-human": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-human/SKILL.md",
+      "computedHash": "b030f4b8c18de80dfd476293eefc75186b3aa00262078605529898c7ac799eef"
+    },
+    "antislop-layoutmobile": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-layoutmobile/SKILL.md",
+      "computedHash": "bcfa39bc7bacf9f7b3721123ef3b5dbc0dc82af8b8fd7bc31f628ea2ccc4cc4f"
+    },
+    "antislop-ui": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-ui/SKILL.md",
+      "computedHash": "40c5225abbc618df0b0484e2c237967290c7936b986bfcde376a05edbdf75a72"
+    },
     "cloudflare": {
       "source": "cloudflare/skills",
       "sourceType": "github",
@@ -22,8 +58,8 @@
     "impeccable": {
       "source": "pbakaus/impeccable",
       "sourceType": "github",
-      "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "0ec7c50507fd8c0380628e4245095104dc0623427dd5ea489dbf55742f84ffad"
+      "skillPath": ".claude/skills/impeccable/SKILL.md",
+      "computedHash": "8a85e7676175c45942e00c63a1113a1797d80ba45f4e9c0c274923e609070ce5"
     },
     "redesign-existing-projects": {
       "source": "Leonxlnx/taste-skill",
@@ -42,6 +78,12 @@
       "sourceType": "github",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "computedHash": "e14e276241805c97dbcfe40dcbea1a3035269cc7293cac4b1832dda41a835e60"
+    },
+    "unslop": {
+      "source": "heydamir/unslop",
+      "sourceType": "github",
+      "skillPath": "skills/unslop/SKILL.md",
+      "computedHash": "742389ff7d028dec1d361caeff8d5a20da887cba9150606b262eea87cef7dbdb"
     },
     "vercel-composition-patterns": {
       "source": "vercel-labs/agent-skills",
