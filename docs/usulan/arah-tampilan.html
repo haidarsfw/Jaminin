@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usulan Tampilan Jaminin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#27323F; --navy2:#1A212B; --kuning:#FFEF4D; --putih:#FFFFFF; --abu:#B8C0CC; --tinta:#1A212B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#11161D; color:#E8ECF1; font-family: Inter, system-ui, sans-serif; line-height:1.5; }
+  .wrap { max-width:1180px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-family: Unbounded, sans-serif; font-weight:800; font-size:clamp(24px,4vw,36px); margin:0 0 8px; color:var(--kuning); }
+  h2 { font-family: Unbounded, sans-serif; font-weight:800; font-size:20px; margin:48px 0 4px; color:#fff; }
+  p.lead { color:var(--abu); max-width:70ch; margin:0 0 8px; }
+  .grid { display:grid; gap:24px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top:20px; }
+  .card { background:#1B222C; border:1px solid #2E3845; border-radius:16px; padding:16px; }
+  .kicker { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--kuning); }
+  .card h3 { font-family: Unbounded, sans-serif; font-weight:800; font-size:18px; margin:4px 0 6px; color:#fff; }
+  .card p { margin:6px 0; font-size:14px; color:#C9D0DA; }
+  .card ul { margin:6px 0; padding-left:18px; font-size:14px; color:#C9D0DA; }
+  .phone { width:300px; height:600px; margin:16px auto 8px; border-radius:36px; border:8px solid #0B0F14; overflow:hidden; position:relative; box-shadow: 0 1px 0 #2E3845 inset; }
+  .stat { font-size:11px; padding:8px 18px 0; display:flex; justify-content:space-between; opacity:.8; }
+  .nav { position:absolute; left:0; right:0; bottom:0; height:58px; display:flex; justify-content:space-around; align-items:center; font-size:11px; font-weight:600; }
+  .nav span { display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .dot { width:20px; height:20px; border-radius:6px; display:block; }
+
+  /* A: Mading kampus */
+  .a { background:var(--navy); color:#fff; font-family: Inter; }
+  .a .top { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; }
+  .a .logo { font-family: Unbounded; font-weight:900; font-size:16px; letter-spacing:.02em; color:var(--kuning); }
+  .a .pill { font-size:11px; border:1px solid #4A5666; border-radius:999px; padding:4px 10px; }
+  .a .poster { margin:6px 14px 12px; background:var(--kuning); color:var(--tinta); border-radius:22px; padding:14px 16px; }
+  .a .poster small { font-weight:700; font-size:11px; }
+  .a .poster .big { font-family: Unbounded; font-weight:900; font-size:44px; line-height:1; margin:4px 0; }
+  .a .poster p { margin:0; font-size:12px; font-weight:600; color:var(--tinta); }
+  .a .t { margin:0 14px 10px; background:var(--navy2); border-radius:18px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .a .t b { font-size:13px; display:block; } .a .t em { font-style:normal; font-size:11px; color:var(--abu); }
+  .a .t .jam { font-family: Unbounded; font-weight:800; font-size:20px; color:var(--kuning); }
+  .a .nav { background:var(--navy2); color:var(--abu); } .a .nav .on { color:var(--kuning); }
+
+  /* B: Papan keberangkatan */
+  .b { background:var(--navy2); color:#E8ECF1; }
+  .b .top { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid #2E3845; }
+  .b .logo { font-family: Unbounded; font-weight:800; font-size:15px; color:#fff; }
+  .b .logo i { color:var(--kuning); font-style:normal; }
+  .b .hdr { padding:12px 16px 6px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--abu); display:grid; grid-template-columns: 96px 1fr 30px; }
+  .b .row { display:grid; grid-template-columns: 96px 1fr 30px; align-items:center; padding:9px 16px; border-top:1px solid #232C37; }
+  .b .flap { display:flex; gap:2px; }
+  .b .flap span { font-family: Inter; font-weight:800; font-size:17px; font-variant-numeric: tabular-nums; width:15px; height:26px; display:flex; align-items:center; justify-content:center; background:#0E131A; color:var(--kuning); border-radius:3px; position:relative; }
+  .b .flap span::after { content:''; position:absolute; left:0; right:0; top:50%; height:1px; background:#1A212B; }
+  .b .flap .sep { background:transparent; width:6px; }
+  .b .flap .sep::after { display:none; }
+  .b .row b { font-size:13px; } .b .row small { display:block; font-size:11px; color:var(--abu); }
+  .b .sisa { font-weight:800; font-size:13px; text-align:right; }
+  .b .penuh { color:#FF8A7A; }
+  .b .banner { margin:12px 14px; border:1px solid var(--kuning); color:var(--kuning); border-radius:12px; padding:10px 12px; font-size:12px; font-weight:600; }
+  .b .nav { background:#141A22; color:var(--abu); border-top:1px solid #2E3845; } .b .nav .on { color:var(--kuning); }
+
+  /* C: Karcis antrean */
+  .c { background:#EEF1F5; color:var(--tinta); }
+  .c .top { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; }
+  .c .logo { font-family: Unbounded; font-weight:900; font-size:16px; color:var(--navy); }
+  .c .ticket { margin:6px 14px 12px; background:#fff; border-radius:16px; padding:14px 16px; position:relative; border:1px solid #D7DDE5; }
+  .c .ticket::before, .c .ticket::after { content:''; position:absolute; top:62%; width:18px; height:18px; border-radius:50%; background:#EEF1F5; border:1px solid #D7DDE5; }
+  .c .ticket::before { left:-10px; } .c .ticket::after { right:-10px; }
+  .c .ticket .cut { border-top:2px dashed #C3CBD6; margin:12px -16px 10px; }
+  .c .ticket small { font-size:11px; font-weight:700; color:#56606D; letter-spacing:.04em; }
+  .c .no { font-family: Unbounded; font-weight:900; font-size:40px; line-height:1; color:var(--navy); }
+  .c mark { background: linear-gradient(transparent 45%, var(--kuning) 45%); color:inherit; padding:0 2px; }
+  .c .code { font-family: ui-monospace, Menlo, monospace; font-weight:800; font-size:26px; letter-spacing:.25em; }
+  .c .t { margin:0 14px 8px; background:#fff; border:1px solid #D7DDE5; border-radius:12px; padding:10px 12px; display:flex; justify-content:space-between; font-size:13px; }
+  .c .t b { display:block; } .c .t em { font-style:normal; font-size:11px; color:#56606D; }
+  .c .nav { background:#fff; color:#56606D; border-top:1px solid #D7DDE5; } .c .nav .on { color:var(--navy); font-weight:800; }
+
+  .meta { font-size:13px; color:#AEB6C1; }
+  .risk { color:#FFB4A8; }
+  .raise { color:#D6E9A8; }
+  .logos { display:grid; gap:20px; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); margin-top:20px; }
+  .logo-card { border-radius:16px; overflow:hidden; border:1px solid #2E3845; }
+  .logo-card .s { display:flex; align-items:center; gap:14px; padding:22px; }
+  .logo-card .s.d { background:var(--navy); } .logo-card .s.l { background:#fff; }
+  .wm { font-family: Unbounded; font-weight:900; font-size:26px; letter-spacing:.01em; }
+  .logo-card .cap { padding:12px 16px; background:#1B222C; font-size:14px; color:#C9D0DA; }
+  .logo-card .cap b { color:#fff; }
+  .slogans { margin-top:16px; display:grid; gap:12px; }
+  .slogan { background:#1B222C; border:1px solid #2E3845; border-radius:14px; padding:14px 16px; display:flex; gap:14px; align-items:baseline; }
+  .slogan .n { font-family: Unbounded; font-weight:800; color:var(--kuning); }
+  .slogan q { font-size:18px; font-weight:700; color:#fff; quotes: none; }
+  .slogan span { display:block; font-size:13px; color:#AEB6C1; margin-top:2px; }
+  .demoted { margin-top:20px; font-size:13px; color:#AEB6C1; }
+  .demoted li { margin:6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Usulan tampilan Jaminin</h1>
+  <p class="lead">Tiga arah tampilan, tiga konsep logo, dan lima slogan. Semua memakai biru tua #27323F dan kuning #FFEF4D dari slide, huruf Unbounded untuk logo dan angka besar, dan Inter untuk teks. Contoh layar di bawah adalah beranda pembeli dengan data contoh. Tiap arah punya versi terang dan gelap saat dibangun.</p>
+
+  <h2>Arah tampilan</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="kicker">Arah 1 · hasil undian</div>
+      <h3>Mading kampus</h3>
+      <p>Bahasa visual slide presentasimu dipindah ke aplikasi: kartu tebal bersudut bulat, latar biru tua, satu kartu kuning untuk hal terpenting di layar. Jam ambil ditulis sebagai angka poster besar Unbounded.</p>
+      <div class="phone a">
+        <div class="stat"><span>09.41</span><span>●●●</span></div>
+        <div class="top"><span class="logo">JAMININ</span><span class="pill">Pembeli ▾</span></div>
+        <div class="poster"><small>Paling cepat bisa diambil</small><div class="big">11.10</div><p>Mama Bento · sisa 2 di jam itu</p></div>
+        <div class="t"><span><b>Good Moments Coffee</b><em>Kopi, matcha, roti</em></span><span class="jam">10.55</span></div>
+        <div class="t"><span><b>Rustic Grill BBQ</b><em>Nasi katsu, grill</em></span><span class="jam">11.15</span></div>
+        <div class="t"><span><b>Bakso Malang Mahkota</b><em>Bakso malang</em></span><span class="jam">11.00</span></div>
+        <div class="nav"><span class="on"><i class="dot" style="background:var(--kuning)"></i>Beranda</span><span><i class="dot" style="background:#4A5666"></i>Pesanan</span><span><i class="dot" style="background:#4A5666"></i>Akun</span></div>
+      </div>
+      <p class="meta"><b>Gerak khas:</b> angka jam ambil di kartu kuning berganti dengan gerak geser cepat saat jam tercepat berubah; kartu status pesanan berubah warna per tahap.</p>
+      <p class="raise">Diperkuat dari penantang yang ditolak: kuning hanya untuk jam ambilmu dan aksi utama (disiplin peta orienteering); papan penjual memakai modul rapat bergaris tipis supaya muat banyak pesanan (disiplin situs Jepang padat); warna rata tanpa gradasi di seluruh aplikasi (disiplin peta kebun binatang).</p>
+      <p class="risk">Risiko: kalau kartu kuning dipakai di banyak tempat, maknanya hilang. Harus dijaga satu per layar.</p>
+    </div>
+
+    <div class="card">
+      <div class="kicker">Arah 2 · penantang dari katalog</div>
+      <h3>Papan keberangkatan</h3>
+      <p>Seperti papan jadwal KRL dan bandara yang dibaca mahasiswa Bekasi setiap hari: baris diurutkan menurut jam, angka kuning di sel gelap. Jam ambil diperlakukan seperti jam berangkat.</p>
+      <div class="phone b">
+        <div class="stat"><span>09.41</span><span>●●●</span></div>
+        <div class="top"><span class="logo">jam<i>inin</i></span><span style="font-size:11px;color:var(--abu)">Pembeli ▾</span></div>
+        <div class="hdr"><span>Ambil</span><span>Tenant</span><span style="text-align:right">Sisa</span></div>
+        <div class="row"><span class="flap"><span>1</span><span>0</span><span class="sep">.</span><span>5</span><span>5</span></span><span><b>Good Moments Coffee</b><small>Kopi, matcha, roti</small></span><span class="sisa">3</span></div>
+        <div class="row"><span class="flap"><span>1</span><span>1</span><span class="sep">.</span><span>0</span><span>0</span></span><span><b>Bakso Malang Mahkota</b><small>Bakso malang</small></span><span class="sisa">3</span></div>
+        <div class="row"><span class="flap"><span>1</span><span>1</span><span class="sep">.</span><span>1</span><span>0</span></span><span><b>Mama Bento</b><small>Bento, katsu</small></span><span class="sisa">2</span></div>
+        <div class="row"><span class="flap"><span>1</span><span>1</span><span class="sep">.</span><span>1</span><span>5</span></span><span><b>Rustic Grill BBQ</b><small>Nasi katsu, grill</small></span><span class="sisa penuh">0</span></div>
+        <div class="banner">Pesananmu #014 di Mama Bento: siap 11.10 · kode K7Q2</div>
+        <div class="nav"><span class="on"><i class="dot" style="background:var(--kuning)"></i>Beranda</span><span><i class="dot" style="background:#4A5666"></i>Pesanan</span><span><i class="dot" style="background:#4A5666"></i>Akun</span></div>
+      </div>
+      <p class="meta"><b>Gerak khas:</b> angka jam membalik per digit seperti papan jadwal saat jam tercepat atau status berubah. Papan penjual menjadi papan keberangkatan per jam ambil.</p>
+      <p class="meta">Penilaian: unggul di kejelasan produk (jam adalah isi utama), setara di keakraban pengguna.</p>
+      <p class="risk">Risiko: bisa terasa seperti aplikasi transportasi; foto makanan dan nama menu harus tetap menonjol supaya tetap terasa aplikasi makanan.</p>
+    </div>
+
+    <div class="card">
+      <div class="kicker">Arah 3 · pilihan impeccable</div>
+      <h3>Karcis antrean</h3>
+      <p>Seperti karcis nomor antrean dan struk kasir kantin: kartu putih dengan sobekan, nomor urut besar, kode ambil seperti kode di karcis, stabilo kuning di bawah jam ambil. Terang sebagai tema utama.</p>
+      <div class="phone c">
+        <div class="stat"><span>09.41</span><span>●●●</span></div>
+        <div class="top"><span class="logo">JAMININ</span><span style="font-size:11px;font-weight:700">Pembeli ▾</span></div>
+        <div class="ticket"><small>PESANAN AKTIF · MAMA BENTO</small><div class="no">#014</div><div style="font-size:13px;margin-top:4px">Ambil <mark><b>11.10</b></mark> · Chicken Katsu x2</div><div class="cut"></div><small>KODE AMBIL</small><div class="code">K7Q2</div></div>
+        <div class="t"><span><b>Good Moments Coffee</b><em>Paling cepat</em></span><span style="align-self:center"><mark><strong>10.55</strong></mark></span></div>
+        <div class="t"><span><b>Bakso Malang Mahkota</b><em>Paling cepat</em></span><span style="align-self:center"><mark><strong>11.00</strong></mark></span></div>
+        <div class="nav"><span class="on"><i class="dot" style="background:var(--navy)"></i>Beranda</span><span><i class="dot" style="background:#C3CBD6"></i>Pesanan</span><span><i class="dot" style="background:#C3CBD6"></i>Akun</span></div>
+      </div>
+      <p class="meta"><b>Gerak khas:</b> saat pesanan siap, karcis "tersobek" di garis putus-putus dan kode ambil membesar untuk ditunjukkan ke penjual.</p>
+      <p class="risk">Risiko: gaya struk cukup sering dipakai aplikasi lain, jadi kurang khas; dan latar terang menjauh dari nuansa slide yang gelap.</p>
+    </div>
+  </div>
+
+  <div class="demoted">
+    Penantang lain dari katalog yang tidak lolos penilaian (kalah di keakraban pengguna dan kejelasan produk), tetap bisa dipakai kalau kamu mau:
+    <ul>
+      <li>Sampul katalog pabrik rekaman (hitam polos, label berupa kode warna). Ditolak: label berkode membuat aplikasi sulit dipahami.</li>
+      <li>Peta orienteering. Ditolak: terlalu jauh dari dunia kantin. Disiplin yang diambil: satu warna khusus untuk hal yang sedang aktif.</li>
+      <li>Situs Jepang padat. Ditolak untuk pembeli di HP. Disiplin yang diambil: modul rapat untuk papan penjual.</li>
+      <li>Peta kebun binatang. Ditolak. Disiplin yang diambil: warna rata yang berani.</li>
+      <li>Halaman rujukan dengan rel tengah. Ditolak: gaya buku, tidak cocok untuk memesan cepat.</li>
+    </ul>
+  </div>
+
+  <h2>Konsep logo sementara</h2>
+  <p class="lead">Simbol plus tulisan JAMININ dengan Unbounded Black, sama seperti di slide. Tiap konsep dicoba di latar gelap dan terang.</p>
+  <div class="logos">
+    <div class="logo-card">
+      <div class="s d">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M6 26h44a22 22 0 0 1-44 0z" fill="#FFEF4D"/><circle cx="28" cy="16" r="11" fill="none" stroke="#FFEF4D" stroke-width="4"/><path d="M28 16V9M28 16l5 3" stroke="#FFEF4D" stroke-width="4" stroke-linecap="round"/></svg>
+        <span class="wm" style="color:#fff">JAMININ</span>
+      </div>
+      <div class="s l">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M6 26h44a22 22 0 0 1-44 0z" fill="#27323F"/><circle cx="28" cy="16" r="11" fill="none" stroke="#27323F" stroke-width="4"/><path d="M28 16V9M28 16l5 3" stroke="#27323F" stroke-width="4" stroke-linecap="round"/></svg>
+        <span class="wm" style="color:#27323F">JAMININ</span>
+      </div>
+      <div class="cap"><b>Logo 1 · Mangkuk dan jam.</b> Jam muncul dari mangkuk: makanan dan jam ambil dalam satu bentuk. Paling langsung bercerita.</div>
+    </div>
+    <div class="logo-card">
+      <div class="s d">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M34 6v26a14 14 0 1 1-28 0" fill="none" stroke="#FFEF4D" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="32" r="3.5" fill="#FFEF4D"/><path d="M20 32l-5-5" stroke="#FFEF4D" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="10" r="4" fill="#FFEF4D"/></svg>
+        <span class="wm" style="color:#fff">JAMININ</span>
+      </div>
+      <div class="s l">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M34 6v26a14 14 0 1 1-28 0" fill="none" stroke="#27323F" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="32" r="3.5" fill="#27323F"/><path d="M20 32l-5-5" stroke="#27323F" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="10" r="4" fill="#E0C800"/></svg>
+        <span class="wm" style="color:#27323F">JAMININ</span>
+      </div>
+      <div class="cap"><b>Logo 2 · Huruf J berjam.</b> Lengkung huruf J menjadi muka jam dengan satu jarum. Ringkas, enak dipakai sebagai ikon aplikasi.</div>
+    </div>
+    <div class="logo-card">
+      <div class="s d">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 12a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v10a6 6 0 0 0 0 12v10a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V34a6 6 0 0 0 0-12z" fill="#FFEF4D"/><path d="M33 17v14a7 7 0 0 1-14 0" fill="none" stroke="#27323F" stroke-width="5" stroke-linecap="round"/></svg>
+        <span class="wm" style="color:#fff">JAMININ</span>
+      </div>
+      <div class="s l">
+        <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 12a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v10a6 6 0 0 0 0 12v10a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V34a6 6 0 0 0 0-12z" fill="#27323F"/><path d="M33 17v14a7 7 0 0 1-14 0" fill="none" stroke="#FFEF4D" stroke-width="5" stroke-linecap="round"/></svg>
+        <span class="wm" style="color:#27323F">JAMININ</span>
+      </div>
+      <div class="cap"><b>Logo 3 · Karcis J.</b> Huruf J di dalam karcis bersobekan: kode ambil yang ditukar dengan makanan. Paling cocok dengan arah Karcis antrean.</div>
+    </div>
+  </div>
+
+  <h2>Slogan</h2>
+  <div class="slogans">
+    <div class="slogan"><span class="n">1</span><div><q>Pesan dulu, ambil tanpa antre.</q><span>Yang dipresentasikan. Paling jelas menjelaskan cara kerja.</span></div></div>
+    <div class="slogan"><span class="n">2</span><div><q>Jam makanmu, dijaminin.</q><span>Bermain kata dengan nama Jaminin; menekankan kepastian jam ambil.</span></div></div>
+    <div class="slogan"><span class="n">3</span><div><q>Pilih jamnya, makanannya siap.</q><span>Menjelaskan mekanisme utama dalam lima kata.</span></div></div>
+    <div class="slogan"><span class="n">4</span><div><q>Jeda 20 menit, tetap sempat makan.</q><span>Langsung ke masalah dari wawancara: jeda antarkelas.</span></div></div>
+    <div class="slogan"><span class="n">5</span><div><q>Ambil tepat waktu, tanpa antre.</q><span>Pendek, cocok di bawah logo.</span></div></div>
+  </div>
+</div>
+</body>
+</html>
