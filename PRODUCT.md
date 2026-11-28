@@ -38,10 +38,11 @@ Jam ambil pasti tiap 5 menit dengan sisa kuota yang terlihat, untuk hari ini ata
 
 ## Brand Commitments
 
-- Nama: Jaminin. Slogan yang dipresentasikan: "Pesan dulu, ambil tanpa antre" (alternatif sedang diusulkan).
+- Nama: Jaminin. Slogan: "Pesan dulu, ambil tanpa antre." (dipilih Haidar).
+- Gaya tampilan: mengikuti konvensi aplikasi besar seperti Gojek dan Grab (GoFood, GrabFood), dikerjakan rapi tanpa dunia visual khusus. Tiga arah bertema (mading kampus, papan keberangkatan, karcis antrean) ditolak Haidar karena tidak terasa seperti aplikasi sungguhan.
 - Warna dari slide presentasi yang sudah dipakai: biru tua #27323F, kuning #FFEF4D, biru gelap kartu #1A212B. Haidar memilih aplikasi mengikuti warna ini.
 - Huruf di slide: Unbounded Black untuk judul dan Inter untuk isi.
-- Logo sementara berupa simbol plus tulisan, belum ada; tiga konsep sedang diusulkan.
+- Logo sementara berupa simbol plus tulisan dengan unsur jam; konsep baru sedang diusulkan (tiga konsep pertama ditolak).
 - Tema terang dan gelap, mengikuti perangkat dengan tombol ganti.
 
 ## Evidence on Hand

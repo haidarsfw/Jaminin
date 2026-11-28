@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jaminin Gaya Superapp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#27323F; --ink:#1A212B; --kuning:#FFEF4D; --bg:#F3F4F6; --card:#FFFFFF; --line:#E3E6EA; --muted:#5B6574; --ok:#0E7C4F; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#E9EBEF; font-family:Inter, system-ui, sans-serif; color:var(--ink); }
+  .wrap { max-width:1200px; margin:0 auto; padding:28px 16px 56px; }
+  h1 { font-family:Unbounded; font-weight:900; font-size:clamp(22px,3.4vw,32px); margin:0 0 6px; }
+  p.lead { color:var(--muted); max-width:72ch; margin:0 0 6px; }
+  .row { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; margin-top:22px; }
+  .phone { width:320px; height:660px; border-radius:40px; border:9px solid #0B0F14; overflow:hidden; position:relative; background:var(--bg); flex:none; }
+  .cap { text-align:center; font-weight:700; margin-top:8px; }
+  .stat { height:30px; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:12px; font-weight:600; }
+  img { display:block; object-fit:cover; background:#D6DAE0; }
+  /* Beranda */
+  .head { background:var(--navy); color:#fff; padding:6px 16px 54px; }
+  .head .bar { display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:8px; font-family:Unbounded; font-weight:900; font-size:18px; letter-spacing:-.01em; }
+  .acct { font-size:11px; font-weight:600; background:rgba(255,255,255,.12); border-radius:999px; padding:5px 10px; }
+  .hello { margin-top:10px; font-size:13px; opacity:.85; }
+  .hello b { display:block; font-size:17px; opacity:1; }
+  .search { margin:-40px 16px 0; background:#fff; border-radius:14px; padding:12px 14px; color:var(--muted); font-size:13px; box-shadow:0 2px 8px rgba(26,33,43,.08); display:flex; gap:8px; align-items:center; position:relative; }
+  .chips { display:flex; gap:8px; padding:12px 16px 4px; overflow:hidden; }
+  .chip { flex:none; border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font-size:12px; font-weight:600; }
+  .chip.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+  .banner { margin:10px 16px; background:var(--kuning); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .banner small { font-size:11px; font-weight:700; } .banner b { font-size:15px; display:block; }
+  .banner .t { font-family:Unbounded; font-weight:900; font-size:26px; }
+  .sec { display:flex; justify-content:space-between; align-items:baseline; padding:10px 16px 6px; }
+  .sec h3 { margin:0; font-size:15px; } .sec a { font-size:12px; font-weight:700; color:var(--navy); }
+  .carousel { display:flex; gap:10px; padding:0 16px; overflow:hidden; }
+  .tcard { flex:none; width:150px; background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .tcard img { width:100%; height:86px; }
+  .tcard div { padding:8px 10px 10px; }
+  .tcard b { font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .when { display:inline-flex; gap:4px; align-items:center; margin-top:4px; font-size:11px; font-weight:700; color:var(--ok); }
+  .sisa { font-size:11px; color:var(--muted); }
+  .list .it { display:flex; gap:10px; padding:10px 16px; background:#fff; border-top:1px solid var(--line); }
+  .list img { width:64px; height:64px; border-radius:10px; }
+  .list b { font-size:13px; } .list p { margin:2px 0; font-size:11px; color:var(--muted); }
+  .nav { position:absolute; left:0; right:0; bottom:0; height:62px; background:#fff; border-top:1px solid var(--line); display:flex; justify-content:space-around; align-items:center; font-size:10px; font-weight:600; color:var(--muted); }
+  .nav span { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .nav .on { color:var(--navy); font-weight:800; }
+  .ic { width:22px; height:22px; }
+  .cart { position:absolute; left:12px; right:12px; bottom:72px; background:var(--navy); color:#fff; border-radius:14px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; box-shadow:0 6px 16px rgba(26,33,43,.25); }
+  .cart .n { background:var(--kuning); color:var(--ink); border-radius:999px; padding:1px 8px; margin-right:6px; }
+  /* Tenant */
+  .hero { height:170px; position:relative; }
+  .hero img { width:100%; height:100%; }
+  .back { position:absolute; top:12px; left:12px; width:34px; height:34px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  .sheet { background:#fff; border-radius:18px 18px 0 0; margin-top:-18px; position:relative; padding:14px 16px 8px; }
+  .sheet h2 { margin:0; font-size:19px; }
+  .sheet p { margin:3px 0 0; font-size:12px; color:var(--muted); }
+  .infos { display:flex; gap:8px; margin-top:10px; }
+  .info { flex:1; border:1px solid var(--line); border-radius:12px; padding:8px; text-align:center; font-size:10px; color:var(--muted); }
+  .info b { display:block; font-size:13px; color:var(--ink); }
+  .tabs { display:flex; gap:16px; padding:10px 16px 0; background:#fff; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--muted); }
+  .tabs span { padding-bottom:9px; } .tabs .on { color:var(--ink); border-bottom:3px solid var(--kuning); }
+  .menu { background:#fff; }
+  .menu .m { display:flex; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .menu .m div:first-child { flex:1; }
+  .menu b { font-size:13px; } .menu p { margin:3px 0; font-size:11px; color:var(--muted); }
+  .menu .price { font-weight:800; font-size:13px; margin-top:6px; }
+  .ph { position:relative; width:84px; flex:none; }
+  .ph img { width:84px; height:84px; border-radius:12px; }
+  .add { position:absolute; left:50%; transform:translateX(-50%); bottom:-10px; background:#fff; border:1.5px solid var(--navy); color:var(--navy); font-weight:800; font-size:11px; border-radius:999px; padding:4px 14px; }
+  /* Status */
+  .top2 { background:#fff; padding:10px 16px; display:flex; gap:10px; align-items:center; border-bottom:1px solid var(--line); font-weight:700; font-size:14px; }
+  .stcard { margin:12px; background:#fff; border-radius:16px; padding:14px; border:1px solid var(--line); }
+  .badge { display:inline-flex; gap:6px; align-items:center; background:#E3F4EC; color:var(--ok); font-weight:800; font-size:12px; border-radius:999px; padding:5px 10px; }
+  .codebox { margin-top:12px; background:var(--kuning); border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:center; }
+  .codebox small { font-size:11px; font-weight:700; }
+  .codebox .code { font-family:Unbounded; font-weight:900; font-size:30px; letter-spacing:.12em; }
+  .qr { width:64px; height:64px; background:#fff; border-radius:8px; display:grid; grid-template-columns:repeat(7,1fr); padding:6px; gap:1px; }
+  .qr i { background:var(--ink); } .qr i:nth-child(3n) { background:#fff; } .qr i:nth-child(5n+1) { background:#fff; }
+  .steps { margin-top:14px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+  .steps div { height:5px; border-radius:3px; background:var(--line); } .steps .d { background:var(--ok); }
+  .stl { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:5px; }
+  .line { display:flex; justify-content:space-between; font-size:12px; padding:5px 0; }
+  .total { border-top:1px dashed var(--line); margin-top:6px; padding-top:8px; font-weight:800; }
+  .btn { margin:0 12px; background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:12px; text-align:center; font-weight:700; font-size:13px; }
+  .logos { display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); margin-top:20px; }
+  .lc { background:#fff; border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  .lc .s { display:flex; align-items:center; gap:12px; padding:20px; }
+  .lc .s.d { background:var(--navy); }
+  .wm { font-family:Unbounded; font-weight:900; font-size:26px; letter-spacing:-.01em; }
+  .lc .tiles { display:flex; gap:14px; padding:0 20px 16px; align-items:center; }
+  .tile { width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center; }
+  .lc .c { padding:12px 18px 16px; font-size:14px; color:var(--muted); border-top:1px solid var(--line); }
+  .lc .c b { color:var(--ink); }
+  h2 { font-family:Unbounded; font-weight:900; font-size:20px; margin:44px 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jaminin gaya superapp</h1>
+  <p class="lead">Mengikuti pola GoFood dan GrabFood: kepala biru tua dengan kolom cari, pilihan jam seperti pilihan waktu antar, kartu tenant berfoto, halaman tenant dengan foto besar dan tombol Tambah di foto menu, bilah keranjang di bawah. Kuning khusus untuk hal yang perlu ditunjukkan: jam ambil tercepat dan kode ambil. Foto contoh dari Unsplash dan Pexels.</p>
+  <div class="row">
+    <div>
+      <div class="phone">
+        <div style="background:var(--navy);color:#fff" class="stat"><span>09.41</span><span>5G ▮▮▮</span></div>
+        <div class="head">
+          <div class="bar"><span class="brand"><svg width="22" height="22" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3C16.4 3 8 11.6 8 23c0 14.6 20 30 20 30s20-15.4 20-30C48 11.6 39.6 3 28 3z" fill="#FFEF4D"/><circle cx="28" cy="23" r="12.5" fill="#27323F"/><path d="M28 23v-7.5M28 23l5.5 3.5" stroke="#FFEF4D" stroke-width="3.2" stroke-linecap="round"/><circle cx="28" cy="23" r="2.2" fill="#FFEF4D"/></svg> jaminin</span><span class="acct">Pembeli ▾</span></div>
+          <div class="hello">Kantin BINUS @Bekasi<b>Mau makan apa di jeda nanti?</b></div>
+        </div>
+        <div class="search">⌕ Cari menu atau tenant</div>
+        <div class="chips"><span class="chip on">Secepatnya</span><span class="chip">11.15</span><span class="chip">11.30</span><span class="chip">11.45</span><span class="chip">12.00</span></div>
+        <div class="banner"><span><small>Paling cepat bisa diambil</small><b>Good Moments Coffee</b></span><span class="t">10.55</span></div>
+        <div class="sec"><h3>Siap paling cepat</h3><a>Lihat semua</a></div>
+        <div class="carousel">
+          <div class="tcard"><img src="@@MAMA@@" alt=""><div><b>Mama Bento</b><span class="when">◷ Siap 11.10</span><br><span class="sisa">Sisa 2 di jam itu</span></div></div>
+          <div class="tcard"><img src="@@BAKSO@@" alt=""><div><b>Bakso Malang Mahkota</b><span class="when">◷ Siap 11.00</span><br><span class="sisa">Sisa 3 di jam itu</span></div></div>
+        </div>
+        <div class="sec"><h3>Semua tenant</h3></div>
+        <div class="list"><div class="it"><img src="@@RUSTIC@@" alt=""><div><b>Rustic Grill BBQ</b><p>Nasi katsu, ayam grill, burger</p><span class="when">◷ Paling cepat 11.15</span></div></div></div>
+        <div class="cart"><span><span class="n">2</span>Keranjang · Mama Bento</span><span>Rp50.000</span></div>
+        <div class="nav"><span class="on"><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>Beranda</span><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M72,104a8,8,0,0,1,8-8h96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,104Zm8,40h96a8,8,0,0,0,0-16H80a8,8,0,0,0,0,16ZM232,56V208a8,8,0,0,1-11.58,7.15L192,200.94l-28.42,14.21a8,8,0,0,1-7.16,0L128,200.94,99.58,215.15a8,8,0,0,1-7.16,0L64,200.94,35.58,215.15A8,8,0,0,1,24,208V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Zm-16,0H40V195.06l20.42-10.22a8,8,0,0,1,7.16,0L96,199.06l28.42-14.22a8,8,0,0,1,7.16,0L160,199.06l28.42-14.22a8,8,0,0,1,7.16,0L216,195.06Z"/></svg>Pesanan</span><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.050,8.28,66.73,16,80Z"/></svg>Notifikasi</span><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.830,87.830,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></svg>Akun</span></div>
+      </div>
+      <p class="cap">Beranda pembeli</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="hero"><img src="@@MAMA@@" alt=""><span class="back"><svg viewBox="0 0 256 256" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg></span></div>
+        <div class="sheet"><h2>Mama Bento</h2><p>Rice bowl, chicken katsu, teriyaki · Kios 5</p>
+          <div class="infos"><div class="info"><b>11.10</b>Paling cepat</div><div class="info"><b>24 jam</b>Buka hari ini</div><div class="info"><b>3</b>Kuota per jam</div></div></div>
+        <div class="tabs"><span class="on">Bento</span><span>Minuman</span></div>
+        <div class="menu">
+          <div class="m"><div><b>Chicken Katsu</b><p>Siap 10 menit</p><div class="price">Rp25.000</div></div><div class="ph"><img src="@@KATSU@@" alt=""><span class="add">Tambah</span></div></div>
+          <div class="m"><div><b>Teriyaki</b><p>Siap 10 menit</p><div class="price">Rp25.000</div></div><div class="ph"><img src="@@TERIYAKI@@" alt=""><span class="add">Tambah</span></div></div>
+          <div class="m"><div><b>Rice Bowl</b><p>Siap 8 menit</p><div class="price">Rp22.000</div></div><div class="ph"><img src="@@RICEBOWL@@" alt=""><span class="add">Tambah</span></div></div>
+        </div>
+        <div class="cart" style="bottom:12px"><span><span class="n">2</span>Lihat keranjang</span><span>Rp50.000</span></div>
+      </div>
+      <p class="cap">Halaman tenant</p>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="stat"><span>09.41</span><span>5G ▮▮▮</span></div>
+        <div class="top2">← Pesanan #014</div>
+        <div class="stcard">
+          <span class="badge">● Siap diambil</span>
+          <h3 style="margin:10px 0 2px;font-size:16px">Mama Bento</h3>
+          <p style="margin:0;font-size:12px;color:var(--muted)">Ambil hari ini 11.10 · Kios 5</p>
+          <div class="codebox"><span><small>Tunjukkan kode ambil</small><div class="code">K7Q2</div></span><span class="qr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="steps"><div class="d"></div><div class="d"></div><div class="d"></div><div></div></div>
+          <div class="stl"><span>Diterima</span><span>Disiapkan</span><span>Siap</span><span>Diambil</span></div>
+        </div>
+        <div class="stcard">
+          <div class="line"><span>2x Chicken Katsu</span><span>Rp50.000</span></div>
+          <div class="line"><span>Biaya layanan</span><span>Rp1.000</span></div>
+          <div class="line total"><span>Dibayar</span><span>Rp51.000</span></div>
+        </div>
+        <div class="btn">Sudah saya terima</div>
+        <div class="nav"><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg>Beranda</span><span class="on"><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V208a8,8,0,0,0,11.58,7.15L64,200.94l28.42,14.21a8,8,0,0,0,7.16,0L128,200.94l28.42,14.21a8,8,0,0,0,7.160,0L192,200.94l28.42,14.21A8,8,0,0,0,232,208V56A16,16,0,0,0,216,40ZM176,144H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Zm0-32H80a8,8,0,0,1,0-16h96a8,8,0,0,1,0,16Z"/></svg>Pesanan</span><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.050,8.28,66.73,16,80Z"/></svg>Notifikasi</span><span><svg viewBox="0 0 256 256" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM74.08,197.5a64,64,0,0,1,107.84,0,87.830,87.830,0,0,1-107.84,0ZM96,120a32,32,0,1,1,32,32A32,32,0,0,1,96,120Zm97.76,66.41a79.66,79.66,0,0,0-36.06-28.75,48,48,0,1,0-59.4,0,79.66,79.66,0,0,0-36.06,28.75,88,88,0,1,1,131.52,0Z"/></svg>Akun</span></div>
+      </div>
+      <p class="cap">Status pesanan</p>
+    </div>
+  </div>
+
+  <h2>Logo baru dengan unsur jam</h2>
+  <div class="logos">
+    <div class="lc">
+      <div class="s d"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#FFEF4D"/><circle cx="28" cy="28" r="19" fill="none" stroke="#27323F" stroke-opacity=".35" stroke-width="2"/><path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#27323F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30l8.5-7" stroke="#27323F" stroke-width="3" stroke-linecap="round"/><ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#27323F"/><circle cx="28" cy="30" r="2.8" fill="#27323F"/></svg><span class="wm" style="color:#fff">jaminin</span></div>
+      <div class="s"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#27323F"/><circle cx="28" cy="28" r="19" fill="none" stroke="#FFEF4D" stroke-opacity=".35" stroke-width="2"/><path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#FFEF4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30l8.5-7" stroke="#FFEF4D" stroke-width="3" stroke-linecap="round"/><ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#FFEF4D"/><circle cx="28" cy="30" r="2.8" fill="#FFEF4D"/></svg><span class="wm" style="color:var(--navy)">jaminin</span></div>
+      <div class="tiles"><span class="tile" style="background:var(--kuning)"><svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#27323F"/><circle cx="28" cy="28" r="19" fill="none" stroke="#FFEF4D" stroke-opacity=".35" stroke-width="2"/><path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#FFEF4D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30l8.5-7" stroke="#FFEF4D" stroke-width="3" stroke-linecap="round"/><ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#FFEF4D"/><circle cx="28" cy="30" r="2.8" fill="#FFEF4D"/></svg></span><span style="font-size:13px;color:var(--muted)">Ikon aplikasi di layar utama HP</span></div>
+      <div class="c"><b>A · Piring jam.</b> Piring dilihat dari atas; jarum jamnya garpu dan sendok, menunjuk jam ambil.</div>
+    </div>
+    <div class="lc">
+      <div class="s d"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3C16.4 3 8 11.6 8 23c0 14.6 20 30 20 30s20-15.4 20-30C48 11.6 39.6 3 28 3z" fill="#FFEF4D"/><circle cx="28" cy="23" r="12.5" fill="#27323F"/><path d="M28 23v-7.5M28 23l5.5 3.5" stroke="#FFEF4D" stroke-width="3.2" stroke-linecap="round"/><circle cx="28" cy="23" r="2.2" fill="#FFEF4D"/></svg><span class="wm" style="color:#fff">jaminin</span></div>
+      <div class="s"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3C16.4 3 8 11.6 8 23c0 14.6 20 30 20 30s20-15.4 20-30C48 11.6 39.6 3 28 3z" fill="#27323F"/><circle cx="28" cy="23" r="12.5" fill="#FFEF4D"/><path d="M28 23v-7.5M28 23l5.5 3.5" stroke="#27323F" stroke-width="3.2" stroke-linecap="round"/><circle cx="28" cy="23" r="2.2" fill="#27323F"/></svg><span class="wm" style="color:var(--navy)">jaminin</span></div>
+      <div class="tiles"><span class="tile" style="background:var(--navy)"><svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3C16.4 3 8 11.6 8 23c0 14.6 20 30 20 30s20-15.4 20-30C48 11.6 39.6 3 28 3z" fill="#FFEF4D"/><circle cx="28" cy="23" r="12.5" fill="#27323F"/><path d="M28 23v-7.5M28 23l5.5 3.5" stroke="#FFEF4D" stroke-width="3.2" stroke-linecap="round"/><circle cx="28" cy="23" r="2.2" fill="#FFEF4D"/></svg></span><span style="font-size:13px;color:var(--muted)">Ikon aplikasi di layar utama HP</span></div>
+      <div class="c"><b>B · Pin jam.</b> Penanda lokasi berisi jam: ambil sendiri di kantin, pada jam yang kamu pilih.</div>
+    </div>
+    <div class="lc">
+      <div class="s d"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M20 19v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#FFEF4D" stroke-width="3.5" stroke-linecap="round"/><path d="M11 21a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4l-2 27a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#FFEF4D"/><circle cx="28" cy="35" r="10" fill="#27323F"/><path d="M28 35v-6M28 35l4.5 3" stroke="#FFEF4D" stroke-width="2.8" stroke-linecap="round"/></svg><span class="wm" style="color:#fff">jaminin</span></div>
+      <div class="s"><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M20 19v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#27323F" stroke-width="3.5" stroke-linecap="round"/><path d="M11 21a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4l-2 27a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#27323F"/><circle cx="28" cy="35" r="10" fill="#FFEF4D"/><path d="M28 35v-6M28 35l4.5 3" stroke="#27323F" stroke-width="2.8" stroke-linecap="round"/></svg><span class="wm" style="color:var(--navy)">jaminin</span></div>
+      <div class="tiles"><span class="tile" style="background:var(--kuning)"><svg width="44" height="44" viewBox="0 0 56 56" aria-hidden="true"><path d="M20 19v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#27323F" stroke-width="3.5" stroke-linecap="round"/><path d="M11 21a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4l-2 27a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4z" fill="#27323F"/><circle cx="28" cy="35" r="10" fill="#FFEF4D"/><path d="M28 35v-6M28 35l4.5 3" stroke="#27323F" stroke-width="2.8" stroke-linecap="round"/></svg></span><span style="font-size:13px;color:var(--muted)">Ikon aplikasi di layar utama HP</span></div>
+      <div class="c"><b>C · Tas jam.</b> Kantong bawa pulang dengan jam di depannya: pesanan yang sudah siap pada jamnya.</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
