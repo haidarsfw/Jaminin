@@ -279,7 +279,15 @@ function Checkout() {
             </dl>
             {error && !nameMissing && <Notice tone="error">{error}</Notice>}
             <Button variant="primary" full icon={<WalletIcon />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
-              {!slot ? 'Pilih jam dulu' : soldOut.length > 0 ? 'Hapus menu yang habis' : `Bayar ${rupiah(total)}`}
+              {tenant.paused
+                ? 'Tenant sedang tutup sementara'
+                : unpaid
+                  ? 'Selesaikan pesanan sebelumnya'
+                  : soldOut.length > 0
+                    ? 'Hapus menu yang habis'
+                    : !slot
+                      ? 'Pilih jam dulu'
+                      : `Bayar ${rupiah(total)}`}
             </Button>
             <p className="text-xs text-muted">Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan kuota jamnya dilepas.</p>
           </Card>
