@@ -78,7 +78,7 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
   if (tenant.status !== 'disetujui') throw new DemoError('tenant_unavailable')
   if (tenant.paused) throw new DemoError('tenant_paused')
   if (input.lines.length === 0) throw new DemoError('cart_empty')
-  const name = input.pickupName.trim()
+  const name = input.pickupName.trim().slice(0, 40)
   if (!name) throw new DemoError('pickup_name_required')
   const note = input.note.trim()
   if (note.length > NOTE_LIMIT) throw new DemoError('note_too_long')

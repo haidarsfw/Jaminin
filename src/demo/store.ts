@@ -8,17 +8,37 @@ import type { DemoState, ReportCategory, ReportStatus, Role } from './types'
 
 const KEY = 'jaminin:demo'
 const listeners = new Set<() => void>()
+// Teks terakhir yang dibaca atau ditulis tab ini, untuk tahu apakah tab lain sudah mengubah data.
+let lastRaw: string | null = null
 let state: DemoState = load()
+
+// Data dari penyimpanan bisa rusak atau dari versi lama; bentuk dasarnya dicek sebelum dipakai.
+function looksValid(x: unknown): x is DemoState {
+  const d = x as DemoState
+  return (
+    !!d &&
+    typeof d === 'object' &&
+    typeof d.version === 'number' &&
+    typeof d.seedDate === 'string' &&
+    Array.isArray(d.tenants) &&
+    Array.isArray(d.orders) &&
+    Array.isArray(d.notices) &&
+    Array.isArray(d.reports) &&
+    !!d.profile &&
+    typeof d.counters === 'object'
+  )
+}
 
 function load(): DemoState {
   const now = Date.now()
   try {
     const raw = localStorage.getItem(KEY)
+    lastRaw = raw
     if (raw) {
-      const parsed = JSON.parse(raw) as DemoState
-      if (parsed.version === STATE_VERSION && parsed.seedDate === wibDate(now)) return parsed
+      const parsed: unknown = JSON.parse(raw)
+      if (looksValid(parsed) && parsed.version === STATE_VERSION && parsed.seedDate === wibDate(now)) return parsed
       // Dibuka lagi di hari berikutnya: pesanan Pembeli yang masih berjalan ikut dibawa.
-      if (parsed.version === STATE_VERSION) {
+      if (looksValid(parsed) && parsed.version === STATE_VERSION) {
         const next = rolloverState(parsed, now)
         persist(next)
         return next
@@ -34,7 +54,9 @@ function load(): DemoState {
 
 function persist(next: DemoState): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(next))
+    const raw = JSON.stringify(next)
+    localStorage.setItem(KEY, raw)
+    lastRaw = raw
   } catch {
     // Mode privat: data tetap ada selama halaman terbuka.
   }
@@ -61,8 +83,20 @@ export function subscribe(fn: () => void): () => void {
   return () => listeners.delete(fn)
 }
 
+// Sebelum mengubah data, ambil dulu perubahan dari tab lain yang belum sampai lewat event storage,
+// supaya dua tab (misalnya pembeli dan penjual) tidak saling menimpa.
+function refresh(): void {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw !== null && raw !== lastRaw) state = load()
+  } catch {
+    // Penyimpanan diblokir: pakai data di memori.
+  }
+}
+
 // Menjalankan satu perubahan pada salinan state. Kalau aturan menolak, state lama tetap dipakai.
 function run<T>(change: (draft: DemoState, now: number) => T): T {
+  refresh()
   const draft = structuredClone(state)
   const result = change(draft, Date.now())
   state = draft
@@ -98,6 +132,7 @@ export const demo = {
       for (const n of s.notices) if (set.has(n.id)) n.read = true
     }),
   reset: () => {
+    refresh()
     const { accountId, profile } = state
     state = freshState(Date.now())
     state.accountId = accountId
@@ -107,6 +142,7 @@ export const demo = {
     emit()
   },
   tick: () => {
+    refresh()
     const draft = structuredClone(state)
     if (wibDate(Date.now()) !== draft.seedDate) {
       state = rolloverState(draft, Date.now())
