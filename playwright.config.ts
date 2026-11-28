@@ -1,11 +1,10 @@
 import { defineConfig } from '@playwright/test'
 
-// Tiga ukuran layar yang wajib nyaman: HP, iPad, laptop. Memakai Supabase lokal dari .env.local.
+// Tiga ukuran layar yang wajib nyaman: HP, iPad, laptop. Semua data demo ada di browser, tanpa server.
 export default defineConfig({
   testDir: 'tests/e2e',
-  testIgnore: /cloud\.spec\.ts/,
-  timeout: 120_000,
-  expect: { timeout: 15_000 },
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
@@ -13,6 +12,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:5173',
     locale: 'id-ID',
     timezoneId: 'Asia/Jakarta',
+    // Kalau versi Chromium bawaan Playwright tidak ada (misalnya di container), arahkan ke Chromium lain lewat variabel ini.
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

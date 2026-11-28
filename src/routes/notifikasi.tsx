@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { EmptyState, PageHeader, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockFromMs, dayLabel, wibDate } from '@/demo/time'
@@ -16,7 +16,7 @@ function NoticesPage() {
   const now = useNow(30_000)
   const role = state.accountId!
   const list = state.notices.filter((n) => n.to === role)
-  const unreadAtOpen = useRef(new Set(list.filter((n) => !n.read).map((n) => n.id)))
+  const [unreadAtOpen] = useState(() => new Set(list.filter((n) => !n.read).map((n) => n.id)))
 
   useEffect(() => {
     const ids = state.notices.filter((n) => n.to === role && !n.read).map((n) => n.id)
@@ -31,7 +31,7 @@ function NoticesPage() {
       ) : (
         <ul className="space-y-2">
           {list.map((n) => {
-            const fresh = unreadAtOpen.current.has(n.id)
+            const fresh = unreadAtOpen.has(n.id)
             return (
               <li key={n.id}>
                 <button

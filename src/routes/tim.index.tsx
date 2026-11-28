@@ -1,160 +1,79 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState, type FormEvent } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useSettings } from '@/components/AppShell'
-import { Button, Card, EmptyState, ErrorState, Field, Input, LoadingState, Notice, PageHeader, Tabs } from '@/components/ui'
-import { useAuth } from '@/lib/auth'
-import { dateLabel, rupiah } from '@/lib/format'
-import { currentLang } from '@/lib/i18n'
-import { rpc, toAppError } from '@/lib/supabase'
+import { Card, PageHeader, useNow } from '@/components/ui'
+import { useDemo } from '@/demo/store'
+import { orderMoney } from '@/demo/rules'
+import { wibDate } from '@/demo/time'
+import { rupiah } from '@/lib/format'
 
 export const Route = createFileRoute('/tim/')({
   component: Dashboard,
 })
 
-type Row = { day: string; is_sample: boolean; orders: number; cancelled: number; not_picked_up: number; jaminin_revenue: number; gross: number; active_tenants: number }
-
+// Ringkasan hari ini untuk tim. Pendapatan Jaminin Rp2.000 per pesanan yang tidak batal:
+// Rp1.000 biaya layanan dari pembeli dan Rp1.000 potongan dari penjual.
 function Dashboard() {
-  const { t } = useTranslation()
-  const lang = currentLang()
-  const { teamRole } = useAuth()
-  const [days, setDays] = useState<'7' | '30'>('7')
-  const dashboard = useQuery({
-    queryKey: ['dasbor', days],
-    queryFn: () => rpc<Row[]>('team_dashboard', { p_days: Number(days) }),
-    refetchInterval: 30_000,
-  })
+  const state = useDemo()
+  const now = useNow(15_000)
+  const today = wibDate(now)
+  const paid = state.orders.filter((o) => o.paidAt && o.pickupDate === today)
+  const done = paid.filter((o) => o.status === 'selesai')
+  const active = paid.filter((o) => o.status === 'diterima' || o.status === 'disiapkan' || o.status === 'siap')
+  const cancelled = paid.filter((o) => o.status === 'dibatalkan')
+  const value = paid.reduce((sum, o) => sum + orderMoney(o).buyerPaid, 0)
+  const revenue = paid.reduce((sum, o) => sum + orderMoney(o).jamininGets, 0)
+  const pending = state.tenants.filter((t) => t.status === 'menunggu')
 
-  const all = dashboard.data ?? []
-  const sum = (rows: Row[], key: keyof Row) => rows.reduce((acc, r) => acc + Number(r[key]), 0)
+  const perTenant = state.tenants
+    .filter((t) => t.status === 'disetujui')
+    .map((t) => ({ tenant: t, count: paid.filter((o) => o.tenantId === t.id && o.status !== 'dibatalkan').length }))
+    .sort((a, b) => b.count - a.count)
+
+  const stats = [
+    { label: 'Pesanan dibayar', value: String(paid.length) },
+    { label: 'Sedang berjalan', value: String(active.length) },
+    { label: 'Selesai', value: String(done.length) },
+    { label: 'Batal, uang kembali', value: String(cancelled.length) },
+  ]
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('tim.judul')} description={t('tim.sub')} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          label={t('tim.rentang')}
-          value={days}
-          onChange={setDays}
-          items={[
-            { value: '7', label: t('tim.tujuh_hari') },
-            { value: '30', label: t('tim.tiga_puluh_hari') },
-          ]}
-        />
-        <Link to="/simulator-bayar" className="min-h-11 py-2.5 font-semibold text-accent underline underline-offset-4 md:hidden">
-          {t('nav.simulator')}
+      <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant." />
+      {pending.length > 0 && (
+        <Link to="/tim/penjual" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
+          {pending.length} pendaftar penjual menunggu persetujuan
         </Link>
-      </div>
-
-      {dashboard.isPending && <LoadingState />}
-      {dashboard.isError && <ErrorState onRetry={() => void dashboard.refetch()} />}
-      {dashboard.data && (
-        <>
-          <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {[
-              { label: t('tim.pesanan_lunas'), value: String(sum(all, 'orders')) },
-              { label: t('tim.pendapatan'), value: rupiah(sum(all, 'jaminin_revenue')) },
-              { label: t('tim.penjualan_tenant'), value: rupiah(sum(all, 'gross')) },
-              { label: t('tim.batal_tidak_diambil'), value: `${sum(all, 'cancelled')} / ${sum(all, 'not_picked_up')}` },
-            ].map((m) => (
-              <Card key={m.label} as="div">
-                <dt className="text-sm text-muted">{m.label}</dt>
-                <dd className="tabular mt-1 text-xl font-bold">{m.value}</dd>
-              </Card>
-            ))}
-          </dl>
-          <p className="text-sm text-muted">{t('tim.angka_asli')}</p>
-
-          {dashboard.data.length === 0 ? (
-            <EmptyState title={t('tim.kosong')} />
-          ) : (
-            <Card className="overflow-x-auto p-0">
-              <table className="w-full min-w-[40rem] text-left text-sm">
-                <caption className="sr-only">{t('tim.per_hari')}</caption>
-                <thead className="border-b border-line-soft">
-                  <tr>
-                    <th scope="col" className="p-3">{t('tim.tanggal_ambil')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.pesanan')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.batal')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.tidak_diambil')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.penjualan_tenant')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.pendapatan')}</th>
-                    <th scope="col" className="p-3 text-right">{t('tim.tenant_aktif')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {dashboard.data.map((r) => (
-                    <tr key={`${r.day}-${r.is_sample}`} className="border-b border-line-soft last:border-0">
-                      <th scope="row" className="p-3 font-semibold">
-                        {dateLabel(r.day, lang, t)}
-                      </th>
-                      <td className="tabular p-3 text-right">{r.orders}</td>
-                      <td className="tabular p-3 text-right">{r.cancelled}</td>
-                      <td className="tabular p-3 text-right">{r.not_picked_up}</td>
-                      <td className="tabular p-3 text-right">{rupiah(r.gross)}</td>
-                      <td className="tabular p-3 text-right">{rupiah(r.jaminin_revenue)}</td>
-                      <td className="tabular p-3 text-right">{r.active_tenants}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
-        </>
       )}
-
-      {teamRole === 'admin' && <FeesCard />}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <Card key={s.label} as="div">
+            <dt className="text-sm text-muted">{s.label}</dt>
+            <dd className="tabular text-3xl font-bold">{s.value}</dd>
+          </Card>
+        ))}
+      </dl>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Card>
+          <h2 className="text-sm text-muted">Nilai transaksi</h2>
+          <p className="tabular text-3xl font-bold">{rupiah(value)}</p>
+          <p className="text-sm text-muted">Yang dibayar pembeli, setelah uang kembali.</p>
+        </Card>
+        <Card>
+          <h2 className="text-sm text-muted">Pendapatan Jaminin</h2>
+          <p className="tabular text-3xl font-bold">{rupiah(revenue)}</p>
+          <p className="text-sm text-muted">Rp2.000 per pesanan yang tidak batal: Rp1.000 dari pembeli, Rp1.000 dari penjual.</p>
+        </Card>
+      </div>
+      <Card>
+        <h2 className="mb-2 text-lg font-bold">Pesanan per tenant</h2>
+        <ul className="divide-y divide-line-soft">
+          {perTenant.map(({ tenant, count }) => (
+            <li key={tenant.id} className="flex justify-between gap-2 py-2">
+              <span>{tenant.name}</span>
+              <span className="tabular font-semibold">{count}</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   )
 }
-
-function FeesCard() {
-  const { t } = useTranslation()
-  const settings = useSettings()
-  const queryClient = useQueryClient()
-  const [service, setService] = useState<string | null>(null)
-  const [seller, setSeller] = useState<string | null>(null)
-  const [state, setState] = useState<{ busy: boolean; ok: boolean; error: string | null }>({ busy: false, ok: false, error: null })
-  const serviceValue = service ?? String(settings.data?.service_fee ?? '')
-  const sellerValue = seller ?? String(settings.data?.seller_fee ?? '')
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!(Number(serviceValue) >= 0) || !(Number(sellerValue) >= 0) || serviceValue === '' || sellerValue === '') {
-      setState({ busy: false, ok: false, error: t('daftar.galat_angka') })
-      return
-    }
-    setState({ busy: true, ok: false, error: null })
-    try {
-      await rpc('admin_update_fees', { p_service_fee: Math.round(Number(serviceValue)), p_seller_fee: Math.round(Number(sellerValue)) })
-      await queryClient.invalidateQueries({ queryKey: ['pengaturan'] })
-      setState({ busy: false, ok: true, error: null })
-    } catch (err) {
-      setState({ busy: false, ok: false, error: t(`galat.${toAppError(err).code}`, { defaultValue: t('galat.unknown') }) })
-    }
-  }
-
-  return (
-    <Card className="space-y-3">
-      <h2 className="text-lg font-bold">{t('biaya.judul')}</h2>
-      <p className="text-sm text-muted">{t('biaya.isi')}</p>
-      <form onSubmit={submit} noValidate className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t('biaya.layanan')}>
-            {(p) => <Input id={p.id} type="number" min={0} inputMode="numeric" value={serviceValue} onChange={(e) => setService(e.target.value)} />}
-          </Field>
-          <Field label={t('biaya.penjual')}>
-            {(p) => <Input id={p.id} type="number" min={0} inputMode="numeric" value={sellerValue} onChange={(e) => setSeller(e.target.value)} />}
-          </Field>
-        </div>
-        {state.error && <Notice tone="error">{state.error}</Notice>}
-        {state.ok && <Notice tone="success">{t('umum.tersimpan')}</Notice>}
-        <Button type="submit" variant="primary" busy={state.busy} busyText={t('umum.menyimpan')}>
-          {t('umum.simpan')}
-        </Button>
-      </form>
-    </Card>
-  )
-}
-

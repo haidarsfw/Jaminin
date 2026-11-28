@@ -13,36 +13,20 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
-    "db:test": "supabase test db",
-    "demo:lokal": "supabase db reset && node scripts/demo-lokal.mjs",
-    "deploy": "npm run build && wrangler deploy",
-    "deploy:cek": "npm run build && wrangler deploy --dry-run"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@date-fns/tz": "1.5.0",
     "@phosphor-icons/react": "2.1.10",
-    "@sentry/react": "11.5.0",
-    "@supabase/supabase-js": "2.117.3",
-    "@tanstack/react-query": "5.104.1",
     "@tanstack/react-router": "1.170.41",
-    "barcode-detector": "3.2.2",
-    "date-fns": "4.4.0",
-    "i18next": "26.4.2",
     "motion": "14.1.0",
     "qrcode.react": "4.2.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-i18next": "17.0.16",
     "workbox-core": "7.4.1",
     "workbox-expiration": "7.4.1",
     "workbox-precaching": "7.4.1",
     "workbox-routing": "7.4.1",
-    "workbox-strategies": "7.4.1",
-    "zod": "4.6.5"
+    "workbox-strategies": "7.4.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -56,7 +40,6 @@
     "eslint": "10.12.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.13.0",
-    "supabase": "2.120.0",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.1",
@@ -67,8 +50,7 @@
     "workbox-core": "7.4.1",
     "workbox-precaching": "7.4.1",
     "workbox-routing": "7.4.1",
-    "workbox-window": "7.4.1",
-    "wrangler": "4.147.0"
+    "workbox-window": "7.4.1"
   },
   "overrides": {
     "sharp": "0.35.5"

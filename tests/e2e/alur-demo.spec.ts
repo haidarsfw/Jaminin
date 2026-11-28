@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test'
+import { login, noHorizontalScroll, switchAccount, watchErrors } from './bantuan'
+
+// Naskah demo di satu perangkat: pembeli memesan dan membayar, penjual menyiapkan dan menyerahkan dengan kode ambil,
+// pembeli melihat pesanan selesai, lalu tim melihat ringkasan.
+test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
+  const errors = watchErrors(page)
+  await login(page, 'Pembeli')
+  await expect(page.getByRole('heading', { name: 'Pesan dulu, ambil tanpa antre' })).toBeVisible()
+  await noHorizontalScroll(page)
+
+  await page.getByRole('link', { name: /Mama Bento/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Mama Bento' })).toBeVisible()
+  await page.getByRole('button', { name: /^Chicken Katsu/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Chicken Katsu' })
+  await dialog.getByRole('button', { name: 'Tambah', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp50.000' }).click()
+  await noHorizontalScroll(page)
+
+  await page.getByRole('link', { name: /Keranjang \(2\)/ }).click()
+  await page.getByRole('link', { name: 'Pilih jam ambil' }).click()
+  await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
+  await expect(page.getByText('Biaya layanan')).toBeVisible()
+  const jam = page.getByRole('combobox', { name: 'Jam ambil' })
+  await expect(jam).toHaveValue(/\d+/)
+  await page.getByLabel('Nama pengambil').fill('Haidar')
+  await page.getByLabel(/Catatan untuk penjual/).fill('Saus dipisah')
+  await noHorizontalScroll(page)
+  await page.getByRole('button', { name: 'Bayar Rp51.000' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
+  await expect(page.getByText('QR simulasi, bukan QRIS sungguhan.')).toBeVisible()
+  await expect(page.getByRole('timer')).toContainText(/Sisa waktu bayar [45]:\d\d/)
+  await page.getByRole('button', { name: 'Bayar sekarang Rp51.000' }).click()
+
+  await expect(page.getByText('Diterima', { exact: true })).toBeVisible()
+  const kode = (await page.locator('p.font-mono').first().textContent())!.trim()
+  expect(kode).toMatch(/^[A-Z2-9]{4}$/)
+  await noHorizontalScroll(page)
+
+  // Penjual: notifikasi pesanan baru ditandai titik di tombol akun.
+  await switchAccount(page, 'Penjual')
+  await expect(page.getByRole('alert').getByText('1 pesanan baru')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Tenant yang dikelola' })).toHaveValue('mama-bento')
+  await page.getByRole('alert').getByRole('button', { name: 'Lihat' }).click()
+  await expect(page.getByText(/Daftar siap-masak/)).toBeVisible()
+  const kartu = page.locator('li', { hasText: 'Haidar' }).filter({ hasText: 'Chicken Katsu' }).first()
+  await expect(kartu.getByText('Catatan: Saus dipisah')).toBeVisible()
+  await kartu.getByRole('button', { name: 'Mulai siapkan' }).click()
+  await kartu.getByRole('button', { name: 'Siap diambil' }).click()
+  await kartu.getByRole('button', { name: 'Serahkan' }).click()
+  const serah = page.getByRole('dialog', { name: /^Serahkan pesanan #\d{3}$/ })
+  await serah.getByLabel('Kode ambil').fill('ZZZZ')
+  await serah.getByRole('button', { name: 'Serahkan' }).click()
+  await expect(serah.getByText('Kode ambil tidak cocok. Cek lagi kode di HP pembeli.')).toBeVisible()
+  await serah.getByLabel('Kode ambil').fill(kode)
+  await serah.getByRole('button', { name: 'Serahkan' }).click()
+  await expect(serah.getByText('Pesanan Haidar selesai.')).toBeVisible()
+  await serah.getByRole('button', { name: 'Tutup' }).first().click()
+  await noHorizontalScroll(page)
+
+  // Pembeli melihat pesanan selesai.
+  await switchAccount(page, 'Pembeli')
+  await page.goto('/pesanan')
+  await expect(page.getByRole('link', { name: /Mama Bento #\d{3}.*Selesai/ })).toBeVisible()
+
+  // Tim melihat ringkasan dan menyetujui penjual baru.
+  await switchAccount(page, 'Tim Jaminin')
+  await expect(page.getByRole('heading', { name: 'Ringkasan hari ini' })).toBeVisible()
+  await page.getByRole('link', { name: /pendaftar penjual menunggu persetujuan/ }).click()
+  await page.getByRole('button', { name: 'Setujui' }).click()
+  await expect(page.getByText('Dapur Bu Rini disetujui dan sudah tampil di beranda pembeli.')).toBeVisible()
+  await noHorizontalScroll(page)
+
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
+  const errors = watchErrors(page)
+  await login(page, 'Pembeli')
+  await page.getByRole('link', { name: /Good Moments Coffee/ }).click()
+  await page.getByRole('button', { name: /^Kopi Susu/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Kopi Susu' })
+  await dialog.getByRole('button', { name: /^Tambah ke keranjang/ }).click()
+  await expect(dialog.getByText('Pilih suhu dulu.')).toBeVisible()
+  await dialog.getByText('Dingin', { exact: true }).click()
+  await dialog.getByText('Normal', { exact: true }).click()
+  await dialog.getByText('Extra shot', { exact: true }).click()
+  await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp23.000' }).click()
+  await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
+  await page.getByRole('link', { name: 'Pilih jam ambil' }).click()
+  await page.getByRole('button', { name: 'Bayar Rp24.000' }).click()
+  await page.getByRole('button', { name: 'Bayar sekarang Rp24.000' }).click()
+  await page.getByRole('button', { name: 'Batalkan pesanan' }).click()
+  await page.getByRole('dialog', { name: 'Yakin?' }).getByRole('button', { name: 'Ya, lanjutkan' }).click()
+  await expect(page.getByText('Uang kembali Rp24.000')).toBeVisible()
+  await expect(page.getByText('Dibatalkan', { exact: true })).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('semua halaman utama tanpa geser ke samping', async ({ page }) => {
+  const errors = watchErrors(page)
+  await login(page, 'Pembeli')
+  for (const path of ['/', '/tenant/rustic-grill-bbq', '/keranjang', '/pesanan', '/notifikasi', '/akun']) {
+    await page.goto(path)
+    await expect(page.locator('main h1').first()).toBeVisible()
+    await noHorizontalScroll(page)
+  }
+  await switchAccount(page, 'Penjual')
+  for (const path of ['/penjual', '/penjual/menu', '/penjual/setoran']) {
+    await page.goto(path)
+    await expect(page.locator('main h1').first()).toBeVisible()
+    await noHorizontalScroll(page)
+  }
+  await switchAccount(page, 'Tim Jaminin')
+  for (const path of ['/tim', '/tim/penjual']) {
+    await page.goto(path)
+    await expect(page.locator('main h1').first()).toBeVisible()
+    await noHorizontalScroll(page)
+  }
+  expect(errors, errors.join('\n')).toEqual([])
+})
