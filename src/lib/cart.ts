@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Order, Tenant } from '@/demo/types'
 
 // Satu keranjang aktif untuk satu tenant. Disimpan di perangkat supaya tidak hilang saat halaman dimuat ulang.
 export type CartLine = {
@@ -98,6 +99,28 @@ export function setQuantity(key: string, quantity: number): void {
 
 export function clearCart(): void {
   write(null)
+}
+
+// Mengembalikan isi pesanan yang gugur ke keranjang, supaya pembeli cukup memilih jam lagi (PRD 6.4 butir 4).
+export function restoreCart(order: Order, tenant: Tenant): void {
+  write({
+    tenantId: tenant.id,
+    tenantSlug: tenant.slug,
+    tenantName: tenant.name,
+    lines: order.lines.map((l) => {
+      const optionIds = l.options.map((o) => o.id)
+      return {
+        key: lineKey(l.itemId, optionIds),
+        menuItemId: l.itemId,
+        name: l.name,
+        unitPrice: l.unitPrice,
+        prepMinutes: tenant.items.find((i) => i.id === l.itemId)?.prepMinutes ?? l.prepMinutes,
+        optionIds,
+        optionLabels: l.options.map((o) => o.name),
+        quantity: l.quantity,
+      }
+    }),
+  })
 }
 
 export function cartSubtotal(cart: Cart | null): number {

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Button, ButtonLink, Card, confirmDialog, EmptyState, Notice, PageHeader, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
+import { RetryOrderButton } from '@/features/retry'
 import { errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
 
@@ -43,9 +44,10 @@ function PayPage() {
     return (
       <div className="mx-auto max-w-md space-y-4">
         <PageHeader title={cancelled ? 'Pesanan dibatalkan' : 'Waktu bayar habis'} />
-        <p>{cancelled ? 'Pesanan dibatalkan sebelum dibayar. Tidak ada biaya.' : 'Pesanan dibatalkan karena belum dibayar dalam 5 menit. Kuota jamnya sudah dilepas untuk pembeli lain.'}</p>
-        <ButtonLink to="/tenant/$slug" params={{ slug: tenant?.slug ?? '' }} variant="primary" full>
-          Pesan lagi
+        <p>{cancelled ? 'Pesanan dibatalkan sebelum dibayar. Tidak ada biaya.' : 'Jam ambilnya sudah dilepas untuk pembeli lain. Isi pesananmu masih ada dan bisa dipesan lagi.'}</p>
+        <RetryOrderButton order={o} label={cancelled ? 'Pesan lagi' : 'Pilih jam lagi'} />
+        <ButtonLink to="/tenant/$slug" params={{ slug: tenant?.slug ?? '' }} variant="quiet" full>
+          Lihat menu {tenant?.name}
         </ButtonLink>
       </div>
     )

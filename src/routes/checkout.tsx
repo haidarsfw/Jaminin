@@ -3,9 +3,9 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { SlotPicker, useSlots } from '@/components/SlotPicker'
 import { Button, ButtonLink, Card, Choice, EmptyState, Field, Input, Notice, PageHeader, TextArea, useNow } from '@/components/ui'
-import { demo, useDemo } from '@/demo/store'
-import { NOTE_LIMIT, SERVICE_FEE } from '@/demo/rules'
-import { addDays, wibDate } from '@/demo/time'
+import { demo, getState, useDemo } from '@/demo/store'
+import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from '@/demo/rules'
+import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Order } from '@/demo/types'
 import { cartMaxPrep, cartSubtotal, clearCart, forgetSlot, recalledSlot, useCart } from '@/lib/cart'
 import { errorCode, errorMessage } from '@/lib/errors'
@@ -26,6 +26,7 @@ function Checkout() {
   const recalled = recalledSlot()
   const [date, setDate] = useState(() => (recalled && (recalled.date === today || recalled.date === addDays(today, 1)) ? recalled.date : today))
   const [picked, setPicked] = useState<number | null>(null)
+  const [offer, setOffer] = useState<{ from: number; to: number } | null>(null)
   const [pickupName, setPickupName] = useState('Pembeli')
   const [dining, setDining] = useState<Order['dining']>('bungkus')
   const [note, setNote] = useState('')
@@ -39,6 +40,9 @@ function Checkout() {
   // langsung terpilih supaya pembeli cukup mengubahnya kalau mau jam lain.
   const fromHome = recalled?.date === date ? open.find((s) => s.minutes >= Number(recalled.time)) : undefined
   const slot = (picked !== null ? open.find((s) => s.minutes === picked) : undefined) ?? fromHome ?? open[0] ?? null
+  // Jam dari beranda yang ternyata penuh juga ditawari jam berikutnya, sama seperti memilih jam penuh di daftar.
+  const homeFull = picked === null && fromHome && recalled ? slots.find((s) => s.minutes === Number(recalled.time) && s.status === 'penuh') : undefined
+  const shownOffer = offer && slot?.minutes === offer.to ? offer : homeFull && fromHome ? { from: homeFull.minutes, to: fromHome.minutes } : null
   const unpaid = state.orders.find((o) => o.buyer === 'pembeli' && o.status === 'menunggu_bayar')
 
   if (!cart || !tenant) {
@@ -56,6 +60,20 @@ function Checkout() {
 
   const subtotal = cartSubtotal(cart)
   const total = subtotal + SERVICE_FEE
+
+  function choose(minutes: number) {
+    setError(null)
+    const s = slots.find((x) => x.minutes === minutes)
+    if (s && s.status !== 'tersedia') {
+      const next = nextOpenSlot(slots, minutes)
+      setOffer(next ? { from: minutes, to: next.minutes } : null)
+      if (next) setPicked(next.minutes)
+      else setError(`Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya. Coba pilih besok.`)
+      return
+    }
+    setOffer(null)
+    setPicked(minutes)
+  }
 
   function submit() {
     if (!cart || !slot) {
@@ -78,8 +96,17 @@ function Checkout() {
       forgetSlot()
       void navigate({ to: '/bayar/$orderId', params: { orderId } })
     } catch (e) {
-      setError(errorMessage(e))
-      if (['slot_full', 'slot_too_soon', 'slot_closed'].includes(errorCode(e))) setPicked(null)
+      const code = errorCode(e)
+      if (code === 'slot_full' && tenant) {
+        // Kuota jam itu habis di tab lain tepat sebelum pesanan dibuat: tawarkan jam berikutnya yang masih ada.
+        const next = nextOpenSlot(slotsFor(tenant, getState().orders, date, maxPrep, Date.now()), slot.minutes)
+        setOffer(next ? { from: slot.minutes, to: next.minutes } : null)
+        setPicked(next ? next.minutes : null)
+        if (!next) setError(errorMessage(e))
+      } else {
+        setError(errorMessage(e))
+        if (code === 'slot_too_soon' || code === 'slot_closed') setPicked(null)
+      }
     } finally {
       setBusy(false)
     }
@@ -100,10 +127,16 @@ function Checkout() {
               onDateChange={(d) => {
                 setDate(d)
                 setPicked(null)
+                setOffer(null)
               }}
               value={slot?.minutes ?? null}
-              onChange={setPicked}
+              onChange={choose}
             />
+            {shownOffer && (
+              <Notice tone="warn" className="mt-3">
+                Jam {clockLabel(shownOffer.from)} penuh. Jam berikutnya yang masih ada, {clockLabel(shownOffer.to)}, sudah dipilih.
+              </Notice>
+            )}
           </Card>
 
           <Card className="space-y-4">

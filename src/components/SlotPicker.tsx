@@ -5,7 +5,7 @@ import type { Tenant } from '@/demo/types'
 import { Notice, Select, Tabs, useNow } from './ui'
 
 // Jam ambil 5 menit untuk hari ini atau besok dalam satu daftar pilihan yang dikelompokkan per jam, dengan sisa kuota.
-// Jam yang penuh tetap terlihat tetapi tidak bisa dipilih. Jam sebelum jam tercepat tidak ditampilkan.
+// Jam yang penuh tetap terlihat; memilihnya membuat checkout menawarkan jam berikutnya. Jam sebelum jam tercepat tidak ditampilkan.
 export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] {
   const state = useDemo()
   const now = useNow(5_000)
@@ -61,7 +61,7 @@ export function SlotPicker({
             {[...byHour.entries()].map(([hour, slots]) => (
               <optgroup key={hour} label={`Jam ${String(hour).padStart(2, '0')}`}>
                 {slots.map((s) => (
-                  <option key={s.minutes} value={s.minutes} disabled={s.status !== 'tersedia'}>
+                  <option key={s.minutes} value={s.minutes}>
                     {label(s)}
                   </option>
                 ))}

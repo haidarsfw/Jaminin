@@ -7,6 +7,7 @@ import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import type { Order } from '@/demo/types'
+import { RetryOrderButton } from '@/features/retry'
 import { errorMessage } from '@/lib/errors'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
@@ -59,6 +60,15 @@ function OrderPage() {
             <QrCodeIcon size={16} />
             Lanjut bayar
           </Link>
+        </Notice>
+      )}
+
+      {o.status === 'kedaluwarsa' && (
+        <Notice tone="info" title={o.endReason === 'dibatalkan_pembeli' ? 'Dibatalkan sebelum dibayar' : 'Waktu bayar habis'}>
+          <p>{o.endReason === 'dibatalkan_pembeli' ? 'Tidak ada biaya.' : 'Jam ambilnya sudah dilepas untuk pembeli lain.'} Isi pesanan ini bisa dipesan lagi.</p>
+          <div className="mt-2">
+            <RetryOrderButton order={o} label={o.endReason === 'dibatalkan_pembeli' ? 'Pesan lagi' : 'Pilih jam lagi'} />
+          </div>
         </Notice>
       )}
 

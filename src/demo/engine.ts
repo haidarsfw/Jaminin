@@ -7,6 +7,7 @@ import {
   NOTE_LIMIT,
   PAID_ACTIVE,
   PAYMENT_WINDOW_MINUTES,
+  REMINDER_MINUTES,
   pickupMs,
   priceLine,
   randomCode,
@@ -127,7 +128,7 @@ function expire(s: DemoState, o: Order, now: number, reason: 'waktu_habis' | 'di
   o.status = 'kedaluwarsa'
   o.endReason = reason
   o.cancelledAt = now
-  if (reason === 'waktu_habis') notifyBuyer(s, now, o, 'waktu_bayar_habis', 'Waktu bayar habis', `Pesanan di ${tenantOf(s, o.tenantId).name} dibatalkan karena belum dibayar dalam 5 menit.`)
+  if (reason === 'waktu_habis') notifyBuyer(s, now, o, 'waktu_bayar_habis', 'Waktu bayar habis', `Jam ambil ${clockLabel(o.pickupMinutes)} di ${tenantOf(s, o.tenantId).name} sudah dilepas untuk pembeli lain. Isi keranjang bisa dipesan lagi.`)
 }
 
 // Simulasi bayar. Sama seperti konfirmasi dari penyedia pembayaran: pesanan langsung diterima begitu lunas,
@@ -266,6 +267,12 @@ export function tick(s: DemoState, now: number): boolean {
   for (const o of s.orders) {
     if (o.status === 'menunggu_bayar' && now > o.payDeadline) {
       expire(s, o, now, 'waktu_habis')
+      changed = true
+    } else if (PAID_ACTIVE.has(o.status) && !o.reminded && o.pickupDate === wibDate(now) && now >= pickupMs(o) - REMINDER_MINUTES * MINUTE && now < pickupMs(o)) {
+      o.reminded = true
+      const t = tenantOf(s, o.tenantId)
+      const body = o.status === 'siap' ? `Pesananmu sudah siap di ${t.name}. Tunjukkan kode ${o.pickupCode}.` : `Ambil di ${t.name} pukul ${clockLabel(o.pickupMinutes)}. Kode ambilmu ${o.pickupCode}.`
+      notifyBuyer(s, now, o, 'pengingat_jam_ambil', `Jam ambil ${REMINDER_MINUTES} menit lagi`, body)
       changed = true
     } else if ((o.status === 'diterima' || o.status === 'disiapkan') && !o.notReadyNotified && now >= pickupMs(o) && o.pickupDate === wibDate(now)) {
       o.notReadyNotified = true

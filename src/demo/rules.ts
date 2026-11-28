@@ -5,6 +5,7 @@ import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
 export const SERVICE_FEE = 1000
 export const SELLER_FEE = 1000
 export const PAYMENT_WINDOW_MINUTES = 5
+export const REMINDER_MINUTES = 5
 export const MAX_QUANTITY = 20
 export const NOTE_LIMIT = 200
 
@@ -53,6 +54,11 @@ export function slotsFor(tenant: Tenant, orders: readonly Order[], date: string,
 }
 
 // Jam ambil tersedia paling cepat, hari ini lalu besok.
+// Jam tersedia pertama sesudah jam yang diminta. Dipakai untuk menawarkan jam berikutnya saat jam pilihan penuh.
+export function nextOpenSlot(slots: readonly Slot[], minutes: number): Slot | null {
+  return slots.find((x) => x.status === 'tersedia' && x.minutes > minutes) ?? null
+}
+
 export function firstAvailable(tenant: Tenant, orders: readonly Order[], maxPrepMinutes: number, nowMs: number): { date: string; minutes: number } | null {
   const today = wibDate(nowMs)
   for (const date of [today, addDays(today, 1)]) {
@@ -82,7 +88,7 @@ export function priceLine(item: MenuItem, optionIds: readonly string[], quantity
   for (const group of item.optionGroups) {
     const picked = group.options.filter((o) => chosen.has(o.id))
     if (picked.length < group.minSelect || picked.length > group.maxSelect) throw new DemoError('invalid_option_count')
-    for (const o of picked) options.push({ group: group.name, name: o.name, priceDelta: o.priceDelta })
+    for (const o of picked) options.push({ id: o.id, group: group.name, name: o.name, priceDelta: o.priceDelta })
   }
   const unitPrice = item.price + options.reduce((sum, o) => sum + o.priceDelta, 0)
   return { itemId: item.id, name: item.name, quantity, unitPrice, prepMinutes: item.prepMinutes, options }

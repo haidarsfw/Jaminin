@@ -60,7 +60,7 @@ export type OrderLine = {
   quantity: number
   unitPrice: number
   prepMinutes: number
-  options: { group: string; name: string; priceDelta: number }[]
+  options: { id: string; group: string; name: string; priceDelta: number }[]
 }
 
 export type Order = {
@@ -91,6 +91,7 @@ export type Order = {
   completedBy?: 'penjual' | 'pembeli'
   cancelledAt?: number
   refunded: number
+  reminded?: boolean
   notReadyNotified?: boolean
 }
 
@@ -98,6 +99,7 @@ export type NoticeKind =
   | 'pesanan_diterima'
   | 'mulai_disiapkan'
   | 'siap_diambil'
+  | 'pengingat_jam_ambil'
   | 'belum_siap_boleh_batal'
   | 'uang_kembali'
   | 'waktu_bayar_habis'

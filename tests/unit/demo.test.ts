@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as engine from '../../src/demo/engine'
-import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
+import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
 import { freshState } from '../../src/demo/seed'
 import { clockLabel, MINUTE, wibDate, wibMinutes, wibToMs } from '../../src/demo/time'
 import type { DemoState } from '../../src/demo/types'
@@ -220,6 +220,55 @@ describe('pengingat jam ambil', () => {
     engine.tick(s, atPickup)
     engine.tick(s, atPickup + 1000)
     expect(s.notices.filter((n) => n.kind === 'belum_siap_boleh_batal')).toHaveLength(1)
+  })
+
+  it('mengingatkan pembeli sekali, 5 menit sebelum jam ambil, dengan kode ambil', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    const paid = engine.payOrder(s, a.id, NOW)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 9))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(0)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 10))
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 12))
+    const reminders = s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')
+    expect(reminders).toHaveLength(1)
+    expect(reminders[0].body).toContain(paid.pickupCode!)
+  })
+
+  it('tidak mengingatkan pesanan yang dibayar setelah jam ambil lewat', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 16))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(0)
+  })
+})
+
+describe('jam penuh', () => {
+  it('menawarkan jam tersedia berikutnya sesudah jam yang penuh', () => {
+    const s = state()
+    for (let i = 0; i < 3; i++) {
+      const o = order(s, 11 * 60 + 20)
+      engine.payOrder(s, o.id, NOW)
+    }
+    const slots = slotsFor(s.tenants.find((t) => t.id === rustic)!, s.orders, '2026-12-01', 12, NOW)
+    expect(slots.find((x) => x.minutes === 11 * 60 + 20)?.status).toBe('penuh')
+    expect(clockLabel(nextOpenSlot(slots, 11 * 60 + 20)!.minutes)).toBe('11.25')
+  })
+
+  it('data contoh punya jam penuh di Mama Bento untuk demo', () => {
+    const s = freshState(NOW)
+    const mama = s.tenants.find((t) => t.id === 'mama-bento')!
+    const full = slotsFor(mama, s.orders, wibDate(NOW), 0, NOW).filter((x) => x.status === 'penuh')
+    expect(full.length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('pesan lagi', () => {
+  it('baris pesanan menyimpan id pilihan supaya keranjang bisa dikembalikan', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    expect(a.lines[0].options.map((o) => o.id)).toEqual([katsuLevel1])
   })
 })
 

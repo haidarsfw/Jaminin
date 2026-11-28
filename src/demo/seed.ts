@@ -180,6 +180,12 @@ const TODAY_SAMPLES: SampleSpec[] = [
   { tenant: 'mama-bento', item: 'Rice Bowl', name: 'Fajar', offset: 25, status: 'diterima' },
   { tenant: 'good-moments-coffee', item: 'Matcha Latte', name: 'Alya', offset: 30, status: 'diterima' },
   { tenant: 'mama-bento', item: 'Chicken Wings', qty: 2, name: 'Yoga', offset: 40, status: 'diterima' },
+  // Dua jam Mama Bento sengaja penuh supaya demo bisa menunjukkan jam penuh dan tawaran jam berikutnya.
+  { tenant: 'mama-bento', item: 'Chicken Katsu', name: 'Nisa', offset: 40, status: 'diterima' },
+  { tenant: 'mama-bento', item: 'Teriyaki', name: 'Rizky', offset: 40, status: 'diterima', dining: 'di_sini' },
+  { tenant: 'mama-bento', item: 'Rice Bowl', name: 'Bayu', offset: 45, status: 'diterima' },
+  { tenant: 'mama-bento', item: 'Chicken Katsu', qty: 2, name: 'Tiara', offset: 45, status: 'diterima' },
+  { tenant: 'mama-bento', item: 'Teriyaki', name: 'Gilang', offset: 45, status: 'diterima' },
   { tenant: 'rustic-grill-bbq', item: 'Burger', name: 'Citra', offset: 55, status: 'diterima' },
 ]
 
@@ -297,7 +303,7 @@ export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[];
   return { orders, counters }
 }
 
-export const STATE_VERSION = 1
+export const STATE_VERSION = 2
 
 export function freshState(nowMs: number): DemoState {
   const tenants = seedTenants(nowMs)
