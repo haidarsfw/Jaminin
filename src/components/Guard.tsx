@@ -1,19 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useRouterState } from '@tanstack/react-router'
+import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { profileQueryOptions, useAuth } from '@/lib/auth'
-import { LoadingState } from './ui'
+import { demo, useDemo } from '@/demo/store'
+import type { Role } from '@/demo/types'
+import { ACCOUNTS, routeRole } from '@/lib/roles'
+import { Button, EmptyState, LoadingState } from './ui'
 
-// Hanya alamat di dalam aplikasi yang boleh dipakai sebagai tujuan setelah masuk.
-export function safeNext(next: unknown): string {
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/'
-}
-
-export function validateNext(search: Record<string, unknown>): { next?: string } {
-  return typeof search.next === 'string' ? { next: safeNext(search.next) } : {}
-}
-
-// Navigate bawaan router mengulang navigasi setiap kali dirender ulang, jadi pengalihan dijalankan sekali per pemasangan.
+// Navigasi bawaan router mengulang pengalihan setiap kali dirender ulang, jadi pengalihan dijalankan sekali per pemasangan.
 export function Redirect({ href }: { href: string }) {
   const navigate = useNavigate()
   const done = useRef(false)
@@ -25,17 +17,29 @@ export function Redirect({ href }: { href: string }) {
   return <LoadingState />
 }
 
-export function withNext(path: '/masuk' | '/lengkapi-profil', next: string): string {
-  return `${path}?next=${encodeURIComponent(next)}`
+// Setiap halaman butuh akun demo. Halaman milik peran lain menawarkan pindah akun dalam satu ketukan,
+// misalnya saat membuka notifikasi penjual dari akun pembeli.
+export function AccountGate({ children }: { children: ReactNode }) {
+  const { accountId } = useDemo()
+  const { pathname, href } = useLocation()
+  if (pathname === '/masuk') return <>{children}</>
+  if (!accountId) return <Redirect href={`/masuk?next=${encodeURIComponent(href)}`} />
+  const needed = routeRole(pathname)
+  if (needed && needed !== accountId) return <SwitchPrompt role={needed} />
+  return <>{children}</>
 }
 
-export function RequireAuth({ children, needProfile = true }: { children: ReactNode; needProfile?: boolean }) {
-  const { ready, session } = useAuth()
-  // Profil dibaca langsung dari cache, karena kabar dari context bisa tertinggal satu putaran setelah profil disimpan.
-  const profile = useQuery(profileQueryOptions(session?.user.id ?? null))
-  const href = useRouterState({ select: (s) => s.location.href })
-  if (!ready || (session && profile.isPending)) return <LoadingState />
-  if (!session) return <Redirect href={withNext('/masuk', href)} />
-  if (needProfile && !profile.data?.profile_completed_at) return <Redirect href={withNext('/lengkapi-profil', href)} />
-  return <>{children}</>
+function SwitchPrompt({ role }: { role: Role }) {
+  const account = ACCOUNTS.find((a) => a.id === role)!
+  return (
+    <EmptyState
+      title={`Halaman ini untuk akun ${account.name}`}
+      body={account.description}
+      action={
+        <Button variant="primary" onClick={() => demo.login(role)}>
+          Ganti ke akun {account.name}
+        </Button>
+      }
+    />
+  )
 }

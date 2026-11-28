@@ -1,0 +1,37 @@
+import { DemoError } from '@/demo/rules'
+
+const MESSAGES: Record<string, string> = {
+  unpaid_order_exists: 'Masih ada pesanan yang menunggu bayar. Selesaikan atau batalkan dulu.',
+  tenant_unavailable: 'Tenant ini sedang tidak menerima pesanan.',
+  cart_empty: 'Keranjang masih kosong.',
+  pickup_name_required: 'Isi nama pengambil.',
+  note_too_long: 'Catatan maksimal 200 karakter.',
+  item_unavailable: 'Ada menu yang sudah tidak dijual.',
+  item_sold_out: 'Ada menu yang habis. Hapus dari keranjang dulu.',
+  invalid_quantity: 'Jumlah menu harus 1 sampai 20.',
+  invalid_option: 'Pilihan menu tidak sesuai.',
+  invalid_option_count: 'Lengkapi pilihan menu dulu.',
+  slot_required: 'Pilih jam ambil dulu.',
+  slot_closed: 'Jam itu di luar jam buka. Pilih jam lain.',
+  slot_too_soon: 'Jam itu sudah terlalu dekat. Pilih jam berikutnya.',
+  slot_full: 'Kuota jam itu baru saja penuh. Pilih jam lain.',
+  order_not_found: 'Pesanan tidak ditemukan.',
+  order_not_payable: 'Pesanan ini sudah tidak bisa dibayar.',
+  payment_expired: 'Waktu bayar sudah habis, jadi pesanan dibatalkan. Silakan pesan lagi.',
+  cannot_cancel: 'Pesanan sedang disiapkan, jadi belum bisa dibatalkan. Kalau belum siap saat jam ambil, kamu boleh membatalkan.',
+  not_ready_yet: 'Pesanan belum mulai disiapkan.',
+  not_pickup_day: 'Pesanan ini untuk hari lain. Tahapnya bisa diubah di hari ambil.',
+  invalid_transition: 'Tahap pesanan sudah berubah. Muat ulang papan.',
+  wrong_pickup_code: 'Kode ambil tidak cocok. Cek lagi kode di HP pembeli.',
+  already_reviewed: 'Pendaftaran ini sudah diputuskan.',
+  reason_required: 'Tulis alasan penolakan.',
+}
+
+export function errorMessage(error: unknown): string {
+  const code = error instanceof DemoError ? error.code : ''
+  return MESSAGES[code] ?? 'Ada yang tidak beres. Coba lagi.'
+}
+
+export function errorCode(error: unknown): string {
+  return error instanceof DemoError ? error.code : 'unknown'
+}

@@ -54,7 +54,7 @@ function notifyBuyer(s: DemoState, now: number, o: Order, kind: NoticeKind, titl
 }
 
 function notifySeller(s: DemoState, now: number, o: Order, kind: NoticeKind, title: string, body: string): void {
-  notify(s, now, 'penjual', kind, title, body, '/penjual', { orderId: o.id, tenantId: o.tenantId })
+  notify(s, now, 'penjual', kind, title, body, `/penjual?tenant=${o.tenantId}`, { orderId: o.id, tenantId: o.tenantId })
 }
 
 export type NewOrderInput = {

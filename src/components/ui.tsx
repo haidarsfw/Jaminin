@@ -1,7 +1,6 @@
-import { ArrowLeftIcon, CaretDownIcon, CheckCircleIcon, ForkKnifeIcon, ImageIcon, InfoIcon, MinusIcon, PlusIcon, WarningCircleIcon, WarningIcon, XIcon, type Icon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, CaretDownIcon, CheckCircleIcon, ForkKnifeIcon, InfoIcon, MinusIcon, PlusIcon, WarningCircleIcon, WarningIcon, XIcon, type Icon } from '@phosphor-icons/react'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 
 // Komponen dasar draf tampilan. Satu radius untuk kontrol (8px) dan satu untuk kartu (12px).
 // Semua target sentuh minimal 44px.
@@ -87,7 +86,6 @@ const toneIcon: Record<Tone, Icon> = { info: InfoIcon, warn: WarningIcon, error:
 
 export function Notice({ tone = 'info', title, children, className = '', onDismiss }: { tone?: Tone; title?: string; children?: ReactNode; className?: string; onDismiss?: () => void }) {
   const ToneIcon = toneIcon[tone]
-  const { t } = useTranslation()
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2 rounded-lg border p-3 text-sm ${toneClass[tone]} ${className}`}>
       <ToneIcon size={20} weight={tone === 'info' ? 'regular' : 'fill'} className="shrink-0" />
@@ -96,7 +94,7 @@ export function Notice({ tone = 'info', title, children, className = '', onDismi
         {children && <div className={title ? 'mt-1' : ''}>{children}</div>}
       </div>
       {onDismiss && (
-        <button type="button" onClick={onDismiss} aria-label={t('umum.tutup')} className="-mt-2.5 -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg opacity-80 hover:opacity-100">
+        <button type="button" onClick={onDismiss} aria-label={'Tutup'} className="-mt-2.5 -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg opacity-80 hover:opacity-100">
           <XIcon size={18} aria-hidden="true" />
         </button>
       )}
@@ -105,23 +103,21 @@ export function Notice({ tone = 'info', title, children, className = '', onDismi
 }
 
 export function LoadingState({ text }: { text?: string }) {
-  const { t } = useTranslation()
   return (
     <p role="status" className="py-8 text-center text-muted">
-      {text ?? t('umum.memuat')}
+      {text ?? 'Memuat...'}
     </p>
   )
 }
 
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
-  const { t } = useTranslation()
   return (
     <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft p-4">
-      <p className="font-semibold text-danger">{t('umum.gagal_memuat')}</p>
-      <p className="mt-1 text-sm text-ink">{message ?? t('galat.network')}</p>
+      <p className="font-semibold text-danger">{'Gagal memuat'}</p>
+      <p className="mt-1 text-sm text-ink">{message ?? 'Coba lagi sebentar lagi.'}</p>
       {onRetry && (
         <Button className="mt-3" small onClick={onRetry}>
-          {t('umum.coba_lagi')}
+          {'Coba lagi'}
         </Button>
       )}
     </div>
@@ -155,7 +151,6 @@ export function Field({
   children: (props: { id: string; describedBy?: string; invalid: boolean }) => ReactNode
 }) {
   const id = useId()
-  const { t } = useTranslation()
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
@@ -163,7 +158,7 @@ export function Field({
     <div className="space-y-1">
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
-        {optional && <span className="font-normal text-muted"> ({t('umum.opsional')})</span>}
+        {optional && <span className="font-normal text-muted"> ({'opsional'})</span>}
       </label>
       {children({ id, describedBy, invalid: !!error })}
       {hint && (
@@ -259,35 +254,6 @@ export function Switch({ checked, onChange, children, disabled }: { checked: boo
   )
 }
 
-// Pilih foto dengan tombol berbahasa aplikasi. Tombol bawaan browser ("Choose File") mengikuti bahasa browser.
-export function FileInput({
-  id,
-  describedBy,
-  file,
-  onChange,
-  accept = 'image/jpeg,image/png,image/webp',
-}: {
-  id: string
-  describedBy?: string
-  file: File | null
-  onChange: (file: File | null) => void
-  accept?: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <label
-        className={`${buttonClass('secondary', false, true)} cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent`}
-      >
-        <ImageIcon size={18} aria-hidden="true" />
-        {file ? t('umum.ganti_foto') : t('umum.pilih_foto')}
-        <input id={id} type="file" accept={accept} aria-describedby={describedBy} onChange={(e) => onChange(e.target.files?.[0] ?? null)} className="sr-only" />
-      </label>
-      <span className="min-w-0 truncate text-sm text-muted">{file ? file.name : t('umum.belum_ada_foto')}</span>
-    </div>
-  )
-}
-
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
 export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string | null; className?: string; iconSize?: number }) {
@@ -300,16 +266,15 @@ export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string
 }
 
 export function Stepper({ value, onChange, min = 0, max = 20, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; label: string }) {
-  const { t } = useTranslation()
   return (
     <div className="inline-flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={t('umum.kurangi')} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
+      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Kurangi'} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
         <MinusIcon size={18} weight="bold" />
       </button>
       <span className="tabular w-8 text-center font-semibold" aria-live="polite">
         {value}
       </span>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={t('umum.tambah')} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
+      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Tambah'} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
         <PlusIcon size={18} weight="bold" />
       </button>
     </div>
@@ -320,7 +285,6 @@ export function Stepper({ value, onChange, min = 0, max = 20, label }: { value: 
 export function Dialog({ open, onClose, title, subtitle, full, children }: { open: boolean; onClose: () => void; title: string; subtitle?: string; full?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const { t } = useTranslation()
   // Klik di latar gelap di luar kotak menutup jendela. Tekanan harus mulai dan selesai di luar kotak,
   // supaya menyeret pilihan teks dari dalam kotak ke luar tidak ikut menutup.
   const pressedOutside = useRef(false)
@@ -366,7 +330,7 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
             <button
               type="button"
               onClick={onClose}
-              aria-label={t('umum.tutup')}
+              aria-label={'Tutup'}
               className={`flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-ink`}
             >
               <XIcon size={22} aria-hidden="true" />
@@ -394,7 +358,6 @@ export function confirmDialog(message: string): Promise<boolean> {
 }
 
 export function ConfirmHost() {
-  const { t } = useTranslation()
   const request = useSyncExternalStore(
     (l) => {
       confirmListeners.add(l)
@@ -411,14 +374,14 @@ export function ConfirmHost() {
     r?.resolve(ok)
   }
   return (
-    <Dialog open={!!request} onClose={() => answer(false)} title={t('konfirmasi.judul')}>
+    <Dialog open={!!request} onClose={() => answer(false)} title={'Yakin?'}>
       <p>{request?.message}</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button full onClick={() => answer(false)}>
-          {t('konfirmasi.kembali')}
+          {'Kembali'}
         </Button>
         <Button full variant="primary" onClick={() => answer(true)}>
-          {t('konfirmasi.ya')}
+          {'Ya, lanjutkan'}
         </Button>
       </div>
     </Dialog>

@@ -1,31 +1,26 @@
 import { ClockIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Button, ButtonLink, Card, EmptyState, Notice, PageHeader, Stepper, confirmDialog } from '@/components/ui'
-import { forgetReorderNotes, reorderNotes } from '@/features/buyer'
-import { cartSubtotal, clearCart, getCart, setQuantity, useCart } from '@/lib/cart'
-import { orderNo, rupiah } from '@/lib/format'
+import { Button, ButtonLink, Card, confirmDialog, EmptyState, PageHeader, Stepper } from '@/components/ui'
+import { cartSubtotal, clearCart, setQuantity, useCart } from '@/lib/cart'
+import { rupiah } from '@/lib/format'
 
 export const Route = createFileRoute('/keranjang')({
   component: CartPage,
 })
 
 function CartPage() {
-  const { t } = useTranslation()
   const cart = useCart()
-  const [notes, setNotes] = useState(() => reorderNotes(getCart()?.tenantId))
 
   if (!cart) {
     return (
       <>
-        <PageHeader title={t('keranjang.judul')} />
+        <PageHeader title="Keranjang" />
         <EmptyState
-          title={t('keranjang.kosong')}
-          body={t('keranjang.kosong_isi')}
+          title="Keranjang masih kosong"
+          body="Pilih tenant, lalu tambahkan menu yang ingin kamu pesan."
           action={
             <ButtonLink to="/" variant="primary">
-              {t('keranjang.pilih_tenant')}
+              Pilih tenant
             </ButtonLink>
           }
         />
@@ -35,27 +30,7 @@ function CartPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader
-        title={t('keranjang.judul')}
-        description={t('keranjang.dari', { name: cart.tenantName })}
-        back={{ to: '/tenant/$slug', params: { slug: cart.tenantSlug }, label: t('keranjang.tambah_menu') }}
-      />
-      {notes && notes.tenantId === cart.tenantId && (
-        <Notice tone={notes.notes.length > 0 ? 'warn' : 'success'} title={t('pesan_ulang.judul', { number: orderNo(notes.number) })} className="mb-4"
-          onDismiss={() => {
-            forgetReorderNotes()
-            setNotes(null)
-          }}
-        >
-          {notes.notes.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5">
-              {notes.notes.map((n, i) => (
-                <li key={i}>{t(`pesan_ulang.${n.kind}`, { name: n.name, from: rupiah(n.from), to: rupiah(n.to) })}</li>
-              ))}
-            </ul>
-          )}
-        </Notice>
-      )}
+      <PageHeader title="Keranjang" description={`Dari ${cart.tenantName}`} back={{ to: '/tenant/$slug', params: { slug: cart.tenantSlug }, label: 'Tambah menu' }} />
       <ul className="space-y-2">
         {cart.lines.map((line) => (
           <li key={line.key}>
@@ -65,28 +40,28 @@ function CartPage() {
                 {line.optionLabels.length > 0 && <p className="text-sm text-muted">{line.optionLabels.join(', ')}</p>}
                 <p className="tabular text-sm">{rupiah(line.unitPrice)}</p>
               </div>
-              <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={t('keranjang.jumlah_untuk', { name: line.name })} />
+              <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${line.name}`} />
             </Card>
           </li>
         ))}
       </ul>
       <div className="mt-4 flex items-center justify-between text-lg">
-        <span className="font-semibold">{t('keranjang.subtotal')}</span>
+        <span className="font-semibold">Subtotal</span>
         <span className="tabular font-bold">{rupiah(cartSubtotal(cart))}</span>
       </div>
-      <p className="mt-1 text-sm text-muted">{t('keranjang.catatan_biaya')}</p>
+      <p className="mt-1 text-sm text-muted">Biaya layanan Rp1.000 ditambahkan saat checkout.</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <ButtonLink icon={<ClockIcon />} to="/checkout" variant="primary" full>
-          {t('keranjang.pilih_jam')}
+          Pilih jam ambil
         </ButtonLink>
         <Button
           variant="quiet"
           full
           onClick={async () => {
-            if (await confirmDialog(t('keranjang.kosongkan_konfirmasi'))) clearCart()
+            if (await confirmDialog('Kosongkan keranjang?')) clearCart()
           }}
         >
-          {t('keranjang.kosongkan')}
+          Kosongkan keranjang
         </Button>
       </div>
     </div>
