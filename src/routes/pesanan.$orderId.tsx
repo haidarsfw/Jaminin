@@ -1,10 +1,11 @@
-import { CheckCircleIcon, QrCodeIcon, XCircleIcon } from '@phosphor-icons/react'
+import { CalendarDotsIcon, CheckCircleIcon, QrCodeIcon, ShareNetworkIcon, XCircleIcon } from '@phosphor-icons/react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
-import { Button, Card, confirmDialog, EmptyState, Notice, PageHeader, StatusText, useNow } from '@/components/ui'
+import { SlotPicker } from '@/components/SlotPicker'
+import { Button, Card, confirmDialog, Dialog, EmptyState, Notice, PageHeader, StatusText, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
-import { pickupMs } from '@/demo/rules'
+import { canBuyerReschedule, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import type { Order } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
@@ -21,6 +22,8 @@ function OrderPage() {
   const state = useDemo()
   const now = useNow(1000)
   const [error, setError] = useState<string | null>(null)
+  const [moving, setMoving] = useState(false)
+  const [shared, setShared] = useState<string | null>(null)
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
   if (!o) return <EmptyState title="Pesanan tidak ditemukan" />
   const tenant = state.tenants.find((t) => t.id === o.tenantId)
@@ -43,6 +46,22 @@ function OrderPage() {
 
   async function cancel(message: string) {
     if (await confirmDialog(message)) act(() => demo.cancel(o!.id))
+  }
+
+  // Bagikan kode ambil untuk teman yang mengambilkan (PRD B11). Tanpa menu bagikan, teksnya disalin.
+  async function share() {
+    const text = `Tolong ambilkan pesananku di ${tenant?.name} (${tenant?.kiosk}), ${orderNo(o!.number)} atas nama ${o!.pickupName}, ${dayLabel(o!.pickupDate, today).toLowerCase()} pukul ${clockLabel(o!.pickupMinutes)}. Kode ambil: ${o!.pickupCode}`
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Kode ambil Jaminin', text })
+        return
+      }
+      await navigator.clipboard.writeText(text)
+      setShared('Teks kode ambil sudah disalin. Tempel di chat untuk temanmu.')
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return
+      setShared(`Salin teks ini untuk temanmu: ${text}`)
+    }
   }
 
   return (
@@ -103,6 +122,22 @@ function OrderPage() {
               {mmss((atPickup - now) / 1000)} lagi
             </p>
           )}
+          {o.rescheduledFrom && <p className="mt-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <Button small icon={<ShareNetworkIcon />} onClick={() => void share()}>
+              Bagikan kode
+            </Button>
+            {canBuyerReschedule(o) && (
+              <Button small icon={<CalendarDotsIcon />} onClick={() => setMoving(true)}>
+                Geser jam ambil
+              </Button>
+            )}
+          </div>
+          {shared && (
+            <Notice tone="info" className="mt-3 text-left" onDismiss={() => setShared(null)}>
+              {shared}
+            </Notice>
+          )}
         </Card>
       )}
 
@@ -142,7 +177,8 @@ function OrderPage() {
           )}
         </dl>
         <p className="text-sm text-muted">
-          {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'} · atas nama {o.pickupName}
+          {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
+          {o.cutlery ? ', dengan alat makan' : ''} · atas nama {o.pickupName}
           {o.note ? ` · Catatan: ${o.note}` : ''}
         </p>
       </Card>
@@ -168,8 +204,61 @@ function OrderPage() {
           </Button>
         )}
       </div>
-      {o.status === 'diterima' && beforePickup && <p className="text-sm text-muted">Pesanan bisa dibatalkan dengan uang kembali penuh sampai penjual mulai menyiapkannya.</p>}
+      {(o.status === 'selesai' || o.status === 'dibatalkan') && <RetryOrderButton order={o} label="Pesan lagi" />}
+      {o.status === 'diterima' && beforePickup && (
+        <p className="text-sm text-muted">
+          Sampai penjual mulai menyiapkan, pesanan bisa dibatalkan dengan uang kembali penuh{o.rescheduledFrom ? '' : ' atau digeser sekali ke jam lain'}.
+        </p>
+      )}
+      {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}
     </div>
+  )
+}
+
+// Geser jam ambil sekali, sebelum disiapkan, ke jam yang masih ada kuotanya (PRD 9).
+function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }) {
+  const state = useDemo()
+  const tenant = state.tenants.find((t) => t.id === o.tenantId)!
+  const [date, setDate] = useState(o.pickupDate)
+  const [picked, setPicked] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const maxPrep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
+
+  function save() {
+    if (picked === null) return
+    setError(null)
+    try {
+      demo.reschedule(o.id, date, picked)
+      onClose()
+    } catch (e) {
+      setError(errorMessage(e))
+    }
+  }
+
+  return (
+    <Dialog open onClose={onClose} title="Geser jam ambil" subtitle={`Sekarang ${clockLabel(o.pickupMinutes)}. Hanya bisa sekali.`}>
+      <div className="space-y-3">
+        <SlotPicker
+          tenant={tenant}
+          maxPrep={maxPrep}
+          date={date}
+          onDateChange={(d) => {
+            setDate(d)
+            setPicked(null)
+          }}
+          value={picked}
+          onChange={(m) => {
+            setError(null)
+            setPicked(m)
+          }}
+          exclude={{ date: o.pickupDate, minutes: o.pickupMinutes }}
+        />
+        {error && <Notice tone="error">{error}</Notice>}
+        <Button variant="primary" full disabled={picked === null} onClick={save}>
+          {picked === null ? 'Pilih jam baru' : `Geser ke ${clockLabel(picked)}`}
+        </Button>
+      </div>
+    </Dialog>
   )
 }
 

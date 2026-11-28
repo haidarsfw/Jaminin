@@ -1,7 +1,7 @@
 import { CheckCircleIcon, CookingPotIcon, HandArrowUpIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, Input, Notice, StatusText, Tabs, useNow } from '@/components/ui'
+import { Button, Card, Dialog, EmptyState, Field, Input, Notice, StatusText, Switch, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { findByCode } from '@/demo/engine'
@@ -72,9 +72,17 @@ function Board() {
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-bold">{tenant.name}</h1>
-        <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">{tenant.name}</h1>
+          <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
+        </div>
+        <div className="w-full sm:w-72">
+          <Switch checked={!tenant.paused} onChange={(on) => act(() => demo.setPaused(tenant.id, !on))}>
+            <span className="block font-semibold">Terima pesanan baru</span>
+            <span className="block text-sm text-muted">{tenant.paused ? 'Tutup sementara. Pesanan yang sudah masuk tetap dikerjakan.' : 'Matikan kalau dapur sedang kewalahan.'}</span>
+          </Switch>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -167,7 +175,7 @@ function Board() {
                 <span>
                   {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
                 </span>
-                <span className="text-muted">{statusLabel(o)}</span>
+                <span className="text-muted">{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
               </li>
             ))}
           </ul>
@@ -181,6 +189,10 @@ function Board() {
 
 function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; today: boolean; now: number; onAct: (run: () => void) => void; onHandover: () => void }) {
   const late = (o.status === 'diterima' || o.status === 'disiapkan') && now >= pickupMs(o)
+  // Seperti penanda umur tiket di layar dapur: pesanan yang seharusnya sudah mulai dimasak (jam ambil dikurangi
+  // lama menyiapkan menu terlama) diberi tanda, supaya tidak terlambat.
+  const prep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
+  const startNow = today && o.status === 'diterima' && !late && now >= pickupMs(o) - prep * 60_000
   return (
     <Card as="div" className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -190,10 +202,12 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
           </p>
           <p className="text-sm text-muted">
             {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
+            {o.cutlery ? ' · pakai alat makan' : ''}
             {o.paidAt ? ` · masuk ${clockFromMs(o.paidAt)}` : ''}
+            {o.rescheduledFrom ? ` · digeser dari ${clockLabel(o.rescheduledFrom.minutes)}` : ''}
           </p>
         </div>
-        <StatusText tone={late ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : statusLabel(o)}</StatusText>
+        <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
       </div>
       <ul className="space-y-1">
         {o.lines.map((l, i) => (

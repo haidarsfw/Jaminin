@@ -24,6 +24,7 @@ import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
+import { showSystemNotice } from '@/lib/notify'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { ConfirmHost, Dialog } from './ui'
 
@@ -125,10 +126,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   transition={{ type: 'spring', duration: 0.35, bounce: 0.1 }}
                   className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4"
                 >
-                  <Link to="/keranjang" className="mx-auto flex min-h-12 max-w-md items-center justify-between rounded-xl bg-accent px-4 text-on-accent">
-                    <span className="flex items-center gap-2 font-semibold">
+                  <Link to="/checkout" className="mx-auto flex min-h-12 max-w-md items-center justify-between gap-3 rounded-xl bg-accent px-4 text-on-accent">
+                    <span className="flex min-w-0 items-center gap-2 font-semibold">
                       <ShoppingBagIcon size={22} />
-                      Keranjang ({cartCount(cart)})
+                      <span className="truncate">
+                        Keranjang ({cartCount(cart)}) · {cart.tenantName}
+                      </span>
                     </span>
                     <span className="tabular font-bold">{rupiah(cartSubtotal(cart))}</span>
                   </Link>
@@ -276,7 +279,10 @@ function NoticeToast({ role, notices }: { role: Role; notices: Notice[] }) {
     }
     const fresh = notices.find((n) => !seen.current!.has(n.id) && n.to === role && !n.read)
     for (const n of notices) seen.current.add(n.id)
-    if (fresh && fresh.url.split('?')[0] !== pathname) setToast(fresh)
+    if (!fresh) return
+    // Jaminin sedang di latar: kabar tampil sebagai notifikasi perangkat kalau pembeli sudah menyalakan kabar.
+    if (document.visibilityState === 'hidden') void showSystemNotice(fresh)
+    else if (fresh.url.split('?')[0] !== pathname) setToast(fresh)
   }, [notices, role, pathname])
 
   useEffect(() => {

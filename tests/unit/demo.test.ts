@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as engine from '../../src/demo/engine'
 import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
@@ -23,7 +24,7 @@ const rustic = 'rustic-grill-bbq'
 function order(s: DemoState, minutes: number, now = NOW, date = '2026-12-01') {
   return engine.createOrder(
     s,
-    { tenantId: rustic, pickupDate: date, pickupMinutes: minutes, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', note: '' },
+    { tenantId: rustic, pickupDate: date, pickupMinutes: minutes, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
     now,
   )
 }
@@ -120,7 +121,7 @@ describe('membuat pesanan', () => {
     const extraKeju = 'rustic-grill-bbq--nasi-ayam-katsu--g1o0'
     const o = engine.createOrder(
       s,
-      { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1, extraKeju], quantity: 2 }], pickupName: 'Uji', dining: 'di_sini', note: 'Tanpa sayur' },
+      { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1, extraKeju], quantity: 2 }], pickupName: 'Uji', dining: 'di_sini', cutlery: true, note: 'Tanpa sayur' },
       NOW,
     )
     expect(o.subtotal).toBe(2 * 28000)
@@ -292,3 +293,107 @@ describe('data contoh', () => {
     expect(s.orders.every((o) => o.number && o.pickupCode)).toBe(true)
   })
 })
+
+describe('geser jam ambil', () => {
+  it('sekali saja, sebelum disiapkan, dan melepas kuota jam lama', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    const tenant = s.tenants.find((t) => t.id === rustic)!
+    engine.rescheduleOrder(s, a.id, '2026-12-01', 11 * 60 + 30, NOW)
+    expect(s.orders[0].pickupMinutes).toBe(11 * 60 + 30)
+    expect(slotsFor(tenant, s.orders, '2026-12-01', 12, NOW).find((x) => x.minutes === 11 * 60 + 15)?.remaining).toBe(3)
+    expect(s.notices.some((n) => n.kind === 'pesanan_digeser' && n.to === 'penjual')).toBe(true)
+    expect(code(tryRun(() => engine.rescheduleOrder(s, a.id, '2026-12-01', 11 * 60 + 40, NOW)))).toBe('cannot_reschedule')
+  })
+
+  it('ditolak setelah penjual mulai menyiapkan atau ke jam yang penuh', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    for (let i = 0; i < 3; i++) engine.payOrder(s, order(s, 11 * 60 + 45).id, NOW)
+    expect(code(tryRun(() => engine.rescheduleOrder(s, a.id, '2026-12-01', 11 * 60 + 45, NOW)))).toBe('slot_full')
+    engine.sellerSetStatus(s, a.id, 'disiapkan', NOW)
+    expect(code(tryRun(() => engine.rescheduleOrder(s, a.id, '2026-12-01', 12 * 60, NOW)))).toBe('cannot_reschedule')
+  })
+
+  it('pindah ke besok memberi nomor urut baru di tanggal itu', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    const b = order(s, 9 * 60, NOW, '2026-12-02')
+    engine.payOrder(s, b.id, NOW)
+    engine.rescheduleOrder(s, a.id, '2026-12-02', 9 * 60 + 5, NOW)
+    expect(s.orders.find((o) => o.id === a.id)!.number).toBe(2)
+  })
+})
+
+describe('penjual mengatur toko', () => {
+  it('tutup sementara menolak pesanan baru tapi pesanan lama tetap jalan', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    engine.setPaused(s, rustic, true)
+    expect(code(tryRun(() => order(s, 11 * 60 + 30)))).toBe('tenant_paused')
+    expect(firstAvailable(s.tenants.find((t) => t.id === rustic)!, s.orders, 6, NOW)).toBeNull()
+    engine.sellerSetStatus(s, a.id, 'siap', NOW)
+    expect(s.orders[0].status).toBe('siap')
+  })
+
+  it('kuota dan batas waktu pesan mengubah jam yang ditawarkan, dalam batas yang aman', () => {
+    const s = state()
+    engine.updateTenantSettings(s, rustic, { quota: 1, cutoffMinutes: 15 })
+    const tenant = s.tenants.find((t) => t.id === rustic)!
+    expect(clockLabel(wibMinutes(earliestPickup(NOW, tenant.cutoffMinutes, 12)))).toBe('11.20')
+    engine.payOrder(s, order(s, 11 * 60 + 20).id, NOW)
+    expect(slotsFor(tenant, s.orders, '2026-12-01', 12, NOW).find((x) => x.minutes === 11 * 60 + 20)?.status).toBe('penuh')
+    expect(code(tryRun(() => engine.updateTenantSettings(s, rustic, { quota: 0 })))).toBe('invalid_setting')
+    expect(code(tryRun(() => engine.updateTenantSettings(s, rustic, { cutoffMinutes: 45 })))).toBe('invalid_setting')
+  })
+})
+
+describe('kabar antarperan', () => {
+  it('pembeli menandai sudah diterima: penjual diberi tahu', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 15)
+    engine.payOrder(s, a.id, NOW)
+    engine.sellerSetStatus(s, a.id, 'siap', NOW)
+    engine.confirmReceived(s, a.id, NOW)
+    expect(s.notices.some((n) => n.kind === 'diterima_pembeli' && n.to === 'penjual')).toBe(true)
+  })
+
+  it('pendaftaran ditolak: penjual menerima alasannya', () => {
+    const s = state()
+    engine.reviewTenant(s, 'dapur-bu-rini', false, 'Foto menu belum ada', NOW)
+    expect(s.notices.find((n) => n.kind === 'pendaftaran_ditolak')?.body).toContain('Foto menu belum ada')
+  })
+
+  it('pengingat mengikuti pilihan menit pembeli', () => {
+    const s = state()
+    engine.setProfile(s, { reminderMinutes: 15 })
+    const a = order(s, 11 * 60 + 30)
+    engine.payOrder(s, a.id, NOW)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 15))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(1)
+  })
+})
+
+describe('foto contoh', () => {
+  it('setiap menu dan tenant punya foto yang ada di public/foto', () => {
+    const s = freshState(NOW)
+    const files = new Set(readdirSync(new URL('../../public/foto', import.meta.url)))
+    for (const t of s.tenants) {
+      expect(files.has(t.photo!.replace('/foto/', '')), t.name).toBe(true)
+      for (const i of t.items) expect(files.has(i.photo!.replace('/foto/', '')), i.name).toBe(true)
+    }
+  })
+})
+
+function tryRun(fn: () => unknown): unknown {
+  try {
+    fn()
+    return null
+  } catch (e) {
+    return e
+  }
+}

@@ -6,7 +6,7 @@ import { login, noHorizontalScroll, switchAccount, watchErrors } from './bantuan
 test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   const errors = watchErrors(page)
   await login(page, 'Pembeli')
-  await expect(page.getByRole('heading', { name: 'Pesan dulu, ambil tanpa antre' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Mau makan apa di jeda nanti?' })).toBeVisible()
   await noHorizontalScroll(page)
 
   await page.getByRole('link', { name: /Mama Bento/ }).click()
@@ -18,11 +18,10 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   await noHorizontalScroll(page)
 
   await page.getByRole('link', { name: /Keranjang \(2\)/ }).click()
-  await page.getByRole('link', { name: 'Pilih jam ambil' }).click()
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
   await expect(page.getByText('Biaya layanan')).toBeVisible()
-  const jam = page.getByRole('combobox', { name: 'Jam ambil' })
-  await expect(jam).toHaveValue(/\d+/)
+  await expect(page.getByRole('radiogroup', { name: /^Jam ambil pukul/ }).getByRole('radio', { checked: true })).toHaveAccessibleName(/^\d\d\.\d\d, sisa \d$/)
+  await page.getByText('Minta alat makan').click()
   await page.getByLabel('Nama pengambil').fill('Haidar')
   await page.getByLabel(/Catatan untuk penjual/).fill('Saus dipisah')
   await noHorizontalScroll(page)
@@ -88,7 +87,6 @@ test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
   await dialog.getByText('Extra shot', { exact: true }).click()
   await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp23.000' }).click()
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
-  await page.getByRole('link', { name: 'Pilih jam ambil' }).click()
   await page.getByRole('button', { name: 'Bayar Rp24.000' }).click()
   await page.getByRole('button', { name: 'Bayar sekarang Rp24.000' }).click()
   await page.getByRole('button', { name: 'Batalkan pesanan' }).click()
@@ -101,7 +99,7 @@ test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
 test('semua halaman utama tanpa geser ke samping', async ({ page }) => {
   const errors = watchErrors(page)
   await login(page, 'Pembeli')
-  for (const path of ['/', '/tenant/rustic-grill-bbq', '/keranjang', '/pesanan', '/notifikasi', '/akun']) {
+  for (const path of ['/', '/tenant/rustic-grill-bbq', '/checkout', '/pesanan', '/notifikasi', '/akun']) {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
     await noHorizontalScroll(page)

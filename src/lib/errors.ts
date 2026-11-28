@@ -3,6 +3,7 @@ import { DemoError } from '@/demo/rules'
 const MESSAGES: Record<string, string> = {
   unpaid_order_exists: 'Masih ada pesanan yang menunggu bayar. Selesaikan atau batalkan dulu.',
   tenant_unavailable: 'Tenant ini sedang tidak menerima pesanan.',
+  tenant_paused: 'Tenant ini sedang tutup sementara. Coba lagi nanti atau pilih tenant lain.',
   cart_empty: 'Keranjang masih kosong.',
   pickup_name_required: 'Isi nama pengambil.',
   note_too_long: 'Catatan maksimal 200 karakter.',
@@ -21,10 +22,13 @@ const MESSAGES: Record<string, string> = {
   cannot_cancel: 'Pesanan sedang disiapkan, jadi belum bisa dibatalkan. Kalau belum siap saat jam ambil, kamu boleh membatalkan.',
   not_ready_yet: 'Pesanan belum mulai disiapkan.',
   not_pickup_day: 'Pesanan ini untuk hari lain. Tahapnya bisa diubah di hari ambil.',
-  invalid_transition: 'Tahap pesanan sudah berubah. Muat ulang papan.',
+  invalid_transition: 'Tahap pesanan ini sudah berubah. Lihat lagi statusnya.',
   wrong_pickup_code: 'Kode ambil tidak cocok. Cek lagi kode di HP pembeli.',
   already_reviewed: 'Pendaftaran ini sudah diputuskan.',
   reason_required: 'Tulis alasan penolakan.',
+  cannot_reschedule: 'Jam ambil hanya bisa digeser sekali, sebelum penjual mulai menyiapkan.',
+  same_slot: 'Itu jam ambil yang sekarang. Pilih jam lain.',
+  invalid_setting: 'Nilai itu di luar batas yang diizinkan.',
 }
 
 export function errorMessage(error: unknown): string {

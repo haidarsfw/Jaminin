@@ -44,6 +44,8 @@ export type Tenant = {
   items: MenuItem[]
   photo?: string
   submittedAt?: number
+  // Tutup sementara: tidak menerima pesanan baru, pesanan yang sudah masuk tetap dikerjakan (PRD 7.3).
+  paused?: boolean
 }
 
 export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'
@@ -71,6 +73,8 @@ export type Order = {
   pickupDate: string
   pickupMinutes: number
   dining: 'bungkus' | 'di_sini'
+  // Minta sendok dan garpu plastik. Bawaannya tidak, supaya tidak membuang alat makan (PRD 6.3).
+  cutlery: boolean
   note: string
   lines: OrderLine[]
   subtotal: number
@@ -93,6 +97,8 @@ export type Order = {
   refunded: number
   reminded?: boolean
   notReadyNotified?: boolean
+  // Jam ambil sebelum digeser. Pembeli boleh menggeser sekali, sebelum pesanan disiapkan (PRD 9).
+  rescheduledFrom?: { date: string; minutes: number }
 }
 
 export type NoticeKind =
@@ -100,14 +106,18 @@ export type NoticeKind =
   | 'mulai_disiapkan'
   | 'siap_diambil'
   | 'pengingat_jam_ambil'
+  | 'jam_digeser'
   | 'belum_siap_boleh_batal'
   | 'uang_kembali'
   | 'waktu_bayar_habis'
   | 'pesanan_selesai'
   | 'pesanan_baru'
   | 'pesanan_dibatalkan'
+  | 'pesanan_digeser'
+  | 'diterima_pembeli'
   | 'pendaftaran_baru'
   | 'pendaftaran_disetujui'
+  | 'pendaftaran_ditolak'
 
 export type Notice = {
   id: string
@@ -132,4 +142,6 @@ export type DemoState = {
   // Nomor urut terakhir per tenant per tanggal ambil, kunci "tenantId|YYYY-MM-DD".
   counters: Record<string, number>
   seq: number
+  // Profil akun Pembeli: nama pengambil bawaan di checkout dan menit pengingat sebelum jam ambil.
+  profile: { name: string; reminderMinutes: 5 | 10 | 15 }
 }

@@ -12,3 +12,22 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
 self.skipWaiting()
 clientsClaim()
+
+// Mengetuk kabar membuka halaman tujuannya di jendela Jaminin yang sudah ada, atau jendela baru.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = (event.notification.data as { url?: string } | null)?.url ?? '/'
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      for (const client of windows) {
+        if ('focus' in client) {
+          await client.focus()
+          await client.navigate(url)
+          return
+        }
+      }
+      await self.clients.openWindow(url)
+    })(),
+  )
+})

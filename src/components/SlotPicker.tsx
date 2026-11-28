@@ -1,17 +1,19 @@
+import { useState } from 'react'
 import { useDemo } from '@/demo/store'
 import { slotsFor, type Slot } from '@/demo/rules'
 import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
-import { Notice, Select, Tabs, useNow } from './ui'
+import { Notice, Tabs, useNow } from './ui'
 
-// Jam ambil 5 menit untuk hari ini atau besok dalam satu daftar pilihan yang dikelompokkan per jam, dengan sisa kuota.
-// Jam yang penuh tetap terlihat; memilihnya membuat checkout menawarkan jam berikutnya. Jam sebelum jam tercepat tidak ditampilkan.
 export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] {
   const state = useDemo()
   const now = useNow(5_000)
   return slotsFor(tenant, state.orders, date, maxPrep, now)
 }
 
+// Jam ambil dipilih dua langkah: jam dulu, lalu menit tiap 5 menit dengan sisa kuotanya. Daftar ratusan jam dalam
+// satu menu tarik-turun sulit dipakai di HP (temuan Baymard untuk situs pesan antar), jadi tiap langkah cukup
+// beberapa tombol. Jam penuh tetap terlihat dan bisa diketuk; induknya lalu menawarkan jam berikutnya.
 export function SlotPicker({
   tenant,
   maxPrep,
@@ -19,6 +21,7 @@ export function SlotPicker({
   onDateChange,
   value,
   onChange,
+  exclude,
 }: {
   tenant: Tenant
   maxPrep: number
@@ -26,53 +29,84 @@ export function SlotPicker({
   onDateChange: (d: string) => void
   value: number | null
   onChange: (minutes: number) => void
+  // Jam ambil pesanan yang sedang digeser: ditandai "sekarang" dan tidak bisa dipilih.
+  exclude?: { date: string; minutes: number }
 }) {
   const now = useNow(5_000)
   const today = wibDate(now)
   const visible = useSlots(tenant, date, maxPrep).filter((s) => s.status !== 'lewat')
   const open = visible.filter((s) => s.status === 'tersedia')
-  const selected = open.find((s) => s.minutes === value)
-  const byHour = new Map<number, Slot[]>()
-  for (const s of visible) byHour.set(Math.floor(s.minutes / 60), [...(byHour.get(Math.floor(s.minutes / 60)) ?? []), s])
-
-  function label(s: Slot): string {
-    if (s.status === 'penuh') return `${clockLabel(s.minutes)} · penuh`
-    return [clockLabel(s.minutes), s === open[0] ? 'paling cepat' : null, `sisa ${s.remaining}`].filter(Boolean).join(' · ')
-  }
+  const hours = [...new Set(visible.map((s) => Math.floor(s.minutes / 60)))]
+  const selectedHour = value !== null ? Math.floor(value / 60) : open.length > 0 ? Math.floor(open[0].minutes / 60) : (hours[0] ?? 0)
+  const [hourPick, setHourPick] = useState<{ date: string; hour: number } | null>(null)
+  const hour = hourPick?.date === date && hours.includes(hourPick.hour) ? hourPick.hour : selectedHour
+  const inHour = visible.filter((s) => Math.floor(s.minutes / 60) === hour)
+  const paused = visible.length > 0 && visible.every((s) => s.status === 'tutup')
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <Tabs
         label="Hari ambil"
         value={date}
-        onChange={onDateChange}
+        onChange={(d) => {
+          setHourPick(null)
+          onDateChange(d)
+        }}
         items={[
           { value: today, label: 'Hari ini' },
           { value: addDays(today, 1), label: 'Besok' },
         ]}
       />
-      {open.length === 0 ? (
+      {paused ? (
+        <Notice tone="warn">{tenant.name} sedang tutup sementara dan belum menerima pesanan baru.</Notice>
+      ) : open.length === 0 ? (
         <Notice tone="warn">Tidak ada jam ambil yang tersisa {date === today ? 'hari ini. Coba pilih besok.' : 'besok.'}</Notice>
       ) : (
-        <label className="block space-y-1">
-          <span className="block text-sm font-semibold">Jam ambil</span>
-          <Select value={selected ? String(selected.minutes) : ''} onChange={(e) => onChange(Number(e.target.value))}>
-            {!selected && <option value="">Pilih jam</option>}
-            {[...byHour.entries()].map(([hour, slots]) => (
-              <optgroup key={hour} label={`Jam ${String(hour).padStart(2, '0')}`}>
-                {slots.map((s) => (
-                  <option key={s.minutes} value={s.minutes}>
-                    {label(s)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-          <span className="block text-sm text-muted">
-            Bisa dipilih {clockLabel(open[0].minutes)} sampai {clockLabel(open[open.length - 1].minutes)}. Jam tercepat sudah memperhitungkan 5 menit untuk bayar, batas waktu pesan, dan lama menyiapkan
-            menu terlama.
-          </span>
-        </label>
+        <>
+          <div role="group" aria-label="Jam" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {hours.map((h) => {
+              const anyOpen = visible.some((s) => Math.floor(s.minutes / 60) === h && s.status === 'tersedia')
+              return (
+                <button
+                  key={h}
+                  type="button"
+                  aria-pressed={h === hour}
+                  onClick={() => setHourPick({ date, hour: h })}
+                  className={`tabular min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold transition-colors ${
+                    h === hour ? 'border-accent bg-accent text-on-accent' : anyOpen ? 'border-line bg-surface text-ink' : 'border-line-soft bg-surface text-muted'
+                  }`}
+                >
+                  {String(h).padStart(2, '0')}.00
+                  {!anyOpen && <span className="sr-only"> (penuh)</span>}
+                </button>
+              )
+            })}
+          </div>
+          <div role="radiogroup" aria-label={`Jam ambil pukul ${String(hour).padStart(2, '0')}`} className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+            {inHour.map((s) => {
+              const current = exclude?.date === date && exclude.minutes === s.minutes
+              const selected = value === s.minutes
+              const full = s.status !== 'tersedia'
+              return (
+                <button
+                  key={s.minutes}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={`${clockLabel(s.minutes)}, ${current ? 'jam sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}`}
+                  disabled={current}
+                  onClick={() => onChange(s.minutes)}
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors disabled:cursor-not-allowed ${
+                    selected ? 'border-accent bg-accent text-on-accent' : full || current ? 'border-line-soft bg-canvas text-muted' : 'border-line bg-surface text-ink'
+                  }`}
+                >
+                  <span className="tabular font-bold">{clockLabel(s.minutes)}</span>
+                  <span className="text-xs">{current ? 'sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}</span>
+                </button>
+              )
+            })}
+          </div>
+        </>
       )}
     </div>
   )

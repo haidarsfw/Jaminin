@@ -125,6 +125,26 @@ const ALL_DAY = [{ open: 0, close: 24 * 60 - 1 / 60 }]
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
+// Foto stok berlisensi bebas di public/foto (sumber dan fotografer di photos.ts), bukan foto asli tenant.
+const ITEM_PHOTO: Record<string, string> = {
+  'nasi-goreng-tek-tek': 'nasi-goreng',
+  'mie-goreng-tek-tek': 'mie-goreng',
+  'nasi-rames-ayam': 'nasi-rames',
+  'nasi-sayur-lodeh': 'sayur-lodeh',
+}
+const TENANT_PHOTO: Record<string, string> = {
+  'good-moments-coffee': 'kopi-susu',
+  'pizzario-1-pizza': 'truffle-mushroom',
+  'mamadora-sweet-savoury': 'waffle-choco-oreo',
+  'rustic-grill-bbq': 'nasi-ayam-grill',
+  'bakso-malang-mahkota': 'bakso-malang',
+  'mama-bento': 'chicken-katsu',
+  'mie-ayam-bangka-asen': 'mi-ayam',
+  'warung-nusantara': 'nasi-goreng',
+  'dapur-bu-rini': 'nasi-rames',
+}
+const photoPath = (key: string) => `/foto/${key}.webp`
+
 function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']): Tenant {
   const categories: Category[] = []
   const items: MenuItem[] = []
@@ -140,7 +160,8 @@ function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']):
         maxSelect: g.max,
         options: g.options.map((o, oi) => ({ id: `${id}--g${gi}o${oi}`, name: o.name, priceDelta: o.price_delta ?? 0 })),
       }))
-      items.push({ id, tenantId: seed.slug, categoryId, name: it.name, description: it.description, price: it.price, prepMinutes: it.prep, tags: it.tags ?? [], optionGroups, available: true })
+      const photo = photoPath(ITEM_PHOTO[slugify(it.name)] ?? slugify(it.name))
+      items.push({ id, tenantId: seed.slug, categoryId, name: it.name, description: it.description, price: it.price, prepMinutes: it.prep, tags: it.tags ?? [], optionGroups, available: true, photo })
     }
   }
   return {
@@ -156,6 +177,7 @@ function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']):
     hours: ALL_DAY.map((r) => ({ ...r })),
     categories,
     items,
+    photo: TENANT_PHOTO[seed.slug] ? photoPath(TENANT_PHOTO[seed.slug]) : undefined,
   }
 }
 
@@ -251,6 +273,7 @@ function makeOrder(
     pickupDate,
     pickupMinutes,
     dining,
+    cutlery: dining === 'bungkus' && random() < 0.4,
     note: '',
     lines: [line],
     subtotal,
@@ -303,7 +326,7 @@ export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[];
   return { orders, counters }
 }
 
-export const STATE_VERSION = 2
+export const STATE_VERSION = 3
 
 export function freshState(nowMs: number): DemoState {
   const tenants = seedTenants(nowMs)
@@ -328,5 +351,6 @@ export function freshState(nowMs: number): DemoState {
     ],
     counters,
     seq: 1,
+    profile: { name: 'Pembeli', reminderMinutes: 5 },
   }
 }

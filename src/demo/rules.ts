@@ -5,7 +5,6 @@ import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
 export const SERVICE_FEE = 1000
 export const SELLER_FEE = 1000
 export const PAYMENT_WINDOW_MINUTES = 5
-export const REMINDER_MINUTES = 5
 export const MAX_QUANTITY = 20
 export const NOTE_LIMIT = 200
 
@@ -25,7 +24,7 @@ export function earliestPickup(nowMs: number, cutoffMinutes: number, maxPrepMinu
   return ceilToSlot(nowMs + (PAYMENT_WINDOW_MINUTES + cutoffMinutes + Math.max(0, maxPrepMinutes)) * MINUTE)
 }
 
-export type SlotStatus = 'tersedia' | 'penuh' | 'lewat'
+export type SlotStatus = 'tersedia' | 'penuh' | 'lewat' | 'tutup'
 export type Slot = { minutes: number; status: SlotStatus; remaining: number; quota: number }
 
 export function usedInSlot(orders: readonly Order[], tenantId: string, date: string, minutes: number): number {
@@ -46,19 +45,19 @@ export function slotsFor(tenant: Tenant, orders: readonly Order[], date: string,
     for (let t = Math.ceil(range.open / SLOT_MINUTES) * SLOT_MINUTES; t + SLOT_MINUTES <= range.close && t < 24 * 60; t += SLOT_MINUTES) {
       const used = usedInSlot(orders, tenant.id, date, t)
       const remaining = Math.max(tenant.quota - used, 0)
-      const status: SlotStatus = wibToMs(date, t) < earliest ? 'lewat' : remaining === 0 ? 'penuh' : 'tersedia'
+      const status: SlotStatus = wibToMs(date, t) < earliest ? 'lewat' : tenant.paused ? 'tutup' : remaining === 0 ? 'penuh' : 'tersedia'
       slots.push({ minutes: t, status, remaining, quota: tenant.quota })
     }
   }
   return slots
 }
 
-// Jam ambil tersedia paling cepat, hari ini lalu besok.
 // Jam tersedia pertama sesudah jam yang diminta. Dipakai untuk menawarkan jam berikutnya saat jam pilihan penuh.
 export function nextOpenSlot(slots: readonly Slot[], minutes: number): Slot | null {
   return slots.find((x) => x.status === 'tersedia' && x.minutes > minutes) ?? null
 }
 
+// Jam ambil tersedia paling cepat, hari ini lalu besok.
 export function firstAvailable(tenant: Tenant, orders: readonly Order[], maxPrepMinutes: number, nowMs: number): { date: string; minutes: number } | null {
   const today = wibDate(nowMs)
   for (const date of [today, addDays(today, 1)]) {
@@ -110,6 +109,11 @@ export function pickupMs(order: Pick<Order, 'pickupDate' | 'pickupMinutes'>): nu
 export function canBuyerCancel(order: Order, nowMs: number): boolean {
   if (order.status === 'menunggu_bayar' || order.status === 'diterima') return true
   return order.status === 'disiapkan' && nowMs >= pickupMs(order)
+}
+
+// Geser jam ambil: sekali per pesanan, selama penjual belum mulai menyiapkan.
+export function canBuyerReschedule(order: Order): boolean {
+  return order.buyer === 'pembeli' && order.status === 'diterima' && !order.rescheduledFrom
 }
 
 // Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.

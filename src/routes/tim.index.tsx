@@ -37,7 +37,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant." />
+      <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
       {pending.length > 0 && (
         <Link to="/tim/penjual" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
           {pending.length} pendaftar penjual menunggu persetujuan

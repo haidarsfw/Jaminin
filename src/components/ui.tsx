@@ -175,7 +175,7 @@ export function Field({
   )
 }
 
-export function Input(props: React.InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
+export function Input(props: React.ComponentProps<'input'> & { invalid?: boolean }) {
   const { invalid, className = '', ...rest } = props
   return <input {...rest} aria-invalid={invalid || undefined} className={`${controlClass} min-h-12 ${className}`} />
 }
@@ -265,16 +265,33 @@ export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string
   )
 }
 
-export function Stepper({ value, onChange, min = 0, max = 20, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; label: string }) {
+export function Stepper({
+  value,
+  onChange,
+  min = 0,
+  max = 20,
+  step = 1,
+  unit,
+  label,
+}: {
+  value: number
+  onChange: (v: number) => void
+  min?: number
+  max?: number
+  step?: number
+  unit?: string
+  label: string
+}) {
   return (
     <div className="inline-flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Kurangi'} onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}>
+      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Kurangi'} onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         <MinusIcon size={18} weight="bold" />
       </button>
-      <span className="tabular w-8 text-center font-semibold" aria-live="polite">
+      <span className={`tabular text-center font-semibold ${unit ? 'min-w-16' : 'w-8'}`} aria-live="polite">
         {value}
+        {unit ? ` ${unit}` : ''}
       </span>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Tambah'} onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}>
+      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Tambah'} onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
         <PlusIcon size={18} weight="bold" />
       </button>
     </div>
