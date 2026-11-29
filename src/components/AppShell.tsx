@@ -57,6 +57,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const unread = unreadByRole(state)
   const onLogin = pathname === '/masuk'
   const chrome = !onLogin && !!role
+  // Checkout dan bayar adalah alur fokus: navigasi bawah disembunyikan supaya tombol bayar menempel di bawah.
+  const focusFlow = pathname === '/checkout' || pathname.startsWith('/bayar')
   const showCartBar = role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar')
 
   return (
@@ -121,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </AnimatePresence>
 
-          {chrome && <BottomNav role={role} unread={unread} />}
+          {chrome && !focusFlow && <BottomNav role={role} unread={unread} />}
           <ConfirmHost />
         </div>
       </LazyMotion>

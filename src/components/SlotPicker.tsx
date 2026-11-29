@@ -65,7 +65,7 @@ export function SlotPicker({
         <Notice tone="warn">Tidak ada jam ambil yang tersisa {date === today ? 'hari ini. Coba pilih besok.' : 'besok.'}</Notice>
       ) : (
         <>
-          <div role="group" aria-label="Jam" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div role="group" aria-label="Jam" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             {hours.map((h) => {
               const anyOpen = visible.some((s) => Math.floor(s.minutes / 60) === h && s.status === 'tersedia')
               return (
@@ -74,8 +74,8 @@ export function SlotPicker({
                   type="button"
                   aria-pressed={h === hour}
                   onClick={() => setHourPick({ date, hour: h, value })}
-                  className={`tabular min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold transition-colors ${
-                    h === hour ? 'border-accent bg-accent text-on-accent' : anyOpen ? 'border-line bg-surface text-ink' : 'border-line-soft bg-surface text-muted'
+                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition-colors active:scale-[0.97] ${
+                    h === hour ? 'bg-accent text-on-accent' : anyOpen ? 'bg-surface-2 text-ink hover:bg-line-soft' : 'bg-surface-2 text-muted line-through decoration-1'
                   }`}
                 >
                   {String(h).padStart(2, '0')}.00
@@ -98,12 +98,12 @@ export function SlotPicker({
                   aria-label={`${clockLabel(s.minutes)}, ${current ? 'jam sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}`}
                   disabled={current}
                   onClick={() => onChange(s.minutes)}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1 transition-colors disabled:cursor-not-allowed ${
-                    selected ? 'border-accent bg-accent text-on-accent' : full || current ? 'border-line-soft bg-canvas text-muted' : 'border-line bg-surface text-ink'
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-2xl px-1 py-1 transition active:scale-[0.97] disabled:cursor-not-allowed ${
+                    selected ? 'bg-accent text-on-accent' : full || current ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
                   }`}
                 >
-                  <span className="tabular font-bold">{clockLabel(s.minutes)}</span>
-                  <span className="text-xs">{current ? 'sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}</span>
+                  <span className={`tabular font-extrabold ${full && !selected ? 'line-through decoration-1' : ''}`}>{clockLabel(s.minutes)}</span>
+                  <span className="text-xs font-semibold">{current ? 'sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}</span>
                 </button>
               )
             })}

@@ -75,6 +75,15 @@ function Checkout() {
   const total = subtotal + SERVICE_FEE
   const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused
   const nameMissing = pickupName.trim() === ''
+  const payLabel = tenant.paused
+    ? 'Tenant tutup sementara'
+    : unpaid
+      ? 'Selesaikan pesanan sebelumnya'
+      : soldOut.length > 0
+        ? 'Hapus menu yang habis'
+        : !slot
+          ? 'Pilih jam dulu'
+          : `Bayar ${rupiah(total)}`
 
   function choose(minutes: number) {
     setError(null)
@@ -164,7 +173,7 @@ function Checkout() {
                 return (
                   <li key={l.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold">{l.name}</p>
+                      <p className="font-bold">{l.name}</p>
                       {l.optionLabels.length > 0 && <p className="text-sm text-muted">{l.optionLabels.join(', ')}</p>}
                       <p className="tabular text-sm">{rupiah(l.unitPrice * l.quantity)}</p>
                       {gone && <p className="text-sm font-semibold text-danger">Habis. Hapus menu ini untuk lanjut.</p>}
@@ -278,20 +287,24 @@ function Checkout() {
               </div>
             </dl>
             {error && !nameMissing && <Notice tone="error">{error}</Notice>}
-            <Button variant="primary" full icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
-              {tenant.paused
-                ? 'Tenant sedang tutup sementara'
-                : unpaid
-                  ? 'Selesaikan pesanan sebelumnya'
-                  : soldOut.length > 0
-                    ? 'Hapus menu yang habis'
-                    : !slot
-                      ? 'Pilih jam dulu'
-                      : `Bayar ${rupiah(total)}`}
+            <Button variant="primary" full large className="hidden md:inline-flex" icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
+              {payLabel}
             </Button>
             <p className="text-xs text-muted">Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan kuota jamnya dilepas.</p>
           </Card>
         </aside>
+      </div>
+
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted">{slot ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}` : 'Belum ada jam'}</p>
+            <p className="tabular text-lg leading-tight font-extrabold">{rupiah(total)}</p>
+          </div>
+          <Button variant="primary" large icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked} className="shrink-0">
+            {payLabel}
+          </Button>
+        </div>
       </div>
     </div>
   )
