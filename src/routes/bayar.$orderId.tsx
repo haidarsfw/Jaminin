@@ -58,26 +58,32 @@ function PayPage() {
     <div className="mx-auto max-w-md space-y-4">
       <PageHeader title="Bayar pesanan" description={`${tenant?.name} · ambil ${dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} ${clockLabel(o.pickupMinutes)}`} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
       <Card className="space-y-5 text-center">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
-          <span className={`tabular rounded-full px-3 py-1 text-xs font-semibold ${urgent ? 'bg-danger-soft text-danger' : 'bg-warn-bg text-warn-ink'}`} role="timer" aria-live="off">
-            Sisa waktu bayar {mmss(secondsLeft)}
-          </span>
+        <div className="space-y-2" role="timer" aria-live="off" aria-label={`Sisa waktu bayar ${mmss(secondsLeft)}`}>
+          <div className="flex items-end justify-between gap-3 text-left">
+            <span>
+              <span className="block text-sm text-muted">Sisa waktu bayar</span>
+              <span className={`tabular font-display text-[2rem] leading-tight font-bold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
+            </span>
+            <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
+          </div>
+          <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-2">
+            <div
+              className={`h-full w-full origin-left rounded-full transition-transform duration-1000 ease-linear ${urgent ? 'bg-danger' : 'bg-kuning'}`}
+              style={{ transform: `scaleX(${secondsLeft / 300})` }}
+            />
+          </div>
         </div>
-        <div>
+        <div className="border-t border-dashed border-line-soft pt-5">
           <p className="text-sm text-muted">Total bayar</p>
           <p className="tabular mt-1 font-display text-[2.5rem] leading-tight font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
         </div>
-        <div className="mx-auto w-fit rounded-3xl bg-white p-4">
+        <div className="mx-auto w-fit rounded-3xl border border-line-soft bg-white p-4">
           <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} />
         </div>
         <p className="text-xs text-muted">QR simulasi, bukan QRIS sungguhan.</p>
         <div className="rounded-2xl bg-surface-2 p-3">
           <p className="text-xs text-muted">Kode bayar</p>
           <p className="tabular font-display text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
-        </div>
-        <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-          <div className={`h-full rounded-full transition-[width] duration-300 ${urgent ? 'bg-danger' : 'bg-kuning'}`} style={{ width: `${(secondsLeft / 300) * 100}%` }} />
         </div>
       </Card>
       <Button

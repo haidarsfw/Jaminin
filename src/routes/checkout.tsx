@@ -408,29 +408,28 @@ function Checkout() {
           <Card className="space-y-3">
             <h2 className="text-lg font-bold">Ringkasan</h2>
             {slot && (
-              <p className="text-sm">
-                Ambil{" "}
-                <strong className="tabular">
-                  {dayLabel(date, today).toLowerCase()}{" "}
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm">Ambil {dayLabel(date, today).toLowerCase()}</span>
+                <span className="tabular rounded-xl bg-kuning px-3 py-1 font-display text-xl leading-tight font-bold text-on-kuning">
                   {clockLabel(slot.minutes)}
-                </strong>
-              </p>
+                </span>
+              </div>
             )}
-            <dl className="space-y-1 text-sm">
-              <div className="flex justify-between">
-                <dt>Subtotal</dt>
+            <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Subtotal</dt>
                 <dd className="tabular">{rupiah(subtotal)}</dd>
               </div>
-              <div className="flex justify-between">
-                <dt>Biaya layanan</dt>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Biaya layanan</dt>
                 <dd className="tabular">{rupiah(SERVICE_FEE)}</dd>
               </div>
-              <div className="flex justify-between border-t border-line-soft pt-2 text-base font-semibold">
-                <dt>Total</dt>
-                <dd className="tabular">{rupiah(total)}</dd>
+              <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3">
+                <dt className="text-base font-semibold">Total</dt>
+                <dd className="tabular font-display text-2xl font-bold">{rupiah(total)}</dd>
               </div>
-              <div className="flex justify-between pt-1 text-muted">
-                <dt>Bayar dengan</dt>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Bayar dengan</dt>
                 <dd>QRIS (simulasi)</dd>
               </div>
             </dl>

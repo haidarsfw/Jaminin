@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Icon } from '@/components/icons'
-import { useState } from 'react'
-import { Button, Card, confirmDialog, Field, Input, Notice, PageHeader, Segmented } from '@/components/ui'
+import { Icon, type IconName } from '@/components/icons'
+import { useState, type ReactNode } from 'react'
+import { Button, Choice, confirmDialog, Dialog, Field, Input, Notice, PageHeader, Segmented } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
@@ -14,52 +14,65 @@ export const Route = createFileRoute('/akun')({
   component: AccountPage,
 })
 
+// Akun bergaya pengaturan iOS (pilihan Haidar): kepala profil, lalu kelompok baris berikon dengan judul kecil.
+// Baris yang membuka sesuatu berpanah; pengaturan sederhana langsung di barisnya.
 function AccountPage() {
   const state = useDemo()
   const navigate = useNavigate()
   const [theme, setTheme] = useState<ThemePref>(getThemePref())
   const [resetDone, setResetDone] = useState(false)
   const account = ACCOUNTS.find((a) => a.id === state.accountId)!
+  const buyer = state.accountId === 'pembeli'
+  const name = buyer ? state.profile.name : account.name
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <PageHeader title="Akun" description={`Masuk sebagai ${account.name}`} />
-      {state.accountId === 'pembeli' && <BuyerProfile />}
-      <AlertsCard />
-      <Card>
-        <h2 className="mb-3 text-lg font-bold">Tampilan</h2>
-        <Segmented
-          label="Tema"
-          value={theme}
-          onChange={(v) => {
-            setTheme(v)
-            setThemePref(v)
-          }}
-          items={[
-            { value: 'sistem', label: 'Perangkat' },
-            { value: 'terang', label: 'Terang' },
-            { value: 'gelap', label: 'Gelap' },
-          ]}
-        />
-      </Card>
-      <Card className="space-y-3">
-        <h2 className="text-lg font-bold">Demo</h2>
-        <p className="text-sm text-muted">Reset mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.</p>
-        {resetDone && <Notice tone="success">Data demo sudah kembali ke awal.</Notice>}
-        <Button
-          icon={<Icon name="ulang" />}
-          variant="danger"
-          full
+    <div className="mx-auto max-w-xl space-y-6">
+      <PageHeader title="Akun" />
+      <section aria-label="Profil" className="kartu flex items-center gap-4 rounded-3xl bg-surface p-4">
+        <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-kuning font-display text-2xl font-bold text-on-kuning">
+          {name.trim().charAt(0).toUpperCase()}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-display text-xl leading-tight font-bold">{name}</span>
+          <span className="mt-0.5 block text-sm text-muted">Akun demo · {account.name}</span>
+        </span>
+      </section>
+
+      {buyer && <PickupSettings />}
+      <AlertsGroup />
+
+      <Group title="Tampilan">
+        <li className="px-4 py-3">
+          <Segmented
+            label="Tema"
+            value={theme}
+            onChange={(v) => {
+              setTheme(v)
+              setThemePref(v)
+            }}
+            items={[
+              { value: 'sistem', label: 'Perangkat' },
+              { value: 'terang', label: 'Terang' },
+              { value: 'gelap', label: 'Gelap' },
+            ]}
+          />
+        </li>
+      </Group>
+
+      <Group title="Demo" footer={resetDone ? <Notice tone="success">Data demo sudah kembali ke awal.</Notice> : 'Mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.'}>
+        <Row
+          icon="ulang"
+          label="Reset demo"
+          danger
           onClick={async () => {
             if (!(await confirmDialog('Reset demo? Semua pesanan yang dibuat selama demo akan dihapus.'))) return
             demo.reset()
             clearCart()
             setResetDone(true)
           }}
-        >
-          Reset demo
-        </Button>
-      </Card>
+        />
+      </Group>
+
       <Button
         icon={<Icon name="keluar" />}
         full
@@ -74,91 +87,154 @@ function AccountPage() {
   )
 }
 
-function BuyerProfile() {
+function Group({ title, footer, children }: { title: string; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-2 px-4 text-sm font-semibold text-muted">{title}</h2>
+      <ul className="kartu divide-y divide-line-soft overflow-hidden rounded-3xl bg-surface">{children}</ul>
+      {footer && <div className="mt-2 px-4 text-sm text-muted">{footer}</div>}
+    </section>
+  )
+}
+
+function Row({ icon, label, value, onClick, danger }: { icon: IconName; label: string; value?: string; onClick?: () => void; danger?: boolean }) {
+  const inner = (
+    <>
+      <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-ink'}`}>
+        <Icon name={icon} size={20} />
+      </span>
+      <span className={`min-w-0 flex-1 ${danger ? 'font-semibold text-danger' : ''}`}>{label}</span>
+      {value && <span className="shrink-0 text-sm text-muted">{value}</span>}
+      {onClick && !danger && <Icon name="kanan" size={18} className="shrink-0 text-muted" />}
+    </>
+  )
+  const cls = 'flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left'
+  return (
+    <li>
+      {onClick ? (
+        <button type="button" onClick={onClick} className={`${cls} transition-colors hover:bg-surface-2 active:bg-surface-2`}>
+          {inner}
+        </button>
+      ) : (
+        <div className={cls}>{inner}</div>
+      )}
+    </li>
+  )
+}
+
+const REMINDERS = [5, 10, 15] as const
+
+function PickupSettings() {
   const state = useDemo()
+  const [editing, setEditing] = useState<'nama' | 'pengingat' | null>(null)
   const [name, setName] = useState(state.profile.name)
-  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
 
   function saveName() {
     try {
       demo.setProfile({ name })
-      setMessage({ tone: 'success', text: 'Nama tersimpan. Checkout berikutnya memakai nama ini.' })
+      setError(null)
+      setSaved(true)
+      setEditing(null)
     } catch (e) {
-      setMessage({ tone: 'error', text: errorMessage(e) })
+      setError(errorMessage(e))
     }
   }
 
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-bold">Profil</h2>
-      <form
-        className="space-y-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          saveName()
-        }}
-      >
-        <Field label="Nama untuk pengambilan" hint="Nama ini yang dilihat penjual saat kamu mengambil pesanan.">
-          {(p) => <Input id={p.id} aria-describedby={p.describedBy} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="name" />}
-        </Field>
-        <Button type="submit" small disabled={name.trim() === state.profile.name}>
-          Simpan nama
-        </Button>
-      </form>
-      {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <div className="border-t border-line-soft pt-4">
-        <Segmented
-          label="Ingatkan sebelum jam ambil"
-          value={state.profile.reminderMinutes}
-          onChange={(m) => demo.setProfile({ reminderMinutes: m })}
-          items={[
-            { value: 5, label: '5 menit' },
-            { value: 10, label: '10 menit' },
-            { value: 15, label: '15 menit' },
-          ]}
+    <>
+      <Group title="Pengambilan" footer={saved ? 'Nama tersimpan. Checkout berikutnya memakai nama ini.' : 'Nama ini yang dilihat penjual saat kamu mengambil pesanan.'}>
+        <Row
+          icon="pembeli"
+          label="Nama pengambil"
+          value={state.profile.name}
+          onClick={() => {
+            setName(state.profile.name)
+            setError(null)
+            setEditing('nama')
+          }}
         />
-      </div>
-    </Card>
+        <Row icon="jam" label="Pengingat jam ambil" value={`${state.profile.reminderMinutes} menit`} onClick={() => setEditing('pengingat')} />
+      </Group>
+
+      <Dialog open={editing === 'nama'} onClose={() => setEditing(null)} title="Nama pengambil">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault()
+            saveName()
+          }}
+        >
+          <Field label="Nama untuk pengambilan" hint="Nama ini yang dilihat penjual saat kamu mengambil pesanan." error={error}>
+            {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="name" />}
+          </Field>
+          <Button type="submit" variant="primary" full disabled={name.trim() === '' || name.trim() === state.profile.name}>
+            Simpan nama
+          </Button>
+        </form>
+      </Dialog>
+
+      <Dialog open={editing === 'pengingat'} onClose={() => setEditing(null)} title="Ingatkan sebelum jam ambil">
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm text-muted">Kabar pengingat muncul sekian menit sebelum jam ambil.</legend>
+          {REMINDERS.map((m) => (
+            <Choice
+              key={m}
+              name="pengingat"
+              value={String(m)}
+              checked={state.profile.reminderMinutes === m}
+              onChange={() => {
+                demo.setProfile({ reminderMinutes: m })
+                setEditing(null)
+              }}
+            >
+              {m} menit sebelumnya
+            </Choice>
+          ))}
+        </fieldset>
+      </Dialog>
+    </>
   )
 }
 
 // Kabar di luar aplikasi dan pemasangan ke layar utama (PRD 11.3).
-function AlertsCard() {
+function AlertsGroup() {
   const [permission, setPermission] = useState(notificationPermission())
+  const [appleHelp, setAppleHelp] = useState(false)
   const installPrompt = useInstallPrompt()
   const installed = isInstalled()
   const apple = isAppleMobile()
 
+  const alertValue = permission === 'granted' ? 'Nyala' : permission === 'denied' ? 'Diblokir' : permission === 'tidak_didukung' ? 'Tidak didukung' : 'Mati'
+  const footer =
+    permission === 'denied'
+      ? 'Kabar diblokir di pengaturan browser. Izinkan notifikasi untuk situs ini kalau ingin menerima kabar.'
+      : permission === 'tidak_didukung'
+        ? apple && !installed
+          ? 'Di iPhone dan iPad, kabar hanya bisa dinyalakan setelah Jaminin dipasang ke layar utama.'
+          : 'Browser ini belum mendukung kabar dari aplikasi web.'
+        : permission === 'granted'
+          ? 'Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.'
+          : 'Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.'
+
   return (
-    <Card className="space-y-3">
-      <h2 className="text-lg font-bold">Kabar dan pemasangan</h2>
-      {permission === 'granted' ? (
-        <Notice tone="success">Kabar sudah nyala. Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.</Notice>
-      ) : permission === 'denied' ? (
-        <Notice tone="warn">Kabar diblokir di pengaturan browser. Izinkan notifikasi untuk situs ini kalau ingin menerima kabar.</Notice>
-      ) : permission === 'tidak_didukung' ? (
-        <p className="text-sm text-muted">
-          {apple && !installed ? 'Di iPhone dan iPad, kabar hanya bisa dinyalakan setelah Jaminin dipasang ke layar utama.' : 'Browser ini belum mendukung kabar dari aplikasi web.'}
-        </p>
-      ) : (
-        <>
-          <p className="text-sm text-muted">Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.</p>
-          <Button icon={<Icon name="bunyi" />} full onClick={() => void enableNotifications().then(setPermission)}>
-            Nyalakan kabar
-          </Button>
-        </>
-      )}
-      {!installed &&
-        (installPrompt ? (
-          <Button icon={<Icon name="unduh" />} full onClick={() => void promptInstall()}>
-            Pasang Jaminin di perangkat ini
-          </Button>
+    <>
+      <Group title="Kabar dan pemasangan" footer={footer}>
+        <Row icon="bunyi" label="Kabar pesanan" value={alertValue} onClick={permission === 'default' ? () => void enableNotifications().then(setPermission) : undefined} />
+        {installed ? (
+          <Row icon="unduh" label="Pasang di layar utama" value="Terpasang" />
+        ) : installPrompt ? (
+          <Row icon="unduh" label="Pasang di layar utama" onClick={() => void promptInstall()} />
         ) : apple ? (
-          <p className="text-sm">
-            Pasang ke layar utama: ketuk tombol <strong>Bagikan</strong> di Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.
-          </p>
-        ) : null)}
-      {installed && <p className="text-sm text-muted">Jaminin sudah terpasang di perangkat ini.</p>}
-    </Card>
+          <Row icon="unduh" label="Pasang di layar utama" onClick={() => setAppleHelp(true)} />
+        ) : null}
+      </Group>
+      <Dialog open={appleHelp} onClose={() => setAppleHelp(false)} title="Pasang di layar utama">
+        <p>
+          Ketuk tombol <strong>Bagikan</strong> di Safari, lalu pilih <strong>Tambah ke Layar Utama</strong>.
+        </p>
+      </Dialog>
+    </>
   )
 }

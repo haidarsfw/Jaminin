@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { QRCodeSVG } from 'qrcode.react'
 import { LogoMark, Wordmark } from '@/components/Brand'
 import { Icon, type IconName } from '@/components/icons'
 import { demo } from '@/demo/store'
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/masuk')({
 
 const ICON: Record<Role, IconName> = { pembeli: 'pembeli', penjual: 'toko', tim: 'tim' }
 
-// Halaman pembuka demo: logo, slogan, dan tiga akun demo. Satu ketukan langsung masuk.
+// Halaman pembuka demo: logo, slogan, contoh tiket kode ambil (yang didapat pembeli), dan tiga akun demo.
 function LoginPage() {
   const navigate = useNavigate()
   const { next } = Route.useSearch()
@@ -27,7 +28,7 @@ function LoginPage() {
 
   return (
     <div className="-mx-4 flex min-h-dvh flex-col md:-mx-8">
-      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand px-6 pt-14 pb-12 text-on-brand md:pt-20">
+      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand bg-(image:--brand-shade) px-6 pt-14 text-on-brand shadow-raised md:pt-20">
         <div className="mx-auto max-w-md">
           <div className="flex items-center gap-3">
             <LogoMark size={56} />
@@ -35,9 +36,24 @@ function LoginPage() {
           </div>
           <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
           <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
+          {/* Contoh tiket yang didapat pembeli setelah membayar, menggantung di tepi bawah bidang biru tua. */}
+          <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full max-w-80 -rotate-2">
+            <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem]">
+              <div className="min-w-0 p-5">
+                <p className="text-sm font-semibold">Kode ambil</p>
+                <p className="tabular mt-1 font-display text-[2rem] leading-none font-bold tracking-[0.12em] min-[380px]:text-[2.5rem]">J4M1</p>
+                <p className="mt-2 text-sm font-semibold">#003 · ambil 11.10</p>
+              </div>
+              <div className="flex items-center justify-center p-3">
+                <div className="rounded-xl bg-white p-1.5">
+                  <QRCodeSVG value="https://jaminin.vercel.app" size={64} level="L" />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-      <section className="mx-auto w-full max-w-md flex-1 px-4 py-6" aria-labelledby="judul-masuk">
+      <section className="mx-auto w-full max-w-md flex-1 px-4 pt-24 pb-6" aria-labelledby="judul-masuk">
         <h2 id="judul-masuk" className="text-lg font-bold">
           Masuk sebagai
         </h2>
