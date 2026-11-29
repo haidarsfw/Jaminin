@@ -1,22 +1,24 @@
-import { ArrowLeftIcon, CaretDownIcon, CheckCircleIcon, ForkKnifeIcon, InfoIcon, MinusIcon, PlusIcon, WarningCircleIcon, WarningIcon, XIcon, type Icon } from '@phosphor-icons/react'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { Icon, type IconName } from './icons'
 
-// Komponen dasar draf tampilan. Satu radius untuk kontrol (8px) dan satu untuk kartu (12px).
-// Semua target sentuh minimal 44px.
+// Komponen dasar gaya superapp Jaminin, bersih seperti Apple dan Gojek (permintaan Haidar): tombol dan chip bulat
+// penuh, kartu bersudut 24 px tanpa garis tepi, kolom isian dan foto 16 px. Pemisah antarbagian memakai warna latar,
+// bukan garis kotak. Bayangan hanya untuk yang melayang (bilah keranjang, kabar). Target sentuh minimal 44 px.
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet'
+type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'kuning'
 
 const variantClass: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent border border-accent hover:brightness-110',
-  secondary: 'bg-surface text-ink border border-line hover:bg-canvas',
-  danger: 'bg-surface text-danger border border-danger hover:bg-danger-soft',
+  primary: 'bg-accent text-on-accent border border-accent hover:brightness-110 dark:hover:brightness-95',
+  secondary: 'bg-surface-2 text-ink border border-transparent hover:bg-line-soft',
+  danger: 'bg-danger-soft text-danger border border-transparent hover:brightness-95',
   quiet: 'bg-transparent text-accent border border-transparent underline-offset-4 hover:underline',
+  kuning: 'bg-kuning text-on-kuning border border-kuning hover:brightness-95',
 }
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition duration-150 active:scale-[0.98] disabled:active:scale-100',
+    'inline-flex items-center justify-center gap-2 rounded-full font-bold transition duration-150 active:scale-[0.97] disabled:active:scale-100',
     'disabled:cursor-not-allowed disabled:opacity-60',
     small ? 'min-h-11 px-3 text-sm' : large ? 'min-h-14 px-5 text-lg' : 'min-h-12 px-4 text-base',
     full ? 'w-full' : '',
@@ -54,20 +56,21 @@ export function ButtonLink({ variant = 'secondary', full, small, icon, className
 }
 
 export function Card({ children, className = '', as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={`rounded-xl border border-line-soft bg-surface p-4 ${className}`}>{children}</As>
+  return <As className={`rounded-3xl bg-surface p-4 md:p-5 ${className}`}>{children}</As>
 }
 
 export function PageHeader({ title, description, back }: { title: string; description?: ReactNode; back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string } }) {
   return (
-    <header className="mb-4">
+    <header className="mb-4 flex items-start gap-2">
       {back && (
-        <Link to={back.to} params={back.params} className="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline">
-          <ArrowLeftIcon size={18} />
-          {back.label}
+        <Link to={back.to} params={back.params} aria-label={back.label} title={back.label} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2">
+          <Icon name="kembali" size={22} />
         </Link>
       )}
-      <h1 className="text-2xl font-bold leading-tight">{title}</h1>
-      {description && <div className="mt-1 text-muted">{description}</div>}
+      <div className="min-w-0 flex-1 pt-1.5">
+        <h1 className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.01em]">{title}</h1>
+        {description && <div className="mt-1 text-sm text-muted">{description}</div>}
+      </div>
     </header>
   )
 }
@@ -75,27 +78,27 @@ export function PageHeader({ title, description, back }: { title: string; descri
 type Tone = 'info' | 'warn' | 'error' | 'success'
 
 const toneClass: Record<Tone, string> = {
-  info: 'bg-canvas border-line-soft text-ink',
-  warn: 'bg-warn-bg border-warn-ink/40 text-warn-ink',
-  error: 'bg-danger-soft border-danger/40 text-danger',
-  success: 'bg-accent-soft border-accent/40 text-ink',
+  info: 'bg-surface-2 border-line-soft text-ink',
+  warn: 'bg-warn-bg border-warn-ink/30 text-warn-ink',
+  error: 'bg-danger-soft border-danger/30 text-danger',
+  success: 'bg-ok-soft border-ok/30 text-ink',
 }
 
 // Ikon ikut membedakan nada, supaya status tidak hanya dibedakan lewat warna.
-const toneIcon: Record<Tone, Icon> = { info: InfoIcon, warn: WarningIcon, error: WarningCircleIcon, success: CheckCircleIcon }
+const toneIcon: Record<Tone, IconName> = { info: 'info', warn: 'peringatan', error: 'peringatan', success: 'selesai' }
 
 export function Notice({ tone = 'info', title, children, className = '', onDismiss }: { tone?: Tone; title?: string; children?: ReactNode; className?: string; onDismiss?: () => void }) {
   const ToneIcon = toneIcon[tone]
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2 rounded-lg border p-3 text-sm ${toneClass[tone]} ${className}`}>
-      <ToneIcon size={20} weight={tone === 'info' ? 'regular' : 'fill'} className="shrink-0" />
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2.5 rounded-2xl p-3.5 text-sm ${toneClass[tone]} ${className}`}>
+      <Icon name={ToneIcon} size={20} className={tone === 'success' ? 'text-ok' : ''} />
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={title ? 'mt-1' : ''}>{children}</div>}
       </div>
       {onDismiss && (
         <button type="button" onClick={onDismiss} aria-label={'Tutup'} className="-mt-2.5 -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-lg opacity-80 hover:opacity-100">
-          <XIcon size={18} aria-hidden="true" />
+          <Icon name="tutup" size={18} />
         </button>
       )}
     </div>
@@ -126,7 +129,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
 
 export function EmptyState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line px-4 py-8 text-center">
+    <div className="rounded-3xl bg-surface px-5 py-12 text-center">
       <p className="font-semibold">{title}</p>
       {body && <div className="mx-auto mt-1 max-w-sm text-sm text-muted">{body}</div>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -135,7 +138,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: Reac
 }
 
 const controlClass =
-  'block w-full rounded-lg border border-line bg-surface px-3 text-base text-ink placeholder:text-muted disabled:opacity-60 aria-[invalid=true]:border-danger'
+  'block w-full rounded-2xl border border-line-soft bg-surface-2 px-4 text-base text-ink placeholder:text-muted disabled:opacity-60 aria-[invalid=true]:border-danger focus-visible:border-accent focus-visible:bg-surface'
 
 export function Field({
   label,
@@ -192,7 +195,7 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { 
   return (
     <span className={`relative block ${className}`}>
       <select {...rest} aria-invalid={invalid || undefined} className={`${controlClass} min-h-12 appearance-none pr-10`} />
-      <CaretDownIcon size={18} aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
+      <Icon name="bawah" size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
     </span>
   )
 }
@@ -216,8 +219,8 @@ export function Choice({
 }) {
   return (
     <label
-      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
-        checked ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
+      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 transition-colors ${
+        checked ? 'border-accent bg-accent-soft' : 'border-transparent bg-surface-2 hover:bg-line-soft'
       } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
     >
       <input
@@ -238,7 +241,7 @@ export function Choice({
 export function Switch({ checked, onChange, children, disabled }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; disabled?: boolean }) {
   return (
     <label
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+      className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
       }`}
     >
@@ -246,9 +249,9 @@ export function Switch({ checked, onChange, children, disabled }: { checked: boo
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
       <span
         aria-hidden="true"
-        className={`flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-accent bg-accent' : 'border-line bg-canvas'}`}
+        className={`flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-ok bg-ok' : 'border-line bg-surface-2'}`}
       >
-        <span className={`size-5.5 rounded-full transition-transform motion-reduce:transition-none ${checked ? 'translate-x-5 bg-on-accent' : 'bg-muted'}`} />
+        <span className={`size-5.5 rounded-full transition-transform motion-reduce:transition-none ${checked ? 'translate-x-5 bg-surface' : 'bg-muted'}`} />
       </span>
     </label>
   )
@@ -257,14 +260,15 @@ export function Switch({ checked, onChange, children, disabled }: { checked: boo
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
 export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string | null; className?: string; iconSize?: number }) {
-  if (src) return <img src={src} alt="" loading="lazy" className={`shrink-0 rounded-lg bg-canvas object-cover ${className}`} />
+  if (src) return <img src={src} alt="" loading="lazy" decoding="async" className={`shrink-0 rounded-2xl bg-surface-2 object-cover ${className}`} />
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-lg border border-line-soft bg-canvas text-muted ${className}`}>
-      <ForkKnifeIcon size={iconSize} />
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-muted ${className}`}>
+      <Icon name="menu" size={iconSize} />
     </span>
   )
 }
 
+// Penghitung jumlah berbentuk kapsul. compact: versi melayang di atas foto menu, berwarna aksen.
 export function Stepper({
   value,
   onChange,
@@ -273,6 +277,7 @@ export function Stepper({
   step = 1,
   unit,
   label,
+  compact = false,
 }: {
   value: number
   onChange: (v: number) => void
@@ -281,18 +286,21 @@ export function Stepper({
   step?: number
   unit?: string
   label: string
+  compact?: boolean
 }) {
+  const shell = compact ? 'bg-accent text-on-accent shadow-float' : 'bg-surface-2 text-ink'
+  const btn = `flex size-11 items-center justify-center rounded-full transition active:scale-90 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
-    <div className="inline-flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Kurangi'} onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
-        <MinusIcon size={18} weight="bold" />
+    <div className={`inline-flex items-center rounded-full p-0.5 ${shell}`} role="group" aria-label={label}>
+      <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
+        <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
-      <span className={`tabular text-center font-semibold ${unit ? 'min-w-16' : 'w-8'}`} aria-live="polite">
+      <span className={`tabular text-center font-extrabold ${unit ? 'min-w-16' : 'min-w-7'}`} aria-live="polite">
         {value}
         {unit ? ` ${unit}` : ''}
       </span>
-      <button type="button" className={buttonClass('secondary', false, true) + ' w-11 px-0'} aria-label={'Tambah'} onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
-        <PlusIcon size={18} weight="bold" />
+      <button type="button" className={btn} aria-label="Tambah" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
+        <Icon name="tambah" size={18} />
       </button>
     </div>
   )
@@ -331,15 +339,16 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       aria-labelledby={titleId}
       className={
         full
-          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-xl sm:border sm:border-line-soft'
-          : 'm-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-line-soft bg-surface p-0 text-ink'
+          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
+          : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-surface p-0 text-ink sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
       }
     >
       {open && (
-        <div className={full ? 'flex h-full flex-col' : 'p-4'}>
-          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-4 -mt-4 mb-2 bg-surface pt-3 pr-2 pb-1 pl-4'}`}>
+        <div className={full ? 'flex h-full flex-col' : 'px-5 pb-5'}>
+          {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
+          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
             <div className="min-w-0">
-              <h2 id={titleId} className="text-lg font-bold">
+              <h2 id={titleId} className="text-lg font-extrabold">
                 {title}
               </h2>
               {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
@@ -348,9 +357,9 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
               type="button"
               onClick={onClose}
               aria-label={'Tutup'}
-              className={`flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-ink`}
+              className={`flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink`}
             >
-              <XIcon size={22} aria-hidden="true" />
+              <Icon name="tutup" size={22} />
             </button>
           </div>
           {children}
@@ -407,7 +416,7 @@ export function ConfirmHost() {
 
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-2 overflow-x-auto pb-1">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface-2 p-1">
       {items.map((item) => (
         <button
           key={item.value}
@@ -415,9 +424,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
           role="tab"
           aria-selected={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`min-h-11 shrink-0 rounded-lg border px-3 text-sm font-semibold transition-colors ${
-            value === item.value ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink'
-          }`}
+          className={`min-h-10 shrink-0 rounded-full px-5 text-sm font-bold transition-colors ${value === item.value ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>
@@ -437,12 +444,6 @@ export function useNow(intervalMs = 1000): number {
 
 export function StatusText({ children, tone = 'info' }: { children: ReactNode; tone?: Tone }) {
   const cls =
-    tone === 'success'
-      ? 'bg-accent-soft text-ink'
-      : tone === 'warn'
-        ? 'bg-warn-bg text-warn-ink'
-        : tone === 'error'
-          ? 'bg-danger-soft text-danger'
-          : 'bg-canvas text-ink'
-  return <span className={`inline-block rounded-md px-2 py-0.5 text-sm font-semibold ${cls}`}>{children}</span>
+    tone === 'success' ? 'bg-ok-soft text-ok' : tone === 'warn' ? 'bg-warn-bg text-warn-ink' : tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-ink'
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${cls}`}>{children}</span>
 }

@@ -1,3 +1,4 @@
+import '@fontsource-variable/plus-jakarta-sans'
 import './styles.css'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'

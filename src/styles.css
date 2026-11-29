@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 /*
-  Draf tampilan tanpa arah merek (Haidar memoles tampilan nanti). Dial ENERGY 1 / RHYTHM 1 / MOTION 1.
-  Warna: netral hangat + satu aksen hijau untuk aksi utama dan jam ambil terpilih. Merah hanya untuk error dan batal.
-  Semua pasangan teks sudah dicek kontrasnya (WCAG AA) di tema terang dan gelap.
+  Gaya superapp Jaminin (keputusan Haidar, 28 November 2026). Warna dari slide: biru tua #27323F, kuning #FFEF4D,
+  kartu gelap #1A212B. Kuning hanya untuk jam tercepat, kode ambil, dan keadaan aktif. Hijau untuk "siap".
+  Semua pasangan teks dicek kontrasnya (WCAG AA) di tema terang dan gelap.
 */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -11,41 +11,65 @@
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --c-canvas: #f7f6f2;
+  --c-brand: #27323f;
+  --c-on-brand: #ffffff;
+  --c-on-brand-muted: #c9d2dc;
+  --c-kuning: #ffef4d;
+  --c-on-kuning: #1a212b;
+  --c-canvas: #f1f3f6;
   --c-surface: #ffffff;
-  --c-ink: #1b1c18;
-  --c-muted: #5a5c53;
-  --c-line: #8a8b80;
-  --c-line-soft: #e3e2da;
-  --c-accent: #1d6b43;
+  --c-surface-2: #f6f7f9;
+  --c-ink: #1a212b;
+  --c-muted: #5b6673;
+  --c-line: #7f8a96;
+  --c-line-soft: #e3e7ec;
+  --c-accent: #27323f;
   --c-on-accent: #ffffff;
-  --c-accent-soft: #e4f1e9;
+  --c-accent-soft: #e8ebef;
+  --c-ok: #0f7a4a;
+  --c-ok-soft: #e3f4ea;
   --c-danger: #b42318;
   --c-danger-soft: #fdecea;
-  --c-warn-bg: #fff6e0;
-  --c-warn-ink: #8b5a00;
+  --c-warn-bg: #fff6d6;
+  --c-warn-ink: #8a5a00;
+  --shadow-float: 0 8px 24px -8px rgb(26 33 43 / 0.28), 0 2px 6px -2px rgb(26 33 43 / 0.12);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-canvas: #151613;
-  --c-surface: #1f201c;
-  --c-ink: #ecebe4;
-  --c-muted: #a9aa9f;
-  --c-line: #75776c;
-  --c-line-soft: #2c2d28;
-  --c-accent: #6fd39c;
-  --c-on-accent: #0f2a1b;
-  --c-accent-soft: #1d3326;
+  --c-brand: #1a212b;
+  --c-on-brand: #eef1f5;
+  --c-on-brand-muted: #a3adb9;
+  --c-kuning: #ffef4d;
+  --c-on-kuning: #1a212b;
+  --c-canvas: #11161d;
+  --c-surface: #1a212b;
+  --c-surface-2: #222b37;
+  --c-ink: #eef1f5;
+  --c-muted: #a3adb9;
+  --c-line: #6b7684;
+  --c-line-soft: #2a3441;
+  --c-accent: #ffef4d;
+  --c-on-accent: #1a212b;
+  --c-accent-soft: #2a3441;
+  --c-ok: #5fd69a;
+  --c-ok-soft: #16352a;
   --c-danger: #ff8a7a;
   --c-danger-soft: #3a1f1b;
-  --c-warn-bg: #2a2414;
-  --c-warn-ink: #f2c46d;
+  --c-warn-bg: #2e2814;
+  --c-warn-ink: #f5cf5c;
+  --shadow-float: 0 8px 24px -8px rgb(0 0 0 / 0.6), 0 2px 6px -2px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
+  --color-brand: var(--c-brand);
+  --color-on-brand: var(--c-on-brand);
+  --color-on-brand-muted: var(--c-on-brand-muted);
+  --color-kuning: var(--c-kuning);
+  --color-on-kuning: var(--c-on-kuning);
   --color-canvas: var(--c-canvas);
   --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
   --color-ink: var(--c-ink);
   --color-muted: var(--c-muted);
   --color-line: var(--c-line);
@@ -53,25 +77,26 @@
   --color-accent: var(--c-accent);
   --color-on-accent: var(--c-on-accent);
   --color-accent-soft: var(--c-accent-soft);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
   --color-danger: var(--c-danger);
   --color-danger-soft: var(--c-danger-soft);
   --color-warn-bg: var(--c-warn-bg);
   --color-warn-ink: var(--c-warn-ink);
-  /* Huruf bawaan perangkat: tanpa unduhan, terasa asli di HP, cocok untuk draf tanpa arah merek. */
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-  /* Kode ambil dan kode bayar memakai huruf monospace supaya K7Q2 tidak salah baca saat dicocokkan. */
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --shadow-float: var(--shadow-float);
+  /* Satu keluarga huruf untuk logo dan isi (keputusan Haidar). Disimpan di aplikasi, jadi tetap tampil tanpa sinyal. */
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 html {
   background: var(--c-canvas);
   color: var(--c-ink);
   -webkit-text-size-adjust: 100%;
-  /* Ruang batang gulir tetap disediakan, supaya halaman tidak bergeser saat jendela pop-up mengunci gulir. */
+  -webkit-tap-highlight-color: transparent;
   scrollbar-gutter: stable;
+  scrollbar-color: var(--c-line) transparent;
 }
 
-/* Halaman di belakang jendela pop-up tidak ikut tergulir. */
 html:has(dialog:modal) {
   overflow: hidden;
 }
@@ -80,8 +105,19 @@ body {
   margin: 0;
   min-height: 100dvh;
   font-family: var(--font-sans);
+  font-feature-settings: 'ss01' 0;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--c-kuning);
+  color: var(--c-on-kuning);
+}
+
+input,
+textarea {
+  caret-color: var(--c-accent);
 }
 
 .tabular {
@@ -93,7 +129,11 @@ body {
   outline-offset: 2px;
 }
 
-/* Ruang aman untuk notch dan bilah bawah di iPhone yang sudah memasang Jaminin. */
+/* Di atas warna biru tua (kepala beranda), cincin fokus memakai kuning supaya tetap terlihat. */
+.on-brand :focus-visible {
+  outline-color: var(--c-kuning);
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -102,17 +142,39 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
-dialog::backdrop {
-  background: rgb(0 0 0 / 0.45);
+/* Deret yang bisa digeser menyamping (jam, karusel) tanpa batang gulir yang mengganggu. */
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-/* Jendela pop-up muncul halus: latar meredup, kotak naik sedikit. Menutup tetap seketika supaya terasa cepat. */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgb(10 14 20 / 0.5);
+}
+
+/* Jendela muncul dari bawah di HP (lembar bawah) dan memudar naik sedikit di layar lebar. */
 dialog[open] {
-  animation: dialog-masuk 220ms cubic-bezier(0.2, 0, 0, 1);
+  animation: lembar-masuk 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 640px) {
+  dialog[open] {
+    animation-name: dialog-masuk;
+    animation-duration: 200ms;
+  }
 }
 
 dialog[open]::backdrop {
   animation: latar-masuk 200ms ease-out;
+}
+
+@keyframes lembar-masuk {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes dialog-masuk {
@@ -128,7 +190,7 @@ dialog[open]::backdrop {
   }
 }
 
-/* Pindah halaman: isi lama memudar cepat, isi baru muncul dan naik sedikit. Kepala halaman dan navigasi bawah tetap diam. */
+/* Pindah halaman: isi lama memudar cepat, isi baru muncul dan naik sedikit. Kepala dan navigasi tetap diam. */
 ::view-transition-old(root) {
   animation: 90ms ease-out both halaman-keluar;
 }

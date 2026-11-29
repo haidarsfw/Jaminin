@@ -1,5 +1,5 @@
-import { ClockIcon } from '@phosphor-icons/react'
 import { useNavigate } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { Button, confirmDialog } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import type { Order } from '@/demo/types'
@@ -24,7 +24,7 @@ export function RetryOrderButton({ order, label = 'Pilih jam lagi' }: { order: O
   }
 
   return (
-    <Button variant="primary" full icon={<ClockIcon />} onClick={() => void retry()}>
+    <Button variant="primary" full icon={<Icon name="jam" />} onClick={() => void retry()}>
       {label}
     </Button>
   )

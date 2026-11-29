@@ -1,5 +1,5 @@
-import { CheckIcon, XIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useState } from 'react'
 import { Button, Card, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -46,7 +46,7 @@ function SellersPage() {
               </ul>
               <div className="grid gap-2 sm:grid-cols-2">
                 <Button
-                  icon={<CheckIcon />}
+                  icon={<Icon name="centang" />}
                   variant="primary"
                   full
                   onClick={() => {
@@ -56,7 +56,7 @@ function SellersPage() {
                 >
                   Setujui
                 </Button>
-                <Button icon={<XIcon />} variant="danger" full onClick={() => setRejecting(t)}>
+                <Button icon={<Icon name="batal" />} variant="danger" full onClick={() => setRejecting(t)}>
                   Tolak
                 </Button>
               </div>

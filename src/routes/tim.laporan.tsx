@@ -1,5 +1,5 @@
-import { ChatTextIcon, ReceiptIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useState, type FormEvent } from 'react'
 import { Button, Card, EmptyState, Field, Input, Notice, PageHeader, Select, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -99,11 +99,11 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
               <option value="selesai">Selesai</option>
             </Select>
           </label>
-          <Button type="submit" icon={<ChatTextIcon />} variant="primary" disabled={!reply.trim() && status === r.status}>
+          <Button type="submit" icon={<Icon name="laporan" />} variant="primary" disabled={!reply.trim() && status === r.status}>
             Simpan
           </Button>
           {paidAmount(o) - o.refunded > 0 && (
-            <Button icon={<ReceiptIcon />} onClick={() => setRefundOpen((v) => !v)} aria-expanded={refundOpen}>
+            <Button icon={<Icon name="pesanan" />} onClick={() => setRefundOpen((v) => !v)} aria-expanded={refundOpen}>
               Uang kembali
             </Button>
           )}

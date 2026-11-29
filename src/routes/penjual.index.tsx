@@ -1,5 +1,5 @@
-import { CheckCircleIcon, CookingPotIcon, HandArrowUpIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { createFileRoute } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useMemo, useState, type FormEvent } from 'react'
 import { Button, Card, confirmDialog, Dialog, EmptyState, Field, Input, Notice, StatusText, Switch, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -113,7 +113,7 @@ function Board() {
               />
             )}
           </Field>
-          <Button icon={<MagnifyingGlassIcon />} type="submit" disabled={code.length !== 4}>
+          <Button icon={<Icon name="cari" />} type="submit" disabled={code.length !== 4}>
             Cari
           </Button>
         </form>
@@ -148,12 +148,12 @@ function Board() {
               {isToday && list.length > 1 && (
                 <div className="flex gap-2">
                   {list.some((o) => o.status === 'diterima') && (
-                    <Button icon={<CookingPotIcon />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'disiapkan'))}>
+                    <Button icon={<Icon name="masak" />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'disiapkan'))}>
                       Siapkan semua
                     </Button>
                   )}
                   {list.some((o) => o.status === 'diterima' || o.status === 'disiapkan') && (
-                    <Button icon={<CheckCircleIcon />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'siap'))}>
+                    <Button icon={<Icon name="selesai" />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'siap'))}>
                       Siap semua
                     </Button>
                   )}
@@ -272,17 +272,17 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
       {o.note && <p className="rounded-lg bg-warn-bg p-2 text-sm text-warn-ink">Catatan: {o.note}</p>}
       <div className="flex flex-wrap gap-2">
         {today && o.status === 'diterima' && (
-          <Button icon={<CookingPotIcon />} small onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
+          <Button icon={<Icon name="masak" />} small onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
             Mulai siapkan
           </Button>
         )}
         {today && (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut && (
-          <Button icon={<CheckCircleIcon />} small variant="primary" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
+          <Button icon={<Icon name="selesai" />} small variant="primary" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
             Siap diambil
           </Button>
         )}
         {today && !o.soldOut && (
-          <Button icon={<HandArrowUpIcon />} small variant={o.status === 'siap' ? 'primary' : 'secondary'} onClick={onHandover}>
+          <Button icon={<Icon name="serahkan" />} small variant={o.status === 'siap' ? 'primary' : 'secondary'} onClick={onHandover}>
             Serahkan
           </Button>
         )}
@@ -336,7 +336,7 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
               />
             )}
           </Field>
-          <Button icon={<HandArrowUpIcon />} type="submit" variant="primary" full disabled={code.length !== 4}>
+          <Button icon={<Icon name="serahkan" />} type="submit" variant="primary" full disabled={code.length !== 4}>
             Serahkan
           </Button>
         </form>

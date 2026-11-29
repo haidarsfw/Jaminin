@@ -1,5 +1,5 @@
-import { BellRingingIcon } from '@phosphor-icons/react'
 import { useEffect, useSyncExternalStore } from 'react'
+import { Icon } from '@/components/icons'
 import { Button } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import type { Tenant } from '@/demo/types'
@@ -63,7 +63,7 @@ export function OrderAlarm() {
         <p className="text-sm">{count === 1 ? latest.body : `Terbaru: ${tenant?.name}`}</p>
       </div>
       <Button
-        icon={<BellRingingIcon />}
+        icon={<Icon name="bunyi" />}
         variant="primary"
         onClick={() => {
           if (latest.tenantId) selectTenant(latest.tenantId)

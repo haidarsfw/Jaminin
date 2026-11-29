@@ -1,5 +1,5 @@
-import { ReceiptIcon, WalletIcon } from '@phosphor-icons/react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { Button, ButtonLink, Card, confirmDialog, EmptyState, Notice, PageHeader, useNow } from '@/components/ui'
@@ -77,7 +77,7 @@ function PayPage() {
       <Button
         variant="primary"
         full
-        icon={<WalletIcon />}
+        icon={<Icon name="bayar" />}
         onClick={() => {
           setError(null)
           try {
@@ -107,7 +107,7 @@ function PayPage() {
         Batalkan pesanan
       </Button>
       <Link to="/pesanan" className="flex min-h-11 items-center justify-center gap-2 text-sm text-muted underline underline-offset-4">
-        <ReceiptIcon />
+        <Icon name="pesanan" />
         Semua pesanan
       </Link>
     </div>

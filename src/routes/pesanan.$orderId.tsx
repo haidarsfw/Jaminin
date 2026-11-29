@@ -1,5 +1,5 @@
-import { CalendarDotsIcon, ChatTextIcon, CheckCircleIcon, QrCodeIcon, ShareNetworkIcon, XCircleIcon } from '@phosphor-icons/react'
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { SlotPicker } from '@/components/SlotPicker'
@@ -79,7 +79,7 @@ function OrderPage() {
         <Notice tone="warn">
           Pesanan ini belum dibayar.{' '}
           <Link to="/bayar/$orderId" params={{ orderId: o.id }} className="inline-flex items-center gap-1 font-semibold underline">
-            <QrCodeIcon size={16} />
+            <Icon name="qr" size={16}/>
             Lanjut bayar
           </Link>
         </Notice>
@@ -97,7 +97,7 @@ function OrderPage() {
       {notReadyAtPickup && (
         <Notice tone="warn" title="Pesanan belum siap di jam ambil">
           <p>Kamu boleh menunggu sebentar, atau membatalkan dengan uang kembali penuh termasuk biaya layanan.</p>
-          <Button icon={<XCircleIcon />} className="mt-2" variant="danger" small onClick={() => void cancel('Batalkan pesanan? Uang kembali penuh termasuk biaya layanan.')}>
+          <Button icon={<Icon name="batal" />} className="mt-2" variant="danger" small onClick={() => void cancel('Batalkan pesanan? Uang kembali penuh termasuk biaya layanan.')}>
             Batalkan, uang kembali penuh
           </Button>
         </Notice>
@@ -132,11 +132,11 @@ function OrderPage() {
           )}
           {o.rescheduledFrom && <p className="mt-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <Button small icon={<ShareNetworkIcon />} onClick={() => void share()}>
+            <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
               Bagikan kode
             </Button>
             {canBuyerReschedule(o) && (
-              <Button small icon={<CalendarDotsIcon />} onClick={() => setMoving(true)}>
+              <Button small icon={<Icon name="geser" />} onClick={() => setMoving(true)}>
                 Geser jam ambil
               </Button>
             )}
@@ -207,7 +207,7 @@ function OrderPage() {
       <div className="grid gap-2 sm:grid-cols-2">
         {(o.status === 'disiapkan' || o.status === 'siap') && !o.soldOut && (
           <Button
-            icon={<CheckCircleIcon />}
+            icon={<Icon name="selesai" />}
             variant={o.status === 'siap' ? 'primary' : 'secondary'}
             full
             onClick={async () => {
@@ -218,7 +218,7 @@ function OrderPage() {
           </Button>
         )}
         {canCancelEarly && (
-          <Button icon={<XCircleIcon />} variant="danger" full onClick={() => void cancel('Batalkan pesanan? Uang kembali penuh termasuk biaya layanan.')}>
+          <Button icon={<Icon name="batal" />} variant="danger" full onClick={() => void cancel('Batalkan pesanan? Uang kembali penuh termasuk biaya layanan.')}>
             Batalkan pesanan
           </Button>
         )}
@@ -226,7 +226,7 @@ function OrderPage() {
       {(o.status === 'selesai' || o.status === 'dibatalkan') && <RetryOrderButton order={o} label="Pesan lagi" />}
       <Reports order={o} />
       {o.paidAt && (
-        <Button icon={<ChatTextIcon />} full variant="quiet" onClick={() => setReporting(true)}>
+        <Button icon={<Icon name="laporan" />} full variant="quiet" onClick={() => setReporting(true)}>
           Laporkan masalah
         </Button>
       )}
@@ -330,7 +330,7 @@ function SoldOutPanel({ order: o, onCancel }: { order: Order; onCancel: () => vo
           {error}
         </Notice>
       )}
-      <Button className="mt-3" small variant="danger" icon={<XCircleIcon />} onClick={onCancel}>
+      <Button className="mt-3" small variant="danger" icon={<Icon name="batal" />} onClick={onCancel}>
         Batalkan seluruh pesanan
       </Button>
     </Notice>

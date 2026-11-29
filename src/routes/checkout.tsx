@@ -1,5 +1,5 @@
-import { PlusIcon, TrashIcon, WalletIcon } from '@phosphor-icons/react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useRef, useState } from 'react'
 import { SlotPicker, useSlots } from '@/components/SlotPicker'
 import { Button, ButtonLink, Card, Choice, confirmDialog, EmptyState, Field, Input, Notice, PageHeader, Stepper, Switch, TextArea, useNow } from '@/components/ui'
@@ -154,7 +154,7 @@ function Checkout() {
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold">Pesanan</h2>
               <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">
-                <PlusIcon size={16} />
+                <Icon name="tambah" size={16}/>
                 Tambah menu
               </Link>
             </div>
@@ -170,7 +170,7 @@ function Checkout() {
                       {gone && <p className="text-sm font-semibold text-danger">Habis. Hapus menu ini untuk lanjut.</p>}
                     </div>
                     {gone ? (
-                      <Button small variant="danger" icon={<TrashIcon />} onClick={() => setQuantity(l.key, 0)}>
+                      <Button small variant="danger" icon={<Icon name="hapus" />} onClick={() => setQuantity(l.key, 0)}>
                         Hapus
                       </Button>
                     ) : (
@@ -278,7 +278,7 @@ function Checkout() {
               </div>
             </dl>
             {error && !nameMissing && <Notice tone="error">{error}</Notice>}
-            <Button variant="primary" full icon={<WalletIcon />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
+            <Button variant="primary" full icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
               {tenant.paused
                 ? 'Tenant sedang tutup sementara'
                 : unpaid

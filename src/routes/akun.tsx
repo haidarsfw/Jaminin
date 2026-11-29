@@ -1,5 +1,5 @@
-import { ArrowCounterClockwiseIcon, BellRingingIcon, DownloadSimpleIcon, SignOutIcon } from '@phosphor-icons/react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useState } from 'react'
 import { Button, Card, Choice, confirmDialog, Field, Input, Notice, PageHeader } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -57,7 +57,7 @@ function AccountPage() {
         <p className="text-sm text-muted">Reset mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.</p>
         {resetDone && <Notice tone="success">Data demo sudah kembali ke awal.</Notice>}
         <Button
-          icon={<ArrowCounterClockwiseIcon />}
+          icon={<Icon name="ulang" />}
           variant="danger"
           full
           onClick={async () => {
@@ -71,7 +71,7 @@ function AccountPage() {
         </Button>
       </Card>
       <Button
-        icon={<SignOutIcon />}
+        icon={<Icon name="keluar" />}
         full
         onClick={() => {
           demo.logout()
@@ -151,14 +151,14 @@ function AlertsCard() {
       ) : (
         <>
           <p className="text-sm text-muted">Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.</p>
-          <Button icon={<BellRingingIcon />} full onClick={() => void enableNotifications().then(setPermission)}>
+          <Button icon={<Icon name="bunyi" />} full onClick={() => void enableNotifications().then(setPermission)}>
             Nyalakan kabar
           </Button>
         </>
       )}
       {!installed &&
         (installPrompt ? (
-          <Button icon={<DownloadSimpleIcon />} full onClick={() => void promptInstall()}>
+          <Button icon={<Icon name="unduh" />} full onClick={() => void promptInstall()}>
             Pasang Jaminin di perangkat ini
           </Button>
         ) : apple ? (

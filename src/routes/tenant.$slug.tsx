@@ -1,7 +1,7 @@
-import { PlusIcon } from '@phosphor-icons/react'
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { Icon } from '@/components/icons'
 import { useRef, useState } from 'react'
-import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, PageHeader, Stepper, useNow } from '@/components/ui'
+import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
@@ -38,40 +38,63 @@ function TenantPage() {
   const prep = fastestPrep(tenant)
   const earliest = prep === null ? null : firstAvailable(tenant, state.orders, prep, now)
 
+  const chips = [
+    tenant.paused ? 'Tutup sementara' : earliest ? `Siap ${earliest.date === wibDate(now) ? '' : 'besok '}${clockLabel(earliest.minutes)}` : null,
+    'Buka 24 jam (demo)',
+    `Kuota ${tenant.quota} per jam ambil`,
+  ].filter(Boolean)
+
   return (
     <div>
-      <PageHeader
-        title={tenant.name}
-        back={{ to: '/', label: 'Semua tenant' }}
-        description={
-          <>
-            <span className="block">{tenant.description}</span>
-            <span className="block text-sm">{tenant.kiosk} · Buka 24 jam selama demo</span>
-            {tenant.paused ? (
-              <span className="mt-1 block text-sm font-semibold text-warn-ink">Tutup sementara. Menu tetap bisa dilihat, pesanan baru belum diterima.</span>
-            ) : (
-              earliest && (
-                <span className="mt-1 block text-sm font-semibold text-accent">
-                  Siap paling cepat {earliest.date === wibDate(now) ? '' : 'besok '}
-                  {clockLabel(earliest.minutes)} untuk menu tercepat
-                </span>
-              )
-            )}
-            <span className="mt-1 block text-xs">Harga dan lama menyiapkan adalah contoh untuk demo.</span>
-          </>
-        }
-      />
+      <div className="relative -mx-4 -mt-4 md:mx-0 md:mt-0">
+        <FoodPhoto src={tenant.photo} className="h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
+        <Link
+          to="/"
+          aria-label="Kembali ke beranda"
+          className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-float md:top-4 md:left-4"
+        >
+          <Icon name="kembali" size={22} />
+        </Link>
+      </div>
+      <div className="relative -mt-8 rounded-[1.75rem] bg-surface p-5 md:mx-6 md:-mt-12">
+        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.01em]">{tenant.name}</h1>
+        <p className="mt-1 text-sm text-muted">
+          {tenant.description} {tenant.kiosk}.
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Info tenant">
+          {chips.map((c, i) => (
+            <li
+              key={c}
+              className={`tabular rounded-full px-3 py-1 text-xs font-bold ${i === 0 ? (tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok') : 'bg-surface-2 text-ink'}`}
+            >
+              {c}
+            </li>
+          ))}
+        </ul>
+        {tenant.paused && <p className="mt-3 text-sm font-semibold text-warn-ink">Menu tetap bisa dilihat, tetapi pesanan baru belum diterima.</p>}
+        <p className="mt-3 text-xs text-muted">Jam siap dihitung dari menu tercepat. Harga dan lama menyiapkan adalah contoh untuk demo.</p>
+      </div>
 
-      <div className="space-y-6">
+      {tenant.categories.length > 1 && (
+        <nav aria-label="Kategori menu" className="no-scrollbar sticky top-14 z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
+          {tenant.categories.map((c) => (
+            <a key={c.id} href={`#kat-${c.id}`} className="min-h-10 shrink-0 rounded-full bg-surface px-4 py-2 text-sm font-bold text-ink hover:bg-surface-2">
+              {c.name}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <div className="mt-4 space-y-6">
         {tenant.categories.map((category) => {
           const items = tenant.items.filter((i) => i.categoryId === category.id)
           if (items.length === 0) return null
           return (
-            <section key={category.id} aria-labelledby={`kat-${category.id}`}>
-              <h2 id={`kat-${category.id}`} className="mb-2 text-lg font-bold">
+            <section key={category.id} id={`kat-${category.id}`} aria-labelledby={`judul-${category.id}`} className="scroll-mt-32 md:scroll-mt-16">
+              <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-extrabold">
                 {category.name}
               </h2>
-              <ul className="grid gap-2 md:grid-cols-2">
+              <ul className="grid gap-3 md:grid-cols-2">
                 {items.map((item) => {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0
@@ -83,32 +106,33 @@ function TenantPage() {
                         type="button"
                         onClick={() => setPicked(item)}
                         disabled={!item.available}
-                        className="flex h-full w-full items-start gap-3 rounded-xl border border-line-soft bg-surface p-3 pb-14 text-left transition hover:border-line active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
+                        className="flex h-full w-full items-stretch gap-3 rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100"
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold">{item.name}</span>
-                          <span className="mt-1 block text-sm text-muted">
+                        <span className={`min-w-0 flex-1 py-1 ${item.available ? '' : 'opacity-60'}`}>
+                          <span className="block font-bold">{item.name}</span>
+                          <span className="mt-0.5 block text-sm text-muted">
                             {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Bisa diatur' : null].filter(Boolean).join(' · ')}
                           </span>
-                          {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
-                          <span className="tabular mt-2 block font-bold">{rupiah(item.price)}</span>
-                          {inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-accent">{inCart} di keranjang</span>}
+                          <span className="tabular mt-2 block font-extrabold">{rupiah(item.price)}</span>
+                          {!item.available && <span className="mt-1 block text-sm font-bold text-danger">Habis</span>}
+                          {inCart > 0 && !simple && <span className="mt-1 block text-sm font-bold text-ok">{inCart} di keranjang</span>}
                         </span>
-                        <FoodPhoto src={item.photo} className="size-20" />
+                        <FoodPhoto src={item.photo} className={`size-28 ${item.available ? '' : 'grayscale'}`} />
                       </button>
                       {item.available && (
-                        <div className="absolute right-3 bottom-3">
+                        <div className="absolute right-5 bottom-1.5">
                           {line ? (
-                            <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} />
+                            <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} compact />
                           ) : (
-                            <Button
-                              small
-                              icon={<PlusIcon />}
+                            <button
+                              type="button"
                               aria-label={`Tambah ${item.name}`}
                               onClick={() => (simple ? void quickAdd(tenant, item) : setPicked(item))}
+                              className="flex min-h-10 min-w-24 items-center justify-center gap-1 rounded-full bg-accent px-4 text-sm font-extrabold text-on-accent shadow-float transition active:scale-[0.96]"
                             >
+                              <Icon name="tambah" size={16} />
                               Tambah
-                            </Button>
+                            </button>
                           )}
                         </div>
                       )}
@@ -196,9 +220,9 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
   return (
     <Dialog open onClose={onClose} title={item.name}>
       <div className="space-y-4">
-        <FoodPhoto src={item.photo} className="h-44 w-full" iconSize={48} />
+        <FoodPhoto src={item.photo} className="aspect-[4/3] max-h-64 w-full !rounded-3xl" iconSize={48} />
         <p>
-          <span className="tabular font-bold">{rupiah(item.price)}</span>
+          <span className="tabular text-lg font-extrabold">{rupiah(item.price)}</span>
           <span className="text-muted"> · {prepLabel(item.prepMinutes)}</span>
         </p>
         {groups.map((group) => (
@@ -236,9 +260,9 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
           <span className="font-semibold">Jumlah</span>
           <Stepper value={quantity} onChange={setQuantity} min={1} label="Jumlah" />
         </div>
-        <div className="sticky bottom-0 z-10 -mx-4 -mb-4 space-y-2 border-t border-line-soft bg-surface px-4 pt-3 pb-4">
+        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-2 bg-surface px-5 pt-3 pb-5 shadow-[0_-1px_0_var(--c-line-soft)]">
           {error && <Notice tone="error">{error}</Notice>}
-          <Button icon={<PlusIcon />} variant="primary" full onClick={() => void add()}>
+          <Button icon={<Icon name="tambah" />} variant="primary" full onClick={() => void add()}>
             Tambah ke keranjang, {rupiah(unitPrice * quantity)}
           </Button>
         </div>
