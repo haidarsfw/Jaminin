@@ -1,13 +1,16 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
+import { useGlass } from '@/lib/glass'
 import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
+
+const GlassBack = lazy(() => import('@/components/Glass').then((m) => ({ default: m.GlassBack })))
 
 export const Route = createFileRoute('/tenant/$slug')({
   // ?menu=<id> dari hasil pencarian beranda langsung membuka rincian menu itu.
@@ -27,6 +30,7 @@ function TenantPage() {
   const navigate = useNavigate()
   const state = useDemo()
   const cart = useCart()
+  const glass = useGlass()
   const now = useNow(15_000)
   const tenant = state.tenants.find((t) => t.slug === slug && t.status === 'disetujui')
   const [picked, setPicked] = useState<MenuItem | null>(null)
@@ -48,13 +52,21 @@ function TenantPage() {
     <div>
       <div className="relative -mx-4 -mt-4 md:mx-0 md:mt-0">
         <FoodPhoto src={tenant.photo} className="h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
-        <Link
-          to="/"
-          aria-label="Kembali ke beranda"
-          className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-float md:top-4 md:left-4"
-        >
-          <Icon name="kembali" size={22} />
-        </Link>
+        {glass ? (
+          <div className="absolute top-3 left-3 md:top-4 md:left-4">
+            <Suspense fallback={null}>
+              <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => void navigate({ to: '/' })} />
+            </Suspense>
+          </div>
+        ) : (
+          <Link
+            to="/"
+            aria-label="Kembali ke beranda"
+            className="absolute top-3 left-3 flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-float md:top-4 md:left-4"
+          >
+            <Icon name="kembali" size={22} />
+          </Link>
+        )}
       </div>
       <div className="relative -mt-8 rounded-[1.75rem] bg-surface p-5 md:mx-6 md:-mt-12">
         <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.01em]">{tenant.name}</h1>

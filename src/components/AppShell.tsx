@@ -1,11 +1,12 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
+import { useGlass } from '@/lib/glass'
 import { showSystemNotice } from '@/lib/notify'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
@@ -13,6 +14,7 @@ import { Icon, type IconName } from './icons'
 import { ConfirmHost, Dialog } from './ui'
 
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default)
+const GlassTabBar = lazy(() => import('./Glass'))
 
 type NavItem = { to: string; label: string; icon: IconName; exact?: boolean }
 
@@ -148,6 +150,18 @@ function NavBadge({ count }: { count: number }) {
 }
 
 function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> }) {
+  const glass = useGlass()
+  const { pathname } = useLocation()
+  if (glass) {
+    const current = NAV[role].find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)))?.to ?? null
+    return (
+      <div className="safe-bottom fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
+        <Suspense fallback={null}>
+          <GlassTabBar value={current} items={NAV[role].map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={24} active={i.to === current} /> }))} />
+        </Suspense>
+      </div>
+    )
+  }
   return (
     <nav aria-label="Menu utama" className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] [view-transition-name:app-tabbar] md:hidden">
       <ul className="mx-auto flex max-w-lg">
