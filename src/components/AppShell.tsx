@@ -1,20 +1,19 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
-import { useGlass } from '@/lib/glass'
 import { showSystemNotice } from '@/lib/notify'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
+import { GlassTabBar } from './Glass'
 import { Icon, type IconName } from './icons'
 import { ConfirmHost, Dialog } from './ui'
 
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default)
-const GlassTabBar = lazy(() => import('./Glass'))
 
 type NavItem = { to: string; label: string; icon: IconName; exact?: boolean }
 
@@ -99,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
                 transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-                className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-3 md:bottom-6 md:left-24 lg:left-64"
+                className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 px-3 md:bottom-6 md:left-24 lg:left-64"
               >
                 <Link to="/checkout" className="mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-full bg-accent py-2 pr-5 pl-2.5 text-on-accent shadow-float">
                   <span className="flex min-w-0 items-center gap-3 font-bold">
@@ -150,44 +149,26 @@ function NavBadge({ count }: { count: number }) {
 }
 
 function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> }) {
-  const glass = useGlass()
   const { pathname } = useLocation()
-  if (glass) {
-    const current = NAV[role].find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)))?.to ?? null
-    return (
-      <div className="safe-bottom fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
-        <Suspense fallback={null}>
-          <GlassTabBar value={current} items={NAV[role].map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={24} /> }))} />
-        </Suspense>
-      </div>
-    )
-  }
+  const current = NAV[role].find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)))?.to ?? null
   return (
-    <nav aria-label="Menu utama" className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] [view-transition-name:app-tabbar] md:hidden">
-      <ul className="mx-auto flex max-w-lg">
-        {NAV[role].map((item) => (
-          <li key={item.to} className="min-w-0 flex-1">
-            <Link
-              to={item.to}
-              activeOptions={{ exact: item.exact }}
-              aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
-              className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[0.6875rem] font-semibold text-muted"
-              activeProps={{ className: '!text-ink font-extrabold', 'aria-current': 'page' }}
-            >
-              {({ isActive }) => (
-                <>
-                  <span className="relative">
-                    <Icon name={item.icon} size={24} active={isActive} />
-                    {item.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
-                  </span>
-                  {item.label}
-                </>
-              )}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 [view-transition-name:app-tabbar] md:hidden">
+      <div className="pointer-events-auto relative">
+        <GlassTabBar
+          value={current}
+          items={NAV[role].map((i) => ({
+            value: i.to,
+            label: i.label,
+            icon: (
+              <span className="relative">
+                <Icon name={i.icon} size={24} />
+                {i.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
+              </span>
+            ),
+          }))}
+        />
+      </div>
+    </div>
   )
 }
 
