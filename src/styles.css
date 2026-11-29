@@ -107,7 +107,10 @@
   --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
+/* Ukuran dasar membesar mengikuti lebar layar: 16 px di HP, sekitar 17 px di iPad tegak, 18 px di iPad mendatar
+   dan laptop. Semua ukuran berbasis rem ikut membesar, dan zoom atau ukuran huruf pilihan pengguna tetap berlaku. */
 html {
+  font-size: clamp(100%, 87.5% + 0.4vw, 112.5%);
   background: var(--c-canvas);
   color: var(--c-ink);
   -webkit-text-size-adjust: 100%;
@@ -208,6 +211,12 @@ dd {
 
 /* Glisse menggambar label tiga lapis (dasar, warna di dalam lensa, lensa diperbesar), jadi efek teks apa pun ikut
    bergeser dan membuat huruf kabur. Label cukup huruf tajam 12 px. */
+/* Tombol kaca (kembali di foto tenant) minimal 44 px seperti target sentuh lain. */
+.kaca .lg-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
 .kaca .lg-tab-label {
   font-size: 12px;
   font-weight: 600;

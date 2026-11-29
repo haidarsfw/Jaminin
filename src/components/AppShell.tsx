@@ -11,7 +11,7 @@ import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar } from './Glass'
 import { Icon, type IconName } from './icons'
-import { ConfirmHost, Dialog } from './ui'
+import { ConfirmHost, Dialog, useWide } from './ui'
 
 // Satu kurva gerak untuk seluruh aplikasi (sama dengan --ease-out di CSS): cepat di awal, halus di akhir, tanpa pantulan.
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -78,7 +78,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const focusFlow = path === '/checkout' || path.startsWith('/bayar')
   const rail = chrome && !focusFlow
   const section = role ? sectionOf(role, path) : null
-  const showCartBar = role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar')
+  const wide = useWide()
+  // Di layar lebar halaman tenant punya panel keranjang sendiri, jadi bilah melayang tidak perlu.
+  const showCartBar =
+    role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar') && !(wide && pathname.startsWith('/tenant'))
 
   return (
     <MotionConfig reducedMotion="user">
@@ -119,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
           {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
 
-          <main id="isi" className={`mx-auto w-full max-w-6xl px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} md:pb-24 ${topLevel ? 'pb-40' : showCartBar ? 'pb-28' : 'pb-12'}` : 'pb-10'}`}>
+          <main id="isi" className={`mx-auto w-full max-w-6xl px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} md:pb-24 ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
             {children}
           </main>
 
@@ -131,29 +134,29 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.32, ease: EASE }}
-                className={`fixed inset-x-0 z-20 px-3 md:bottom-6 ${rail ? 'md:left-24 lg:left-64' : ''} ${topLevel ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}
+                className={`fixed inset-x-0 z-20 px-4 md:bottom-6 ${rail ? 'md:left-24 lg:left-64' : ''} ${topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}
               >
-                <Link to="/checkout" className="mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-full bg-accent py-2 pr-5 pl-2.5 text-on-accent shadow-float">
+                <Link to="/checkout" className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-3 rounded-full bg-accent py-2 pr-6 pl-3 text-on-accent shadow-float transition-transform active:scale-[0.99]">
                   <span className="flex min-w-0 items-center gap-3 font-semibold">
                     <m.span
                       key={cartCount(cart)}
                       initial={{ scale: 0.85 }}
                       animate={{ scale: 1 }}
                       transition={{ duration: 0.2, ease: EASE }}
-                      className="tabular flex size-9 shrink-0 items-center justify-center rounded-full bg-kuning text-sm text-on-kuning"
+                      className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning"
                       aria-hidden="true"
                     >
                       {cartCount(cart)}
                     </m.span>
                     <span className="min-w-0 leading-tight">
                       <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
-                      <span aria-hidden="true" className="block">
+                      <span aria-hidden="true" className="block text-base font-bold">
                         Lihat keranjang
                       </span>
-                      <span className="block truncate text-xs font-semibold opacity-85">Ambil di {cart.tenantName}</span>
+                      <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
                     </span>
                   </span>
-                  <span className="tabular shrink-0 font-bold">{rupiah(cartSubtotal(cart))}</span>
+                  <span className="tabular shrink-0 font-display text-lg font-bold">{rupiah(cartSubtotal(cart))}</span>
                 </Link>
               </m.div>
             )}
@@ -167,19 +170,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
-function NavBadge({ count }: { count: number }) {
+// Titik merah kecil yang menimpa sudut kanan atas ikon, seperti lencana di Gojek dan tab iOS. Jumlahnya dibacakan
+// lewat label aksesibel menu, jadi titiknya sendiri hanya penanda.
+function NavBadge({ count, ring }: { count: number; ring: string }) {
   if (count === 0) return null
   return (
     <m.span
       key={count}
-      initial={{ scale: 0.85, opacity: 0 }}
+      initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ duration: 0.2, ease: EASE }}
       aria-hidden="true"
-      className="tabular absolute -top-1 left-1/2 ml-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[0.6875rem] leading-5 font-semibold text-white dark:text-on-kuning"
-    >
-      {count > 9 ? '9+' : count}
-    </m.span>
+      className={`absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-danger ring-2 ${ring}`}
+    />
   )
 }
 
@@ -195,7 +198,7 @@ function BottomNav({ role, unread, section }: { role: Role; unread: Record<Role,
             icon: (
               <span className="relative">
                 <Icon name={i.icon} size={24} />
-                {i.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
+                {i.icon === 'notifikasi' && <NavBadge count={unread[role]} ring="ring-white dark:ring-surface" />}
               </span>
             ),
           }))}
@@ -233,7 +236,7 @@ function SideNav({ role, unread, section }: { role: Role; unread: Record<Role, n
                 >
                   <span className="relative">
                     <Icon name={item.icon} size={24} active={on} />
-                    {item.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
+                    {item.icon === 'notifikasi' && <NavBadge count={unread[role]} ring="ring-brand" />}
                   </span>
                   {item.label}
                 </Link>

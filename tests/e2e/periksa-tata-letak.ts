@@ -108,7 +108,9 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
       const r = el.getBoundingClientRect()
       // Masukan tersembunyi di dalam label (sakelar, pilihan) memakai ukuran labelnya.
       const target = el.tagName === 'INPUT' && el.closest('label') ? el.closest('label')!.getBoundingClientRect() : r
-      if (target.width < 24 || target.height < 24) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
+      // 44 px seperti Apple HIG dan WCAG 2.2 AAA. Tautan di dalam kalimat dikecualikan, sesuai WCAG.
+      if (el.tagName === 'A' && el.closest('p') && !el.closest('p')!.isSameNode(el)) return
+      if (target.width < 44 || target.height < 44) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
     })
     return out
   })

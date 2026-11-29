@@ -5,8 +5,6 @@ import { periksaDasar, periksaTataLetak, type Temuan } from './periksa-tata-leta
 
 // Keterbacaan di semua halaman utama: teks tidak terpotong, tidak keluar kartu, tidak mepet tepi, tidak saling
 // menimpa, huruf minimal 12 px, target sentuh minimal 24 px, dan isi terakhir tidak tertutup bilah melayang.
-const PAGI = new Date('2026-12-01T10:47:00+07:00')
-
 async function kunjungi(page: Page, hasil: Record<string, Temuan[]>, nama: string) {
   await page.waitForTimeout(500)
   const temuan = [...(await periksaTataLetak(page)), ...(await periksaDasar(page))]
@@ -21,7 +19,7 @@ for (const scheme of ['light', 'dark'] as const) {
       test.setTimeout(120_000)
       if (lebar) await page.setViewportSize({ width: lebar, height: 640 })
       await page.emulateMedia({ colorScheme: scheme })
-      await page.clock.install({ time: PAGI })
+      // Tanpa jam palsu: di bawah page.clock animasi keluar motion tersangkut dan bar keranjang tidak hilang.
       const hasil: Record<string, Temuan[]> = {}
 
       await page.goto('/masuk')

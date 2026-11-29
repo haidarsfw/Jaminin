@@ -39,8 +39,10 @@ function OrdersPage() {
   const tenantOf = (o: Order) => state.tenants.find((t) => t.id === o.tenantId)
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 lg:max-w-5xl">
       <PageHeader title="Pesanan" />
+      {/* Laptop: pesanan berjalan di kiri, riwayat di kanan. */}
+      <div className={`space-y-6 ${active.length > 0 ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0' : ''}`}>
       {active.length > 0 && (
         <section aria-labelledby="judul-aktif">
           <h2 id="judul-aktif" className="mb-2 px-1 text-lg font-bold">
@@ -55,6 +57,7 @@ function OrdersPage() {
           </ul>
         </section>
       )}
+      <div className="min-w-0 space-y-6">
       {groupByDay(past, today).map(([day, orders]) => (
         <section key={day} aria-label={`Riwayat ${day}`}>
           <h2 className="mb-2 px-4 text-sm font-semibold text-muted">{day}</h2>
@@ -82,6 +85,8 @@ function OrdersPage() {
           </ul>
         </section>
       ))}
+      </div>
+      </div>
     </div>
   )
 }

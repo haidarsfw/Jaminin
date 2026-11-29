@@ -69,12 +69,16 @@ function OrderPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-4 lg:max-w-5xl">
       <PageHeader
         title={`${tenant?.name ?? ''} ${orderNo(o.number)}`}
         back={{ to: '/pesanan', label: 'Semua pesanan' }}
         description={<StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>}
       />
+
+      {/* Laptop: tiket, jam, dan langkah status di kiri; rincian, tombol, dan laporan di kanan. */}
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="min-w-0 space-y-4">
 
       {o.status === 'menunggu_bayar' && (
         <Notice tone="warn">
@@ -176,6 +180,8 @@ function OrderPage() {
       )}
 
       <Timeline order={o} />
+      </div>
+      <div className="min-w-0 space-y-4">
 
       <Card className="space-y-4">
         <h2 className="text-lg font-bold">Rincian pesanan</h2>
@@ -269,6 +275,8 @@ function OrderPage() {
           Sampai penjual mulai menyiapkan, pesanan bisa dibatalkan dengan uang kembali penuh{o.rescheduledFrom ? '' : ' atau digeser sekali ke jam lain'}.
         </p>
       )}
+      </div>
+      </div>
       {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}
     </div>
   )

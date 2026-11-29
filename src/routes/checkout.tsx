@@ -457,16 +457,16 @@ function Checkout() {
       </div>
 
       {/* Ruang setinggi tombol bayar yang menempel, supaya isi terakhir tidak tertutup di HP. */}
-      <div aria-hidden="true" className="h-[calc(6rem+env(safe-area-inset-bottom))] md:hidden" />
+      <div aria-hidden="true" className="h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted">
+            <p className="text-sm text-muted">
               {slot
                 ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}`
                 : "Belum ada jam"}
             </p>
-            <p className="tabular text-lg leading-tight font-bold">
+            <p className="tabular font-display text-xl leading-tight font-bold">
               {rupiah(total)}
             </p>
           </div>

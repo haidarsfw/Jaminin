@@ -300,10 +300,10 @@ export function Stepper({
   compact?: boolean
 }) {
   const shell = compact ? 'bg-accent text-on-accent shadow-raised' : 'border border-line-soft bg-surface-2 text-ink'
-  // compact: 112 x 40 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
-  const btn = `flex ${compact ? 'size-10' : 'size-11'} items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
+  // compact: 120 x 44 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
+  const btn = `flex size-11 items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
-    <div className={`inline-flex items-center rounded-full ${compact ? 'w-28 justify-between' : 'p-0.5'} ${shell}`} role="group" aria-label={label}>
+    <div className={`inline-flex items-center rounded-full ${compact ? 'w-30 justify-between' : 'p-0.5'} ${shell}`} role="group" aria-label={label}>
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
@@ -436,7 +436,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
           role="tab"
           aria-selected={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`min-h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
+          className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>
@@ -457,7 +457,7 @@ export function Segmented<T extends string | number>({ label, value, onChange, i
           return (
             <label
               key={String(item.value)}
-              className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+              className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
                 checked ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'
               }`}
             >
@@ -468,6 +468,19 @@ export function Segmented<T extends string | number>({ label, value, onChange, i
         })}
       </div>
     </fieldset>
+  )
+}
+
+// Layar lebar (iPad mendatar dan laptop, 1024 px ke atas): tata letak panel samping dipakai di sini.
+const WIDE = '(min-width: 64rem)'
+export function useWide(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(WIDE)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => window.matchMedia(WIDE).matches,
   )
 }
 

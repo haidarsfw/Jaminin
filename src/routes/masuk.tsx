@@ -27,9 +27,10 @@ function LoginPage() {
   }
 
   return (
-    <div className="-mx-4 flex min-h-dvh flex-col md:-mx-8">
-      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand bg-(image:--brand-shade) px-6 pt-14 text-on-brand shadow-raised md:pt-20">
-        <div className="mx-auto max-w-md">
+    // iPad mendatar dan laptop: layar terbelah, panel biru tua dengan slogan dan tiket di kiri, pilihan akun di kanan.
+    <div className="-mx-4 flex min-h-dvh flex-col md:-mx-8 lg:mx-0 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-10 lg:py-8">
+      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand bg-(image:--brand-shade) px-6 pt-14 text-on-brand shadow-raised md:pt-20 lg:flex lg:items-center lg:rounded-[2.5rem] lg:px-10 lg:py-16">
+        <div className="mx-auto w-full max-w-md">
           <div className="flex items-center gap-3">
             <LogoMark size={56} />
             <Wordmark className="text-[2.5rem] leading-none" />
@@ -37,7 +38,7 @@ function LoginPage() {
           <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
           <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
           {/* Contoh tiket yang didapat pembeli setelah membayar, menggantung di tepi bawah bidang biru tua. */}
-          <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full max-w-80 -rotate-2">
+          <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full max-w-80 -rotate-2 lg:mt-12 lg:mb-0">
             <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem]">
               <div className="min-w-0 p-5">
                 <p className="text-sm font-semibold">Kode ambil</p>
@@ -53,7 +54,7 @@ function LoginPage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto w-full max-w-md flex-1 px-4 pt-24 pb-6" aria-labelledby="judul-masuk">
+      <section className="mx-auto w-full max-w-md flex-1 px-4 pt-24 pb-6 lg:flex lg:flex-col lg:justify-center lg:px-0 lg:pt-6" aria-labelledby="judul-masuk">
         <h2 id="judul-masuk" className="text-lg font-bold">
           Masuk sebagai
         </h2>

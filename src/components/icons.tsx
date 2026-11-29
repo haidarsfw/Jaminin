@@ -198,11 +198,13 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS
 
-export function Icon({ name, size = 20, active = false, className = '', ...rest }: { name: IconName; size?: number; active?: boolean } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
+// Ukuran ikon dalam rem (size dibagi 16), supaya ikon ikut membesar bersama huruf di iPad dan laptop.
+export function Icon({ name, size = 20, active = false, className = '', style, ...rest }: { name: IconName; size?: number; active?: boolean } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
   return (
     <svg
       width={size}
       height={size}
+      style={{ width: `${size / 16}rem`, height: `${size / 16}rem`, ...style }}
       viewBox="0 0 24 24"
       fill="none"
       stroke={active ? 'var(--c-on-kuning)' : 'currentColor'}
