@@ -53,19 +53,19 @@ function Dashboard() {
         {stats.map((s) => (
           <Card key={s.label} as="div">
             <dt className="text-sm text-muted">{s.label}</dt>
-            <dd className="tabular text-[2rem] leading-tight font-bold">{s.value}</dd>
+            <dd className="tabular font-display text-[2rem] leading-tight font-bold">{s.value}</dd>
           </Card>
         ))}
       </dl>
       <div className="grid gap-3 md:grid-cols-2">
         <Card>
           <h2 className="text-sm text-muted">Nilai transaksi</h2>
-          <p className="tabular text-[2rem] leading-tight font-bold">{rupiah(value)}</p>
+          <p className="tabular font-display text-[2rem] leading-tight font-bold">{rupiah(value)}</p>
           <p className="text-sm text-muted">Yang dibayar pembeli, setelah uang kembali.</p>
         </Card>
         <Card>
           <h2 className="text-sm text-muted">Pendapatan Jaminin</h2>
-          <p className="tabular text-[2rem] leading-tight font-bold">{rupiah(revenue)}</p>
+          <p className="tabular font-display text-[2rem] leading-tight font-bold">{rupiah(revenue)}</p>
           <p className="text-sm text-muted">Rp2.000 per pesanan yang tidak batal: Rp1.000 dari pembeli, Rp1.000 dari penjual.</p>
         </Card>
       </div>

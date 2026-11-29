@@ -114,35 +114,31 @@ function Home() {
 
       {!q &&
         (chosen ? (
-          <div className="tiket-bayang">
-            <div
-              role="status"
-              className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem] min-[380px]:[--sobek:8.5rem]"
-            >
-              <p className="min-w-0 p-5">
-                <span className="block text-sm font-semibold">Jam ambil pilihanmu</span>
-                <span className="mt-1 block text-lg leading-snug font-bold">
-                  {servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
-                </span>
-              </p>
-              <TicketTime date={chosen.date} today={today} minutes={chosen.minutes} />
-            </div>
-          </div>
+          <QuickCard
+            visual={
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-ink">
+                <Icon name="jam" size={24} />
+              </span>
+            }
+            label="Jam ambil pilihanmu"
+            title={servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
+            footer="Jam ambil"
+            date={chosen.date}
+            today={today}
+            minutes={chosen.minutes}
+          />
         ) : (
           fastest?.earliest && (
-            <div className="tiket-bayang">
-              <Link
-                to="/tenant/$slug"
-                params={{ slug: fastest.tenant.slug }}
-                className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning transition-transform active:scale-[0.99] [--sobek:6.5rem] min-[380px]:[--sobek:8.5rem]"
-              >
-                <span className="min-w-0 p-5">
-                  <span className="block text-sm font-semibold">Paling cepat bisa diambil</span>
-                  <span className="mt-1 line-clamp-2 block text-lg leading-snug font-bold">{fastest.tenant.name}</span>
-                </span>
-                <TicketTime date={fastest.earliest.date} today={today} minutes={fastest.earliest.minutes} />
-              </Link>
-            </div>
+            <QuickCard
+              to={fastest.tenant.slug}
+              visual={<FoodPhoto src={fastest.tenant.photo} className="size-12" />}
+              label="Paling cepat diambil"
+              title={fastest.tenant.name}
+              footer="Bisa diambil mulai"
+              date={fastest.earliest.date}
+              today={today}
+              minutes={fastest.earliest.minutes}
+            />
           )
         ))}
 
@@ -166,13 +162,13 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:px-0">
+          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:-mx-8 md:px-8 xl:mx-0 xl:grid xl:grid-cols-4 xl:px-0">
             {ready.slice(0, 4).map(({ tenant, earliest }) => (
-              <li key={tenant.id} className="w-44 shrink-0 snap-start md:w-auto">
-                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="block overflow-hidden kartu rounded-3xl bg-surface transition active:scale-[0.98]">
+              <li key={tenant.id} className="flex w-64 shrink-0 snap-start xl:w-auto">
+                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
                   <FoodPhoto src={tenant.photo} className="aspect-[4/3] w-full !rounded-none" />
                   <span className="block p-3">
-                    <span className="block truncate font-semibold">{tenant.name}</span>
+                    <span className="block font-semibold text-balance">{tenant.name}</span>
                     <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-semibold text-ok">
                       <Icon name="jam" size={16} />
                       Siap {earliest!.date === today ? '' : 'besok '}
@@ -302,13 +298,55 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
   )
 }
 
-// Potongan kanan tiket kuning: jam ambil besar, dengan kata "Besok" kalau bukan hari ini.
-function TicketTime({ date, today, minutes }: { date: string; today: string; minutes: number }) {
-  return (
-    <span className="tabular flex flex-col items-center justify-center px-2 py-4 text-center">
-      {date !== today && <span className="text-sm font-semibold">Besok</span>}
-      <span className="text-[2rem] leading-none font-bold min-[380px]:text-[2.5rem] min-[380px]:tracking-[-0.02em]">{clockLabel(minutes)}</span>
-    </span>
+// Kartu jam tercepat atau jam pilihan (V2 pilihan Haidar): kartu putih, nama mendapat lebar penuh supaya tidak terlipat
+// menyisakan satu kata, dan jam besar di pil kuning pada baris bawah.
+function QuickCard({
+  to,
+  visual,
+  label,
+  title,
+  footer,
+  date,
+  today,
+  minutes,
+}: {
+  to?: string
+  visual: React.ReactNode
+  label: string
+  title: string
+  footer: string
+  date: string
+  today: string
+  minutes: number
+}) {
+  const body = (
+    <>
+      <span className="flex items-center gap-3">
+        {visual}
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm text-muted">{label}</span>
+          <span className="block text-base leading-snug font-bold text-balance">{title}</span>
+        </span>
+        {to && <Icon name="kanan" size={20} className="hidden shrink-0 text-muted min-[380px]:block" />}
+      </span>
+      <span className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-line-soft pt-3">
+        <span className="text-sm font-semibold">
+          {footer}
+          {date !== today && ' besok'}
+        </span>
+        <span className="tabular rounded-xl bg-kuning px-3 py-1 font-display text-2xl leading-tight font-bold text-on-kuning">{clockLabel(minutes)}</span>
+      </span>
+    </>
+  )
+  const cls = 'kartu block rounded-3xl bg-surface p-4'
+  return to ? (
+    <Link to="/tenant/$slug" params={{ slug: to }} className={`${cls} transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99]`}>
+      {body}
+    </Link>
+  ) : (
+    <div role="status" className={cls}>
+      {body}
+    </div>
   )
 }
 

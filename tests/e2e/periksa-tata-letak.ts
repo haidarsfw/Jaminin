@@ -1,0 +1,138 @@
+import type { Page } from '@playwright/test'
+
+// Pemeriksa tata letak di dalam browser. Mencari teks yang terpotong, keluar dari kartunya, terlalu mepet tepi
+// kartu, saling tumpang tindih, huruf yang terlalu kecil, dan target sentuh di bawah 24 px (WCAG 2.2 AA).
+export type Temuan = { jenis: string; teks: string; detail: string }
+
+export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
+  return page.evaluate(() => {
+    const out: { jenis: string; teks: string; detail: string }[] = []
+    // checkVisibility juga menyaring isi <details> yang tertutup, yang tetap punya ukuran walau tidak tampil.
+    const vis = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true })
+    }
+    const label = (el: Element) => (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)
+    const inFloating = (el: Element) => {
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const p = getComputedStyle(n).position
+        if (p === 'fixed' || p === 'sticky') return true
+      }
+      return false
+    }
+    // Elemen yang langsung memuat teks, tanpa yang tersembunyi untuk pembaca layar saja.
+    const texts: Element[] = []
+    document.querySelectorAll('body *').forEach((el) => {
+      if (el.closest('.sr-only, [aria-hidden="true"] .sr-only, svg, dialog:not([open])')) return
+      if (el.classList.contains('sr-only')) return
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim().length > 0)
+      if (own && vis(el)) texts.push(el)
+    })
+    // Kotak terdekat yang tampak sebagai kartu atau tombol: punya latar atau garis, dan sudut membulat.
+    const boxOf = (el: Element): Element | null => {
+      for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+        const s = getComputedStyle(n)
+        const bg = s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent'
+        const radius = parseFloat(s.borderTopLeftRadius)
+        if ((bg || parseFloat(s.borderTopWidth) > 0) && radius >= 8 && n.tagName !== 'HTML') return n
+      }
+      return null
+    }
+    // Wadah bergulir (deret jam, karusel, isi lembar bawah): isi di luar bidang tampaknya memang digeser, bukan bocor.
+    const scroller = (el: Element, stop: Element | null) => {
+      for (let n = el.parentElement; n && n !== stop?.parentElement; n = n.parentElement) {
+        const s = getComputedStyle(n)
+        if (['auto', 'scroll'].includes(s.overflowX) || ['auto', 'scroll'].includes(s.overflowY)) return n
+      }
+      return null
+    }
+    // Rentang teks yang terlihat: teks yang sengaja dipotong diukur sebatas kotaknya sendiri.
+    const textRect = (el: Element, clamped: boolean) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const t = range.getBoundingClientRect()
+      if (!clamped) return t
+      const r = el.getBoundingClientRect()
+      return new DOMRect(Math.max(t.left, r.left), Math.max(t.top, r.top), Math.min(t.right, r.right) - Math.max(t.left, r.left), Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top))
+    }
+    const isClamped = (el: Element) => {
+      const s = getComputedStyle(el)
+      return s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none'
+    }
+    const modal = document.querySelector('dialog[open]')
+    for (const el of texts) {
+      if (modal && !modal.contains(el)) continue
+      const s = getComputedStyle(el)
+      const size = parseFloat(s.fontSize)
+      if (size < 11.5) out.push({ jenis: 'huruf kecil', teks: label(el), detail: `${size}px` })
+      const clamped = isClamped(el)
+      if (!clamped && (el.scrollWidth > el.clientWidth + 1) && ['hidden', 'clip'].includes(s.overflowX)) out.push({ jenis: 'terpotong', teks: label(el), detail: `${el.scrollWidth}>${el.clientWidth}` })
+      if (clamped && el.scrollWidth > el.clientWidth + 1) out.push({ jenis: 'elipsis', teks: label(el), detail: 'teks dipotong dengan ...' })
+      const box = boxOf(el)
+      if (!box || scroller(el, box)) continue
+      const r = el.getBoundingClientRect()
+      const tr = textRect(el, clamped)
+      const b = box.getBoundingClientRect()
+      const bs = getComputedStyle(box)
+      const pill = parseFloat(bs.borderTopLeftRadius) >= b.height / 2 - 1
+      if (tr.left < b.left - 1 || tr.right > b.right + 1 || tr.top < b.top - 1 || tr.bottom > b.bottom + 1)
+        out.push({ jenis: 'keluar kotak', teks: label(el), detail: `teks ${Math.round(tr.left)}-${Math.round(tr.right)} kotak ${Math.round(b.left)}-${Math.round(b.right)}` })
+      const min = pill ? 8 : parseFloat(bs.borderTopLeftRadius) >= 20 ? 12 : 8
+      const gapL = tr.left - b.left
+      const gapR = b.right - tr.right
+      if (r.width > 0 && (gapL < min - 0.5 || gapR < min - 0.5) && tr.width < b.width)
+        out.push({ jenis: 'mepet tepi', teks: label(el), detail: `kiri ${Math.round(gapL)} kanan ${Math.round(gapR)} (min ${min})` })
+    }
+    // Teks yang saling menimpa, di luar elemen melayang yang memang menutupi isi saat digulir.
+    const flat = texts.filter((el) => !inFloating(el) && (!modal || modal.contains(el))).map((el) => ({ el, r: textRect(el, isClamped(el)) }))
+    for (let i = 0; i < flat.length; i++)
+      for (let j = i + 1; j < flat.length; j++) {
+        const a = flat[i], c = flat[j]
+        if (a.el.contains(c.el) || c.el.contains(a.el)) continue
+        const w = Math.min(a.r.right, c.r.right) - Math.max(a.r.left, c.r.left)
+        const h = Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top)
+        if (w > 2 && h > 2) out.push({ jenis: 'tumpang tindih', teks: `${label(a.el)} / ${label(c.el)}`, detail: `${Math.round(w)}x${Math.round(h)}` })
+      }
+    // Target sentuh.
+    document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=radio], [role=switch]').forEach((el) => {
+      if (!vis(el) || el.closest('.sr-only')) return
+      const r = el.getBoundingClientRect()
+      // Masukan tersembunyi di dalam label (sakelar, pilihan) memakai ukuran labelnya.
+      const target = el.tagName === 'INPUT' && el.closest('label') ? el.closest('label')!.getBoundingClientRect() : r
+      if (target.width < 24 || target.height < 24) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
+    })
+    return out
+  })
+}
+
+// Di dasar halaman, isi terakhir tidak boleh tertutup bilah yang melayang (menu bawah, keranjang, tombol bayar).
+export async function periksaDasar(page: Page): Promise<Temuan[]> {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.waitForTimeout(250)
+  return page.evaluate(() => {
+    const out: { jenis: string; teks: string; detail: string }[] = []
+    if (document.querySelector('dialog[open]')) return out
+    const floats = [...document.querySelectorAll('body *')].filter((el) => {
+      const s = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      return (s.position === 'fixed' || s.position === 'sticky') && r.height > 0 && r.top > window.innerHeight / 2 && el.children.length > 0 && s.pointerEvents !== 'none'
+    })
+    const main = document.querySelector('main')
+    if (!main) return out
+    const items = [...main.querySelectorAll('a, button, p, li, h2, h3, dd, dt, label')].filter((el) => {
+      const s = getComputedStyle(el)
+      for (let n: Element | null = el; n; n = n.parentElement) if (['fixed', 'sticky'].includes(getComputedStyle(n).position)) return false
+      return el.getBoundingClientRect().height > 0 && s.visibility !== 'hidden'
+    })
+    const last = items.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0]
+    if (!last) return out
+    const lr = last.getBoundingClientRect()
+    for (const f of floats) {
+      const fr = f.getBoundingClientRect()
+      const overlapX = Math.min(lr.right, fr.right) - Math.max(lr.left, fr.left)
+      if (overlapX > 0 && lr.bottom > fr.top + 1)
+        out.push({ jenis: 'tertutup bilah', teks: (last.textContent ?? '').trim().slice(0, 40), detail: `bawah isi ${Math.round(lr.bottom)} > atas bilah ${Math.round(fr.top)}` })
+    }
+    return out
+  })
+}

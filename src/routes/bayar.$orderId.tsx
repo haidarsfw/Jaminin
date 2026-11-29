@@ -66,7 +66,7 @@ function PayPage() {
         </div>
         <div>
           <p className="text-sm text-muted">Total bayar</p>
-          <p className="tabular text-[2.5rem] leading-none font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
+          <p className="tabular mt-1 font-display text-[2.5rem] leading-tight font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
         </div>
         <div className="mx-auto w-fit rounded-3xl bg-white p-4">
           <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} />
@@ -74,7 +74,7 @@ function PayPage() {
         <p className="text-xs text-muted">QR simulasi, bukan QRIS sungguhan.</p>
         <div className="rounded-2xl bg-surface-2 p-3">
           <p className="text-xs text-muted">Kode bayar</p>
-          <p className="tabular text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
+          <p className="tabular font-display text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
         </div>
         <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
           <div className={`h-full rounded-full transition-[width] duration-300 ${urgent ? 'bg-danger' : 'bg-kuning'}`} style={{ width: `${(secondsLeft / 300) * 100}%` }} />

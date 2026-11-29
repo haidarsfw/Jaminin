@@ -1,4 +1,5 @@
 import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'

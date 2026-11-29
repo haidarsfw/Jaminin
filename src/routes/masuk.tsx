@@ -33,7 +33,7 @@ function LoginPage() {
             <LogoMark size={56} />
             <Wordmark className="text-[2.5rem] leading-none" />
           </div>
-          <h1 className="mt-8 text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
+          <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
           <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
         </div>
       </section>

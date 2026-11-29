@@ -103,6 +103,8 @@
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   /* Satu keluarga huruf untuk logo dan isi (keputusan Haidar). Disimpan di aplikasi, jadi tetap tampil tanpa sinyal. */
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Huruf pendamping untuk teks besar (pilihan Haidar): judul halaman dan bagian, jam, kode ambil, total. */
+  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
 html {
@@ -141,6 +143,12 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/* Judul besar memakai huruf tampilan; judul kecil seukuran label (text-sm, text-xs) tetap huruf isi. */
+h1,
+h2:not(.text-sm, .text-xs) {
+  font-family: var(--font-display);
 }
 
 p,
