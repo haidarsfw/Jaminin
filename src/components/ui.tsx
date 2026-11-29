@@ -70,7 +70,7 @@ export function PageHeader({ title, description, back }: { title: string; descri
         </Link>
       )}
       <div className="min-w-0 flex-1 pt-1.5">
-        <h1 className="text-[1.375rem] leading-tight font-extrabold tracking-[-0.01em]">{title}</h1>
+        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.015em]">{title}</h1>
         {description && <div className="mt-1 text-sm text-muted">{description}</div>}
       </div>
     </header>
