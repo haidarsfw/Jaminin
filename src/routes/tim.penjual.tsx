@@ -23,7 +23,7 @@ function SellersPage() {
       <PageHeader title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
       {message && <Notice tone="success">{message}</Notice>}
       <section aria-labelledby="judul-menunggu" className="space-y-2">
-        <h2 id="judul-menunggu" className="text-lg font-extrabold">
+        <h2 id="judul-menunggu" className="text-lg font-bold">
           Menunggu persetujuan
         </h2>
         {pending.length === 0 ? (
@@ -32,7 +32,7 @@ function SellersPage() {
           pending.map((t) => (
             <Card key={t.id} className="space-y-3">
               <div>
-                <p className="text-lg font-extrabold">{t.name}</p>
+                <p className="text-lg font-bold">{t.name}</p>
                 <p className="text-muted">{t.description}</p>
                 <p className="text-sm text-muted">{t.kiosk}</p>
               </div>
@@ -65,7 +65,7 @@ function SellersPage() {
         )}
       </section>
       <section aria-labelledby="judul-semua" className="space-y-2">
-        <h2 id="judul-semua" className="text-lg font-extrabold">
+        <h2 id="judul-semua" className="text-lg font-bold">
           Semua penjual
         </h2>
         <ul className="space-y-2">

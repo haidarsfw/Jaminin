@@ -33,12 +33,12 @@ function LoginPage() {
             <LogoMark size={56} />
             <Wordmark className="text-[2.5rem] leading-none" />
           </div>
-          <h1 className="mt-8 text-[1.75rem] leading-tight font-extrabold tracking-[-0.01em]">Pesan dulu, ambil tanpa antre.</h1>
+          <h1 className="mt-8 text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
           <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
         </div>
       </section>
       <section className="mx-auto w-full max-w-md flex-1 px-4 py-6" aria-labelledby="judul-masuk">
-        <h2 id="judul-masuk" className="text-lg font-extrabold">
+        <h2 id="judul-masuk" className="text-lg font-bold">
           Masuk sebagai
         </h2>
         <p className="mt-1 text-sm text-muted">Akun demo bisa diganti kapan saja dari tombol akun.</p>
@@ -48,13 +48,13 @@ function LoginPage() {
               <button
                 type="button"
                 onClick={() => enter(a.id)}
-                className="flex min-h-20 w-full items-center gap-4 rounded-3xl bg-surface px-4 py-3 text-left transition hover:bg-surface-2 active:scale-[0.99]"
+                className="flex min-h-20 w-full items-center gap-4 kartu rounded-3xl bg-surface px-4 py-3 text-left transition hover:bg-surface-2 active:scale-[0.99]"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning">
                   <Icon name={ICON[a.id]} size={26} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-extrabold">{a.name}</span>
+                  <span className="block text-lg font-bold">{a.name}</span>
                   <span className="block text-sm text-muted">{a.description}</span>
                 </span>
                 <Icon name="kanan" size={20} className="text-muted" />

@@ -242,7 +242,7 @@ function Checkout() {
         <div className="min-w-0 space-y-4">
           <Card>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-lg font-extrabold">Pesanan</h2>
+              <h2 className="text-lg font-bold">Pesanan</h2>
               <Link
                 to="/tenant/$slug"
                 params={{ slug: tenant.slug }}
@@ -265,7 +265,7 @@ function Checkout() {
                       className="size-14 shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold">{l.name}</p>
+                      <p className="font-semibold">{l.name}</p>
                       {l.optionLabels.length > 0 && (
                         <p className="text-sm text-muted">
                           {l.optionLabels.join(", ")}
@@ -313,7 +313,7 @@ function Checkout() {
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-lg font-extrabold">Jam ambil</h2>
+            <h2 className="mb-1 text-lg font-bold">Jam ambil</h2>
             <p className="mb-3 text-sm text-muted">
               Pesananmu disiapkan untuk jam ini. Tiap jam punya kuota supaya
               dapur tidak kewalahan.
@@ -339,7 +339,7 @@ function Checkout() {
           </Card>
 
           <Card className="space-y-4">
-            <h2 className="text-lg font-extrabold">Pengambilan</h2>
+            <h2 className="text-lg font-bold">Pengambilan</h2>
             <Field
               label="Nama pengambil"
               hint="Boleh nama teman yang mengambilkan. Penjual mencocokkan nama ini dan kode ambil."
@@ -406,7 +406,7 @@ function Checkout() {
 
         <aside className="min-w-0 md:sticky md:top-28 md:self-start">
           <Card className="space-y-3">
-            <h2 className="text-lg font-extrabold">Ringkasan</h2>
+            <h2 className="text-lg font-bold">Ringkasan</h2>
             {slot && (
               <p className="text-sm">
                 Ambil{" "}
@@ -425,7 +425,7 @@ function Checkout() {
                 <dt>Biaya layanan</dt>
                 <dd className="tabular">{rupiah(SERVICE_FEE)}</dd>
               </div>
-              <div className="flex justify-between border-t border-line-soft pt-2 text-base font-bold">
+              <div className="flex justify-between border-t border-line-soft pt-2 text-base font-semibold">
                 <dt>Total</dt>
                 <dd className="tabular">{rupiah(total)}</dd>
               </div>
@@ -465,7 +465,7 @@ function Checkout() {
                 ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}`
                 : "Belum ada jam"}
             </p>
-            <p className="tabular text-lg leading-tight font-extrabold">
+            <p className="tabular text-lg leading-tight font-bold">
               {rupiah(total)}
             </p>
           </div>

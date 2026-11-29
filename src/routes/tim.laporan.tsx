@@ -64,7 +64,7 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
     <Card as="article" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold">
+          <h2 className="text-lg font-bold">
             {tenant?.name} {orderNo(o.number)}
           </h2>
           <p className="text-sm text-muted">
@@ -121,7 +121,7 @@ function RefundForm({ order: o, onDone }: { order: Order; onDone: () => void }) 
   const [error, setError] = useState<string | null>(null)
   return (
     <form
-      className="space-y-3 rounded-3xl bg-surface-2 p-4"
+      className="space-y-3 kartu rounded-3xl bg-surface-2 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)

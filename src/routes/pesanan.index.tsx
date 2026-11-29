@@ -43,11 +43,11 @@ function OrdersPage() {
         <Link
           to={o.status === 'menunggu_bayar' ? '/bayar/$orderId' : '/pesanan/$orderId'}
           params={{ orderId: o.id }}
-          className="flex items-center gap-3 rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
+          className="flex items-center gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
         >
           <FoodPhoto src={tenant?.photo} className="size-14" />
           <span className="min-w-0 flex-1">
-            <span className="block font-bold">
+            <span className="block font-semibold">
               {tenant?.name} {orderNo(o.number)}
             </span>
             <span className="block text-sm text-muted">
@@ -65,7 +65,7 @@ function OrdersPage() {
       <PageHeader title="Pesanan" />
       {active.length > 0 && (
         <section aria-labelledby="judul-aktif">
-          <h2 id="judul-aktif" className="mb-2 px-1 text-lg font-extrabold">
+          <h2 id="judul-aktif" className="mb-2 px-1 text-lg font-bold">
             Sedang berjalan
           </h2>
           <ul className="space-y-2">{active.map(row)}</ul>
@@ -73,7 +73,7 @@ function OrdersPage() {
       )}
       {past.length > 0 && (
         <section aria-labelledby="judul-riwayat">
-          <h2 id="judul-riwayat" className="mb-2 px-1 text-lg font-extrabold">
+          <h2 id="judul-riwayat" className="mb-2 px-1 text-lg font-bold">
             Riwayat
           </h2>
           <ul className="space-y-2">{past.map(row)}</ul>

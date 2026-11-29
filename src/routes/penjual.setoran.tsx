@@ -45,7 +45,7 @@ function PayoutPage() {
             <li key={date}>
               <Card>
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-bold">{dayLabel(date, today)}</h2>
+                  <h2 className="font-semibold">{dayLabel(date, today)}</h2>
                   <span className="text-sm text-muted">{date === today ? 'Berjalan' : 'Terkirim (simulasi)'}</span>
                 </div>
                 <dl className="mt-2 space-y-1 text-sm">
@@ -63,7 +63,7 @@ function PayoutPage() {
                       <dd className="tabular">-{rupiah(d.charged)}</dd>
                     </div>
                   )}
-                  <div className="flex justify-between border-t border-line-soft pt-2 text-base font-bold">
+                  <div className="flex justify-between border-t border-line-soft pt-2 text-base font-semibold">
                     <dt>Diterima penjual</dt>
                     <dd className="tabular">{rupiah(d.net)}</dd>
                   </div>

@@ -53,8 +53,8 @@ function TenantPage() {
           <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => void navigate({ to: '/' })} />
         </div>
       </div>
-      <div className="relative -mt-8 rounded-[1.75rem] bg-surface p-5 md:mx-6 md:-mt-12">
-        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.01em]">{tenant.name}</h1>
+      <div className="relative -mt-8 rounded-3xl border border-line-soft bg-surface p-5 shadow-raised md:mx-6 md:-mt-12">
+        <h1 className="text-2xl leading-tight font-bold">{tenant.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {tenant.description} {tenant.kiosk}.
         </p>
@@ -62,7 +62,7 @@ function TenantPage() {
           {chips.map((c, i) => (
             <li
               key={c}
-              className={`tabular rounded-full px-3 py-1 text-xs font-bold ${i === 0 ? (tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok') : 'bg-surface-2 text-ink'}`}
+              className={`tabular rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? (tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok') : 'bg-surface-2 text-ink'}`}
             >
               {c}
             </li>
@@ -75,7 +75,7 @@ function TenantPage() {
       {tenant.categories.length > 1 && (
         <nav aria-label="Kategori menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
           {tenant.categories.map((c) => (
-            <a key={c.id} href={`#kat-${c.id}`} className="min-h-10 shrink-0 rounded-full bg-surface px-4 py-2 text-sm font-bold text-ink hover:bg-surface-2">
+            <a key={c.id} href={`#kat-${c.id}`} className="kartu min-h-10 shrink-0 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-surface-2">
               {c.name}
             </a>
           ))}
@@ -88,7 +88,7 @@ function TenantPage() {
           if (items.length === 0) return null
           return (
             <section key={category.id} id={`kat-${category.id}`} aria-labelledby={`judul-${category.id}`} className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] md:scroll-mt-16">
-              <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-extrabold">
+              <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-bold">
                 {category.name}
               </h2>
               <ul className="grid gap-3 md:grid-cols-2">
@@ -103,21 +103,25 @@ function TenantPage() {
                         type="button"
                         onClick={() => setPicked(item)}
                         disabled={!item.available}
-                        className="flex h-full w-full items-stretch gap-3 rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100"
+                        className="flex h-full w-full items-stretch gap-3 kartu rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100"
                       >
                         <span className={`min-w-0 flex-1 py-1 ${item.available ? '' : 'opacity-60'}`}>
-                          <span className="block font-bold">{item.name}</span>
+                          <span className="block font-semibold">{item.name}</span>
                           <span className="mt-0.5 block text-sm text-muted">
                             {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Bisa diatur' : null].filter(Boolean).join(' · ')}
                           </span>
-                          <span className="tabular mt-2 block font-extrabold">{rupiah(item.price)}</span>
-                          {!item.available && <span className="mt-1 block text-sm font-bold text-danger">Habis</span>}
-                          {inCart > 0 && !simple && <span className="mt-1 block text-sm font-bold text-ok">{inCart} di keranjang</span>}
+                          <span className="tabular mt-2 block font-bold">{rupiah(item.price)}</span>
+                          {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
+                          {inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-ok">{inCart} di keranjang</span>}
                         </span>
-                        <FoodPhoto src={item.photo} className={`size-28 ${item.available ? '' : 'grayscale'}`} />
+                        {/* Ruang 20 px di bawah foto untuk separuh tombol Tambah, supaya tombolnya tetap di dalam kartu. */}
+                        <span className="shrink-0 pb-5">
+                          <FoodPhoto src={item.photo} className={`size-28 ${item.available ? '' : 'grayscale'}`} />
+                        </span>
                       </button>
                       {item.available && (
-                        <div className="absolute right-5 bottom-1.5">
+                        // Tombol tepat di tengah foto (kolom 112 px, 12 px dari tepi kanan kartu) dan menimpa separuh tepi bawahnya.
+                        <div className="absolute right-3 bottom-3 flex w-28 justify-center">
                           {line ? (
                             <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} compact />
                           ) : (
@@ -125,7 +129,7 @@ function TenantPage() {
                               type="button"
                               aria-label={`Tambah ${item.name}`}
                               onClick={() => (simple ? void quickAdd(tenant, item) : setPicked(item))}
-                              className="flex min-h-10 min-w-24 items-center justify-center gap-1 rounded-full bg-accent px-4 text-sm font-extrabold text-on-accent shadow-float transition active:scale-[0.96]"
+                              className="flex h-10 w-full items-center justify-center gap-1 rounded-full bg-accent text-sm font-semibold text-on-accent shadow-raised transition-transform active:scale-[0.96]"
                             >
                               <Icon name="tambah" size={16} />
                               Tambah
@@ -219,7 +223,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
       <div className="space-y-4">
         <FoodPhoto src={item.photo} className="aspect-[4/3] max-h-64 w-full !rounded-3xl" iconSize={48} />
         <p>
-          <span className="tabular text-lg font-extrabold">{rupiah(item.price)}</span>
+          <span className="tabular text-lg font-bold">{rupiah(item.price)}</span>
           <span className="text-muted"> · {prepLabel(item.prepMinutes)}</span>
         </p>
         {groups.map((group) => (
@@ -232,7 +236,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
           >
             <legend className="flex w-full items-center justify-between gap-2 font-semibold">
               {group.name}
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${group.minSelect > 0 && (picked[group.id]?.length ?? 0) < group.minSelect ? 'bg-warn-bg text-warn-ink' : 'bg-canvas text-muted'}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${group.minSelect > 0 && (picked[group.id]?.length ?? 0) < group.minSelect ? 'bg-warn-bg text-warn-ink' : 'bg-canvas text-muted'}`}>
                 {group.minSelect > 0 ? `Wajib, pilih ${group.minSelect}` : group.maxSelect > 1 ? `Opsional, maksimal ${group.maxSelect}` : 'Opsional'}
               </span>
             </legend>

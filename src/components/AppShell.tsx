@@ -13,6 +13,9 @@ import { GlassTabBar } from './Glass'
 import { Icon, type IconName } from './icons'
 import { ConfirmHost, Dialog } from './ui'
 
+// Satu kurva gerak untuk seluruh aplikasi (sama dengan --ease-out di CSS): cepat di awal, halus di akhir, tanpa pantulan.
+const EASE = [0.22, 1, 0.36, 1] as const
+
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default)
 
 type NavItem = { to: string; label: string; icon: IconName; exact?: boolean }
@@ -127,16 +130,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
-                transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
+                transition={{ duration: 0.32, ease: EASE }}
                 className={`fixed inset-x-0 z-20 px-3 md:bottom-6 ${rail ? 'md:left-24 lg:left-64' : ''} ${topLevel ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}
               >
                 <Link to="/checkout" className="mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-full bg-accent py-2 pr-5 pl-2.5 text-on-accent shadow-float">
-                  <span className="flex min-w-0 items-center gap-3 font-bold">
+                  <span className="flex min-w-0 items-center gap-3 font-semibold">
                     <m.span
                       key={cartCount(cart)}
-                      initial={{ scale: 0.6 }}
+                      initial={{ scale: 0.85 }}
                       animate={{ scale: 1 }}
-                      transition={{ type: 'spring', duration: 0.35, bounce: 0.5 }}
+                      transition={{ duration: 0.2, ease: EASE }}
                       className="tabular flex size-9 shrink-0 items-center justify-center rounded-full bg-kuning text-sm text-on-kuning"
                       aria-hidden="true"
                     >
@@ -150,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <span className="block truncate text-xs font-semibold opacity-85">Ambil di {cart.tenantName}</span>
                     </span>
                   </span>
-                  <span className="tabular shrink-0 font-extrabold">{rupiah(cartSubtotal(cart))}</span>
+                  <span className="tabular shrink-0 font-bold">{rupiah(cartSubtotal(cart))}</span>
                 </Link>
               </m.div>
             )}
@@ -169,11 +172,11 @@ function NavBadge({ count }: { count: number }) {
   return (
     <m.span
       key={count}
-      initial={{ scale: 0.6, opacity: 0 }}
+      initial={{ scale: 0.85, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', duration: 0.3, bounce: 0.4 }}
+      transition={{ duration: 0.2, ease: EASE }}
       aria-hidden="true"
-      className="tabular absolute -top-1 left-1/2 ml-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[0.6875rem] leading-5 font-bold text-white dark:text-on-kuning"
+      className="tabular absolute -top-1 left-1/2 ml-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[0.6875rem] leading-5 font-semibold text-white dark:text-on-kuning"
     >
       {count > 9 ? '9+' : count}
     </m.span>
@@ -224,8 +227,8 @@ function SideNav({ role, unread, section }: { role: Role; unread: Record<Role, n
                   activeOptions={{ exact: true }}
                   aria-current={on ? 'page' : undefined}
                   aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[0.6875rem] transition-colors hover:bg-white/10 hover:text-on-brand lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${
-                    on ? 'bg-white/12 font-extrabold text-on-brand' : 'font-semibold text-on-brand-muted'
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-xs transition-colors hover:bg-white/10 hover:text-on-brand lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${
+                    on ? 'bg-white/12 font-bold text-on-brand' : 'font-semibold text-on-brand-muted'
                   }`}
                 >
                   <span className="relative">
@@ -270,14 +273,19 @@ function AccountSwitch({ current, unread, wide = false }: { current: Role; unrea
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={`${ACCOUNTS.find((a) => a.id === current)?.name}, ganti akun${elsewhere > 0 ? `, ada ${elsewhere} notifikasi di akun lain` : ''}`}
-        className={`relative flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-3.5 text-sm font-bold whitespace-nowrap text-on-brand transition-colors hover:bg-white/20 ${
-          wide ? 'w-full justify-center lg:justify-start' : ''
-        }`}
+        className={
+          wide
+            ? 'relative flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white/12 px-4 text-sm font-semibold whitespace-nowrap text-on-brand transition-colors hover:bg-white/20 lg:justify-start'
+            : '-mr-2 relative flex h-11 items-center gap-1 rounded-full px-2 text-on-brand transition-colors hover:bg-white/10 active:bg-white/15'
+        }
       >
-        <Icon name={ROLE_ICON[current]} size={18} />
-        <span className={wide ? 'hidden lg:inline' : ''}>{ACCOUNTS.find((a) => a.id === current)?.name}</span>
-        <Icon name="bawah" size={16} className={`text-on-brand-muted ${wide ? 'hidden lg:block lg:ml-auto' : ''}`} />
-        {elsewhere > 0 && <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-brand bg-kuning" />}
+        {/* Di HP cukup ikon peran dan panah kecil (pilihan Haidar); nama akun tetap terbaca lewat label aksesibel. */}
+        <Icon name={ROLE_ICON[current]} size={wide ? 18 : 22} />
+        {wide && <span className="hidden lg:inline">{ACCOUNTS.find((a) => a.id === current)?.name}</span>}
+        <Icon name="bawah" size={16} className={`text-on-brand-muted ${wide ? 'hidden lg:ml-auto lg:block' : ''}`} />
+        {elsewhere > 0 && (
+          <span aria-hidden="true" className={`absolute size-3 rounded-full border-2 border-brand bg-kuning ${wide ? '-top-0.5 -right-0.5' : 'top-1.5 left-6'}`} />
+        )}
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Ganti akun" subtitle="Satu perangkat cukup untuk seluruh alur demo.">
         <ul className="space-y-2 pb-2">
@@ -298,10 +306,10 @@ function AccountSwitch({ current, unread, wide = false }: { current: Role; unrea
                     <Icon name={ROLE_ICON[a.id]} size={24} active={active} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold">{a.name}</span>
+                    <span className="block font-semibold">{a.name}</span>
                     <span className="block text-sm text-muted">{a.description}</span>
                   </span>
-                  {count > 0 && <span className="tabular shrink-0 rounded-full bg-kuning px-2 text-xs leading-6 font-bold text-on-kuning">{count} baru</span>}
+                  {count > 0 && <span className="tabular shrink-0 rounded-full bg-kuning px-2 text-xs leading-6 font-semibold text-on-kuning">{count} baru</span>}
                   {active && <Icon name="centang" size={20} />}
                 </button>
               </li>
@@ -353,16 +361,16 @@ function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notic
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
-            transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-3xl bg-surface p-3.5 shadow-float"
+            transition={{ duration: 0.32, ease: EASE }}
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 kartu rounded-3xl bg-surface p-3.5 shadow-float"
           >
             <Icon name="notifikasi" size={22} active className="mt-0.5" />
             <div className="min-w-0 flex-1">
-              <p className="font-bold">{toast.title}</p>
+              <p className="font-semibold">{toast.title}</p>
               <p className="text-sm">{toast.body}</p>
               <button
                 type="button"
-                className="mt-1 min-h-11 text-sm font-bold text-accent underline underline-offset-4"
+                className="mt-1 min-h-11 text-sm font-semibold text-accent underline underline-offset-4"
                 onClick={() => {
                   setToast(null)
                   demo.markRead([toast.id])

@@ -116,38 +116,43 @@ function OrderPage() {
       {active && <InstallNudge />}
 
       {active && o.pickupCode && (
-        <Card className="space-y-4">
-          <div className="rounded-3xl bg-kuning p-5 text-on-kuning">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="text-sm font-bold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
-                <p data-testid="kode-ambil" className="tabular mt-1 text-[2.75rem] leading-none font-extrabold tracking-[0.12em]">
-                  {o.pickupCode}
-                </p>
-                <p className="mt-2 text-sm font-semibold">{orderNo(o.number)} atas nama {o.pickupName}</p>
-              </div>
-              <div className="shrink-0 rounded-2xl bg-white p-2">
-                <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={96} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} />
+        <>
+        <div className="tiket-bayang">
+          <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
+            <div className="min-w-0 p-5">
+              <p className="text-sm font-semibold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
+              <p data-testid="kode-ambil" className="tabular mt-2 text-[2rem] leading-none font-bold tracking-[0.12em] min-[380px]:text-[2.5rem]">
+                {o.pickupCode}
+              </p>
+              <p className="mt-3 text-sm font-semibold">
+                {orderNo(o.number)} atas nama {o.pickupName}
+              </p>
+            </div>
+            <div className="flex items-center justify-center p-3">
+              <div className="rounded-xl bg-white p-1.5">
+                <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={88} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} className="size-18 min-[380px]:size-22" />
               </div>
             </div>
           </div>
-          <div className="flex items-end justify-between gap-3 px-1">
+        </div>
+        <Card className="space-y-4">
+          <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-sm text-muted">Jam ambil {dayLabel(o.pickupDate, today).toLowerCase()}</p>
-              <p className="tabular text-[1.75rem] leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</p>
+              <p className="tabular text-[2rem] leading-tight font-bold">{clockLabel(o.pickupMinutes)}</p>
             </div>
             {beforePickup && o.pickupDate === today && (
-              <p className="tabular rounded-full bg-surface-2 px-3 py-1 text-sm font-bold" role="timer">
+              <p className="tabular rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold" role="timer">
                 {mmss((atPickup - now) / 1000)} lagi
               </p>
             )}
           </div>
-          {o.rescheduledFrom && <p className="px-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
+          {o.rescheduledFrom && <p className="text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
           {tenant && (
-            <p className="flex items-start gap-2 px-1 text-sm">
+            <p className="flex items-start gap-2 text-sm">
               <Icon name="lokasi" size={18} className="mt-0.5 shrink-0 text-muted" />
               <span>
-                Ambil di <span className="font-bold">{tenant.name}</span>, {tenant.kiosk}
+                Ambil di <span className="font-semibold">{tenant.name}</span>, {tenant.kiosk}
               </span>
             </p>
           )}
@@ -167,12 +172,13 @@ function OrderPage() {
             </Notice>
           )}
         </Card>
+        </>
       )}
 
       <Timeline order={o} />
 
       <Card className="space-y-4">
-        <h2 className="text-lg font-extrabold">Rincian pesanan</h2>
+        <h2 className="text-lg font-bold">Rincian pesanan</h2>
         <ul className="space-y-2 text-sm">
           {o.lines.map((l, i) => (
             <li key={i} className="flex justify-between gap-3">
@@ -198,7 +204,7 @@ function OrderPage() {
         <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
           <Row label="Subtotal">{rupiah(o.subtotal)}</Row>
           <Row label="Biaya layanan">{rupiah(o.serviceFee)}</Row>
-          <div className="flex justify-between gap-3 border-t border-dashed border-line pt-2 text-base font-extrabold">
+          <div className="flex justify-between gap-3 border-t border-dashed border-line pt-2 text-base font-bold">
             <dt>Total</dt>
             <dd className="tabular">{rupiah(o.status === 'dibatalkan' ? paidAmount(o) : o.total)}</dd>
           </div>
@@ -370,7 +376,7 @@ function Reports({ order: o }: { order: Order }) {
   if (list.length === 0) return null
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-extrabold">Laporan</h2>
+      <h2 className="text-lg font-bold">Laporan</h2>
       {list.map((r) => (
         <div key={r.id} className="space-y-1 border-t border-line-soft pt-3 first:border-t-0 first:pt-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -500,7 +506,7 @@ function Timeline({ order: o }: { order: Order }) {
         {steps.map((s) => (
           <li key={s.label} className="min-w-0">
             <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-500 ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
-            <span className={`mt-2 block truncate text-xs ${s.at ? 'font-bold text-ink' : 'text-muted'}`}>{s.label}</span>
+            <span className={`mt-2 block truncate text-xs ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
             <span className="tabular block text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
           </li>
         ))}

@@ -2,27 +2,27 @@ import { Link, type LinkProps } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
-// Komponen dasar gaya superapp Jaminin, bersih seperti Apple dan Gojek (permintaan Haidar): tombol dan chip bulat
-// penuh, kartu bersudut 24 px tanpa garis tepi, kolom isian dan foto 16 px. Pemisah antarbagian memakai warna latar,
-// bukan garis kotak. Bayangan hanya untuk yang melayang (bilah keranjang, kabar). Target sentuh minimal 44 px.
+// Komponen dasar gaya superapp Jaminin (Gojek dan Apple sebagai acuan Haidar): tombol dan chip bulat penuh, kartu 24 px
+// dengan garis tipis dan bayangan lembut, isi di dalam kartu bersudut 12 px (sudut bertingkat). Huruf: judul 700,
+// label dan tombol 600, isi 400. Target sentuh minimal 44 px.
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'kuning' | 'gelap'
 
 const variantClass: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent border border-accent hover:brightness-110 dark:hover:brightness-95',
-  secondary: 'bg-surface-2 text-ink border border-transparent hover:bg-line-soft',
+  primary: 'bg-accent text-on-accent border border-accent shadow-button hover:brightness-110 dark:hover:brightness-95',
+  secondary: 'bg-surface-2 text-ink border border-line-soft hover:bg-line-soft',
   danger: 'bg-danger-soft text-danger border border-transparent hover:brightness-95',
   quiet: 'bg-transparent text-accent border border-transparent underline-offset-4 hover:underline',
-  kuning: 'bg-kuning text-on-kuning border border-kuning hover:brightness-95',
+  kuning: 'bg-kuning text-on-kuning border border-kuning shadow-button hover:brightness-95',
   // Untuk tombol di atas bidang kuning: biru tua gelap di kedua tema.
   gelap: 'bg-on-kuning text-kuning border border-on-kuning hover:brightness-125',
 }
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-full font-bold transition duration-150 active:scale-[0.97] disabled:active:scale-100',
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[transform,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
     'disabled:cursor-not-allowed disabled:opacity-60',
-    small ? 'min-h-11 px-3 text-sm' : large ? 'min-h-14 px-5 text-lg' : 'min-h-12 px-4 text-base',
+    small ? 'min-h-11 px-4 text-sm' : large ? 'min-h-14 px-6 text-lg' : 'min-h-12 px-5 text-base',
     full ? 'w-full' : '',
     variantClass[variant],
   ].join(' ')
@@ -58,7 +58,7 @@ export function ButtonLink({ variant = 'secondary', full, small, icon, className
 }
 
 export function Card({ children, className = '', as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={`rounded-3xl bg-surface p-4 md:p-5 ${className}`}>{children}</As>
+  return <As className={`kartu rounded-3xl bg-surface p-4 md:p-5 ${className}`}>{children}</As>
 }
 
 export function PageHeader({ title, description, back }: { title: string; description?: ReactNode; back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string } }) {
@@ -70,7 +70,7 @@ export function PageHeader({ title, description, back }: { title: string; descri
         </Link>
       )}
       <div className="min-w-0 flex-1 pt-1.5">
-        <h1 className="text-[1.5rem] leading-tight font-extrabold tracking-[-0.015em]">{title}</h1>
+        <h1 className="text-2xl leading-tight font-bold">{title}</h1>
         {description && <div className="mt-1 text-sm text-muted">{description}</div>}
       </div>
     </header>
@@ -92,7 +92,7 @@ const toneIcon: Record<Tone, IconName> = { info: 'info', warn: 'peringatan', err
 export function Notice({ tone = 'info', title, children, className = '', onDismiss }: { tone?: Tone; title?: string; children?: ReactNode; className?: string; onDismiss?: () => void }) {
   const ToneIcon = toneIcon[tone]
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-2.5 rounded-2xl p-3.5 text-sm ${toneClass[tone]} ${className}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`flex gap-3 rounded-2xl border p-4 text-sm ${toneClass[tone]} ${className}`}>
       <Icon name={ToneIcon} size={20} className={tone === 'success' ? 'text-ok' : ''} />
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
@@ -117,7 +117,7 @@ export function LoadingState({ text }: { text?: string }) {
 
 export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft p-4">
+    <div role="alert" className="rounded-2xl border border-danger/40 bg-danger-soft p-4">
       <p className="font-semibold text-danger">{'Gagal memuat'}</p>
       <p className="mt-1 text-sm text-ink">{message ?? 'Coba lagi sebentar lagi.'}</p>
       {onRetry && (
@@ -131,7 +131,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
 
 export function EmptyState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-3xl bg-surface px-5 py-12 text-center">
+    <div className="kartu rounded-3xl bg-surface px-6 py-12 text-center">
       <p className="font-semibold">{title}</p>
       {body && <div className="mx-auto mt-1 max-w-sm text-sm text-muted">{body}</div>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
@@ -140,7 +140,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: Reac
 }
 
 const controlClass =
-  'block w-full rounded-2xl border border-line-soft bg-surface-2 px-4 text-base text-ink placeholder:text-muted disabled:opacity-60 aria-[invalid=true]:border-danger focus-visible:border-accent focus-visible:bg-surface'
+  'block w-full rounded-xl border border-line-soft bg-surface-2 px-4 text-base text-ink placeholder:text-muted disabled:opacity-60 aria-[invalid=true]:border-danger focus-visible:border-accent focus-visible:bg-surface'
 
 export function Field({
   label,
@@ -221,8 +221,8 @@ export function Choice({
 }) {
   return (
     <label
-      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2 transition-colors ${
-        checked ? 'border-accent bg-accent-soft' : 'border-transparent bg-surface-2 hover:bg-line-soft'
+      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 transition-colors ${
+        checked ? 'border-accent bg-accent-soft' : 'border-line-soft bg-surface-2 hover:bg-line-soft'
       } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
     >
       <input
@@ -243,7 +243,7 @@ export function Choice({
 export function Switch({ checked, onChange, children, disabled }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; disabled?: boolean }) {
   return (
     <label
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+      className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line-soft bg-surface-2 px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
       }`}
     >
@@ -262,9 +262,18 @@ export function Switch({ checked, onChange, children, disabled }: { checked: boo
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
 export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string | null; className?: string; iconSize?: number }) {
-  if (src) return <img src={src} alt="" loading="lazy" decoding="async" className={`shrink-0 rounded-2xl bg-surface-2 object-cover ${className}`} />
+  if (src)
+    return (
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={`shrink-0 rounded-xl bg-surface-2 object-cover outline-1 -outline-offset-1 outline-line-soft ${className}`}
+      />
+    )
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-muted ${className}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-xl bg-surface-2 text-muted ${className}`}>
       <Icon name="menu" size={iconSize} />
     </span>
   )
@@ -290,14 +299,15 @@ export function Stepper({
   label: string
   compact?: boolean
 }) {
-  const shell = compact ? 'bg-accent text-on-accent shadow-float' : 'bg-surface-2 text-ink'
-  const btn = `flex size-11 items-center justify-center rounded-full transition active:scale-90 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
+  const shell = compact ? 'bg-accent text-on-accent shadow-raised' : 'border border-line-soft bg-surface-2 text-ink'
+  // compact: 112 x 40 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
+  const btn = `flex ${compact ? 'size-10' : 'size-11'} items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
-    <div className={`inline-flex items-center rounded-full p-0.5 ${shell}`} role="group" aria-label={label}>
+    <div className={`inline-flex items-center rounded-full ${compact ? 'w-28 justify-between' : 'p-0.5'} ${shell}`} role="group" aria-label={label}>
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
-      <span className={`tabular text-center font-extrabold ${unit ? 'min-w-16' : 'min-w-7'}`} aria-live="polite">
+      <span className={`tabular text-center font-bold ${unit ? 'min-w-16' : 'min-w-7'}`} aria-live="polite">
         {value}
         {unit ? ` ${unit}` : ''}
       </span>
@@ -341,16 +351,16 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       aria-labelledby={titleId}
       className={
         full
-          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
-          : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-surface p-0 text-ink sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
+          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink shadow-float sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
+          : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[2rem] bg-surface p-0 text-ink shadow-float sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
       }
     >
       {open && (
-        <div className={full ? 'flex h-full flex-col' : 'px-5 pb-5'}>
+        <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6'}>
           {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
           <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
             <div className="min-w-0">
-              <h2 id={titleId} className="text-lg font-extrabold">
+              <h2 id={titleId} className="text-lg font-bold">
                 {title}
               </h2>
               {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
@@ -418,7 +428,7 @@ export function ConfirmHost() {
 
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface-2 p-1">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
       {items.map((item) => (
         <button
           key={item.value}
@@ -426,7 +436,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
           role="tab"
           aria-selected={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`min-h-10 shrink-0 rounded-full px-5 text-sm font-bold transition-colors ${value === item.value ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'}`}
+          className={`min-h-10 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>
@@ -440,15 +450,15 @@ export function Segmented<T extends string | number>({ label, value, onChange, i
   const name = useId()
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-bold">{label}</legend>
-      <div className="flex gap-1 rounded-full bg-surface-2 p-1">
+      <legend className="mb-2 text-sm font-semibold">{label}</legend>
+      <div className="flex gap-1 rounded-full border border-line-soft bg-surface-2 p-1">
         {items.map((item) => {
           const checked = item.value === value
           return (
             <label
               key={String(item.value)}
-              className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-                checked ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'
+              className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                checked ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'
               }`}
             >
               <input type="radio" name={name} className="sr-only" checked={checked} onChange={() => onChange(item.value)} />
@@ -473,5 +483,5 @@ export function useNow(intervalMs = 1000): number {
 export function StatusText({ children, tone = 'info' }: { children: ReactNode; tone?: Tone }) {
   const cls =
     tone === 'success' ? 'bg-ok-soft text-ok' : tone === 'warn' ? 'bg-warn-bg text-warn-ink' : tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-ink'
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${cls}`}>{children}</span>
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>
 }

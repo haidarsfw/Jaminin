@@ -75,7 +75,7 @@ function Board() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold">{tenant.name}</h1>
+          <h1 className="text-2xl font-bold">{tenant.name}</h1>
           <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
         </div>
         <div className="w-full sm:w-72">
@@ -107,7 +107,7 @@ function Board() {
                 id={p.id}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                className="tabular w-32 font-bold tracking-[0.2em] uppercase"
+                className="tabular w-32 font-semibold tracking-[0.2em] uppercase"
                 autoComplete="off"
                 autoCapitalize="characters"
               />
@@ -122,7 +122,7 @@ function Board() {
       {error && <Notice tone="error">{error}</Notice>}
 
       {prep.length > 0 && (
-        <details className="rounded-3xl bg-surface p-4 md:p-5" open>
+        <details className="kartu rounded-3xl bg-surface p-4 md:p-5" open>
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">Daftar siap-masak ({portions} porsi)</summary>
           <ul className="mt-2 space-y-1">
             {prep.map((s) => (
@@ -142,7 +142,7 @@ function Board() {
         {groups.map(([minutes, list]) => (
           <section key={minutes} aria-labelledby={`jam-${minutes}`} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id={`jam-${minutes}`} className="tabular text-2xl font-extrabold">
+              <h2 id={`jam-${minutes}`} className="tabular text-2xl font-bold">
                 {clockLabel(minutes)} <span className="text-base font-normal text-muted">({list.length} pesanan)</span>
               </h2>
               {isToday && list.length > 1 && (
@@ -172,7 +172,7 @@ function Board() {
       </div>
 
       {finished.length > 0 && (
-        <details className="rounded-3xl bg-surface p-4 md:p-5">
+        <details className="kartu rounded-3xl bg-surface p-4 md:p-5">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">Selesai dan batal ({finished.length})</summary>
           <ul className="mt-2 space-y-1 text-sm">
             {finished.map((o) => (
@@ -329,7 +329,7 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
                 invalid={p.invalid}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                className="tabular text-2xl font-extrabold tracking-[0.3em] uppercase"
+                className="tabular text-2xl font-bold tracking-[0.3em] uppercase"
                 autoComplete="off"
                 autoCapitalize="characters"
                 autoFocus

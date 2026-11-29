@@ -59,14 +59,14 @@ function PayPage() {
       <PageHeader title="Bayar pesanan" description={`${tenant?.name} · ambil ${dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} ${clockLabel(o.pickupMinutes)}`} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
       <Card className="space-y-5 text-center">
         <div className="flex items-center justify-between">
-          <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-bold">QRIS simulasi</span>
-          <span className={`tabular rounded-full px-3 py-1 text-xs font-bold ${urgent ? 'bg-danger-soft text-danger' : 'bg-warn-bg text-warn-ink'}`} role="timer" aria-live="off">
+          <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
+          <span className={`tabular rounded-full px-3 py-1 text-xs font-semibold ${urgent ? 'bg-danger-soft text-danger' : 'bg-warn-bg text-warn-ink'}`} role="timer" aria-live="off">
             Sisa waktu bayar {mmss(secondsLeft)}
           </span>
         </div>
         <div>
           <p className="text-sm text-muted">Total bayar</p>
-          <p className="tabular text-[2.25rem] leading-tight font-extrabold tracking-[-0.02em]">{rupiah(o.total)}</p>
+          <p className="tabular text-[2.5rem] leading-none font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
         </div>
         <div className="mx-auto w-fit rounded-3xl bg-white p-4">
           <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} />
@@ -74,7 +74,7 @@ function PayPage() {
         <p className="text-xs text-muted">QR simulasi, bukan QRIS sungguhan.</p>
         <div className="rounded-2xl bg-surface-2 p-3">
           <p className="text-xs text-muted">Kode bayar</p>
-          <p className="tabular text-[1.75rem] font-extrabold tracking-[0.18em]">{o.paymentCode}</p>
+          <p className="tabular text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
         </div>
         <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
           <div className={`h-full rounded-full transition-[width] duration-300 ${urgent ? 'bg-danger' : 'bg-kuning'}`} style={{ width: `${(secondsLeft / 300) * 100}%` }} />

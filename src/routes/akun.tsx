@@ -27,7 +27,7 @@ function AccountPage() {
       {state.accountId === 'pembeli' && <BuyerProfile />}
       <AlertsCard />
       <Card>
-        <h2 className="mb-3 text-lg font-extrabold">Tampilan</h2>
+        <h2 className="mb-3 text-lg font-bold">Tampilan</h2>
         <Segmented
           label="Tema"
           value={theme}
@@ -43,7 +43,7 @@ function AccountPage() {
         />
       </Card>
       <Card className="space-y-3">
-        <h2 className="text-lg font-extrabold">Demo</h2>
+        <h2 className="text-lg font-bold">Demo</h2>
         <p className="text-sm text-muted">Reset mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.</p>
         {resetDone && <Notice tone="success">Data demo sudah kembali ke awal.</Notice>}
         <Button
@@ -90,7 +90,7 @@ function BuyerProfile() {
 
   return (
     <Card className="space-y-4">
-      <h2 className="text-lg font-extrabold">Profil</h2>
+      <h2 className="text-lg font-bold">Profil</h2>
       <form
         className="space-y-2"
         onSubmit={(e) => {
@@ -131,7 +131,7 @@ function AlertsCard() {
 
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-extrabold">Kabar dan pemasangan</h2>
+      <h2 className="text-lg font-bold">Kabar dan pemasangan</h2>
       {permission === 'granted' ? (
         <Notice tone="success">Kabar sudah nyala. Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.</Notice>
       ) : permission === 'denied' ? (

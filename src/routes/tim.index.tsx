@@ -40,12 +40,12 @@ function Dashboard() {
     <div className="space-y-4">
       <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
       {newReports > 0 && (
-        <Link to="/tim/laporan" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-extrabold text-on-kuning">
+        <Link to="/tim/laporan" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-bold text-on-kuning">
           {newReports} laporan baru dari pembeli
         </Link>
       )}
       {pending.length > 0 && (
-        <Link to="/tim/penjual" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-extrabold text-on-kuning">
+        <Link to="/tim/penjual" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-bold text-on-kuning">
           {pending.length} pendaftar penjual menunggu persetujuan
         </Link>
       )}
@@ -53,24 +53,24 @@ function Dashboard() {
         {stats.map((s) => (
           <Card key={s.label} as="div">
             <dt className="text-sm text-muted">{s.label}</dt>
-            <dd className="tabular text-3xl font-bold">{s.value}</dd>
+            <dd className="tabular text-[2rem] leading-tight font-bold">{s.value}</dd>
           </Card>
         ))}
       </dl>
       <div className="grid gap-3 md:grid-cols-2">
         <Card>
           <h2 className="text-sm text-muted">Nilai transaksi</h2>
-          <p className="tabular text-3xl font-bold">{rupiah(value)}</p>
+          <p className="tabular text-[2rem] leading-tight font-bold">{rupiah(value)}</p>
           <p className="text-sm text-muted">Yang dibayar pembeli, setelah uang kembali.</p>
         </Card>
         <Card>
           <h2 className="text-sm text-muted">Pendapatan Jaminin</h2>
-          <p className="tabular text-3xl font-bold">{rupiah(revenue)}</p>
+          <p className="tabular text-[2rem] leading-tight font-bold">{rupiah(revenue)}</p>
           <p className="text-sm text-muted">Rp2.000 per pesanan yang tidak batal: Rp1.000 dari pembeli, Rp1.000 dari penjual.</p>
         </Card>
       </div>
       <Card>
-        <h2 className="mb-2 text-lg font-extrabold">Pesanan per tenant</h2>
+        <h2 className="mb-2 text-lg font-bold">Pesanan per tenant</h2>
         <ul className="divide-y divide-line-soft">
           {perTenant.map(({ tenant, count }) => (
             <li key={tenant.id} className="flex justify-between gap-2 py-2">
@@ -93,7 +93,7 @@ function History() {
   const dates = [...new Set(state.orders.filter((o) => o.paidAt && o.pickupDate <= today).map((o) => o.pickupDate))].sort().reverse()
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-extrabold">Hari-hari terakhir dan setoran</h2>
+      <h2 className="text-lg font-bold">Hari-hari terakhir dan setoran</h2>
       <p className="text-sm text-muted">Termasuk data contoh demo.</p>
       <ul className="divide-y divide-line-soft">
         {dates.map((date) => {

@@ -74,7 +74,7 @@ export function SlotPicker({
                   type="button"
                   aria-pressed={h === hour}
                   onClick={() => setHourPick({ date, hour: h, value })}
-                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition-colors active:scale-[0.97] ${
+                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${
                     h === hour ? 'bg-accent text-on-accent' : anyOpen ? 'bg-surface-2 text-ink hover:bg-line-soft' : 'bg-surface-2 text-muted line-through decoration-1'
                   }`}
                 >
@@ -102,7 +102,7 @@ export function SlotPicker({
                     selected ? 'bg-accent text-on-accent' : full || current ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
                   }`}
                 >
-                  <span className={`tabular font-extrabold ${full && !selected ? 'line-through decoration-1' : ''}`}>{clockLabel(s.minutes)}</span>
+                  <span className={`tabular font-bold ${full && !selected ? 'line-through decoration-1' : ''}`}>{clockLabel(s.minutes)}</span>
                   <span className="text-xs font-semibold">{current ? 'sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}</span>
                 </button>
               )

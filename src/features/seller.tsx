@@ -61,7 +61,7 @@ export function OrderAlarm() {
       <div className="flex min-w-0 items-start gap-3">
         <Icon name="bunyi" size={28} className="mt-0.5 motion-safe:animate-pulse" />
         <div className="min-w-0">
-          <p className="text-lg font-extrabold">{count === 1 ? '1 pesanan baru' : `${count} pesanan baru`}</p>
+          <p className="text-lg font-bold">{count === 1 ? '1 pesanan baru' : `${count} pesanan baru`}</p>
           <p className="text-sm">{count === 1 ? latest.body : `Terbaru: ${tenant?.name}`}</p>
         </div>
       </div>

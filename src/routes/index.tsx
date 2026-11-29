@@ -73,9 +73,9 @@ function Home() {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="judul-beranda" className="on-brand -mx-4 -mt-4 bg-brand px-4 pt-3 pb-6 text-on-brand rounded-b-[2rem] md:mx-0 md:mt-0 md:rounded-[2rem] md:px-8 md:pt-8 md:pb-8">
+      <section aria-labelledby="judul-beranda" className="on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade) px-4 pt-3 pb-6 text-on-brand shadow-raised md:mx-0 md:mt-0 md:rounded-[2rem] md:px-8 md:pt-8 md:pb-8">
         <p className="text-sm text-on-brand-muted">Halo, {state.profile.name}</p>
-        <h1 id="judul-beranda" className="mt-0.5 text-[1.5rem] leading-tight font-extrabold tracking-[-0.01em] md:text-[2rem]">
+        <h1 id="judul-beranda" className="mt-0.5 text-2xl leading-tight font-bold md:text-[2rem]">
           Mau makan apa di jeda nanti?
         </h1>
         <label className="relative mt-4 block max-w-xl">
@@ -87,7 +87,7 @@ function Home() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari menu atau tenant"
             enterKeyHint="search"
-            className="block min-h-12 w-full rounded-full border-0 bg-surface pr-4 pl-11 text-base text-ink placeholder:text-muted"
+            className="block min-h-12 w-full rounded-full border-0 bg-surface pr-4 pl-11 text-base text-ink shadow-card placeholder:text-muted"
           />
         </label>
       </section>
@@ -95,7 +95,7 @@ function Home() {
       {!q && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
 
       <section aria-labelledby="judul-jam" className="space-y-2">
-        <h2 id="judul-jam" className="text-sm font-bold">
+        <h2 id="judul-jam" className="text-sm font-semibold">
           Mau ambil kapan?
         </h2>
         <div role="group" aria-labelledby="judul-jam" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
@@ -114,37 +114,41 @@ function Home() {
 
       {!q &&
         (chosen ? (
-          <div className="rounded-3xl bg-kuning p-5 text-on-kuning" role="status">
-            <p className="text-sm font-bold">
-              Ambil {chosen.date === today ? '' : 'besok '}
-              {clockLabel(chosen.minutes)}
-            </p>
-            <p className="mt-0.5 text-lg leading-snug font-extrabold">
-              {servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
-            </p>
+          <div className="tiket-bayang">
+            <div
+              role="status"
+              className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem] min-[380px]:[--sobek:8.5rem]"
+            >
+              <p className="min-w-0 p-5">
+                <span className="block text-sm font-semibold">Jam ambil pilihanmu</span>
+                <span className="mt-1 block text-lg leading-snug font-bold">
+                  {servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
+                </span>
+              </p>
+              <TicketTime date={chosen.date} today={today} minutes={chosen.minutes} />
+            </div>
           </div>
         ) : (
           fastest?.earliest && (
-            <Link
-              to="/tenant/$slug"
-              params={{ slug: fastest.tenant.slug }}
-              className="flex items-center justify-between gap-3 rounded-3xl bg-kuning p-5 text-on-kuning transition active:scale-[0.99]"
-            >
-              <span className="min-w-0">
-                <span className="block text-sm font-bold">Paling cepat bisa diambil</span>
-                <span className="mt-0.5 line-clamp-2 block text-lg leading-snug font-extrabold">{fastest.tenant.name}</span>
-              </span>
-              <span className="tabular shrink-0 text-[2.5rem] leading-none font-extrabold tracking-[-0.03em]">
-                {fastest.earliest.date === today ? '' : <span className="mr-1 text-base">besok</span>}
-                {clockLabel(fastest.earliest.minutes)}
-              </span>
-            </Link>
+            <div className="tiket-bayang">
+              <Link
+                to="/tenant/$slug"
+                params={{ slug: fastest.tenant.slug }}
+                className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning transition-transform active:scale-[0.99] [--sobek:6.5rem] min-[380px]:[--sobek:8.5rem]"
+              >
+                <span className="min-w-0 p-5">
+                  <span className="block text-sm font-semibold">Paling cepat bisa diambil</span>
+                  <span className="mt-1 line-clamp-2 block text-lg leading-snug font-bold">{fastest.tenant.name}</span>
+                </span>
+                <TicketTime date={fastest.earliest.date} today={today} minutes={fastest.earliest.minutes} />
+              </Link>
+            </div>
           )
         ))}
 
       {q && menuHits.length > 0 && (
         <section aria-labelledby="judul-menu">
-          <h2 id="judul-menu" className="mb-3 text-lg font-extrabold">
+          <h2 id="judul-menu" className="mb-3 text-lg font-bold">
             Menu
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,17 +163,17 @@ function Home() {
 
       {!q && !chosen && ready.length > 1 && (
         <section aria-labelledby="judul-cepat">
-          <h2 id="judul-cepat" className="mb-3 text-lg font-extrabold">
+          <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
           <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-4 md:px-0">
             {ready.slice(0, 4).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="w-44 shrink-0 snap-start md:w-auto">
-                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="block overflow-hidden rounded-3xl bg-surface transition active:scale-[0.98]">
+                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="block overflow-hidden kartu rounded-3xl bg-surface transition active:scale-[0.98]">
                   <FoodPhoto src={tenant.photo} className="aspect-[4/3] w-full !rounded-none" />
                   <span className="block p-3">
-                    <span className="block truncate font-bold">{tenant.name}</span>
-                    <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-bold text-ok">
+                    <span className="block truncate font-semibold">{tenant.name}</span>
+                    <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-semibold text-ok">
                       <Icon name="jam" size={16} />
                       Siap {earliest!.date === today ? '' : 'besok '}
                       {clockLabel(earliest!.minutes)}
@@ -184,7 +188,7 @@ function Home() {
 
       <section aria-labelledby="judul-tenant">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="judul-tenant" className="text-lg font-extrabold">
+          <h2 id="judul-tenant" className="text-lg font-bold">
             {q ? 'Tenant' : 'Semua tenant'}
           </h2>
           {!q && (
@@ -227,11 +231,11 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
     return (
       <section aria-labelledby="judul-pesananku" className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 id="judul-pesananku" className="text-lg font-extrabold">
+          <h2 id="judul-pesananku" className="text-lg font-bold">
             Pesanan berjalan
           </h2>
           {active.length > 2 && (
-            <Link to="/pesanan" className="text-sm font-bold underline-offset-2 hover:underline">
+            <Link to="/pesanan" className="text-sm font-semibold underline-offset-2 hover:underline">
               Lihat semua ({active.length})
             </Link>
           )}
@@ -245,11 +249,11 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                 <Link
                   to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
                   params={{ orderId: o.id }}
-                  className="flex items-center gap-3 rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
+                  className="flex items-center gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
                 >
                   <FoodPhoto src={tenant?.photo} className="size-14" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold">
+                    <span className="block truncate font-semibold">
                       {tenant?.name} {orderNo(o.number)}
                     </span>
                     <span className="block text-sm text-muted">
@@ -257,7 +261,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                       {o.pickupCode && (
                         <>
                           {' · Kode '}
-                          <span className="tabular font-extrabold tracking-[0.08em] text-ink">{o.pickupCode}</span>
+                          <span className="tabular font-bold tracking-[0.08em] text-ink">{o.pickupCode}</span>
                         </>
                       )}
                     </span>
@@ -279,14 +283,14 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
   const tenant = tenantOf(last)
   return (
     <section aria-labelledby="judul-pesan-lagi" className="space-y-2">
-      <h2 id="judul-pesan-lagi" className="text-lg font-extrabold">
+      <h2 id="judul-pesan-lagi" className="text-lg font-bold">
         Pesan lagi
       </h2>
-      <div className="flex items-center gap-3 rounded-3xl bg-surface p-3">
+      <div className="flex items-center gap-3 kartu rounded-3xl bg-surface p-3">
         <Link to="/pesanan/$orderId" params={{ orderId: last.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
           <FoodPhoto src={tenant?.photo} className="size-14" />
           <span className="min-w-0">
-            <span className="block truncate font-bold">{tenant?.name}</span>
+            <span className="block truncate font-semibold">{tenant?.name}</span>
             <span className="block truncate text-sm text-muted">{last.lines.map((l) => `${l.quantity}x ${l.name}`).join(', ')}</span>
           </span>
         </Link>
@@ -298,13 +302,23 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
   )
 }
 
+// Potongan kanan tiket kuning: jam ambil besar, dengan kata "Besok" kalau bukan hari ini.
+function TicketTime({ date, today, minutes }: { date: string; today: string; minutes: number }) {
+  return (
+    <span className="tabular flex flex-col items-center justify-center px-2 py-4 text-center">
+      {date !== today && <span className="text-sm font-semibold">Besok</span>}
+      <span className="text-[2rem] leading-none font-bold min-[380px]:text-[2.5rem] min-[380px]:tracking-[-0.02em]">{clockLabel(minutes)}</span>
+    </span>
+  )
+}
+
 function TimeChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-bold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent' : 'bg-surface text-ink hover:bg-surface-2'}`}
+      className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
     >
       {children}
     </button>
@@ -317,11 +331,11 @@ function MenuHit({ tenant, item }: { tenant: Tenant; item: MenuItem }) {
       to="/tenant/$slug"
       params={{ slug: tenant.slug }}
       search={item.available ? { menu: item.id } : {}}
-      className="flex h-full gap-3 rounded-3xl bg-surface p-3 transition-colors hover:bg-surface-2"
+      className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition-colors hover:bg-surface-2"
     >
       <FoodPhoto src={item.photo} className="size-16" />
       <span className="min-w-0 flex-1">
-        <span className="block font-bold">{item.name}</span>
+        <span className="block font-semibold">{item.name}</span>
         <span className="block text-sm text-muted">{tenant.name}</span>
         <span className="tabular block text-sm">
           {rupiah(item.price)}
@@ -338,27 +352,27 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   // Status jam pilihan dari beranda memakai menu tercepat; jam pastinya dicek ulang di checkout sesuai isi keranjang.
   const atChosen = chosen && prep !== null ? slotsFor(tenant, state.orders, chosen.date, prep, now).find((s) => s.minutes === chosen.minutes) : undefined
   return (
-    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="flex h-full gap-3 rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
+    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
       <FoodPhoto src={tenant.photo} className="size-20" />
       <div className="min-w-0 flex-1 py-0.5">
-        <p className="font-bold">{tenant.name}</p>
+        <p className="font-semibold">{tenant.name}</p>
         <p className="mt-0.5 line-clamp-1 text-sm text-muted">{tenant.description}</p>
         <p className="mt-1.5 text-sm">
           {tenant.paused ? (
-            <span className="font-bold text-warn-ink">Tutup sementara</span>
+            <span className="font-semibold text-warn-ink">Tutup sementara</span>
           ) : chosen ? (
             atChosen?.status === 'tersedia' ? (
-              <span className="inline-flex items-center gap-1 font-bold text-ok">
+              <span className="inline-flex items-center gap-1 font-semibold text-ok">
                 <Icon name="jam" size={16} />
                 Bisa {clockLabel(chosen.minutes)} · sisa {atChosen.remaining}
               </span>
             ) : atChosen?.status === 'penuh' ? (
-              <span className="font-bold text-danger">Penuh di {clockLabel(chosen.minutes)}</span>
+              <span className="font-semibold text-danger">Penuh di {clockLabel(chosen.minutes)}</span>
             ) : (
               <span className="text-muted">Belum bisa di {clockLabel(chosen.minutes)}</span>
             )
           ) : earliest ? (
-            <span className="tabular inline-flex items-center gap-1 font-bold text-ok">
+            <span className="tabular inline-flex items-center gap-1 font-semibold text-ok">
               <Icon name="jam" size={16} />
               Siap paling cepat {earliest.date === today ? '' : 'besok '}
               {clockLabel(earliest.minutes)}
