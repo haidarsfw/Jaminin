@@ -72,6 +72,26 @@ function Home() {
   const fastest = ready[0]
   const servable = chosen ? tenants.filter(({ tenant, prep }) => prep !== null && slotsFor(tenant, state.orders, chosen.date, prep, now).some((x) => x.minutes === chosen.minutes && x.status === 'tersedia')) : []
 
+  const timeSection = (
+      <section aria-labelledby="judul-jam" className="space-y-2">
+          <h2 id="judul-jam" className="text-sm font-semibold">
+            Mau ambil kapan?
+          </h2>
+          <div role="group" aria-labelledby="judul-jam" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+            <TimeChip active={!chosen} onClick={() => choose(null)}>
+              Secepatnya
+            </TimeChip>
+            {chips.map((c) => (
+              <TimeChip key={`${c.date}|${c.minutes}`} active={chosen?.date === c.date && chosen.minutes === c.minutes} onClick={() => choose(c)}>
+                {c.date === today ? '' : 'Besok '}
+                {clockLabel(c.minutes)}
+              </TimeChip>
+            ))}
+          </div>
+          <p className="text-xs text-muted">Tombol jam mengikuti jeda kuliah. Jam pastinya tiap 5 menit dipilih saat checkout.</p>
+        </section>
+  )
+
   const quick = (chosen ? (
           <QuickCard
             visual={
@@ -127,23 +147,7 @@ function Home() {
         <div className="min-w-0 space-y-6">
       {!q && !wide && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
 
-      <section aria-labelledby="judul-jam" className="space-y-2">
-        <h2 id="judul-jam" className="text-sm font-semibold">
-          Mau ambil kapan?
-        </h2>
-        <div role="group" aria-labelledby="judul-jam" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-          <TimeChip active={!chosen} onClick={() => choose(null)}>
-            Secepatnya
-          </TimeChip>
-          {chips.map((c) => (
-            <TimeChip key={`${c.date}|${c.minutes}`} active={chosen?.date === c.date && chosen.minutes === c.minutes} onClick={() => choose(c)}>
-              {c.date === today ? '' : 'Besok '}
-              {clockLabel(c.minutes)}
-            </TimeChip>
-          ))}
-        </div>
-        <p className="text-xs text-muted">Tombol jam mengikuti jeda kuliah. Jam pastinya tiap 5 menit dipilih saat checkout.</p>
-      </section>
+      {timeSection}
 
       {!q && !wide && quick}
 
@@ -426,7 +430,7 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
           ) : earliest ? (
             <span className="tabular inline-flex items-center gap-1 font-semibold text-ok">
               <Icon name="jam" size={16} />
-              Siap paling cepat {earliest.date === today ? '' : 'besok '}
+              Siap {earliest.date === today ? '' : 'besok '}
               {clockLabel(earliest.minutes)}
             </span>
           ) : (

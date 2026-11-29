@@ -204,7 +204,7 @@ function Checkout() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-5xl">
       <PageHeader
         title="Checkout"
         description={`${tenant.name} · ${tenant.kiosk}`}
@@ -238,7 +238,7 @@ function Checkout() {
         </Notice>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
         <div className="min-w-0 space-y-4">
           <Card>
             <div className="mb-2 flex items-center justify-between gap-2">

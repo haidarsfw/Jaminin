@@ -26,8 +26,11 @@ function AccountPage() {
   const name = buyer ? state.profile.name : account.name
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="mx-auto max-w-xl space-y-6 lg:max-w-5xl">
       <PageHeader title="Akun" />
+      {/* Laptop: profil dan pengaturan pengambilan di kiri, tampilan dan demo di kanan. */}
+      <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="min-w-0 space-y-6">
       <section aria-label="Profil" className="kartu flex items-center gap-4 rounded-3xl bg-surface p-4">
         <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-full bg-kuning font-display text-2xl font-bold text-on-kuning">
           {name.trim().charAt(0).toUpperCase()}
@@ -40,6 +43,8 @@ function AccountPage() {
 
       {buyer && <PickupSettings />}
       <AlertsGroup />
+      </div>
+      <div className="min-w-0 space-y-6">
 
       <Group title="Tampilan">
         <li className="px-4 py-3">
@@ -83,6 +88,8 @@ function AccountPage() {
       >
         Keluar
       </Button>
+      </div>
+      </div>
     </div>
   )
 }

@@ -64,7 +64,7 @@ function NoticesPage() {
   }, [state.notices, role, openedAs])
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl lg:max-w-4xl">
       <PageHeader title="Notifikasi" description={`Untuk akun ${ACCOUNTS.find((a) => a.id === role)?.name}`} />
       {list.length === 0 ? (
         <EmptyState title="Belum ada notifikasi" body="Kabar tentang pesanan akan muncul di sini." />

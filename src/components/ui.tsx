@@ -351,8 +351,8 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       aria-labelledby={titleId}
       className={
         full
-          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink shadow-float sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
-          : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[2rem] bg-surface p-0 text-ink shadow-float sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] sm:rounded-[2rem]'
+          ? 'm-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-contain bg-surface p-0 text-ink shadow-float sm:m-auto sm:h-[min(44rem,calc(100dvh-2rem))] sm:w-[min(32rem,calc(100vw-2rem))] lg:w-[min(38rem,calc(100vw-4rem))] sm:rounded-[2rem]'
+          : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[2rem] bg-surface p-0 text-ink shadow-float sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] lg:w-[min(38rem,calc(100vw-4rem))] sm:rounded-[2rem]'
       }
     >
       {open && (

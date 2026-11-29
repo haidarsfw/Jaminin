@@ -58,6 +58,11 @@ function OrdersPage() {
         </section>
       )}
       <div className="min-w-0 space-y-6">
+      {past.length === 0 && (
+        <div className="hidden lg:block">
+          <EmptyState title="Belum ada riwayat" body="Pesanan yang sudah selesai atau batal muncul di sini, lengkap dengan tombol pesan lagi." />
+        </div>
+      )}
       {groupByDay(past, today).map(([day, orders]) => (
         <section key={day} aria-label={`Riwayat ${day}`}>
           <h2 className="mb-2 px-4 text-sm font-semibold text-muted">{day}</h2>

@@ -37,17 +37,17 @@ function LoginPage() {
           </div>
           <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
           <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
-          {/* Contoh tiket yang didapat pembeli setelah membayar, menggantung di tepi bawah bidang biru tua. */}
-          <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full max-w-80 -rotate-2 lg:mt-12 lg:mb-0">
-            <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem]">
+          {/* Contoh tiket yang didapat pembeli setelah membayar, selebar teks di atasnya supaya simetris. */}
+          <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full -rotate-2 lg:mt-12 lg:mb-0">
+            <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem] md:[--sobek:8rem]">
               <div className="min-w-0 p-5">
                 <p className="text-sm font-semibold">Kode ambil</p>
-                <p className="tabular mt-2 font-display text-[2rem] leading-tight font-bold tracking-[0.12em] min-[380px]:text-[2.5rem]">J4M1</p>
+                <p className="tabular mt-2 font-display text-[2rem] leading-tight font-bold tracking-[0.12em] min-[380px]:text-[2.5rem] md:text-[3rem]">J4M1</p>
                 <p className="mt-2 text-sm font-semibold">#003 · ambil 11.10</p>
               </div>
               <div className="flex items-center justify-center p-3">
                 <div className="rounded-xl bg-white p-1.5">
-                  <QRCodeSVG value="https://jaminin.vercel.app" size={64} level="L" />
+                  <QRCodeSVG value="https://jaminin.vercel.app" size={64} level="L" className="md:size-20" />
                 </div>
               </div>
             </div>
