@@ -164,17 +164,18 @@ dd {
 }
 
 /* Kaca (glisse) pilihan Haidar: kaca putih dengan pil biru tua; di tema gelap kacanya ikut gelap.
-   Seperti bahan kaca iOS: isi di belakangnya diburamkan 20 px dan warnanya diperkuat, lalu ditutup lapisan
-   setengah pekat. Hanya bilah menu bawah dan tombol kembali yang memakainya, jadi tetap ringan.
-   Label tidak aktif sengaja lebih gelap dari --c-muted: tetap 4,5:1 walau di belakangnya foto hitam. */
+   Tingkat "bening" pilihan Haidar, mirip Liquid Glass iOS 26: blur tipis 4 px, isi di belakang tetap terlihat
+   dan pinggirannya membiaskan. Hanya bilah menu bawah dan tombol kembali yang memakainya, jadi tetap ringan.
+   Semua label memakai warna tulisan utama dan diberi halo, cara iOS menjaga label terbaca di atas foto. */
 .kaca {
-  --lg-blur: 20px;
+  --lg-blur: 4px;
+  --lg-halo: rgb(255 255 255 / 0.9);
   --lg-drop: rgb(10 14 20 / 0.18);
   --lg-lens-drop: rgb(10 14 20 / 0.22);
-  --lg-glass: rgb(255 255 255 / 0.78);
-  --lg-glass-active: rgb(255 255 255 / 0.86);
+  --lg-glass: rgb(255 255 255 / 0.5);
+  --lg-glass-active: rgb(255 255 255 / 0.62);
   --lg-foreground: #27323f;
-  --lg-muted: #434d59;
+  --lg-muted: #27323f;
   --lg-selection: rgb(39 50 63 / 0.14);
   --lg-tab-selected: #27323f;
   --lg-fill: #27323f;
@@ -184,13 +185,17 @@ dd {
 .kaca .lg-tab-label {
   font-size: 11px;
   font-weight: 700;
+  text-shadow:
+    0 0 6px var(--lg-halo),
+    0 0 2px var(--lg-halo);
 }
 
 [data-theme='dark'] .kaca {
-  --lg-glass: rgb(26 33 43 / 0.8);
-  --lg-glass-active: rgb(26 33 43 / 0.88);
+  --lg-halo: rgb(17 22 29 / 0.9);
+  --lg-glass: rgb(26 33 43 / 0.58);
+  --lg-glass-active: rgb(26 33 43 / 0.68);
   --lg-foreground: #eef1f5;
-  --lg-muted: #c3cbd5;
+  --lg-muted: #eef1f5;
   --lg-edge: rgb(255 255 255 / 0.12);
   --lg-selection: rgb(255 255 255 / 0.16);
   --lg-tab-selected: #ffffff;
