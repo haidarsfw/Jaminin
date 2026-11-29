@@ -152,7 +152,7 @@ function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> 
   const { pathname } = useLocation()
   const current = NAV[role].find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)))?.to ?? null
   return (
-    <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 [view-transition-name:app-tabbar] md:hidden">
+    <div className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
       <div className="pointer-events-auto relative">
         <GlassTabBar
           value={current}

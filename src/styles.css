@@ -164,14 +164,17 @@ dd {
 }
 
 /* Kaca (glisse) pilihan Haidar: kaca putih dengan pil biru tua; di tema gelap kacanya ikut gelap.
-   Lapisan kacanya cukup pekat supaya label tetap terbaca di atas foto dan teks. */
+   Seperti bahan kaca iOS: isi di belakangnya diburamkan 20 px dan warnanya diperkuat, lalu ditutup lapisan
+   setengah pekat. Hanya bilah menu bawah dan tombol kembali yang memakainya, jadi tetap ringan.
+   Label tidak aktif sengaja lebih gelap dari --c-muted: tetap 4,5:1 walau di belakangnya foto hitam. */
 .kaca {
+  --lg-blur: 20px;
   --lg-drop: rgb(10 14 20 / 0.18);
   --lg-lens-drop: rgb(10 14 20 / 0.22);
-  --lg-glass: rgb(255 255 255 / 0.84);
-  --lg-glass-active: rgb(255 255 255 / 0.88);
+  --lg-glass: rgb(255 255 255 / 0.78);
+  --lg-glass-active: rgb(255 255 255 / 0.86);
   --lg-foreground: #27323f;
-  --lg-muted: #5b6673;
+  --lg-muted: #434d59;
   --lg-selection: rgb(39 50 63 / 0.14);
   --lg-tab-selected: #27323f;
   --lg-fill: #27323f;
@@ -184,14 +187,36 @@ dd {
 }
 
 [data-theme='dark'] .kaca {
-  --lg-glass: rgb(26 33 43 / 0.86);
-  --lg-glass-active: rgb(26 33 43 / 0.9);
+  --lg-glass: rgb(26 33 43 / 0.8);
+  --lg-glass-active: rgb(26 33 43 / 0.88);
   --lg-foreground: #eef1f5;
-  --lg-muted: #a3adb9;
+  --lg-muted: #c3cbd5;
   --lg-edge: rgb(255 255 255 / 0.12);
   --lg-selection: rgb(255 255 255 / 0.16);
   --lg-tab-selected: #ffffff;
   --lg-fill: #ffffff;
+}
+
+/* Tanpa dukungan blur, atau saat pengguna memilih kurangi transparansi, kacanya dibuat pekat. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kaca {
+    --lg-glass: rgb(255 255 255 / 0.97);
+  }
+
+  [data-theme='dark'] .kaca {
+    --lg-glass: rgb(26 33 43 / 0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .kaca {
+    --lg-blur: 0px;
+    --lg-glass: rgb(255 255 255 / 0.97);
+  }
+
+  [data-theme='dark'] .kaca {
+    --lg-glass: rgb(26 33 43 / 0.97);
+  }
 }
 
 dialog::backdrop {
@@ -231,6 +256,12 @@ dialog[open]::backdrop {
   from {
     opacity: 0;
   }
+}
+
+/* Elemen bernama transisi menjadi batas latar, jadi kaca di dalamnya tidak bisa memburamkan isi halaman.
+   Karena itu menu bawah hanya diberi nama selama pindah halaman berlangsung. */
+:active-view-transition .bilah-menu {
+  view-transition-name: app-tabbar;
 }
 
 /* Pindah halaman: isi lama memudar cepat, isi baru muncul dan naik sedikit. Kepala dan navigasi tetap diam. */
