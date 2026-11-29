@@ -1,57 +1,111 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Icon } from '@/components/icons'
-import { useRef, useState } from 'react'
-import { SlotPicker, useSlots } from '@/components/SlotPicker'
-import { Button, ButtonLink, Card, Choice, confirmDialog, EmptyState, Field, Input, Notice, PageHeader, Stepper, Switch, TextArea, useNow } from '@/components/ui'
-import { demo, getState, useDemo } from '@/demo/store'
-import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from '@/demo/rules'
-import { addDays, clockLabel, dayLabel, wibDate } from '@/demo/time'
-import type { Order, Tenant } from '@/demo/types'
-import { cartMaxPrep, cartSubtotal, clearCart, forgetSlot, recalledSlot, setQuantity, useCart } from '@/lib/cart'
-import { errorCode, errorMessage } from '@/lib/errors'
-import { rupiah } from '@/lib/format'
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Icon } from "@/components/icons";
+import { useRef, useState } from "react";
+import { SlotPicker, useSlots } from "@/components/SlotPicker";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Choice,
+  confirmDialog,
+  EmptyState,
+  Field,
+  Input,
+  Notice,
+  PageHeader,
+  Stepper,
+  Switch,
+  TextArea,
+  useNow,
+} from "@/components/ui";
+import { demo, getState, useDemo } from "@/demo/store";
+import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
+import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
+import type { Order, Tenant } from "@/demo/types";
+import {
+  cartMaxPrep,
+  cartSubtotal,
+  clearCart,
+  forgetSlot,
+  recalledSlot,
+  setQuantity,
+  useCart,
+} from "@/lib/cart";
+import { errorCode, errorMessage } from "@/lib/errors";
+import { rupiah } from "@/lib/format";
 
-export const Route = createFileRoute('/checkout')({
+export const Route = createFileRoute("/checkout")({
   component: Checkout,
-})
+});
 
 // Jam berikutnya dihitung dari data terbaru, karena kuota bisa berubah di tab lain sesudah halaman digambar.
-function freshNextSlot(tenant: Tenant, date: string, maxPrep: number, minutes: number) {
-  return nextOpenSlot(slotsFor(tenant, getState().orders, date, maxPrep, Date.now()), minutes)
+function freshNextSlot(
+  tenant: Tenant,
+  date: string,
+  maxPrep: number,
+  minutes: number,
+) {
+  return nextOpenSlot(
+    slotsFor(tenant, getState().orders, date, maxPrep, Date.now()),
+    minutes,
+  );
 }
 
 // Keranjang dan checkout dalam satu halaman, seperti GrabFood dan GoFood: isi pesanan bisa diubah di sini,
 // lalu pilih jam ambil dan bayar. Satu langkah lebih sedikit daripada halaman keranjang terpisah.
 function Checkout() {
-  const navigate = useNavigate()
-  const state = useDemo()
-  const cart = useCart()
-  const now = useNow(5_000)
-  const today = wibDate(now)
-  const tenant = state.tenants.find((t) => t.id === cart?.tenantId)
+  const navigate = useNavigate();
+  const state = useDemo();
+  const cart = useCart();
+  const now = useNow(5_000);
+  const today = wibDate(now);
+  const tenant = state.tenants.find((t) => t.id === cart?.tenantId);
 
-  const recalled = recalledSlot()
-  const [date, setDate] = useState(() => (recalled && (recalled.date === today || recalled.date === addDays(today, 1)) ? recalled.date : today))
-  const [picked, setPicked] = useState<number | null>(null)
-  const [offer, setOffer] = useState<{ from: number; to: number } | null>(null)
-  const [pickupName, setPickupName] = useState(state.profile.name)
-  const [dining, setDining] = useState<Order['dining']>('bungkus')
-  const [cutlery, setCutlery] = useState(false)
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const nameRef = useRef<HTMLInputElement>(null)
+  const recalled = recalledSlot();
+  const [date, setDate] = useState(() =>
+    recalled && (recalled.date === today || recalled.date === addDays(today, 1))
+      ? recalled.date
+      : today,
+  );
+  const [picked, setPicked] = useState<number | null>(null);
+  const [offer, setOffer] = useState<{ from: number; to: number } | null>(null);
+  const [pickupName, setPickupName] = useState(state.profile.name);
+  const [dining, setDining] = useState<Order["dining"]>("bungkus");
+  const [cutlery, setCutlery] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
-  const maxPrep = cartMaxPrep(cart)
-  const slots = useSlots(tenant ?? state.tenants[0], date, maxPrep)
-  const open = tenant ? slots.filter((s) => s.status === 'tersedia') : []
+  const maxPrep = cartMaxPrep(cart);
+  const slots = useSlots(tenant ?? state.tenants[0], date, maxPrep);
+  const open = tenant ? slots.filter((s) => s.status === "tersedia") : [];
   // Jam dari tombol jam istirahat di beranda terpilih kalau masih ada, atau jam terdekat sesudahnya. Tanpa pilihan,
   // jam tercepat langsung terpilih supaya pembeli cukup mengubahnya kalau mau jam lain.
-  const fromHome = recalled?.date === date ? open.find((s) => s.minutes >= Number(recalled.time)) : undefined
-  const slot = (picked !== null ? open.find((s) => s.minutes === picked) : undefined) ?? fromHome ?? open[0] ?? null
-  const homeFull = picked === null && fromHome && recalled ? slots.find((s) => s.minutes === Number(recalled.time) && s.status === 'penuh') : undefined
-  const shownOffer = offer && slot?.minutes === offer.to ? offer : homeFull && fromHome ? { from: homeFull.minutes, to: fromHome.minutes } : null
-  const unpaid = state.orders.find((o) => o.buyer === 'pembeli' && o.status === 'menunggu_bayar')
+  const fromHome =
+    recalled?.date === date
+      ? open.find((s) => s.minutes >= Number(recalled.time))
+      : undefined;
+  const slot =
+    (picked !== null ? open.find((s) => s.minutes === picked) : undefined) ??
+    fromHome ??
+    open[0] ??
+    null;
+  const homeFull =
+    picked === null && fromHome && recalled
+      ? slots.find(
+          (s) => s.minutes === Number(recalled.time) && s.status === "penuh",
+        )
+      : undefined;
+  const shownOffer =
+    offer && slot?.minutes === offer.to
+      ? offer
+      : homeFull && fromHome
+        ? { from: homeFull.minutes, to: fromHome.minutes }
+        : null;
+  const unpaid = state.orders.find(
+    (o) => o.buyer === "pembeli" && o.status === "menunggu_bayar",
+  );
 
   if (!cart || !tenant) {
     return (
@@ -67,93 +121,119 @@ function Checkout() {
           }
         />
       </>
-    )
+    );
   }
 
-  const soldOut = cart.lines.filter((l) => !tenant.items.find((i) => i.id === l.menuItemId)?.available)
-  const subtotal = cartSubtotal(cart)
-  const total = subtotal + SERVICE_FEE
-  const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused
-  const nameMissing = pickupName.trim() === ''
+  const soldOut = cart.lines.filter(
+    (l) => !tenant.items.find((i) => i.id === l.menuItemId)?.available,
+  );
+  const subtotal = cartSubtotal(cart);
+  const total = subtotal + SERVICE_FEE;
+  const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused;
+  const nameMissing = pickupName.trim() === "";
   const payLabel = tenant.paused
-    ? 'Tenant tutup sementara'
+    ? "Tenant tutup sementara"
     : unpaid
-      ? 'Selesaikan pesanan sebelumnya'
+      ? "Selesaikan pesanan sebelumnya"
       : soldOut.length > 0
-        ? 'Hapus menu yang habis'
+        ? "Hapus menu yang habis"
         : !slot
-          ? 'Pilih jam dulu'
-          : `Bayar ${rupiah(total)}`
+          ? "Pilih jam dulu"
+          : `Bayar ${rupiah(total)}`;
 
   function choose(minutes: number) {
-    setError(null)
-    const s = slots.find((x) => x.minutes === minutes)
-    if (s && s.status !== 'tersedia') {
-      const next = nextOpenSlot(slots, minutes)
-      setOffer(next ? { from: minutes, to: next.minutes } : null)
-      if (next) setPicked(next.minutes)
-      else setError(`Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya. Coba pilih besok.`)
-      return
+    setError(null);
+    const s = slots.find((x) => x.minutes === minutes);
+    if (s && s.status !== "tersedia") {
+      const next = nextOpenSlot(slots, minutes);
+      setOffer(next ? { from: minutes, to: next.minutes } : null);
+      if (next) setPicked(next.minutes);
+      else
+        setError(
+          `Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya. Coba pilih besok.`,
+        );
+      return;
     }
-    setOffer(null)
-    setPicked(minutes)
+    setOffer(null);
+    setPicked(minutes);
   }
 
   function submit() {
-    if (!cart || !slot || !tenant) return
+    if (!cart || !slot || !tenant) return;
     if (nameMissing) {
-      setError('Isi nama pengambil dulu.')
-      nameRef.current?.focus()
-      return
+      setError("Isi nama pengambil dulu.");
+      nameRef.current?.focus();
+      return;
     }
-    setBusy(true)
-    setError(null)
+    setBusy(true);
+    setError(null);
     try {
       const orderId = demo.createOrder({
         tenantId: cart.tenantId,
         pickupDate: date,
         pickupMinutes: slot.minutes,
-        lines: cart.lines.map((l) => ({ itemId: l.menuItemId, optionIds: l.optionIds, quantity: l.quantity })),
+        lines: cart.lines.map((l) => ({
+          itemId: l.menuItemId,
+          optionIds: l.optionIds,
+          quantity: l.quantity,
+        })),
         pickupName,
         dining,
         cutlery,
         note,
-      })
-      clearCart()
-      forgetSlot()
-      void navigate({ to: '/bayar/$orderId', params: { orderId } })
+      });
+      clearCart();
+      forgetSlot();
+      void navigate({ to: "/bayar/$orderId", params: { orderId } });
     } catch (e) {
-      const code = errorCode(e)
-      if (code === 'slot_full') {
+      const code = errorCode(e);
+      if (code === "slot_full") {
         // Kuota jam itu habis di tab lain tepat sebelum pesanan dibuat: tawarkan jam berikutnya yang masih ada.
-        const next = freshNextSlot(tenant, date, maxPrep, slot.minutes)
-        setOffer(next ? { from: slot.minutes, to: next.minutes } : null)
-        setPicked(next ? next.minutes : null)
-        if (!next) setError(errorMessage(e))
+        const next = freshNextSlot(tenant, date, maxPrep, slot.minutes);
+        setOffer(next ? { from: slot.minutes, to: next.minutes } : null);
+        setPicked(next ? next.minutes : null);
+        if (!next) setError(errorMessage(e));
       } else {
-        setError(errorMessage(e))
-        if (code === 'slot_too_soon' || code === 'slot_closed') setPicked(null)
+        setError(errorMessage(e));
+        if (code === "slot_too_soon" || code === "slot_closed") setPicked(null);
       }
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Checkout" description={`${tenant.name} · ${tenant.kiosk}`} back={{ to: '/tenant/$slug', params: { slug: tenant.slug }, label: `Kembali ke ${tenant.name}` }} />
+      <PageHeader
+        title="Checkout"
+        description={`${tenant.name} · ${tenant.kiosk}`}
+        back={{
+          to: "/tenant/$slug",
+          params: { slug: tenant.slug },
+          label: `Kembali ke ${tenant.name}`,
+        }}
+      />
 
       {unpaid && (
-        <Notice tone="warn" className="mb-4" title="Masih ada pesanan yang belum dibayar">
-          Satu pembeli hanya boleh punya satu pesanan yang menunggu bayar.{' '}
-          <Link to="/bayar/$orderId" params={{ orderId: unpaid.id }} className="font-semibold underline underline-offset-4">
+        <Notice
+          tone="warn"
+          className="mb-4"
+          title="Masih ada pesanan yang belum dibayar"
+        >
+          Satu pembeli hanya boleh punya satu pesanan yang menunggu bayar.{" "}
+          <Link
+            to="/bayar/$orderId"
+            params={{ orderId: unpaid.id }}
+            className="font-semibold underline underline-offset-4"
+          >
             Bayar atau batalkan pesanan itu
           </Link>
         </Notice>
       )}
       {tenant.paused && (
         <Notice tone="warn" className="mb-4">
-          {tenant.name} sedang tutup sementara. Isi keranjang tetap tersimpan, dan kamu bisa memesan lagi setelah tenant buka.
+          {tenant.name} sedang tutup sementara. Isi keranjang tetap tersimpan,
+          dan kamu bisa memesan lagi setelah tenant buka.
         </Notice>
       )}
 
@@ -161,68 +241,105 @@ function Checkout() {
         <div className="min-w-0 space-y-4">
           <Card>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold">Pesanan</h2>
-              <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline">
-                <Icon name="tambah" size={16}/>
+              <h2 className="text-lg font-extrabold">Pesanan</h2>
+              <Link
+                to="/tenant/$slug"
+                params={{ slug: tenant.slug }}
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                <Icon name="tambah" size={16} />
                 Tambah menu
               </Link>
             </div>
             <ul className="divide-y divide-line-soft">
               {cart.lines.map((l) => {
-                const gone = soldOut.includes(l)
+                const gone = soldOut.includes(l);
                 return (
-                  <li key={l.key} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <li
+                    key={l.key}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  >
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{l.name}</p>
-                      {l.optionLabels.length > 0 && <p className="text-sm text-muted">{l.optionLabels.join(', ')}</p>}
-                      <p className="tabular text-sm">{rupiah(l.unitPrice * l.quantity)}</p>
-                      {gone && <p className="text-sm font-semibold text-danger">Habis. Hapus menu ini untuk lanjut.</p>}
+                      {l.optionLabels.length > 0 && (
+                        <p className="text-sm text-muted">
+                          {l.optionLabels.join(", ")}
+                        </p>
+                      )}
+                      <p className="tabular text-sm">
+                        {rupiah(l.unitPrice * l.quantity)}
+                      </p>
+                      {gone && (
+                        <p className="text-sm font-semibold text-danger">
+                          Habis. Hapus menu ini untuk lanjut.
+                        </p>
+                      )}
                     </div>
                     {gone ? (
-                      <Button small variant="danger" icon={<Icon name="hapus" />} onClick={() => setQuantity(l.key, 0)}>
+                      <Button
+                        small
+                        variant="danger"
+                        icon={<Icon name="hapus" />}
+                        onClick={() => setQuantity(l.key, 0)}
+                      >
                         Hapus
                       </Button>
                     ) : (
                       <Stepper
                         value={l.quantity}
                         onChange={async (q) => {
-                          if (q === 0 && cart.lines.length === 1 && !(await confirmDialog('Hapus menu terakhir? Keranjang akan kosong.'))) return
-                          setQuantity(l.key, q)
+                          if (
+                            q === 0 &&
+                            cart.lines.length === 1 &&
+                            !(await confirmDialog(
+                              "Hapus menu terakhir? Keranjang akan kosong.",
+                            ))
+                          )
+                            return;
+                          setQuantity(l.key, q);
                         }}
                         label={`Jumlah ${l.name}`}
                       />
                     )}
                   </li>
-                )
+                );
               })}
             </ul>
           </Card>
 
           <Card>
-            <h2 className="mb-1 text-lg font-bold">Jam ambil</h2>
-            <p className="mb-3 text-sm text-muted">Pesananmu disiapkan untuk jam ini. Tiap jam punya kuota supaya dapur tidak kewalahan.</p>
+            <h2 className="mb-1 text-lg font-extrabold">Jam ambil</h2>
+            <p className="mb-3 text-sm text-muted">
+              Pesananmu disiapkan untuk jam ini. Tiap jam punya kuota supaya
+              dapur tidak kewalahan.
+            </p>
             <SlotPicker
               tenant={tenant}
               maxPrep={maxPrep}
               date={date}
               onDateChange={(d) => {
-                setDate(d)
-                setPicked(null)
-                setOffer(null)
+                setDate(d);
+                setPicked(null);
+                setOffer(null);
               }}
               value={slot?.minutes ?? null}
               onChange={choose}
             />
             {shownOffer && (
               <Notice tone="warn" className="mt-3">
-                Jam {clockLabel(shownOffer.from)} penuh. Jam berikutnya yang masih ada, {clockLabel(shownOffer.to)}, sudah dipilih.
+                Jam {clockLabel(shownOffer.from)} penuh. Jam berikutnya yang
+                masih ada, {clockLabel(shownOffer.to)}, sudah dipilih.
               </Notice>
             )}
           </Card>
 
           <Card className="space-y-4">
-            <h2 className="text-lg font-bold">Pengambilan</h2>
-            <Field label="Nama pengambil" hint="Boleh nama teman yang mengambilkan. Penjual mencocokkan nama ini dan kode ambil." error={error && nameMissing ? 'Isi nama pengambil.' : null}>
+            <h2 className="text-lg font-extrabold">Pengambilan</h2>
+            <Field
+              label="Nama pengambil"
+              hint="Boleh nama teman yang mengambilkan. Penjual mencocokkan nama ini dan kode ambil."
+              error={error && nameMissing ? "Isi nama pengambil." : null}
+            >
               {(p) => (
                 <Input
                   id={p.id}
@@ -239,32 +356,58 @@ function Checkout() {
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Makan di mana?</legend>
               <div className="grid gap-2 sm:grid-cols-2">
-                <Choice name="dining" value="bungkus" checked={dining === 'bungkus'} onChange={() => setDining('bungkus')}>
+                <Choice
+                  name="dining"
+                  value="bungkus"
+                  checked={dining === "bungkus"}
+                  onChange={() => setDining("bungkus")}
+                >
                   Bungkus
                 </Choice>
-                <Choice name="dining" value="di_sini" checked={dining === 'di_sini'} onChange={() => setDining('di_sini')}>
+                <Choice
+                  name="dining"
+                  value="di_sini"
+                  checked={dining === "di_sini"}
+                  onChange={() => setDining("di_sini")}
+                >
                   Makan di sini
                 </Choice>
               </div>
             </fieldset>
             <Switch checked={cutlery} onChange={setCutlery}>
               <span className="block font-semibold">Minta alat makan</span>
-              <span className="block text-sm text-muted">Sendok dan garpu plastik. Biarkan mati kalau sudah bawa sendiri.</span>
+              <span className="block text-sm text-muted">
+                Sendok dan garpu plastik. Biarkan mati kalau sudah bawa sendiri.
+              </span>
             </Switch>
-            <Field label="Catatan untuk penjual" optional hint={`Sisa ${NOTE_LIMIT - note.length} karakter`}>
-              {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} value={note} onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))} maxLength={NOTE_LIMIT} rows={2} />}
+            <Field
+              label="Catatan untuk penjual"
+              optional
+              hint={`Sisa ${NOTE_LIMIT - note.length} karakter`}
+            >
+              {(p) => (
+                <TextArea
+                  id={p.id}
+                  aria-describedby={p.describedBy}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value.slice(0, NOTE_LIMIT))}
+                  maxLength={NOTE_LIMIT}
+                  rows={2}
+                />
+              )}
             </Field>
           </Card>
         </div>
 
         <aside className="min-w-0 md:sticky md:top-28 md:self-start">
           <Card className="space-y-3">
-            <h2 className="text-lg font-bold">Ringkasan</h2>
+            <h2 className="text-lg font-extrabold">Ringkasan</h2>
             {slot && (
               <p className="text-sm">
-                Ambil{' '}
+                Ambil{" "}
                 <strong className="tabular">
-                  {dayLabel(date, today).toLowerCase()} {clockLabel(slot.minutes)}
+                  {dayLabel(date, today).toLowerCase()}{" "}
+                  {clockLabel(slot.minutes)}
                 </strong>
               </p>
             )}
@@ -287,10 +430,24 @@ function Checkout() {
               </div>
             </dl>
             {error && !nameMissing && <Notice tone="error">{error}</Notice>}
-            <Button variant="primary" full large className="hidden md:inline-flex" icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked}>
-              {payLabel}
-            </Button>
-            <p className="text-xs text-muted">Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan kuota jamnya dilepas.</p>
+            <div className="hidden md:block">
+              <Button
+                variant="primary"
+                full
+                large
+                icon={<Icon name="bayar" />}
+                busy={busy}
+                busyText="Memproses..."
+                onClick={submit}
+                disabled={blocked}
+              >
+                {payLabel}
+              </Button>
+            </div>
+            <p className="text-xs text-muted">
+              Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan kuota
+              jamnya dilepas.
+            </p>
           </Card>
         </aside>
       </div>
@@ -298,14 +455,29 @@ function Checkout() {
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted">{slot ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}` : 'Belum ada jam'}</p>
-            <p className="tabular text-lg leading-tight font-extrabold">{rupiah(total)}</p>
+            <p className="text-xs text-muted">
+              {slot
+                ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}`
+                : "Belum ada jam"}
+            </p>
+            <p className="tabular text-lg leading-tight font-extrabold">
+              {rupiah(total)}
+            </p>
           </div>
-          <Button variant="primary" large icon={<Icon name="bayar" />} busy={busy} busyText="Memproses..." onClick={submit} disabled={blocked} className="shrink-0">
+          <Button
+            variant="primary"
+            large
+            icon={<Icon name="bayar" />}
+            busy={busy}
+            busyText="Memproses..."
+            onClick={submit}
+            disabled={blocked}
+            className="shrink-0"
+          >
             {payLabel}
           </Button>
         </div>
       </div>
     </div>
-  )
+  );
 }

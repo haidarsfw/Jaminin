@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, noHorizontalScroll, switchAccount, watchErrors } from './bantuan'
+import { login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 // Naskah demo di satu perangkat: pembeli memesan dan membayar, penjual menyiapkan dan menyerahkan dengan kode ambil,
 // pembeli melihat pesanan selesai, lalu tim melihat ringkasan.
@@ -9,8 +9,7 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mau makan apa di jeda nanti?' })).toBeVisible()
   await noHorizontalScroll(page)
 
-  await page.getByRole('link', { name: /Mama Bento/ }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Mama Bento' })).toBeVisible()
+  await openTenant(page, 'Mama Bento')
   await page.getByRole('button', { name: /^Chicken Katsu/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Chicken Katsu' })
   await dialog.getByRole('button', { name: 'Tambah', exact: true }).click()
@@ -32,8 +31,7 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   await expect(page.getByRole('timer')).toContainText(/Sisa waktu bayar [45]:\d\d/)
   await page.getByRole('button', { name: 'Bayar sekarang Rp51.000' }).click()
 
-  await expect(page.getByText('Diterima', { exact: true })).toBeVisible()
-  const kode = (await page.locator('p.font-mono').first().textContent())!.trim()
+  const kode = (await page.getByTestId('kode-ambil').textContent())!.trim()
   expect(kode).toMatch(/^[A-Z2-9]{4}$/)
   await noHorizontalScroll(page)
 
@@ -77,7 +75,7 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
 test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
   const errors = watchErrors(page)
   await login(page, 'Pembeli')
-  await page.getByRole('link', { name: /Good Moments Coffee/ }).click()
+  await openTenant(page, 'Good Moments Coffee')
   await page.getByRole('button', { name: /^Kopi Susu/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Kopi Susu' })
   await dialog.getByRole('button', { name: /^Tambah ke keranjang/ }).click()

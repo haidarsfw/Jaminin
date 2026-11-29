@@ -40,12 +40,12 @@ function Dashboard() {
     <div className="space-y-4">
       <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
       {newReports > 0 && (
-        <Link to="/tim/laporan" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
+        <Link to="/tim/laporan" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-extrabold text-on-kuning">
           {newReports} laporan baru dari pembeli
         </Link>
       )}
       {pending.length > 0 && (
-        <Link to="/tim/penjual" className="block rounded-xl border-2 border-accent bg-accent-soft p-4 font-semibold">
+        <Link to="/tim/penjual" className="flex min-h-14 items-center justify-between gap-3 rounded-3xl bg-kuning p-4 font-extrabold text-on-kuning">
           {pending.length} pendaftar penjual menunggu persetujuan
         </Link>
       )}
@@ -70,7 +70,7 @@ function Dashboard() {
         </Card>
       </div>
       <Card>
-        <h2 className="mb-2 text-lg font-bold">Pesanan per tenant</h2>
+        <h2 className="mb-2 text-lg font-extrabold">Pesanan per tenant</h2>
         <ul className="divide-y divide-line-soft">
           {perTenant.map(({ tenant, count }) => (
             <li key={tenant.id} className="flex justify-between gap-2 py-2">
@@ -93,7 +93,7 @@ function History() {
   const dates = [...new Set(state.orders.filter((o) => o.paidAt && o.pickupDate <= today).map((o) => o.pickupDate))].sort().reverse()
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-bold">Hari-hari terakhir dan setoran</h2>
+      <h2 className="text-lg font-extrabold">Hari-hari terakhir dan setoran</h2>
       <p className="text-sm text-muted">Termasuk data contoh demo.</p>
       <ul className="divide-y divide-line-soft">
         {dates.map((date) => {

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { useState } from 'react'
-import { Button, Card, Choice, confirmDialog, Field, Input, Notice, PageHeader } from '@/components/ui'
+import { Button, Card, confirmDialog, Field, Input, Notice, PageHeader, Segmented } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
@@ -26,34 +26,24 @@ function AccountPage() {
       <PageHeader title="Akun" description={`Masuk sebagai ${account.name}`} />
       {state.accountId === 'pembeli' && <BuyerProfile />}
       <AlertsCard />
-      <Card className="space-y-2">
-        <h2 className="text-lg font-bold">Tampilan</h2>
-        <fieldset className="grid gap-2 sm:grid-cols-3">
-          <legend className="sr-only">Tema</legend>
-          {(
-            [
-              ['sistem', 'Ikuti perangkat'],
-              ['terang', 'Terang'],
-              ['gelap', 'Gelap'],
-            ] as const
-          ).map(([value, label]) => (
-            <Choice
-              key={value}
-              name="tema"
-              value={value}
-              checked={theme === value}
-              onChange={() => {
-                setTheme(value)
-                setThemePref(value)
-              }}
-            >
-              {label}
-            </Choice>
-          ))}
-        </fieldset>
+      <Card>
+        <h2 className="mb-3 text-lg font-extrabold">Tampilan</h2>
+        <Segmented
+          label="Tema"
+          value={theme}
+          onChange={(v) => {
+            setTheme(v)
+            setThemePref(v)
+          }}
+          items={[
+            { value: 'sistem', label: 'Perangkat' },
+            { value: 'terang', label: 'Terang' },
+            { value: 'gelap', label: 'Gelap' },
+          ]}
+        />
       </Card>
       <Card className="space-y-3">
-        <h2 className="text-lg font-bold">Demo</h2>
+        <h2 className="text-lg font-extrabold">Demo</h2>
         <p className="text-sm text-muted">Reset mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.</p>
         {resetDone && <Notice tone="success">Data demo sudah kembali ke awal.</Notice>}
         <Button
@@ -100,7 +90,7 @@ function BuyerProfile() {
 
   return (
     <Card className="space-y-4">
-      <h2 className="text-lg font-bold">Profil</h2>
+      <h2 className="text-lg font-extrabold">Profil</h2>
       <form
         className="space-y-2"
         onSubmit={(e) => {
@@ -116,16 +106,18 @@ function BuyerProfile() {
         </Button>
       </form>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <fieldset className="space-y-2 border-t border-line-soft pt-4">
-        <legend className="text-sm font-semibold">Ingatkan sebelum jam ambil</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {([5, 10, 15] as const).map((m) => (
-            <Choice key={m} name="pengingat" value={String(m)} checked={state.profile.reminderMinutes === m} onChange={() => demo.setProfile({ reminderMinutes: m })}>
-              {m} menit
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
+      <div className="border-t border-line-soft pt-4">
+        <Segmented
+          label="Ingatkan sebelum jam ambil"
+          value={state.profile.reminderMinutes}
+          onChange={(m) => demo.setProfile({ reminderMinutes: m })}
+          items={[
+            { value: 5, label: '5 menit' },
+            { value: 10, label: '10 menit' },
+            { value: 15, label: '15 menit' },
+          ]}
+        />
+      </div>
     </Card>
   )
 }
@@ -139,7 +131,7 @@ function AlertsCard() {
 
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-bold">Kabar dan pemasangan</h2>
+      <h2 className="text-lg font-extrabold">Kabar dan pemasangan</h2>
       {permission === 'granted' ? (
         <Notice tone="success">Kabar sudah nyala. Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.</Notice>
       ) : permission === 'denied' ? (

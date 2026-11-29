@@ -75,7 +75,7 @@ function Board() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{tenant.name}</h1>
+          <h1 className="text-2xl font-extrabold">{tenant.name}</h1>
           <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
         </div>
         <div className="w-full sm:w-72">
@@ -107,7 +107,7 @@ function Board() {
                 id={p.id}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                className="w-28 font-mono tracking-widest"
+                className="tabular w-32 font-bold tracking-[0.2em] uppercase"
                 autoComplete="off"
                 autoCapitalize="characters"
               />
@@ -122,7 +122,7 @@ function Board() {
       {error && <Notice tone="error">{error}</Notice>}
 
       {prep.length > 0 && (
-        <details className="rounded-xl border border-line-soft bg-surface p-4" open>
+        <details className="rounded-3xl bg-surface p-4 md:p-5" open>
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">Daftar siap-masak ({portions} porsi)</summary>
           <ul className="mt-2 space-y-1">
             {prep.map((s) => (
@@ -142,7 +142,7 @@ function Board() {
         {groups.map(([minutes, list]) => (
           <section key={minutes} aria-labelledby={`jam-${minutes}`} className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id={`jam-${minutes}`} className="tabular text-2xl font-bold">
+              <h2 id={`jam-${minutes}`} className="tabular text-2xl font-extrabold">
                 {clockLabel(minutes)} <span className="text-base font-normal text-muted">({list.length} pesanan)</span>
               </h2>
               {isToday && list.length > 1 && (
@@ -172,7 +172,7 @@ function Board() {
       </div>
 
       {finished.length > 0 && (
-        <details className="rounded-xl border border-line-soft bg-surface p-4">
+        <details className="rounded-3xl bg-surface p-4 md:p-5">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">Selesai dan batal ({finished.length})</summary>
           <ul className="mt-2 space-y-1 text-sm">
             {finished.map((o) => (
@@ -265,11 +265,11 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
         })}
       </ul>
       {o.soldOut && (
-        <p className="rounded-lg bg-warn-bg p-2 text-sm text-warn-ink">
+        <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
           Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
         </p>
       )}
-      {o.note && <p className="rounded-lg bg-warn-bg p-2 text-sm text-warn-ink">Catatan: {o.note}</p>}
+      {o.note && <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">Catatan: {o.note}</p>}
       <div className="flex flex-wrap gap-2">
         {today && o.status === 'diterima' && (
           <Button icon={<Icon name="masak" />} small onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
@@ -329,7 +329,7 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
                 invalid={p.invalid}
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                className="font-mono text-2xl tracking-[0.3em]"
+                className="tabular text-2xl font-extrabold tracking-[0.3em] uppercase"
                 autoComplete="off"
                 autoCapitalize="characters"
                 autoFocus

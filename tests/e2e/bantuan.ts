@@ -24,3 +24,9 @@ export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' |
   await page.getByRole('button', { name: /^(Pembeli|Penjual|Tim Jaminin)/, exact: false }).first().click()
   await page.getByRole('dialog', { name: 'Ganti akun' }).getByRole('button', { name: new RegExp(`^${account}`) }).click()
 }
+
+// Kartu tenant di daftar "Semua tenant" (nama yang sama juga muncul di kartu kuning dan karusel di atasnya).
+export async function openTenant(page: Page, name: string): Promise<void> {
+  await page.getByRole('link', { name: new RegExp(`^${name}`) }).last().click()
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+}

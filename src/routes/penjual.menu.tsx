@@ -26,7 +26,7 @@ function MenuPage() {
           if (items.length === 0) return null
           return (
             <section key={category.id} aria-labelledby={`kat-${category.id}`}>
-              <h2 id={`kat-${category.id}`} className="mb-2 text-lg font-bold">
+              <h2 id={`kat-${category.id}`} className="mb-2 text-lg font-extrabold">
                 {category.name}
               </h2>
               <ul className="space-y-2">
@@ -95,7 +95,7 @@ function EditItem({ item, onClose }: { item: MenuItem; onClose: () => void }) {
 function Settings({ tenant }: { tenant: Tenant }) {
   return (
     <Card className="space-y-4">
-      <h2 className="text-lg font-bold">Pengaturan pesanan</h2>
+      <h2 className="text-lg font-extrabold">Pengaturan pesanan</h2>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold">Kuota per jam ambil</p>

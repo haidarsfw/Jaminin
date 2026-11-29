@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
@@ -43,8 +43,8 @@ function PayPage() {
     const cancelled = o.endReason === 'dibatalkan_pembeli'
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <PageHeader title={cancelled ? 'Pesanan dibatalkan' : 'Waktu bayar habis'} />
-        <p>{cancelled ? 'Pesanan dibatalkan sebelum dibayar. Tidak ada biaya.' : 'Jam ambilnya sudah dilepas untuk pembeli lain. Isi pesananmu masih ada dan bisa dipesan lagi.'}</p>
+        <PageHeader title={cancelled ? 'Pesanan dibatalkan' : 'Waktu bayar habis'} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
+        <p className="text-muted">{cancelled ? 'Pesanan dibatalkan sebelum dibayar. Tidak ada biaya.' : 'Jam ambilnya sudah dilepas untuk pembeli lain. Isi pesananmu masih ada dan bisa dipesan lagi.'}</p>
         <RetryOrderButton order={o} label={cancelled ? 'Pesan lagi' : 'Pilih jam lagi'} />
         <ButtonLink to="/tenant/$slug" params={{ slug: tenant?.slug ?? '' }} variant="quiet" full>
           Lihat menu {tenant?.name}
@@ -53,30 +53,37 @@ function PayPage() {
     )
   }
 
+  const urgent = secondsLeft <= 60
   return (
     <div className="mx-auto max-w-md space-y-4">
-      <PageHeader title="Bayar pesanan" description={`Pesanan di ${tenant?.name}`} />
-      <Card className="space-y-4 text-center">
-        <p className="text-sm text-muted">Total bayar</p>
-        <p className="tabular text-3xl font-bold">{rupiah(o.total)}</p>
-        <div className="mx-auto w-fit rounded-lg bg-white p-3">
-          <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={208} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} />
+      <PageHeader title="Bayar pesanan" description={`${tenant?.name} · ambil ${dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} ${clockLabel(o.pickupMinutes)}`} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
+      <Card className="space-y-5 text-center">
+        <div className="flex items-center justify-between">
+          <span className="rounded-full bg-surface-2 px-3 py-1 text-xs font-bold">QRIS simulasi</span>
+          <span className={`tabular rounded-full px-3 py-1 text-xs font-bold ${urgent ? 'bg-danger-soft text-danger' : 'bg-warn-bg text-warn-ink'}`} role="timer" aria-live="off">
+            Sisa waktu bayar {mmss(secondsLeft)}
+          </span>
+        </div>
+        <div>
+          <p className="text-sm text-muted">Total bayar</p>
+          <p className="tabular text-[2.25rem] leading-tight font-extrabold tracking-[-0.02em]">{rupiah(o.total)}</p>
+        </div>
+        <div className="mx-auto w-fit rounded-3xl bg-white p-4">
+          <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} />
         </div>
         <p className="text-xs text-muted">QR simulasi, bukan QRIS sungguhan.</p>
-        <div>
-          <p className="text-sm text-muted">Kode bayar</p>
-          <p className="font-mono text-3xl font-bold tracking-[0.2em]">{o.paymentCode}</p>
+        <div className="rounded-2xl bg-surface-2 p-3">
+          <p className="text-xs text-muted">Kode bayar</p>
+          <p className="tabular text-[1.75rem] font-extrabold tracking-[0.18em]">{o.paymentCode}</p>
         </div>
-        <p className="tabular text-lg font-semibold" role="timer" aria-live="off">
-          Sisa waktu bayar {mmss(secondsLeft)}
-        </p>
-        <p className="text-sm text-muted">
-          Jam ambil {dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} {clockLabel(o.pickupMinutes)}
-        </p>
+        <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+          <div className={`h-full rounded-full transition-[width] duration-300 ${urgent ? 'bg-danger' : 'bg-kuning'}`} style={{ width: `${(secondsLeft / 300) * 100}%` }} />
+        </div>
       </Card>
       <Button
         variant="primary"
         full
+        large
         icon={<Icon name="bayar" />}
         onClick={() => {
           setError(null)
@@ -106,10 +113,6 @@ function PayPage() {
       >
         Batalkan pesanan
       </Button>
-      <Link to="/pesanan" className="flex min-h-11 items-center justify-center gap-2 text-sm text-muted underline underline-offset-4">
-        <Icon name="pesanan" />
-        Semua pesanan
-      </Link>
     </div>
   )
 }

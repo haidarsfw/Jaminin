@@ -115,23 +115,34 @@ function OrderPage() {
       {active && <InstallNudge />}
 
       {active && o.pickupCode && (
-        <Card className="text-center">
-          <p className="text-sm text-muted">{o.status === 'siap' ? 'Pesanan siap. Tunjukkan kode ini ke penjual.' : 'Tunjukkan kode ini saat mengambil pesanan.'}</p>
-          <div className="mx-auto my-3 w-fit rounded-lg bg-white p-3">
-            <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={168} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} />
+        <Card className="space-y-4">
+          <div className="rounded-3xl bg-kuning p-5 text-on-kuning">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-sm font-bold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
+                <p data-testid="kode-ambil" className="tabular mt-1 text-[2.75rem] leading-none font-extrabold tracking-[0.12em]">
+                  {o.pickupCode}
+                </p>
+                <p className="mt-2 text-sm font-semibold">{orderNo(o.number)} atas nama {o.pickupName}</p>
+              </div>
+              <div className="shrink-0 rounded-2xl bg-white p-2">
+                <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={96} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} />
+              </div>
+            </div>
           </div>
-          <p className="font-mono text-4xl font-bold tracking-[0.25em]">{o.pickupCode}</p>
-          <p className="mt-1 text-sm text-muted">Kode ambil</p>
-          <p className="mt-3 text-lg font-semibold">
-            Jam ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
-          </p>
-          {beforePickup && o.pickupDate === today && (
-            <p className="tabular text-sm text-muted" role="timer">
-              {mmss((atPickup - now) / 1000)} lagi
-            </p>
-          )}
-          {o.rescheduledFrom && <p className="mt-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <div className="flex items-end justify-between gap-3 px-1">
+            <div>
+              <p className="text-sm text-muted">Jam ambil {dayLabel(o.pickupDate, today).toLowerCase()}</p>
+              <p className="tabular text-[1.75rem] leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</p>
+            </div>
+            {beforePickup && o.pickupDate === today && (
+              <p className="tabular rounded-full bg-surface-2 px-3 py-1 text-sm font-bold" role="timer">
+                {mmss((atPickup - now) / 1000)} lagi
+              </p>
+            )}
+          </div>
+          {o.rescheduledFrom && <p className="px-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
+          <div className="grid gap-2 sm:grid-cols-2">
             <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
               Bagikan kode
             </Button>
@@ -142,7 +153,7 @@ function OrderPage() {
             )}
           </div>
           {shared && (
-            <Notice tone="info" className="mt-3 text-left" onDismiss={() => setShared(null)}>
+            <Notice tone="info" onDismiss={() => setShared(null)}>
               {shared}
             </Notice>
           )}
@@ -152,7 +163,7 @@ function OrderPage() {
       <Timeline order={o} />
 
       <Card className="space-y-3">
-        <h2 className="text-lg font-bold">Isi pesanan</h2>
+        <h2 className="text-lg font-extrabold">Isi pesanan</h2>
         <ul className="space-y-1 text-sm">
           {o.lines.map((l, i) => (
             <li key={i} className="flex justify-between gap-2">
@@ -302,7 +313,7 @@ function SoldOutPanel({ order: o, onCancel }: { order: Order; onCancel: () => vo
         if (!line) return null
         const options = replacementsFor(state, o, itemId)
         return (
-          <div key={itemId} className="mt-3 space-y-2 rounded-lg border border-warn-ink/30 bg-surface p-3 text-ink">
+          <div key={itemId} className="mt-3 space-y-2 rounded-2xl bg-surface p-3.5 text-ink">
             <p className="font-semibold">
               {line.quantity}x {line.name} habis
             </p>
@@ -343,7 +354,7 @@ function Reports({ order: o }: { order: Order }) {
   if (list.length === 0) return null
   return (
     <Card className="space-y-3">
-      <h2 className="text-lg font-bold">Laporan</h2>
+      <h2 className="text-lg font-extrabold">Laporan</h2>
       {list.map((r) => (
         <div key={r.id} className="space-y-1 border-t border-line-soft pt-3 first:border-t-0 first:pt-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -352,7 +363,7 @@ function Reports({ order: o }: { order: Order }) {
           </div>
           <p className="text-sm">{r.story}</p>
           {r.replies.map((reply, i) => (
-            <p key={i} className="rounded-lg bg-canvas p-2 text-sm">
+            <p key={i} className="rounded-2xl bg-surface-2 p-3 text-sm">
               <span className="font-semibold">Tim Jaminin, {clockFromMs(reply.at)}:</span> {reply.text}
             </p>
           ))}
@@ -460,22 +471,21 @@ function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }
 
 function Timeline({ order: o }: { order: Order }) {
   const steps: { label: string; at?: number }[] = [
-    { label: 'Dibayar dan diterima', at: o.paidAt },
-    { label: 'Mulai disiapkan', at: o.preparingAt },
-    { label: 'Siap diambil', at: o.readyAt },
-    { label: 'Sudah diambil', at: o.completedAt },
+    { label: 'Diterima', at: o.paidAt },
+    { label: 'Disiapkan', at: o.preparingAt },
+    { label: 'Siap', at: o.readyAt },
+    { label: 'Diambil', at: o.completedAt },
   ]
-  if (!o.paidAt) return null
+  if (!o.paidAt || o.status === 'dibatalkan') return null
   return (
     <Card>
       <h2 className="sr-only">Tahap pesanan</h2>
-      <ol className="space-y-2">
+      <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((s) => (
-          <li key={s.label} className="flex items-center gap-3">
-            <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${s.at ? 'bg-accent' : 'border-2 border-line'}`} />
-            <span className={`flex-1 ${s.at ? 'font-semibold' : 'text-muted'}`}>{s.label}</span>
-            {s.at && <span className="tabular text-sm text-muted">{clockFromMs(s.at)}</span>}
-            {!s.at && <span className="sr-only">belum</span>}
+          <li key={s.label} className="min-w-0">
+            <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-500 ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
+            <span className={`mt-2 block truncate text-xs ${s.at ? 'font-bold text-ink' : 'text-muted'}`}>{s.label}</span>
+            <span className="tabular block text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
           </li>
         ))}
       </ol>

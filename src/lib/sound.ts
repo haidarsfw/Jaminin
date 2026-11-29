@@ -22,7 +22,8 @@ export function audioReady(): boolean {
 
 export function beep(): void {
   // HP Android ikut bergetar (PRD J03). iPhone tidak mendukung getar dari web.
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate([180, 80, 180])
+  // Browser menolak getar sebelum pengguna pernah mengetuk halaman.
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate([180, 80, 180])
   if (!audio || audio.state !== 'running') return
   const now = audio.currentTime
   for (const [offset, freq] of [

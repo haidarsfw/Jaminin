@@ -64,7 +64,7 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
     <Card as="article" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold">
+          <h2 className="text-lg font-extrabold">
             {tenant?.name} {orderNo(o.number)}
           </h2>
           <p className="text-sm text-muted">
@@ -82,7 +82,7 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
         {o.refunded > 0 ? ` · sudah kembali ${rupiah(o.refunded)}` : ''}
       </p>
       {r.replies.map((x, i) => (
-        <p key={i} className="rounded-lg bg-canvas p-2 text-sm">
+        <p key={i} className="rounded-2xl bg-surface-2 p-3 text-sm">
           <span className="font-semibold">Balasan {clockFromMs(x.at)}:</span> {x.text}
         </p>
       ))}
@@ -121,7 +121,7 @@ function RefundForm({ order: o, onDone }: { order: Order; onDone: () => void }) 
   const [error, setError] = useState<string | null>(null)
   return (
     <form
-      className="space-y-2 rounded-lg border border-line-soft p-3"
+      className="space-y-3 rounded-3xl bg-surface-2 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)

@@ -1,3 +1,4 @@
+import { Icon } from '@/components/icons'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { EmptyState, PageHeader, useNow } from '@/components/ui'
@@ -37,10 +38,11 @@ function NoticesPage() {
                 <button
                   type="button"
                   onClick={() => void navigate({ href: n.url })}
-                  className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors hover:border-line ${fresh ? 'border-accent bg-accent-soft' : 'border-line-soft bg-surface'}`}
+                  className={`flex w-full items-start gap-3 rounded-3xl p-4 text-left transition hover:bg-surface-2 active:scale-[0.99] ${fresh ? 'bg-surface ring-2 ring-kuning' : 'bg-surface'}`}
                 >
+                  <Icon name="notifikasi" size={22} active={fresh} className="mt-0.5 text-muted" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">
+                    <span className="block font-bold">
                       {n.title}
                       {fresh && <span className="sr-only"> (baru)</span>}
                     </span>

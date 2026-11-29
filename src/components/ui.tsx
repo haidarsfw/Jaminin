@@ -6,7 +6,7 @@ import { Icon, type IconName } from './icons'
 // penuh, kartu bersudut 24 px tanpa garis tepi, kolom isian dan foto 16 px. Pemisah antarbagian memakai warna latar,
 // bukan garis kotak. Bayangan hanya untuk yang melayang (bilah keranjang, kabar). Target sentuh minimal 44 px.
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'kuning'
+type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'kuning' | 'gelap'
 
 const variantClass: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent border border-accent hover:brightness-110 dark:hover:brightness-95',
@@ -14,6 +14,8 @@ const variantClass: Record<Variant, string> = {
   danger: 'bg-danger-soft text-danger border border-transparent hover:brightness-95',
   quiet: 'bg-transparent text-accent border border-transparent underline-offset-4 hover:underline',
   kuning: 'bg-kuning text-on-kuning border border-kuning hover:brightness-95',
+  // Untuk tombol di atas bidang kuning: biru tua gelap di kedua tema.
+  gelap: 'bg-on-kuning text-kuning border border-on-kuning hover:brightness-125',
 }
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
@@ -430,6 +432,32 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
         </button>
       ))}
     </div>
+  )
+}
+
+// Pilihan tunggal berbentuk kapsul bersegmen (seperti iOS), tetap radio sungguhan untuk papan ketik dan pembaca layar.
+export function Segmented<T extends string | number>({ label, value, onChange, items }: { label: string; value: T; onChange: (v: T) => void; items: { value: T; label: string }[] }) {
+  const name = useId()
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-bold">{label}</legend>
+      <div className="flex gap-1 rounded-full bg-surface-2 p-1">
+        {items.map((item) => {
+          const checked = item.value === value
+          return (
+            <label
+              key={String(item.value)}
+              className={`flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-bold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+                checked ? 'bg-accent text-on-accent' : 'text-muted hover:text-ink'
+              }`}
+            >
+              <input type="radio" name={name} className="sr-only" checked={checked} onChange={() => onChange(item.value)} />
+              {item.label}
+            </label>
+          )
+        })}
+      </div>
+    </fieldset>
   )
 }
 

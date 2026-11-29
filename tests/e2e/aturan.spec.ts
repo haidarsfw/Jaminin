@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, noHorizontalScroll, switchAccount, watchErrors } from './bantuan'
+import { login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 // Jam palsu supaya batas bayar dan jam penuh di data contoh bisa diuji tanpa menunggu. 10.47 WIB seperti contoh PRD.
 const PAGI = new Date('2026-12-01T10:47:00+07:00')
@@ -8,7 +8,7 @@ test('waktu bayar habis: isi keranjang kembali dan pembeli memilih jam lagi', as
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })
   await login(page, 'Pembeli')
-  await page.getByRole('link', { name: /Good Moments Coffee/ }).click()
+  await openTenant(page, 'Good Moments Coffee')
   await page.getByRole('button', { name: /^Kopi Susu/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Kopi Susu' })
   await dialog.getByText('Dingin', { exact: true }).click()
@@ -34,7 +34,7 @@ test('jam penuh: aplikasi menawarkan jam berikutnya', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })
   await login(page, 'Pembeli')
-  await page.getByRole('link', { name: /Mama Bento/ }).click()
+  await openTenant(page, 'Mama Bento')
   // Menu tanpa pilihan langsung masuk keranjang dari daftar.
   await page.getByRole('button', { name: 'Tambah Chicken Katsu' }).click()
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
@@ -93,7 +93,7 @@ test('menu habis setelah dibayar, laporan, dan uang kembali manual lintas tiga a
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })
   await login(page, 'Pembeli')
-  await page.getByRole('link', { name: /Mama Bento/ }).click()
+  await openTenant(page, 'Mama Bento')
   await page.getByRole('button', { name: 'Tambah Chicken Katsu' }).click()
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
   await expect(page.getByLabel('Nama pengambil')).toHaveValue('Haidar')

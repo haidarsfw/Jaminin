@@ -57,14 +57,17 @@ export function OrderAlarm() {
   const latest = fresh[0]
   const tenant = state.tenants.find((t) => t.id === latest.tenantId)
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-accent bg-accent-soft p-4">
-      <div>
-        <p className="text-lg font-bold">{count === 1 ? '1 pesanan baru' : `${count} pesanan baru`}</p>
-        <p className="text-sm">{count === 1 ? latest.body : `Terbaru: ${tenant?.name}`}</p>
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-kuning p-4 text-on-kuning">
+      <div className="flex min-w-0 items-start gap-3">
+        <Icon name="bunyi" size={28} className="mt-0.5 motion-safe:animate-pulse" />
+        <div className="min-w-0">
+          <p className="text-lg font-extrabold">{count === 1 ? '1 pesanan baru' : `${count} pesanan baru`}</p>
+          <p className="text-sm">{count === 1 ? latest.body : `Terbaru: ${tenant?.name}`}</p>
+        </div>
       </div>
       <Button
-        icon={<Icon name="bunyi" />}
-        variant="primary"
+        icon={<Icon name="centang" />}
+        variant="gelap"
         onClick={() => {
           if (latest.tenantId) selectTenant(latest.tenantId)
           demo.markRead(fresh.map((n) => n.id))
