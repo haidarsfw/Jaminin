@@ -379,7 +379,9 @@ export function rolloverState(old: DemoState, nowMs: number): DemoState {
   }
   next.orders.push(...kept)
   next.reports = (old.reports ?? []).filter((r) => kept.some((o) => o.id === r.orderId))
-  next.notices.push(...old.notices.filter((n) => n.orderId && kept.some((o) => o.id === n.orderId)))
+  // Kabar pembeli ikut terbawa. Kabar penjual untuk pesanan lama dianggap sudah dibaca, supaya alarm pesanan baru
+  // tidak berbunyi lagi di hari berikutnya.
+  next.notices.push(...old.notices.filter((n) => n.orderId && kept.some((o) => o.id === n.orderId)).map((n) => (n.to === 'pembeli' ? n : { ...n, read: true })))
   next.seq = Math.max(next.seq, old.seq)
   // Setoran hari sebelumnya dianggap terkirim saat hari berganti (simulasi, PRD 7.5).
   const done = old.orders.filter((o) => o.pickupDate === old.seedDate && o.status === 'selesai')

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Card, EmptyState, PageHeader, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
-import { manualRefundTotal, orderMoney } from '@/demo/rules'
+import { chargedToSeller, orderMoney } from '@/demo/rules'
 import { dayLabel, wibDate } from '@/demo/time'
 import { useActiveTenant } from '@/features/seller'
 import { rupiah } from '@/lib/format'
@@ -27,7 +27,7 @@ function PayoutPage() {
       d.done += 1
       d.sales += o.subtotal
       d.fee += o.sellerFee
-      d.charged += manualRefundTotal(o)
+      d.charged += chargedToSeller(o)
       d.net += orderMoney(o).sellerGets
     } else if (o.status === 'dibatalkan') d.cancelled += 1
     days.set(o.pickupDate, d)

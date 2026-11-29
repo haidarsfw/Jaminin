@@ -531,6 +531,36 @@ describe('setoran saat ganti hari', () => {
   })
 })
 
+describe('putaran tinjauan ketiga', () => {
+  it('uang kembali manual penuh tidak membuat setoran penjual minus', () => {
+    const s = state()
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }])
+    engine.manualRefund(s, o.id, 26000, 'Pesanan tidak sesuai', NOW)
+    expect(orderMoney(s.orders[0])).toEqual({ buyerPaid: 0, sellerGets: 0, jamininGets: 0 })
+  })
+
+  it('menu habis ditandai di semua pesanan berjalan yang memuat menu itu', () => {
+    const s = state()
+    const a = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }])
+    const b = mamaOrder(s, [{ itemId: katsuMama, quantity: 2 }], 11 * 60 + 45)
+    engine.markLineSoldOut(s, a.id, katsuMama, NOW)
+    expect(s.orders.find((o) => o.id === b.id)!.soldOut?.itemIds).toEqual([katsuMama])
+  })
+
+  it('alarm penjual tidak berbunyi lagi untuk pesanan yang terbawa ke hari berikutnya', () => {
+    const s = state()
+    const o = engine.createOrder(
+      s,
+      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+      NOW,
+    )
+    engine.payOrder(s, o.id, NOW)
+    const next = rolloverState(s, wibToMs('2026-12-02', 7 * 60))
+    expect(next.notices.some((n) => n.kind === 'pesanan_baru' && !n.read)).toBe(false)
+    expect(next.notices.some((n) => n.kind === 'pesanan_diterima' && n.orderId === o.id)).toBe(true)
+  })
+})
+
 function tryRun(fn: () => unknown): unknown {
   try {
     fn()

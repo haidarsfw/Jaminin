@@ -342,11 +342,23 @@ export function handover(s: DemoState, orderId: string, code: string, now: numbe
 export function markLineSoldOut(s: DemoState, orderId: string, itemId: string, now: number): Order {
   const o = orderOf(s, orderId)
   if (o.status !== 'diterima' && o.status !== 'disiapkan') throw new DemoError('invalid_transition')
-  const line = o.lines.find((l) => l.itemId === itemId)
-  if (!line) throw new DemoError('item_unavailable')
+  if (!o.lines.some((l) => l.itemId === itemId)) throw new DemoError('item_unavailable')
   const tenant = tenantOf(s, o.tenantId)
   const item = tenant.items.find((i) => i.id === itemId)
   if (item) item.available = false
+  // Bahan yang habis berlaku untuk semua pesanan berjalan yang memuat menu itu, bukan hanya kartu yang diketuk.
+  for (const other of s.orders) {
+    if (other.tenantId === o.tenantId && (other.status === 'diterima' || other.status === 'disiapkan') && other.lines.some((l) => l.itemId === itemId)) {
+      flagSoldOut(s, other, itemId, now)
+    }
+  }
+  return o
+}
+
+function flagSoldOut(s: DemoState, o: Order, itemId: string, now: number): void {
+  const line = o.lines.find((l) => l.itemId === itemId)!
+  const tenant = tenantOf(s, o.tenantId)
+  if (o.soldOut?.itemIds.includes(itemId)) return
   if (!o.soldOut) {
     const atPickup = pickupMs(o)
     o.soldOut = { itemIds: [], at: now, deadline: atPickup > now ? Math.min(now + 10 * MINUTE, atPickup) : now + 10 * MINUTE }
@@ -360,7 +372,6 @@ export function markLineSoldOut(s: DemoState, orderId: string, itemId: string, n
     `${line.name} habis`,
     `${tenant.name} kehabisan ${line.name}. Pilih ganti, hapus, atau batalkan sebelum ${clockFromMs(o.soldOut.deadline)}. Kalau tidak memilih, menu itu dihapus dan uangnya kembali.`,
   )
-  return o
 }
 
 // Menu habis yang boleh jadi pengganti: dari tenant yang sama, tersedia, tanpa pilihan wajib, dan harganya sama
@@ -482,7 +493,7 @@ export function reviewTenant(s: DemoState, tenantId: string, approve: boolean, r
   t.status = approve ? 'disetujui' : 'ditolak'
   t.rejectReason = approve ? undefined : reason.trim()
   if (approve) notify(s, now, 'penjual', 'pendaftaran_disetujui', 'Pendaftaran disetujui', `${t.name} sudah tampil untuk pembeli.`, `/penjual?tenant=${t.id}`, { tenantId: t.id })
-  else notify(s, now, 'penjual', 'pendaftaran_ditolak', 'Pendaftaran ditolak', `${t.name}: ${t.rejectReason}`, '/akun', { tenantId: t.id })
+  else notify(s, now, 'penjual', 'pendaftaran_ditolak', 'Pendaftaran ditolak', `${t.name}: ${t.rejectReason}`, '/notifikasi', { tenantId: t.id })
   for (const n of s.notices) if (n.kind === 'pendaftaran_baru' && n.to === 'tim') n.read = true
 }
 

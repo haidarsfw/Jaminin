@@ -115,6 +115,105 @@ Riset tambahan:
 
 Uji ulang sesudah perbaikan: 38 uji unit dan 21 uji ujung ke ujung lulus.
 
+## Putaran ketiga: semua selain tampilan
+
+Atas permintaan Haidar, semua bagian selain tampilan diaudit sampai tuntas sebelum tampilan disentuh.
+
+### Fitur yang ditambahkan
+
+- Menu habis setelah dibayar (B15, J06, O04). Penjual menekan Habis di kartu pesanan. Semua pesanan berjalan yang memuat menu itu ikut ditandai. Pembeli memilih: ganti dengan menu yang sama atau lebih murah (selisihnya kembali), hapus, atau batal. Batas waktunya 10 menit atau sampai jam ambil, mana yang lebih dulu. Kalau tidak memilih, menu itu dihapus otomatis.
+- Laporan masalah dan uang kembali manual (B18, T02, T03, U10). Pembeli melapor dari halaman pesanan. Tim membalas, mengubah status, dan memberi uang kembali penuh atau sebagian dengan alasan. Uang kembali itu dibebankan ke setoran tenant, paling banyak sebesar bagian penjual.
+- Tutup sementara dengan durasi 15, 30, atau 60 menit, atau sampai dibuka lagi (U13). Ubah harga dan lama menyiapkan per menu (sebagian J08). Getar di Android untuk pesanan baru (J03).
+- Ringkasan tim untuk hari-hari terakhir dan setoran per tenant per tanggal (T05, T06). Penjual menerima kabar setoran terkirim saat hari berganti.
+- Ajakan memasang Jaminin ke layar utama setelah bayar, bisa ditutup (PRD 11.3).
+- Pesanan Pembeli yang sudah dibayar untuk hari ini atau besok ikut terbawa saat hari berganti.
+- Nama pengambilan bawaan: Haidar.
+
+### Penguatan sistem
+
+- Mode tanpa sinyal diuji pada hasil build: beranda, halaman tenant beserta fotonya, dan checkout terbuka tanpa jaringan dan tanpa galat. Foto WebP sekarang ikut disimpan service worker (76 berkas, sekitar 1,5 MB).
+- Data demo dicek bentuknya sebelum dipakai. Kalau terjadi galat tak terduga, aplikasi menampilkan layar dengan tombol Muat ulang dan Reset data demo, bukan layar kosong.
+- Setiap perubahan mengambil dulu data terbaru dari tab lain, supaya tab pembeli dan tab penjual di satu browser tidak saling menimpa.
+- Header keamanan dasar di Vercel (nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy).
+- Paket produksi bersih dari celah keamanan (seroval diperbarui). Sisa celah moderat hanya ada di alat build yang tidak ikut terkirim ke pengguna. Dua paket workbox yang tidak terpakai dibuang.
+- README, HANDOFF, CLAUDE.md, dan panduan Kiro diperbarui: tidak ada lagi Supabase, Docker, atau Cloudflare.
+
+### Tinjauan kode putaran ketiga
+
+Lima temuan, semuanya sudah diperbaiki:
+
+1. Alarm pesanan baru penjual berbunyi lagi untuk pesanan yang terbawa ke hari berikutnya.
+2. Uang kembali manual penuh membuat setoran penjual minus.
+3. Menu habis hanya ditandai di satu pesanan, padahal menunya jadi tidak tersedia untuk semua.
+4. Kabar penolakan pendaftaran membuka halaman Akun.
+5. Jumlah uji di HANDOFF basi.
+
+Hasil akhir: 51 uji unit dan 24 uji ujung ke ujung (8 alur di HP, iPad, dan laptop) lulus. Typecheck dan lint bersih.
+
+### Matriks kecocokan PRD (P0)
+
+Keterangan: **Ada** berarti berjalan dan teruji. **Diganti** berarti diganti dengan keputusan Haidar. **Tidak di demo** berarti sengaja tidak dibuat untuk demo satu perangkat tanpa server.
+
+| Kode | Fitur | Status |
+|---|---|---|
+| S01 | Bahasa Indonesia dan Inggris | Diganti: Indonesia saja (keputusan Haidar) |
+| S02 | Tema terang dan gelap | Ada; kontras dicek ulang saat perombakan tampilan |
+| S03 | Tata letak HP, iPad, laptop | Ada, tanpa geser ke samping; navigasi kiri untuk iPad dan laptop dibuat saat perombakan tampilan |
+| S04 | Label "Draf tampilan" | Diganti: tampilan dirombak penuh atas permintaan Haidar |
+| S05 | Aplikasi web yang bisa dipasang | Ada; ikon diganti logo A saat perombakan tampilan |
+| S06 | Pencatatan error di Sentry | Tidak di demo: tanpa layanan luar; galat ditangkap layar Muat ulang |
+| S07 | Mode demo | Ada: tiga akun, ganti sekali ketuk, data contoh berlabel, Reset demo |
+| A01 sampai A05 | Masuk Google, email, lupa sandi, profil, hak akses | Diganti: pilih akun demo (keputusan Haidar); nama pengambilan di Akun |
+| B01 | Beranda dengan jam tercepat | Ada |
+| B02 | Tombol cepat jam istirahat | Ada |
+| B03 | Halaman tenant dan menu | Ada |
+| B04 | Pilihan tambahan termasuk berbayar | Ada |
+| B05 | Satu keranjang aktif | Ada |
+| B06 | Checkout lengkap | Ada |
+| B07 | Tawaran jam berikutnya | Ada |
+| B08 | Bayar simulasi | Ada; dibayar dengan tombol Bayar sekarang (keputusan Haidar) |
+| B09 | Status pesanan realtime | Ada, termasuk antartab |
+| B10 | Nomor urut, kode ambil, QR, tanpa sinyal | Ada |
+| B11 | Bagikan kode ambil | Ada |
+| B12 | Batal sebelum disiapkan | Ada |
+| B13 | Batal saat belum siap di jam ambil | Ada |
+| B14 | Geser jam ambil | Ada |
+| B15 | Menu habis | Ada |
+| B16 | Sudah saya terima | Ada |
+| B17 | Tombol WhatsApp ke penjual | Tidak di demo: tidak ada nomor penjual asli |
+| B18 | Laporan masalah | Ada, tanpa foto (data demo di browser) |
+| B19 | Pesanan aktif | Ada |
+| B20 | Panduan pasang dan Nyalakan kabar | Ada |
+| B21 | Pengingat jam ambil | Ada (5, 10, 15 menit) |
+| J01 | Pendaftaran tenant lengkap | Tidak di demo: pendaftar rekaan sudah tersedia untuk persetujuan |
+| J02 | Papan pesanan realtime | Ada |
+| J03 | Bunyi berulang dan getar | Ada |
+| J04 | Tahap per pesanan dan sekaligus | Ada |
+| J05 | Serahkan dengan kode atau QR | Ada dengan kode; pindai kamera tidak di demo (satu perangkat) |
+| J06 | Tandai menu habis | Ada |
+| J07 | Tutup pesanan sementara | Ada |
+| J08 | Kelola menu | Sebagian: tersedia atau habis, harga, lama menyiapkan |
+| J09 | Jadwal buka mingguan | Diganti: buka 24 jam selama demo (keputusan Haidar) |
+| J10 | Batas waktu pesan | Ada |
+| J11 | Kuota | Ada (kuota dasar; kuota per rentang jam tidak di demo) |
+| J12 | Rekening dan jam setoran | Tidak di demo |
+| J13 | Daftar setoran | Ada; transfer simulasi saat hari berganti |
+| T01 | Persetujuan penjual | Ada |
+| T02 | Penanganan laporan | Ada |
+| T03 | Uang kembali manual | Ada |
+| T04 | Simulator Bayar | Diganti: tombol Bayar sekarang (keputusan Haidar) |
+| T05 | Dasbor dasar | Ada |
+| T06 | Daftar setoran semua tenant | Ada |
+| T07 | Anggota tim | Tidak di demo: tanpa akun sungguhan |
+| O01 | Gugur bila tidak dibayar | Ada (tiap detik) |
+| O02 | Pengingat jam ambil | Ada |
+| O03 | Belum siap tepat jam ambil | Ada |
+| O04 | Penyelesaian otomatis menu habis | Ada |
+| O05 | Tutup hari | Tidak berlaku: buka 24 jam selama demo |
+| O06 | Setoran otomatis | Ada, disimulasikan saat hari berganti |
+
+Fitur P1 yang sudah ikut ada: daftar siap-masak (J14), layar dapur tetap menyala (J15), pusat notifikasi (B22), pesan lagi (B28), dan pencarian (B30).
+
 ## Sumber
 
 - Baymard Institute, 3 temuan UX dari 1.100+ jam pengujian situs pesan antar dan takeout: https://baymard.com/blog/food-delivery-takeout-launch

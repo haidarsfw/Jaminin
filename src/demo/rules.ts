@@ -128,10 +128,21 @@ export function manualRefundTotal(order: Order): number {
 
 // Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.
 // Menu yang dihapus karena habis sudah mengurangi subtotal; uang kembali manual dari tim dibebankan ke penjual (U10).
+// Bagian uang kembali manual yang dibebankan ke penjual: paling banyak bagian penjual itu sendiri. Sisanya
+// (misalnya biaya layanan yang ikut dikembalikan) ditanggung Jaminin, supaya setoran tidak pernah minus.
+export function chargedToSeller(order: Order): number {
+  return Math.min(manualRefundTotal(order), Math.max(0, order.subtotal - order.sellerFee))
+}
+
 export function orderMoney(order: Order): { buyerPaid: number; sellerGets: number; jamininGets: number } {
   const buyerPaid = paidAmount(order) - order.refunded
   if (!order.paidAt || order.status === 'dibatalkan') return { buyerPaid: Math.max(0, buyerPaid), sellerGets: 0, jamininGets: 0 }
-  return { buyerPaid, sellerGets: order.subtotal - order.sellerFee - manualRefundTotal(order), jamininGets: order.serviceFee + order.sellerFee }
+  const charged = chargedToSeller(order)
+  return {
+    buyerPaid,
+    sellerGets: order.subtotal - order.sellerFee - charged,
+    jamininGets: order.serviceFee + order.sellerFee - (manualRefundTotal(order) - charged),
+  }
 }
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'

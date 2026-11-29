@@ -52,7 +52,7 @@ Dokumen ini untuk agen AI atau pengembang yang melanjutkan Jaminin. Diperbarui S
 - `src/components`: kerangka aplikasi, pemilih jam, komponen dasar. `src/features`: alarm penjual, pesan lagi, daftar siap-masak.
 - `src/lib`: keranjang, pesan galat, format rupiah, kabar perangkat, pasang aplikasi, tema.
 - `src/sw.ts`: service worker (simpan semua berkas untuk tanpa sinyal, buka halaman dari kabar).
-- `tests/unit`: uji aturan (45 uji). `tests/e2e`: uji ujung ke ujung (8 alur x 3 ukuran).
+- `tests/unit`: uji aturan. `tests/e2e`: uji ujung ke ujung di ukuran HP, iPad, dan laptop.
 - `docs/usulan`: usulan tampilan, logo, huruf, dan ikon yang sudah dipilih Haidar.
 - `.claude/skills`: skill proyek (impeccable, unslop, antislop, dan lainnya). `.impeccable/surfaces`: kontrak arah tampilan.
 
