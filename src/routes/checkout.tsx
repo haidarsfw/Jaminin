@@ -9,6 +9,7 @@ import {
   Choice,
   confirmDialog,
   EmptyState,
+  FoodPhoto,
   Field,
   Input,
   Notice,
@@ -259,6 +260,10 @@ function Checkout() {
                     key={l.key}
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
+                    <FoodPhoto
+                      src={tenant.items.find((i) => i.id === l.menuItemId)?.photo}
+                      className="size-14 shrink-0"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{l.name}</p>
                       {l.optionLabels.length > 0 && (

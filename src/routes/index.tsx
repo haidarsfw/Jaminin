@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { useMemo, useState } from 'react'
-import { EmptyState, FoodPhoto, Select, useNow } from '@/components/ui'
+import { EmptyState, FoodPhoto, Select, StatusText, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
-import { fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
-import { addDays, clockLabel, wibDate, wibMinutes } from '@/demo/time'
-import type { MenuItem, Tenant } from '@/demo/types'
+import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
+import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
+import type { MenuItem, Order, Tenant } from '@/demo/types'
+import { RetryOrderButton } from '@/features/retry'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
-import { rupiah } from '@/lib/format'
+import { orderNo, rupiah } from '@/lib/format'
+import { statusLabel, statusTone } from '@/lib/status'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -89,6 +91,8 @@ function Home() {
           />
         </label>
       </section>
+
+      {!q && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
 
       <section aria-labelledby="judul-jam" className="space-y-2">
         <h2 id="judul-jam" className="text-sm font-bold">
@@ -208,6 +212,89 @@ function Home() {
         )}
       </section>
     </div>
+  )
+}
+
+// Pesanan yang masih berjalan tampil paling atas, seperti beranda Gojek, supaya kode ambil langsung terlihat saat
+// aplikasi dibuka lagi. Kalau tidak ada yang berjalan, pesanan terakhir yang selesai bisa dipesan lagi.
+function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant[]; today: string }) {
+  const mine = orders.filter((o) => o.buyer === 'pembeli').sort((a, b) => b.createdAt - a.createdAt)
+  const active = mine.filter((o) => ACTIVE.has(o.status))
+  const last = active.length === 0 ? mine.find((o) => o.status === 'selesai') : undefined
+  const tenantOf = (o: Order) => tenants.find((t) => t.id === o.tenantId)
+
+  if (active.length > 0) {
+    return (
+      <section aria-labelledby="judul-pesananku" className="space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 id="judul-pesananku" className="text-lg font-extrabold">
+            Pesanan berjalan
+          </h2>
+          {active.length > 2 && (
+            <Link to="/pesanan" className="text-sm font-bold underline-offset-2 hover:underline">
+              Lihat semua ({active.length})
+            </Link>
+          )}
+        </div>
+        <ul className="grid gap-2 md:grid-cols-2">
+          {active.slice(0, 2).map((o) => {
+            const tenant = tenantOf(o)
+            const unpaid = o.status === 'menunggu_bayar'
+            return (
+              <li key={o.id}>
+                <Link
+                  to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
+                  params={{ orderId: o.id }}
+                  className="flex items-center gap-3 rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
+                >
+                  <FoodPhoto src={tenant?.photo} className="size-14" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">
+                      {tenant?.name} {orderNo(o.number)}
+                    </span>
+                    <span className="block text-sm text-muted">
+                      Ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
+                      {o.pickupCode && (
+                        <>
+                          {' · Kode '}
+                          <span className="tabular font-extrabold tracking-[0.08em] text-ink">{o.pickupCode}</span>
+                        </>
+                      )}
+                    </span>
+                    <span className="mt-1 block">
+                      <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
+                    </span>
+                  </span>
+                  <Icon name="kanan" size={20} className="shrink-0 text-muted" />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )
+  }
+
+  if (!last) return null
+  const tenant = tenantOf(last)
+  return (
+    <section aria-labelledby="judul-pesan-lagi" className="space-y-2">
+      <h2 id="judul-pesan-lagi" className="text-lg font-extrabold">
+        Pesan lagi
+      </h2>
+      <div className="flex items-center gap-3 rounded-3xl bg-surface p-3">
+        <Link to="/pesanan/$orderId" params={{ orderId: last.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
+          <FoodPhoto src={tenant?.photo} className="size-14" />
+          <span className="min-w-0">
+            <span className="block truncate font-bold">{tenant?.name}</span>
+            <span className="block truncate text-sm text-muted">{last.lines.map((l) => `${l.quantity}x ${l.name}`).join(', ')}</span>
+          </span>
+        </Link>
+        <div className="shrink-0">
+          <RetryOrderButton order={last} label="Pesan lagi" variant="secondary" small />
+        </div>
+      </div>
+    </section>
   )
 }
 

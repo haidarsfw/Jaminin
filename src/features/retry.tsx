@@ -6,7 +6,17 @@ import type { Order } from '@/demo/types'
 import { getCart, lineKey, rememberSlot, restoreCart } from '@/lib/cart'
 
 // Pesanan yang gugur sebelum dibayar bisa dipesan lagi: isinya kembali ke keranjang, lalu pembeli memilih jam lagi.
-export function RetryOrderButton({ order, label = 'Pilih jam lagi' }: { order: Order; label?: string }) {
+export function RetryOrderButton({
+  order,
+  label = 'Pilih jam lagi',
+  variant = 'primary',
+  small = false,
+}: {
+  order: Order
+  label?: string
+  variant?: 'primary' | 'secondary'
+  small?: boolean
+}) {
   const navigate = useNavigate()
   const tenant = useDemo().tenants.find((t) => t.id === order.tenantId)
   if (!tenant) return null
@@ -24,7 +34,7 @@ export function RetryOrderButton({ order, label = 'Pilih jam lagi' }: { order: O
   }
 
   return (
-    <Button variant="primary" full icon={<Icon name="jam" />} onClick={() => void retry()}>
+    <Button variant={variant} full={!small} small={small} icon={<Icon name={small ? 'ulang' : 'jam'} />} onClick={() => void retry()}>
       {label}
     </Button>
   )

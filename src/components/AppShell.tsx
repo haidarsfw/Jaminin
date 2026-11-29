@@ -112,10 +112,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                     >
                       {cartCount(cart)}
                     </m.span>
-                    <span className="truncate">
+                    <span className="min-w-0 leading-tight">
                       <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
-                      <span aria-hidden="true">Keranjang · </span>
-                      {cart.tenantName}
+                      <span aria-hidden="true" className="block">
+                        Lihat keranjang
+                      </span>
+                      <span className="block truncate text-xs font-semibold opacity-85">Ambil di {cart.tenantName}</span>
                     </span>
                   </span>
                   <span className="tabular shrink-0 font-extrabold">{rupiah(cartSubtotal(cart))}</span>

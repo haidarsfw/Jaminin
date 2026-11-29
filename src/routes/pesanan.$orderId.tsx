@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { SlotPicker } from '@/components/SlotPicker'
 import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -36,6 +36,7 @@ function OrderPage() {
   const active = o.status === 'diterima' || o.status === 'disiapkan' || o.status === 'siap'
   const notReadyAtPickup = (o.status === 'diterima' || o.status === 'disiapkan') && !beforePickup
   const canCancelEarly = o.status === 'diterima' && beforePickup
+  const finished = o.status === 'selesai' || o.status === 'dibatalkan'
   const today = wibDate(now)
 
   function act(run: () => void) {
@@ -142,6 +143,14 @@ function OrderPage() {
             )}
           </div>
           {o.rescheduledFrom && <p className="px-1 text-sm text-muted">Digeser dari {clockLabel(o.rescheduledFrom.minutes)}</p>}
+          {tenant && (
+            <p className="flex items-start gap-2 px-1 text-sm">
+              <Icon name="lokasi" size={18} className="mt-0.5 shrink-0 text-muted" />
+              <span>
+                Ambil di <span className="font-bold">{tenant.name}</span>, {tenant.kiosk}
+              </span>
+            </p>
+          )}
           <div className="grid gap-2 sm:grid-cols-2">
             <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
               Bagikan kode
@@ -162,39 +171,41 @@ function OrderPage() {
 
       <Timeline order={o} />
 
-      <Card className="space-y-3">
-        <h2 className="text-lg font-extrabold">Isi pesanan</h2>
-        <ul className="space-y-1 text-sm">
+      <Card className="space-y-4">
+        <h2 className="text-lg font-extrabold">Rincian pesanan</h2>
+        <ul className="space-y-2 text-sm">
           {o.lines.map((l, i) => (
-            <li key={i} className="flex justify-between gap-2">
-              <span>
-                {l.quantity}x {l.name}
+            <li key={i} className="flex justify-between gap-3">
+              <span className="min-w-0">
+                <span className="font-semibold">
+                  {l.quantity}x {l.name}
+                </span>
                 {l.options.length > 0 && <span className="block text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
               </span>
               <span className="tabular shrink-0">{rupiah(l.unitPrice * l.quantity)}</span>
             </li>
           ))}
         </ul>
-        <dl className="space-y-1 border-t border-line-soft pt-3 text-sm">
-          <div className="flex justify-between">
-            <dt>Subtotal</dt>
-            <dd className="tabular">{rupiah(o.subtotal)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt>Biaya layanan</dt>
-            <dd className="tabular">{rupiah(o.serviceFee)}</dd>
-          </div>
-          <div className="flex justify-between border-t border-line-soft pt-2 text-base font-bold">
+        <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
+          <Row label="Cara makan">{o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}</Row>
+          <Row label="Alat makan">{o.cutlery ? 'Minta alat makan' : 'Tidak minta'}</Row>
+          <Row label="Atas nama">{o.pickupName}</Row>
+          {o.note && <Row label="Catatan">{o.note}</Row>}
+          {!active && tenant && <Row label="Tempat ambil">{tenant.kiosk}</Row>}
+          <Row label="Dipesan">{`${dayLabel(wibDate(o.createdAt), today)}, ${clockFromMs(o.createdAt)}`}</Row>
+          {o.paidAt && <Row label="Bayar dengan">QRIS (simulasi)</Row>}
+        </dl>
+        <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
+          <Row label="Subtotal">{rupiah(o.subtotal)}</Row>
+          <Row label="Biaya layanan">{rupiah(o.serviceFee)}</Row>
+          <div className="flex justify-between gap-3 border-t border-dashed border-line pt-2 text-base font-extrabold">
             <dt>Total</dt>
             <dd className="tabular">{rupiah(o.status === 'dibatalkan' ? paidAmount(o) : o.total)}</dd>
           </div>
           {o.paidAt && o.refunded > 0 && (
             <>
-              <div className="flex justify-between">
-                <dt>Dibayar</dt>
-                <dd className="tabular">{rupiah(paidAmount(o))}</dd>
-              </div>
-              <div className="flex justify-between font-semibold">
+              <Row label="Dibayar">{rupiah(paidAmount(o))}</Row>
+              <div className="flex justify-between gap-3 font-semibold">
                 <dt>Uang kembali</dt>
                 <dd className="tabular">{rupiah(o.refunded)}</dd>
               </div>
@@ -206,11 +217,6 @@ function OrderPage() {
             </>
           )}
         </dl>
-        <p className="text-sm text-muted">
-          {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
-          {o.cutlery ? ', dengan alat makan' : ''} · atas nama {o.pickupName}
-          {o.note ? ` · Catatan: ${o.note}` : ''}
-        </p>
       </Card>
 
       {error && <Notice tone="error">{error}</Notice>}
@@ -234,12 +240,22 @@ function OrderPage() {
           </Button>
         )}
       </div>
-      {(o.status === 'selesai' || o.status === 'dibatalkan') && <RetryOrderButton order={o} label="Pesan lagi" />}
       <Reports order={o} />
-      {o.paidAt && (
-        <Button icon={<Icon name="laporan" />} full variant="quiet" onClick={() => setReporting(true)}>
-          Laporkan masalah
-        </Button>
+      {finished ? (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="sm:order-2">
+            <RetryOrderButton order={o} label="Pesan lagi" />
+          </div>
+          <Button icon={<Icon name="laporan" />} full onClick={() => setReporting(true)}>
+            Laporkan masalah
+          </Button>
+        </div>
+      ) : (
+        o.paidAt && (
+          <Button icon={<Icon name="laporan" />} full variant="quiet" onClick={() => setReporting(true)}>
+            Laporkan masalah
+          </Button>
+        )
       )}
       {reporting && <ReportDialog order={o} onClose={() => setReporting(false)} />}
       {o.status === 'diterima' && beforePickup && (
@@ -490,5 +506,14 @@ function Timeline({ order: o }: { order: Order }) {
         ))}
       </ol>
     </Card>
+  )
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 text-right">{children}</dd>
+    </div>
   )
 }

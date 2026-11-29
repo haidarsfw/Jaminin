@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
-import { noHorizontalScroll } from './bantuan'
+import { expect, test, type Page } from '@playwright/test'
+import { login, noHorizontalScroll, openTenant } from './bantuan'
 
 // Pemeriksaan otomatis WCAG 2.2 AA dengan axe untuk halaman utama tiap peran, di tema terang dan gelap.
 const PAGES: { path: string; akun: string }[] = [
@@ -18,7 +18,30 @@ const PAGES: { path: string; akun: string }[] = [
   { path: '/tim/laporan', akun: 'tim' },
 ]
 
+async function seriousViolations(page: Page, where: string) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+  const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  return serious.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
+}
+
 for (const scheme of ['light', 'dark'] as const) {
+  test(`axe: pesanan berjalan di beranda dan detail pesanan (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme })
+    await login(page, 'Pembeli')
+    await openTenant(page, 'Mama Bento')
+    await page.getByRole('button', { name: 'Tambah Chicken Katsu' }).click()
+    await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
+    await page.getByRole('button', { name: /^Bayar Rp/ }).click()
+    await page.getByRole('button', { name: /^Bayar sekarang/ }).click()
+    await expect(page.getByText('Kode ambil', { exact: true })).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await seriousViolations(page, 'detail pesanan')).toEqual([])
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Pesanan berjalan' })).toBeVisible()
+    await page.waitForTimeout(300)
+    expect(await seriousViolations(page, 'beranda')).toEqual([])
+  })
+
   test(`axe WCAG AA tanpa pelanggaran serius (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     for (const { path, akun } of PAGES) {
