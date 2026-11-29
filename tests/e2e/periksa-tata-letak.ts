@@ -47,10 +47,19 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
       return null
     }
     // Rentang teks yang terlihat: teks yang sengaja dipotong diukur sebatas kotaknya sendiri.
+    // Hanya simpul teks langsung milik elemen, supaya teks khusus pembaca layar (sr-only) di dalamnya tidak ikut terukur.
     const textRect = (el: Element, clamped: boolean) => {
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      const t = range.getBoundingClientRect()
+      let t = new DOMRect()
+      let first = true
+      for (const n of el.childNodes) {
+        if (n.nodeType !== 3 || !(n.textContent ?? '').trim()) continue
+        const range = document.createRange()
+        range.selectNodeContents(n)
+        const r = range.getBoundingClientRect()
+        if (first) t = r
+        else t = new DOMRect(Math.min(t.left, r.left), Math.min(t.top, r.top), Math.max(t.right, r.right) - Math.min(t.left, r.left), Math.max(t.bottom, r.bottom) - Math.min(t.top, r.top))
+        first = false
+      }
       if (!clamped) return t
       const r = el.getBoundingClientRect()
       return new DOMRect(Math.max(t.left, r.left), Math.max(t.top, r.top), Math.min(t.right, r.right) - Math.max(t.left, r.left), Math.min(t.bottom, r.bottom) - Math.max(t.top, r.top))

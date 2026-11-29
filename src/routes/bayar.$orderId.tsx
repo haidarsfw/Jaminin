@@ -61,7 +61,7 @@ function PayPage() {
         <div className="space-y-2" role="timer" aria-live="off" aria-label={`Sisa waktu bayar ${mmss(secondsLeft)}`}>
           <div className="flex items-end justify-between gap-3 text-left">
             <span>
-              <span className="block text-sm text-muted">Sisa waktu bayar</span>
+              <span className="block text-sm text-muted">Sisa waktu bayar</span>{' '}
               <span className={`tabular font-display text-[2rem] leading-tight font-bold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
             </span>
             <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
