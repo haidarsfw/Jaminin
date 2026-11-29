@@ -55,11 +55,11 @@ function PayPage() {
 
   const urgent = secondsLeft <= 60
   return (
-    <div className="mx-auto max-w-md space-y-4 lg:max-w-4xl">
+    <div className="mx-auto max-w-md space-y-4 md:max-w-4xl">
       <PageHeader title="Bayar pesanan" description={`${tenant?.name} · ambil ${dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} ${clockLabel(o.pickupMinutes)}`} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
-      {/* HP: status, lalu QR, lalu tombol. Laptop: QR di kiri, status dan tombol di kanan. */}
-      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
-      <Card className="space-y-5 lg:col-start-2 lg:row-start-1">
+      {/* HP: status, lalu QR, lalu tombol. iPad dan laptop: QR di kiri, status dan tombol di kanan. */}
+      <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0">
+      <Card className="space-y-5 md:col-start-2 md:row-start-1">
         <div className="space-y-2" role="timer" aria-live="off" aria-label={`Sisa waktu bayar ${mmss(secondsLeft)}`}>
           <div className="flex items-end justify-between gap-3">
             <span>
@@ -75,12 +75,12 @@ function PayPage() {
             />
           </div>
         </div>
-        <div className="border-t border-dashed border-line-soft pt-5 text-center lg:text-left">
+        <div className="border-t border-dashed border-line-soft pt-5 text-center md:text-left">
           <p className="text-sm text-muted">Total bayar</p>
           <p className="tabular mt-1 font-display text-[2.5rem] leading-tight font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
         </div>
       </Card>
-      <Card className="space-y-4 text-center lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <Card className="space-y-4 text-center md:col-start-1 md:row-span-2 md:row-start-1">
         <div className="mx-auto w-fit rounded-3xl border border-line-soft bg-white p-4">
           <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} className="lg:size-64" />
         </div>
@@ -90,7 +90,7 @@ function PayPage() {
           <p className="tabular font-display text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
         </div>
       </Card>
-      <div className="space-y-4 lg:col-start-2 lg:row-start-2">
+      <div className="space-y-4 md:col-start-2 md:row-start-2">
       <Button
         variant="primary"
         full

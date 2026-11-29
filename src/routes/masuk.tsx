@@ -29,14 +29,14 @@ function LoginPage() {
   return (
     // iPad mendatar dan laptop: layar terbelah, panel biru tua dengan slogan dan tiket di kiri, pilihan akun di kanan.
     <div className="-mx-4 flex min-h-dvh flex-col md:-mx-8 lg:mx-0 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-10 lg:py-8">
-      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand bg-(image:--brand-shade) px-6 pt-14 text-on-brand shadow-raised md:pt-20 lg:flex lg:items-center lg:rounded-[2.5rem] lg:px-10 lg:py-16">
-        <div className="mx-auto w-full max-w-md">
+      <section className="on-brand safe-top rounded-b-[2.5rem] bg-brand bg-(image:--brand-shade) px-6 pt-14 text-on-brand shadow-raised md:px-10 md:pt-28 lg:flex lg:items-center lg:rounded-[2.5rem] lg:px-10 lg:py-16">
+        <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-md">
           <div className="flex items-center gap-3">
             <LogoMark size={56} />
             <Wordmark className="text-[2.5rem] leading-none" />
           </div>
-          <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold">Pesan dulu, ambil tanpa antre.</h1>
-          <p className="mt-2 text-on-brand-muted">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
+          <h1 className="mt-8 font-display text-[2rem] leading-tight font-bold md:mt-12 md:text-[3rem] lg:mt-8 lg:text-[2.25rem]">Pesan dulu, ambil tanpa antre.</h1>
+          <p className="mt-2 text-on-brand-muted md:text-lg">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
           {/* Contoh tiket yang didapat pembeli setelah membayar, selebar teks di atasnya supaya simetris. */}
           <div aria-hidden="true" className="tiket-bayang relative mt-8 -mb-16 w-full -rotate-2 lg:mt-12 lg:mb-0">
             <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:6.5rem] md:[--sobek:8rem]">
@@ -54,32 +54,33 @@ function LoginPage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto w-full max-w-md flex-1 px-4 pt-24 pb-6 lg:flex lg:flex-col lg:justify-center lg:px-0 lg:pt-6" aria-labelledby="judul-masuk">
-        <h2 id="judul-masuk" className="text-lg font-bold">
+      <section className="mx-auto w-full max-w-md flex-1 px-4 pt-24 pb-6 md:flex md:max-w-2xl md:flex-col md:justify-center md:px-0 md:pb-16 lg:flex lg:flex-col lg:justify-center lg:px-0 lg:pt-6" aria-labelledby="judul-masuk">
+        <h2 id="judul-masuk" className="text-lg font-bold md:text-2xl lg:text-lg">
           Masuk sebagai
         </h2>
-        <p className="mt-1 text-sm text-muted">Akun demo bisa diganti kapan saja dari tombol akun.</p>
-        <ul className="mt-4 space-y-3">
+        <p className="mt-1 text-sm text-muted md:text-base lg:text-sm">Akun demo bisa diganti kapan saja dari tombol akun.</p>
+        {/* iPad tegak: tiga kartu akun berjajar memakai lebar layar; HP dan layar terbelah: bertumpuk. */}
+        <ul className="mt-4 space-y-3 md:mt-6 md:grid md:grid-cols-3 md:gap-4 md:space-y-0 lg:mt-4 lg:block lg:space-y-3">
           {ACCOUNTS.map((a) => (
             <li key={a.id}>
               <button
                 type="button"
                 onClick={() => enter(a.id)}
-                className="flex min-h-20 w-full items-center gap-4 kartu rounded-3xl bg-surface px-4 py-3 text-left transition hover:bg-surface-2 active:scale-[0.99]"
+                className="kartu flex min-h-20 w-full items-center gap-4 rounded-3xl bg-surface px-4 py-3 text-left transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99] md:h-full md:flex-col md:items-start md:p-5 lg:h-auto lg:flex-row lg:items-center lg:px-4 lg:py-3"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning md:size-14 lg:size-12">
                   <Icon name={ICON[a.id]} size={26} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold">{a.name}</span>
-                  <span className="block text-sm text-muted">{a.description}</span>
+                  <span className="block text-lg font-bold md:mt-2 md:text-xl lg:mt-0 lg:text-lg">{a.name}</span>
+                  <span className="block text-sm text-muted md:mt-1 md:text-base lg:mt-0 lg:text-sm">{a.description}</span>
                 </span>
-                <Icon name="kanan" size={20} className="text-muted" />
+                <Icon name="kanan" size={20} className="text-muted md:hidden lg:block" />
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-muted">Pembayaran di prototipe ini simulasi, tanpa uang sungguhan.</p>
+        <p className="mt-6 text-sm text-muted md:text-base lg:text-sm">Pembayaran di prototipe ini simulasi, tanpa uang sungguhan.</p>
       </section>
     </div>
   )
