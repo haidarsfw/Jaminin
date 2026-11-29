@@ -40,6 +40,13 @@ const NAV: Record<Role, NavItem[]> = {
   ],
 }
 
+// Bagian menu yang sedang aktif. Halaman tenant, checkout, dan bayar termasuk Beranda, supaya menu samping tetap
+// menandai bagiannya saat pembeli masuk ke halaman dalam.
+function sectionOf(role: Role, path: string): string | null {
+  if (role === 'pembeli' && (path.startsWith('/tenant') || path === '/checkout' || path.startsWith('/bayar'))) return '/'
+  return NAV[role].find((i) => (i.exact ? path === i.to : path.startsWith(i.to)))?.to ?? null
+}
+
 const ROLE_ICON: Record<Role, IconName> = { pembeli: 'pembeli', penjual: 'toko', tim: 'tim' }
 
 export function unreadByRole(state: DemoState): Record<Role, number> {
@@ -49,7 +56,8 @@ export function unreadByRole(state: DemoState): Record<Role, number> {
 }
 
 // Kerangka aplikasi. HP: kepala biru tua dengan logo dan tombol ganti akun, navigasi di bawah. iPad dan laptop:
-// navigasi di sisi kiri dan isi selebar layar (keputusan Haidar). Bilah keranjang melayang di atas navigasi.
+// navigasi di sisi kiri dan isi selebar layar (keputusan Haidar). Bilah keranjang melayang di atas navigasi bawah,
+// atau di dasar layar pada halaman tanpa navigasi bawah.
 export function AppShell({ children }: { children: ReactNode }) {
   const state = useDemo()
   const { pathname } = useLocation()
@@ -58,19 +66,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const unread = unreadByRole(state)
   const onLogin = pathname === '/masuk'
   const chrome = !onLogin && !!role
-  // Checkout dan bayar adalah alur fokus: navigasi bawah disembunyikan supaya tombol bayar menempel di bawah.
-  const focusFlow = pathname === '/checkout' || pathname.startsWith('/bayar')
+  // Seperti Gojek: menu bawah hanya ada di halaman tujuan utama tiap peran. Halaman di dalamnya (tenant, checkout,
+  // bayar, detail pesanan) memakai tombol kembali di atas dan tombol aksi yang menempel di bawah.
+  const path = pathname.replace(/\/$/, '') || '/'
+  const topLevel = !!role && NAV[role].some((i) => i.to === path)
+  // Di iPad dan laptop menu samping tetap ada di halaman dalam (panduan Apple dan Android), kecuali checkout dan
+  // bayar: alur tertutup tanpa menu, hanya logo dan tombol kembali (pola enclosed checkout).
+  const focusFlow = path === '/checkout' || path.startsWith('/bayar')
+  const rail = chrome && !focusFlow
+  const section = role ? sectionOf(role, path) : null
   const showCartBar = role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar')
 
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
-        <div className={`min-h-dvh ${chrome ? 'md:pl-24 lg:pl-64' : ''}`}>
+        <div className={`min-h-dvh ${rail ? 'md:pl-24 lg:pl-64' : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
           {chrome && (
             <>
+              {topLevel ? (
               <header className="on-brand safe-top sticky top-0 z-30 bg-brand text-on-brand [view-transition-name:app-header] md:hidden">
                 <div className="flex h-14 items-center gap-2 px-4">
                   <Link to={homeOf(role)} className="flex min-h-11 items-center" aria-label="jaminin, ke halaman utama">
@@ -81,12 +97,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </div>
                 </div>
               </header>
-              <SideNav role={role} unread={unread} />
+              ) : (
+                // Halaman dalam di HP tanpa kepala, seperti Gojek. Status bar PWA iPhone selalu bertulisan putih,
+                // jadi area di belakangnya tetap biru tua. Di browser biasa tingginya nol.
+                <div aria-hidden="true" className="fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-brand md:hidden" />
+              )}
+              {rail && <SideNav role={role} unread={unread} section={section} />}
+              {focusFlow && (
+                <header className="hidden md:block">
+                  <div className="mx-auto flex h-16 max-w-6xl items-center px-8 text-ink">
+                    <Link to={homeOf(role)} className="flex min-h-11 items-center" aria-label="jaminin, ke halaman utama">
+                      <Logo size={28} />
+                    </Link>
+                  </div>
+                </header>
+              )}
             </>
           )}
-          {role && !onLogin && <NoticeToast role={role} notices={state.notices} />}
+          {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
 
-          <main id="isi" className={`mx-auto w-full max-w-6xl px-4 md:px-8 ${chrome ? 'pt-4 pb-40 md:pt-8 md:pb-24' : 'pb-10'}`}>
+          <main id="isi" className={`mx-auto w-full max-w-6xl px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} md:pb-24 ${topLevel ? 'pb-40' : showCartBar ? 'pb-28' : 'pb-12'}` : 'pb-10'}`}>
             {children}
           </main>
 
@@ -98,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
                 transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-                className="fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 px-3 md:bottom-6 md:left-24 lg:left-64"
+                className={`fixed inset-x-0 z-20 px-3 md:bottom-6 ${rail ? 'md:left-24 lg:left-64' : ''} ${topLevel ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'}`}
               >
                 <Link to="/checkout" className="mx-auto flex min-h-14 max-w-md items-center justify-between gap-3 rounded-full bg-accent py-2 pr-5 pl-2.5 text-on-accent shadow-float">
                   <span className="flex min-w-0 items-center gap-3 font-bold">
@@ -126,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </AnimatePresence>
 
-          {chrome && !focusFlow && <BottomNav role={role} unread={unread} />}
+          {chrome && topLevel && <BottomNav role={role} unread={unread} section={section} />}
           <ConfirmHost />
         </div>
       </LazyMotion>
@@ -150,14 +180,12 @@ function NavBadge({ count }: { count: number }) {
   )
 }
 
-function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> }) {
-  const { pathname } = useLocation()
-  const current = NAV[role].find((i) => (i.exact ? pathname === i.to : pathname.startsWith(i.to)))?.to ?? null
+function BottomNav({ role, unread, section }: { role: Role; unread: Record<Role, number>; section: string | null }) {
   return (
     <div className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
       <div className="pointer-events-auto relative">
         <GlassTabBar
-          value={current}
+          value={section}
           items={NAV[role].map((i) => ({
             value: i.to,
             label: i.label,
@@ -174,7 +202,7 @@ function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> 
   )
 }
 
-function SideNav({ role, unread }: { role: Role; unread: Record<Role, number> }) {
+function SideNav({ role, unread, section }: { role: Role; unread: Record<Role, number>; section: string | null }) {
   return (
     <aside className="on-brand fixed inset-y-0 left-0 z-30 hidden w-24 flex-col bg-brand text-on-brand md:flex lg:w-64">
       <Link to={homeOf(role)} className="flex h-20 items-center justify-center gap-2 px-4 lg:justify-start lg:px-6" aria-label="jaminin, ke halaman utama">
@@ -187,27 +215,28 @@ function SideNav({ role, unread }: { role: Role; unread: Record<Role, number> })
       </Link>
       <nav aria-label="Menu utama" className="flex-1 px-3">
         <ul className="space-y-1">
-          {NAV[role].map((item) => (
-            <li key={item.to}>
-              <Link
-                to={item.to}
-                activeOptions={{ exact: item.exact }}
-                aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[0.6875rem] font-semibold text-on-brand-muted transition-colors hover:bg-white/10 hover:text-on-brand lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm"
-                activeProps={{ className: '!bg-white/12 !text-on-brand font-extrabold', 'aria-current': 'page' }}
-              >
-                {({ isActive }) => (
-                  <>
-                    <span className="relative">
-                      <Icon name={item.icon} size={24} active={isActive} />
-                      {item.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
-                    </span>
-                    {item.label}
-                  </>
-                )}
-              </Link>
-            </li>
-          ))}
+          {NAV[role].map((item) => {
+            const on = item.to === section
+            return (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  activeOptions={{ exact: true }}
+                  aria-current={on ? 'page' : undefined}
+                  aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[0.6875rem] transition-colors hover:bg-white/10 hover:text-on-brand lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm ${
+                    on ? 'bg-white/12 font-extrabold text-on-brand' : 'font-semibold text-on-brand-muted'
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon name={item.icon} size={24} active={on} />
+                    {item.icon === 'notifikasi' && <NavBadge count={unread[role]} />}
+                  </span>
+                  {item.label}
+                </Link>
+              </li>
+            )
+          })}
         </ul>
       </nav>
       <div className="p-3 pb-6">
@@ -286,7 +315,7 @@ function AccountSwitch({ current, unread, wide = false }: { current: Role; unrea
 
 // Notifikasi baru untuk akun yang sedang dipakai tampil sebentar di atas. Notifikasi yang sudah ada saat halaman
 // dibuka tidak ditampilkan lagi, dan halaman tujuan yang sedang terbuka tidak perlu ditutupi toast.
-function NoticeToast({ role, notices }: { role: Role; notices: Notice[] }) {
+function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notice[]; withHeader: boolean }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const seen = useRef<Set<string> | null>(null)
@@ -302,7 +331,8 @@ function NoticeToast({ role, notices }: { role: Role; notices: Notice[] }) {
     if (!fresh) return
     // Jaminin sedang di latar: kabar tampil sebagai notifikasi perangkat kalau pembeli sudah menyalakan kabar.
     if (document.visibilityState === 'hidden') void showSystemNotice(fresh)
-    else if (fresh.url.split('?')[0] !== pathname) setToast(fresh)
+    // Kabar tentang halaman atau pesanan yang sedang dibuka sudah terlihat di halaman itu sendiri.
+    else if (fresh.url.split('?')[0] !== pathname && !(fresh.orderId && pathname.includes(fresh.orderId))) setToast(fresh)
   }, [notices, role, pathname])
 
   useEffect(() => {
@@ -312,7 +342,10 @@ function NoticeToast({ role, notices }: { role: Role; notices: Notice[] }) {
   }, [toast])
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] z-40 flex justify-center px-3 md:top-4 md:justify-end md:px-4">
+    <div
+      role="status"
+      className={`pointer-events-none fixed inset-x-0 z-40 flex ${withHeader ? 'top-[calc(env(safe-area-inset-top)+4.25rem)]' : 'top-[calc(env(safe-area-inset-top)+0.75rem)]'} justify-center px-3 md:top-4 md:justify-end md:px-4`}
+    >
       <AnimatePresence mode="wait">
         {toast && toast.to === role && (
           <m.div

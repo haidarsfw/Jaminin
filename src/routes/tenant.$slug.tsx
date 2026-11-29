@@ -73,7 +73,7 @@ function TenantPage() {
       </div>
 
       {tenant.categories.length > 1 && (
-        <nav aria-label="Kategori menu" className="no-scrollbar sticky top-14 z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
+        <nav aria-label="Kategori menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
           {tenant.categories.map((c) => (
             <a key={c.id} href={`#kat-${c.id}`} className="min-h-10 shrink-0 rounded-full bg-surface px-4 py-2 text-sm font-bold text-ink hover:bg-surface-2">
               {c.name}
@@ -87,7 +87,7 @@ function TenantPage() {
           const items = tenant.items.filter((i) => i.categoryId === category.id)
           if (items.length === 0) return null
           return (
-            <section key={category.id} id={`kat-${category.id}`} aria-labelledby={`judul-${category.id}`} className="scroll-mt-32 md:scroll-mt-16">
+            <section key={category.id} id={`kat-${category.id}`} aria-labelledby={`judul-${category.id}`} className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] md:scroll-mt-16">
               <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-extrabold">
                 {category.name}
               </h2>

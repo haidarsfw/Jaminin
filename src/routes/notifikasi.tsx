@@ -19,10 +19,14 @@ function NoticesPage() {
   const list = state.notices.filter((n) => n.to === role)
   const [unreadAtOpen] = useState(() => new Set(list.filter((n) => !n.read).map((n) => n.id)))
 
+  // Hanya akun yang membuka halaman ini yang notifikasinya ditandai terbaca. Saat ganti akun dari sini, halaman sempat
+  // tampil sebagai akun baru sebelum pindah, dan notifikasi akun itu (misalnya pesanan baru) tidak boleh ikut terbaca.
+  const [openedAs] = useState(role)
   useEffect(() => {
+    if (role !== openedAs) return
     const ids = state.notices.filter((n) => n.to === role && !n.read).map((n) => n.id)
     if (ids.length > 0) demo.markRead(ids)
-  }, [state.notices, role])
+  }, [state.notices, role, openedAs])
 
   return (
     <div className="mx-auto max-w-2xl">
