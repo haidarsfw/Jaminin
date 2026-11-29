@@ -30,6 +30,7 @@ function Board() {
   const [handover, setHandover] = useState<Order | null>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [pausing, setPausing] = useState(false)
   useWakeLock()
 
   const orders = useMemo(
@@ -78,9 +79,13 @@ function Board() {
           <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
         </div>
         <div className="w-full sm:w-72">
-          <Switch checked={!tenant.paused} onChange={(on) => act(() => demo.setPaused(tenant.id, !on))}>
+          <Switch checked={!tenant.paused} onChange={(on) => (on ? act(() => demo.setPaused(tenant.id, false)) : setPausing(true))}>
             <span className="block font-semibold">Terima pesanan baru</span>
-            <span className="block text-sm text-muted">{tenant.paused ? 'Tutup sementara. Pesanan yang sudah masuk tetap dikerjakan.' : 'Matikan kalau dapur sedang kewalahan.'}</span>
+            <span className="block text-sm text-muted">
+              {tenant.paused
+                ? `Tutup sementara${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ''}. Pesanan yang sudah masuk tetap dikerjakan.`
+                : 'Matikan kalau dapur sedang kewalahan.'}
+            </span>
           </Switch>
         </div>
       </header>
@@ -183,6 +188,29 @@ function Board() {
       )}
 
       {handover && <HandoverDialog order={handover} onClose={() => setHandover(null)} />}
+      <Dialog open={pausing} onClose={() => setPausing(false)} title="Tutup sementara" subtitle="Pembeli tidak bisa memesan sampai tenant buka lagi.">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(
+            [
+              [15, '15 menit'],
+              [30, '30 menit'],
+              [60, '1 jam'],
+              [null, 'Sampai dibuka lagi'],
+            ] as const
+          ).map(([minutes, label]) => (
+            <Button
+              key={label}
+              full
+              onClick={() => {
+                act(() => demo.setPaused(tenant.id, true, minutes))
+                setPausing(false)
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </Dialog>
     </div>
   )
 }

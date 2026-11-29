@@ -501,6 +501,36 @@ describe('pergantian hari', () => {
   })
 })
 
+describe('pengaturan menu dan tutup berdurasi', () => {
+  it('harga dan lama menyiapkan baru berlaku untuk pesanan baru dan jam tercepat', () => {
+    const s = state()
+    engine.updateItem(s, katsuMama, { price: 27000, prepMinutes: 20 })
+    const o = mamaOrder(s, [{ itemId: katsuMama, quantity: 1 }], 12 * 60)
+    expect(o.total).toBe(28000)
+    const tenant = s.tenants.find((t) => t.id === mama)!
+    expect(clockLabel(firstAvailable(tenant, s.orders, 20, NOW)!.minutes)).toBe('11.20')
+    expect(code(tryRun(() => engine.updateItem(s, katsuMama, { price: 1234 })))).toBe('invalid_price')
+  })
+
+  it('tutup 30 menit lalu buka lagi otomatis', () => {
+    const s = state()
+    engine.setPaused(s, mama, true, 30, NOW)
+    expect(s.tenants.find((t) => t.id === mama)!.paused).toBe(true)
+    engine.tick(s, NOW + 30 * MINUTE)
+    expect(s.tenants.find((t) => t.id === mama)!.paused).toBe(false)
+  })
+})
+
+describe('setoran saat ganti hari', () => {
+  it('penjual menerima kabar setoran hari sebelumnya', () => {
+    const s = freshState(NOW)
+    const next = rolloverState(s, wibToMs('2026-12-02', 7 * 60))
+    const notice = next.notices.find((n) => n.kind === 'setoran_terkirim')
+    expect(notice?.to).toBe('penjual')
+    expect(notice?.body).toMatch(/^Setoran 2026-12-01 sebesar Rp[\d.]+ untuk \d tenant sudah dikirim\.$/)
+  })
+})
+
 function tryRun(fn: () => unknown): unknown {
   try {
     fn()

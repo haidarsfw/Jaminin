@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Card, PageHeader, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { orderMoney } from '@/demo/rules'
-import { wibDate } from '@/demo/time'
+import { dayLabel, wibDate } from '@/demo/time'
 import { rupiah } from '@/lib/format'
 
 export const Route = createFileRoute('/tim/')({
@@ -80,6 +80,67 @@ function Dashboard() {
           ))}
         </ul>
       </Card>
+      <History />
     </div>
   )
 }
+
+// Beberapa hari terakhir dan setoran per tenant per tanggal ambil (PRD 8.4, T05, T06). Setoran dihitung dari
+// pesanan selesai dikurangi potongan Jaminin dan uang kembali manual; transfernya simulasi.
+function History() {
+  const state = useDemo()
+  const today = wibDate(useNow(60_000))
+  const dates = [...new Set(state.orders.filter((o) => o.paidAt && o.pickupDate <= today).map((o) => o.pickupDate))].sort().reverse()
+  return (
+    <Card className="space-y-3">
+      <h2 className="text-lg font-bold">Hari-hari terakhir dan setoran</h2>
+      <p className="text-sm text-muted">Termasuk data contoh demo.</p>
+      <ul className="divide-y divide-line-soft">
+        {dates.map((date) => {
+          const paid = state.orders.filter((o) => o.paidAt && o.pickupDate === date)
+          const kept = paid.filter((o) => o.status !== 'dibatalkan')
+          const revenue = paid.reduce((sum, o) => sum + orderMoney(o).jamininGets, 0)
+          const perTenant = state.tenants
+            .map((t) => {
+              const done = paid.filter((o) => o.tenantId === t.id && o.status === 'selesai')
+              return { tenant: t, count: done.length, net: done.reduce((sum, o) => sum + orderMoney(o).sellerGets, 0) }
+            })
+            .filter((x) => x.count > 0)
+          const total = perTenant.reduce((sum, x) => sum + x.net, 0)
+          return (
+            <li key={date} className="py-2">
+              <details>
+                <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">{dayLabel(date, today)}</span>
+                  <span className="tabular text-sm">
+                    {kept.length} pesanan · {paid.length - kept.length} batal · Jaminin {rupiah(revenue)}
+                  </span>
+                </summary>
+                <div className="mt-2 space-y-1 text-sm">
+                  <p className="font-semibold">
+                    Setoran {rupiah(total)} · {date === today ? 'berjalan, dikirim saat tutup hari' : 'terkirim (simulasi)'}
+                  </p>
+                  {perTenant.length === 0 ? (
+                    <p className="text-muted">Belum ada pesanan selesai.</p>
+                  ) : (
+                    <ul>
+                      {perTenant.map((x) => (
+                        <li key={x.tenant.id} className="flex justify-between gap-2">
+                          <span>
+                            {x.tenant.name} ({x.count})
+                          </span>
+                          <span className="tabular">{rupiah(x.net)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </details>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
+  )
+}
+

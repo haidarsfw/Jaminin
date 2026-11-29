@@ -11,6 +11,7 @@ import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import type { Order, ReportCategory } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { errorMessage } from '@/lib/errors'
+import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
 
@@ -110,6 +111,8 @@ function OrderPage() {
       )}
 
       {o.soldOut && <SoldOutPanel order={o} onCancel={() => void cancel('Batalkan seluruh pesanan? Uang kembali penuh termasuk biaya layanan.')} />}
+
+      {active && <InstallNudge />}
 
       {active && o.pickupCode && (
         <Card className="text-center">
@@ -240,6 +243,44 @@ function OrderPage() {
 
 const CATEGORY: Record<ReportCategory, string> = { pesanan_salah: 'Pesanan salah', uang_belum_kembali: 'Uang belum kembali', lainnya: 'Lainnya' }
 const REPORT_STATUS = { baru: 'Baru', diproses: 'Diproses', selesai: 'Selesai' } as const
+
+// Setelah bayar, pembeli yang belum memasang Jaminin diajak memasang supaya kabar "siap diambil" muncul di HP
+// (PRD 11.3). Ajakan bisa ditutup dan tidak muncul lagi.
+const NUDGE_KEY = 'jaminin:ajakan-pasang-ditutup'
+
+function InstallNudge() {
+  const prompt = useInstallPrompt()
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(NUDGE_KEY) === '1' || isInstalled()
+    } catch {
+      return isInstalled()
+    }
+  })
+  const apple = isAppleMobile()
+  if (hidden || (!apple && !prompt)) return null
+  function close() {
+    setHidden(true)
+    try {
+      localStorage.setItem(NUDGE_KEY, '1')
+    } catch {
+      // Tanpa penyimpanan, ajakan hanya tersembunyi sampai halaman dimuat ulang.
+    }
+  }
+  return (
+    <Notice tone="info" title="Pasang Jaminin di HP ini" onDismiss={close}>
+      {apple ? (
+        <p>
+          Supaya kabar "siap diambil" muncul di HP: ketuk <strong>Bagikan</strong> di Safari, lalu <strong>Tambah ke Layar Utama</strong>. Setelah itu nyalakan kabar di halaman Akun.
+        </p>
+      ) : (
+        <Button small className="mt-1" onClick={() => void promptInstall().then(close)}>
+          Pasang sekarang
+        </Button>
+      )}
+    </Notice>
+  )
+}
 
 // Menu habis setelah dibayar: pembeli memilih ganti (sama atau lebih murah), hapus, atau batal (PRD 9).
 function SoldOutPanel({ order: o, onCancel }: { order: Order; onCancel: () => void }) {

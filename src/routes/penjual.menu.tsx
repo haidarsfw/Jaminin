@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Card, EmptyState, FoodPhoto, PageHeader, Stepper, Switch } from '@/components/ui'
+import { useState } from 'react'
+import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Stepper, Switch } from '@/components/ui'
 import { demo } from '@/demo/store'
-import type { Tenant } from '@/demo/types'
+import type { MenuItem, Tenant } from '@/demo/types'
+import { errorMessage } from '@/lib/errors'
 import { useActiveTenant } from '@/features/seller'
 import { rupiah } from '@/lib/format'
 
@@ -12,6 +14,7 @@ export const Route = createFileRoute('/penjual/menu')({
 // Penjual menandai menu habis atau tersedia. Menu habis tidak bisa dipesan pembeli sampai dibuka lagi.
 function MenuPage() {
   const tenant = useActiveTenant()
+  const [editing, setEditing] = useState<MenuItem | null>(null)
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   return (
     <div className="mx-auto max-w-2xl">
@@ -34,10 +37,13 @@ function MenuPage() {
                       <Switch checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)}>
                         <span className="block font-semibold">{item.name}</span>
                         <span className="tabular block text-sm text-muted">
-                          {rupiah(item.price)} · {item.available ? 'Tersedia' : 'Habis'}
+                          {rupiah(item.price)} · siap {item.prepMinutes} menit · {item.available ? 'Tersedia' : 'Habis'}
                         </span>
                       </Switch>
                     </div>
+                    <Button small variant="quiet" aria-label={`Ubah ${item.name}`} onClick={() => setEditing(item)}>
+                      Ubah
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -45,7 +51,43 @@ function MenuPage() {
           )
         })}
       </div>
+      {editing && <EditItem item={editing} onClose={() => setEditing(null)} />}
     </div>
+  )
+}
+
+// Harga dan lama menyiapkan per menu (PRD J08). Lama menyiapkan ikut menentukan jam ambil tercepat.
+function EditItem({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+  const [price, setPrice] = useState(String(item.price))
+  const [prep, setPrep] = useState(item.prepMinutes)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <Dialog open onClose={onClose} title={`Ubah ${item.name}`} subtitle="Berlaku untuk pesanan baru. Pesanan yang sudah dibayar tidak berubah.">
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          setError(null)
+          try {
+            demo.updateItem(item.id, { price: Number(price), prepMinutes: prep })
+            onClose()
+          } catch (err) {
+            setError(errorMessage(err))
+          }
+        }}
+      >
+        <Field label="Harga (Rp)" error={error}>
+          {(p) => <Input id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} />}
+        </Field>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-semibold">Lama menyiapkan</span>
+          <Stepper value={prep} min={0} max={60} unit="menit" onChange={setPrep} label="Lama menyiapkan" />
+        </div>
+        <Button type="submit" variant="primary" full>
+          Simpan
+        </Button>
+      </form>
+    </Dialog>
   )
 }
 

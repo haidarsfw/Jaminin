@@ -1,4 +1,4 @@
-import { priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, PAYMENT_WINDOW_MINUTES } from './rules'
+import { priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
 import { addDays, ceilToSlot, MINUTE, wibDate, wibMinutes, wibToMs } from './time'
 import type { Category, DemoState, MenuItem, Order, OptionGroup, Tenant } from './types'
 
@@ -381,5 +381,21 @@ export function rolloverState(old: DemoState, nowMs: number): DemoState {
   next.reports = (old.reports ?? []).filter((r) => kept.some((o) => o.id === r.orderId))
   next.notices.push(...old.notices.filter((n) => n.orderId && kept.some((o) => o.id === n.orderId)))
   next.seq = Math.max(next.seq, old.seq)
+  // Setoran hari sebelumnya dianggap terkirim saat hari berganti (simulasi, PRD 7.5).
+  const done = old.orders.filter((o) => o.pickupDate === old.seedDate && o.status === 'selesai')
+  if (done.length > 0) {
+    const net = done.reduce((sum, o) => sum + orderMoney(o).sellerGets, 0)
+    const tenants = new Set(done.map((o) => o.tenantId)).size
+    next.notices.unshift({
+      id: `n-setoran-${old.seedDate}`,
+      to: 'penjual',
+      kind: 'setoran_terkirim',
+      title: 'Setoran terkirim (simulasi)',
+      body: `Setoran ${old.seedDate} sebesar Rp${net.toLocaleString('id-ID')} untuk ${tenants} tenant sudah dikirim.`,
+      url: '/penjual/setoran',
+      at: nowMs,
+      read: false,
+    })
+  }
   return next
 }

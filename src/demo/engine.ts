@@ -226,8 +226,29 @@ export function rescheduleOrder(s: DemoState, orderId: string, date: string, min
 }
 
 // Tutup sementara: tenant tidak menerima pesanan baru. Pesanan yang sudah masuk tetap dikerjakan.
-export function setPaused(s: DemoState, tenantId: string, paused: boolean): void {
-  tenantOf(s, tenantId).paused = paused
+export function setPaused(s: DemoState, tenantId: string, paused: boolean, minutes: number | null = null, now = Date.now()): void {
+  const t = tenantOf(s, tenantId)
+  t.paused = paused
+  if (paused && minutes) t.pausedUntil = now + minutes * MINUTE
+  else delete t.pausedUntil
+}
+
+// Penjual mengubah harga dan lama menyiapkan satu menu. Berlaku untuk pesanan baru; pesanan lama tetap.
+export function updateItem(s: DemoState, itemId: string, change: { price?: number; prepMinutes?: number }): void {
+  for (const t of s.tenants) {
+    const item = t.items.find((i) => i.id === itemId)
+    if (!item) continue
+    if (change.price !== undefined) {
+      if (!Number.isInteger(change.price) || change.price < 1000 || change.price > 500000 || change.price % 500 !== 0) throw new DemoError('invalid_price')
+      item.price = change.price
+    }
+    if (change.prepMinutes !== undefined) {
+      if (!Number.isInteger(change.prepMinutes) || change.prepMinutes < 0 || change.prepMinutes > 60) throw new DemoError('invalid_setting')
+      item.prepMinutes = change.prepMinutes
+    }
+    return
+  }
+  throw new DemoError('item_unavailable')
 }
 
 // Kuota per jam ambil (1 sampai 10) dan batas waktu pesan (0 sampai 30 menit), diatur penjual.
@@ -469,6 +490,13 @@ export function reviewTenant(s: DemoState, tenantId: string, approve: boolean, r
 // tapi pesanannya belum siap (boleh batal dengan uang kembali penuh).
 export function tick(s: DemoState, now: number): boolean {
   let changed = false
+  for (const t of s.tenants) {
+    if (t.paused && t.pausedUntil && now >= t.pausedUntil) {
+      t.paused = false
+      delete t.pausedUntil
+      changed = true
+    }
+  }
   for (const o of s.orders) {
     if (o.soldOut && now >= o.soldOut.deadline && (o.status === 'diterima' || o.status === 'disiapkan')) {
       for (const itemId of [...o.soldOut.itemIds]) if (o.soldOut) applyLineChange(s, o, itemId, null, now, true)

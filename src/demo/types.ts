@@ -46,6 +46,8 @@ export type Tenant = {
   submittedAt?: number
   // Tutup sementara: tidak menerima pesanan baru, pesanan yang sudah masuk tetap dikerjakan (PRD 7.3).
   paused?: boolean
+  // Buka lagi otomatis pada waktu ini. Kosong berarti tutup sampai dibuka lagi oleh penjual (Usulan U13).
+  pausedUntil?: number
 }
 
 export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'
@@ -145,6 +147,7 @@ export type NoticeKind =
   | 'pendaftaran_baru'
   | 'pendaftaran_disetujui'
   | 'pendaftaran_ditolak'
+  | 'setoran_terkirim'
 
 export type Notice = {
   id: string

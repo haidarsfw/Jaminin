@@ -1,14 +1,15 @@
 # Jaminin
 
-Aplikasi web untuk memesan makanan dan minuman dari tenant kantin BINUS @Bekasi: pilih jam ambil tiap 5 menit, bayar di muka, ambil sendiri tanpa antre. Proyek Kelompok 2 (Haidar Shofwan Bani, Abdul Azis, Dafi Ardian Pasha, Muhammad Evan Maulana Rifqi). Presentasi: Selasa, 13 Oktober 2026; prototipe harus berjalan benar pada Senin, 12 Oktober 2026.
+Aplikasi web untuk memesan makanan dan minuman dari tenant kantin BINUS @Bekasi: pilih jam ambil tiap 5 menit, bayar di muka, ambil sendiri tanpa antre. Proyek Kelompok 2 (Haidar Shofwan Bani, Abdul Azis, Dafi Ardian Pasha, Muhammad Evan Maulana Rifqi). Demo prototipe: Selasa pagi, 1 Desember 2026.
 
 Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haidar.
 
 ## Status
 
-- Tahap A (PRD, panduan akun, file ini): selesai.
-- Tahap B (membangun prototipe): berjalan sejak 8 Oktober 2026. Urutannya: inti pesan, bayar, ambil (Lapis 1, selesai), lalu aturan, uang, penjual, tim, push, demo (Lapis 2), lalu P1 sesuai urutan di `docs/PRD.md` bagian 22 (Lapis 3). Posisi terakhir bisa dilihat dari riwayat commit.
-- Database cloud: proyek Supabase `sbxowjvnkoxmsyuzmcpv` di organisasi pribadi haidarsfw. Hosting: Cloudflare Workers Static Assets (`wrangler.jsonc`) lewat Workers Builds.
+- Sejak 28 November 2026, atas keputusan Haidar, Jaminin menjadi demo prototipe tanpa server dan tanpa database. Semua aturan berjalan di browser (`src/demo`), data disimpan di localStorage, dibuat ulang tiap hari dengan pesanan Pembeli yang masih berjalan ikut terbawa, dan bisa di-reset dari halaman Akun.
+- Urutan kerja yang diminta Haidar: sistem, alur, dan semua hal selain tampilan diaudit dan dirapikan dulu (`docs/audit-sistem.md`), baru perombakan tampilan gaya superapp. Keputusan desain tercatat di `PRODUCT.md` dan `docs/usulan/`.
+- Hosting: Vercel (`vercel.json`) sebagai PWA statis. Proyek Supabase dan Cloudflare lama tidak dipakai lagi oleh aplikasi.
+- Posisi terakhir: lihat `HANDOFF.md` bagian "Posisi kerja terakhir" dan riwayat commit.
 
 ## Aturan kerja
 
@@ -25,9 +26,9 @@ Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haida
 
 - Skill antislop (`antislop`, `antislop-copywriting`, `antislop-ui`, `antislop-human`, `antislop-layoutmobile`, `antislop-code`) dipakai otomatis sesuai jenis pekerjaan, tanpa bertanya mode. Laporan PASS/FAIL Delivery Gate hanya ditampilkan untuk hasil website, aplikasi, atau UI.
 - Skill desain dipakai bersamaan. Kalau bertentangan, urutan yang menang: antislop, lalu `impeccable`, lalu `design-taste-frontend` (taste-skill), lalu `frontend-design`. `redesign-existing-projects` dipakai saat tampilan dirombak.
-- Database dan Supabase: `supabase` dan `supabase-postgres-best-practices`.
+- Database dan Supabase (`supabase`, `supabase-postgres-best-practices`): tidak dipakai di demo tanpa database.
 - React: `vercel-react-best-practices` dan `vercel-composition-patterns`. Tinjauan UI: `web-design-guidelines`.
-- Hosting Cloudflare: `cloudflare`, `wrangler`, `workers-best-practices`.
+- Hosting: Vercel (konektor Vercel). Skill `cloudflare`, `wrangler`, dan `workers-best-practices` tidak dipakai lagi.
 - Uji di browser: `webapp-testing` (butuh paket Python `playwright`; Chromium tersedia di `/opt/pw-browsers`).
 - Dokumentasi pustaka: Context7 lewat `npx ctx7@latest library` dan `npx ctx7@latest docs` (aturan di `.claude/rules/context7.md`). Jangan mengandalkan ingatan untuk API pustaka.
 - Daftar sumber dan hash skill ada di `skills-lock.json`.
@@ -48,25 +49,24 @@ Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haida
 
 ## Techstack
 
-Ringkasan, rinciannya di `docs/PRD.md` bagian 16: Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mendukung), TanStack Router dan Query, Tailwind CSS 4, vite-plugin-pwa, i18next, date-fns dengan zona Asia/Jakarta, zod, Supabase (Postgres, Auth, Realtime, Storage, Edge Functions, pg_cron, pg_net), Web Push dengan VAPID, Sentry, hosting Cloudflare Workers Static Assets. Uji: Vitest, pgTAP, Playwright.
+Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mendukung), TanStack Router, Tailwind CSS 4, vite-plugin-pwa (service worker sendiri di `src/sw.ts`, semua berkas dan foto disimpan untuk tanpa sinyal), Motion, qrcode.react, Phosphor (akan diganti ikon khusus), huruf Plus Jakarta Sans. Mesin aturan murni TypeScript di `src/demo` (`rules.ts`, `engine.ts`, `store.ts`, `seed.ts`). Uji: Vitest (`tests/unit`) dan Playwright (`tests/e2e`, ukuran HP, iPad, laptop). Rincian lama berbasis Supabase di `docs/PRD.md` bagian 16 tidak berlaku untuk demo ini.
 
 ## Aturan domain yang paling mudah salah
 
 - Semua aturan jam memakai WIB. Jam ambil tiap 5 menit, hanya hari ini atau besok.
 - Jam tercepat = sekarang + 5 menit batas bayar + batas waktu pesan penjual + lama menyiapkan menu terlama, dibulatkan ke kelipatan 5 menit berikutnya.
 - Kuota per pesanan per jam ambil, dikunci di database saat pesanan dibuat.
-- Status lunas hanya diubah oleh server lewat Edge Function, tidak pernah oleh pembeli atau penjual.
+- Status lunas hanya berubah lewat simulasi bayar di mesin demo (`payOrder`), tidak pernah ditandai oleh penjual.
 - Uang dalam rupiah bulat. Biaya layanan Rp1.000 dari pembeli, potongan Rp1.000 dari penjual, keduanya tidak berlaku untuk pesanan batal.
 
 ## Menjalankan proyek
 
-- `npm install`, lalu `npm run dev`, buka http://localhost:5173. Tanpa `.env.local`, aplikasi memakai Supabase cloud dari `.env`.
-- Supabase lokal (butuh Docker): `npm run db:start`, `npm run db:reset`, lalu buat `.env.local` berisi URL dan publishable key lokal. Uji database: `npm run db:test`.
-- Uji unit: `npm test`. Uji ujung ke ujung lokal: `npm run test:e2e`.
-- Uji alur inti terhadap cloud: `npx playwright test -c playwright.cloud.config.ts` dengan `JAMININ_CLOUD_SANDI` berisi sandi sementara akun demo pembeli dan pemilik (diacak lagi setelah uji). Di container cloud Claude tambahkan `JAMININ_TANPA_WEBSOCKET=1`, karena proxy di sana tidak meneruskan WebSocket.
-- Deploy: otomatis lewat Workers Builds setiap ada commit di branch kerja. Cek lokal: `npm run deploy:cek`.
+- `npm install`, lalu `npm run dev`, buka http://localhost:5173. Tidak perlu `.env`, Docker, atau akun layanan apa pun.
+- Pemeriksaan: `npm run typecheck`, `npm run lint`, `npm test` (uji unit), `npm run test:e2e` (uji ujung ke ujung di HP, iPad, laptop).
+- Build dan cek PWA: `npm run build`, lalu `npx vite preview`.
+- Deploy: Vercel membaca `vercel.json` (build `npm run build`, keluaran `dist`, semua alamat diarahkan ke `index.html`).
 
 ## Catatan lingkungan
 
-- Konektor Supabase meminta persetujuan pengguna untuk perintah yang menghapus (DROP, DELETE). Jangan menyamarkan perintah supaya lolos dari persetujuan itu; jalankan saat Haidar sedang membuka chat.
-- Docker di container tidak menyala sendiri setelah restart: `nohup dockerd &`, hapus `/var/run/docker.pid` dan `/run/containerd/containerd.pid` kalau macet, lalu `docker start supabase_edge_runtime_jaminin` bila perlu.
+- Di container cloud Claude, Chromium bawaan Playwright tidak cocok versinya. Jalankan uji dengan `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --trace off`.
+- Jangan menjalankan `npm audit fix --omit=dev`: perintah itu ikut membuang paket pengembangan dari `node_modules`. Pakai `npm audit fix` biasa lalu `npm install`.

@@ -35,6 +35,7 @@ const MESSAGES: Record<string, string> = {
   story_required: 'Ceritakan masalahnya dulu.',
   story_too_long: 'Cerita maksimal 500 karakter.',
   report_not_found: 'Laporan tidak ditemukan.',
+  invalid_price: 'Harga harus Rp1.000 sampai Rp500.000, kelipatan Rp500.',
   invalid_amount: 'Jumlah uang kembali harus antara Rp1 dan sisa yang sudah dibayar.',
 }
 
