@@ -151,6 +151,55 @@ textarea {
   display: none;
 }
 
+/* Kaca (glisse) dalam warna Jaminin. Teks dan ikon tetap memenuhi kontras di atas lapisan kaca yang cukup pekat. */
+.kaca {
+  --lg-edge: rgb(255 255 255 / 0.14);
+  --lg-drop: rgb(10 14 20 / 0.18);
+  --lg-lens-drop: rgb(10 14 20 / 0.22);
+}
+
+.kaca-biru {
+  --lg-glass: rgb(39 50 63 / 0.78);
+  --lg-glass-active: rgb(39 50 63 / 0.9);
+  --lg-foreground: #ffffff;
+  --lg-muted: #c9d2dc;
+  --lg-selection: rgb(255 239 77 / 0.2);
+  --lg-tab-selected: #ffef4d;
+  --lg-fill: #ffef4d;
+  --lg-lens: rgb(255 239 77 / 0.25);
+}
+
+.kaca-kuning {
+  --lg-glass: rgb(255 255 255 / 0.72);
+  --lg-glass-active: rgb(255 255 255 / 0.88);
+  --lg-foreground: #27323f;
+  --lg-muted: #5b6673;
+  --lg-selection: rgb(255 239 77 / 0.55);
+  --lg-tab-selected: #1a212b;
+  --lg-fill: #1a212b;
+  --lg-edge: rgb(39 50 63 / 0.1);
+}
+
+.kaca-putih {
+  --lg-glass: rgb(255 255 255 / 0.72);
+  --lg-glass-active: rgb(255 255 255 / 0.88);
+  --lg-foreground: #27323f;
+  --lg-muted: #5b6673;
+  --lg-selection: rgb(39 50 63 / 0.14);
+  --lg-tab-selected: #27323f;
+  --lg-fill: #27323f;
+  --lg-edge: rgb(39 50 63 / 0.1);
+}
+
+[data-theme='dark'] .kaca-kuning,
+[data-theme='dark'] .kaca-putih {
+  --lg-glass: rgb(26 33 43 / 0.78);
+  --lg-glass-active: rgb(26 33 43 / 0.9);
+  --lg-foreground: #eef1f5;
+  --lg-muted: #a3adb9;
+  --lg-edge: rgb(255 255 255 / 0.12);
+}
+
 dialog::backdrop {
   background: rgb(10 14 20 / 0.5);
 }

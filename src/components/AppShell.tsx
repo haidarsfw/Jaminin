@@ -157,7 +157,7 @@ function BottomNav({ role, unread }: { role: Role; unread: Record<Role, number> 
     return (
       <div className="safe-bottom fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
         <Suspense fallback={null}>
-          <GlassTabBar value={current} items={NAV[role].map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={24} active={i.to === current} /> }))} />
+          <GlassTabBar value={current} items={NAV[role].map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={24} /> }))} />
         </Suspense>
       </div>
     )

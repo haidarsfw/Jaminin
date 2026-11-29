@@ -39,3 +39,29 @@ export function useGlass(): boolean {
     () => false,
   )
 }
+
+// Warna kaca yang dibandingkan untuk Haidar: biru tua dengan pil kuning, putih dengan pil kuning, putih dengan pil
+// biru tua. Dipilih lewat ?warna=biru|kuning|putih saat perbandingan.
+export type GlassTone = 'biru' | 'kuning' | 'putih'
+const TONE_KEY = 'jaminin:kaca-warna'
+
+export function glassTone(): GlassTone {
+  try {
+    const v = localStorage.getItem(TONE_KEY)
+    return v === 'kuning' || v === 'putih' ? v : 'biru'
+  } catch {
+    return 'biru'
+  }
+}
+
+export function initGlassToneFromUrl(): void {
+  const warna = new URLSearchParams(window.location.search).get('warna')
+  if (warna === 'biru' || warna === 'kuning' || warna === 'putih') {
+    try {
+      localStorage.setItem(TONE_KEY, warna)
+    } catch {
+      // Tanpa penyimpanan, warna kembali ke bawaan.
+    }
+  }
+}
+
