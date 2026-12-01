@@ -259,6 +259,19 @@ export function Switch({ checked, onChange, children, disabled }: { checked: boo
   )
 }
 
+// Sakelar ringkas tanpa teks di sampingnya (teksnya lewat label aksesibel), untuk baris yang punya isi sendiri.
+// Bidang sentuhnya 48 x 44 px.
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
+  return (
+    <label className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="sr-only" />
+      <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-ok bg-ok' : 'border-line bg-surface-2'}`}>
+        <span className={`size-5.5 rounded-full transition-transform motion-reduce:transition-none ${checked ? 'translate-x-5 bg-surface' : 'bg-muted'}`} />
+      </span>
+    </label>
+  )
+}
+
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
 export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string | null; className?: string; iconSize?: number }) {
@@ -471,17 +484,20 @@ export function Segmented<T extends string | number>({ label, value, onChange, i
   )
 }
 
-// Layar lebar (iPad mendatar dan laptop, 1024 px ke atas): tata letak panel samping dipakai di sini.
-const WIDE = '(min-width: 64rem)'
-export function useWide(): boolean {
+export function useMedia(query: string): boolean {
   return useSyncExternalStore(
     (cb) => {
-      const m = window.matchMedia(WIDE)
+      const m = window.matchMedia(query)
       m.addEventListener('change', cb)
       return () => m.removeEventListener('change', cb)
     },
-    () => window.matchMedia(WIDE).matches,
+    () => window.matchMedia(query).matches,
   )
+}
+
+// Layar lebar (iPad mendatar dan laptop, 1024 px ke atas): tata letak panel samping dipakai di sini.
+export function useWide(): boolean {
+  return useMedia('(min-width: 64rem)')
 }
 
 export function useNow(intervalMs = 1000): number {

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Stepper, Switch } from '@/components/ui'
+import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Stepper, Toggle } from '@/components/ui'
 import { demo } from '@/demo/store'
 import type { MenuItem, Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
@@ -12,45 +12,49 @@ export const Route = createFileRoute('/penjual/menu')({
 })
 
 // Penjual menandai menu habis atau tersedia. Menu habis tidak bisa dipesan pembeli sampai dibuka lagi.
+// Ketuk baris untuk mengubah harga dan lama menyiapkan; sakelar di kanan untuk tersedia atau habis.
 function MenuPage() {
   const tenant = useActiveTenant()
   const [editing, setEditing] = useState<MenuItem | null>(null)
   if (!tenant) return <EmptyState title="Belum ada tenant" />
+  const habis = tenant.items.filter((i) => !i.available).length
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title="Menu dan pesanan" description="Atur kuota, batas waktu pesan, dan menu yang habis." />
+    <div className="space-y-6">
+      <PageHeader title="Menu dan pesanan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, dan menu yang habis.`} />
       <Settings tenant={tenant} />
-      <div className="mt-6 space-y-6">
-        {tenant.categories.map((category) => {
-          const items = tenant.items.filter((i) => i.categoryId === category.id)
-          if (items.length === 0) return null
-          return (
-            <section key={category.id} aria-labelledby={`kat-${category.id}`}>
-              <h2 id={`kat-${category.id}`} className="mb-2 text-lg font-bold">
-                {category.name}
-              </h2>
-              <ul className="space-y-2">
-                {items.map((item) => (
-                  <li key={item.id} className="flex items-center gap-3">
-                    <FoodPhoto src={item.photo} className="size-14" iconSize={22} />
-                    <div className="min-w-0 flex-1">
-                      <Switch checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)}>
-                        <span className="block font-semibold">{item.name}</span>
-                        <span className="tabular block text-sm text-muted">
-                          {rupiah(item.price)} · siap {item.prepMinutes} menit · {item.available ? 'Tersedia' : 'Habis'}
-                        </span>
-                      </Switch>
-                    </div>
-                    <Button small variant="quiet" aria-label={`Ubah ${item.name}`} onClick={() => setEditing(item)}>
-                      Ubah
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        })}
-      </div>
+      {tenant.categories.map((category) => {
+        const items = tenant.items.filter((i) => i.categoryId === category.id)
+        if (items.length === 0) return null
+        return (
+          <section key={category.id} aria-labelledby={`kat-${category.id}`}>
+            <h2 id={`kat-${category.id}`} className="mb-3 text-lg font-bold">
+              {category.name}
+            </h2>
+            <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+              {items.map((item) => (
+                <li key={item.id} className="kartu flex items-center gap-2 rounded-3xl bg-surface p-3 pr-4">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(item)}
+                    aria-label={`Ubah ${item.name}`}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left transition-colors hover:bg-surface-2"
+                  >
+                    <FoodPhoto src={item.photo} className={`size-16 ${item.available ? '' : 'grayscale'}`} iconSize={22} />
+                    <span className="min-w-0 flex-1 py-1">
+                      <span className="block font-semibold">{item.name}</span>
+                      <span className="tabular block text-sm text-muted">
+                        <span className="whitespace-nowrap">{rupiah(item.price)} ·</span> <span className="whitespace-nowrap">siap {item.prepMinutes} menit</span>
+                      </span>
+                      <span className={`mt-0.5 block text-sm font-semibold ${item.available ? 'text-ok' : 'text-danger'}`}>{item.available ? 'Tersedia' : 'Habis'}</span>
+                    </span>
+                  </button>
+                  <Toggle checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)} label={`${item.name} tersedia`} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
       {editing && <EditItem item={editing} onClose={() => setEditing(null)} />}
     </div>
   )
@@ -94,22 +98,30 @@ function EditItem({ item, onClose }: { item: MenuItem; onClose: () => void }) {
 // Kuota per jam ambil dan batas waktu pesan langsung mengubah jam yang ditawarkan ke pembeli (PRD 5.3 dan 5.4).
 function Settings({ tenant }: { tenant: Tenant }) {
   return (
-    <Card className="space-y-4">
-      <h2 className="text-lg font-bold">Pengaturan pesanan</h2>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">Kuota per jam ambil</p>
-          <p className="text-sm text-muted">Pesanan paling banyak untuk satu jam ambil 5 menit, berapa pun isinya.</p>
-        </div>
-        <Stepper value={tenant.quota} min={1} max={10} onChange={(q) => demo.updateTenantSettings(tenant.id, { quota: q })} label="Kuota per jam ambil" />
+    <section aria-labelledby="judul-pengaturan">
+      <h2 id="judul-pengaturan" className="mb-3 text-lg font-bold">
+        Pengaturan pesanan
+      </h2>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+        <Card className="flex flex-col gap-4">
+          <div>
+            <p className="font-semibold">Kuota per jam ambil</p>
+            <p className="text-sm text-muted">Pesanan paling banyak untuk satu jam ambil 5 menit, berapa pun isinya.</p>
+          </div>
+          <div className="mt-auto">
+            <Stepper value={tenant.quota} min={1} max={10} onChange={(q) => demo.updateTenantSettings(tenant.id, { quota: q })} label="Kuota per jam ambil" />
+          </div>
+        </Card>
+        <Card className="flex flex-col gap-4">
+          <div>
+            <p className="font-semibold">Batas waktu pesan</p>
+            <p className="text-sm text-muted">Pesanan paling lambat masuk {tenant.cutoffMinutes} menit sebelum mulai disiapkan. Ikut menentukan jam ambil tercepat.</p>
+          </div>
+          <div className="mt-auto">
+            <Stepper value={tenant.cutoffMinutes} min={0} max={30} step={5} unit="menit" onChange={(m) => demo.updateTenantSettings(tenant.id, { cutoffMinutes: m })} label="Batas waktu pesan" />
+          </div>
+        </Card>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-4">
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">Batas waktu pesan</p>
-          <p className="text-sm text-muted">Pesanan paling lambat masuk {tenant.cutoffMinutes} menit sebelum mulai disiapkan. Ikut menentukan jam ambil tercepat.</p>
-        </div>
-        <Stepper value={tenant.cutoffMinutes} min={0} max={30} step={5} unit="menit" onChange={(m) => demo.updateTenantSettings(tenant.id, { cutoffMinutes: m })} label="Batas waktu pesan" />
-      </div>
-    </Card>
+    </section>
   )
 }

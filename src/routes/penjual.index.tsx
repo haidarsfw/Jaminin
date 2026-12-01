@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Button, Card, confirmDialog, Dialog, EmptyState, Field, Input, Notice, StatusText, Switch, Tabs, useNow } from '@/components/ui'
+import { Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, StatusText, Tabs, useMedia, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { findByCode } from '@/demo/engine'
@@ -30,8 +30,9 @@ function Board() {
   const [handover, setHandover] = useState<Order | null>(null)
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [pausing, setPausing] = useState(false)
   useWakeLock()
+  // Daftar siap-masak terbuka di iPad dan laptop; di HP tertutup supaya pesanan tidak terdorong jauh ke bawah.
+  const roomy = useMedia('(min-width: 48rem)')
 
   const orders = useMemo(
     () =>
@@ -51,6 +52,13 @@ function Board() {
 
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const isToday = day === today
+  const count = (status: Order['status']) => orders.filter((o) => o.status === status).length
+  const stats = [
+    { label: 'Baru', value: count('diterima'), tone: 'bg-kuning text-on-kuning' },
+    { label: 'Disiapkan', value: count('disiapkan'), tone: 'bg-surface text-ink' },
+    { label: 'Siap diambil', value: count('siap'), tone: 'bg-surface text-ink' },
+    { label: 'Selesai', value: count('selesai'), tone: 'bg-surface text-ink' },
+  ]
 
   function act(run: () => void) {
     setError(null)
@@ -72,25 +80,9 @@ function Board() {
   }
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{tenant.name}</h1>
-          <p className="text-muted">Pesanan yang sudah dibayar, dikelompokkan per jam ambil.</p>
-        </div>
-        <div className="w-full sm:w-72">
-          <Switch checked={!tenant.paused} onChange={(on) => (on ? act(() => demo.setPaused(tenant.id, false)) : setPausing(true))}>
-            <span className="block font-semibold">Terima pesanan baru</span>
-            <span className="block text-sm text-muted">
-              {tenant.paused
-                ? `Tutup sementara${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ''}. Pesanan yang sudah masuk tetap dikerjakan.`
-                : 'Matikan kalau dapur sedang kewalahan.'}
-            </span>
-          </Switch>
-        </div>
-      </header>
-
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold md:text-[2rem]">Pesanan masuk</h1>
         <Tabs
           label="Hari ambil"
           value={day}
@@ -100,117 +92,122 @@ function Board() {
             { value: addDays(today, 1), label: 'Besok' },
           ]}
         />
-        <form onSubmit={search} className="flex items-end gap-2">
-          <Field label="Kode ambil">
-            {(p) => (
-              <Input
-                id={p.id}
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                className="tabular w-32 font-semibold tracking-[0.2em] uppercase"
-                autoComplete="off"
-                autoCapitalize="characters"
-              />
-            )}
-          </Field>
-          <Button icon={<Icon name="cari" />} type="submit" disabled={code.length !== 4}>
-            Cari
-          </Button>
-        </form>
-      </div>
+      </header>
+
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {stats.map((s) => (
+          <div key={s.label} className={`kartu rounded-3xl p-4 ${s.tone}`}>
+            <dt className="text-sm font-semibold">{s.label}</dt>
+            <dd className="tabular mt-1 font-display text-[2rem] leading-none font-bold md:text-[2.5rem]">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      {prep.length > 0 && (
-        <details className="kartu rounded-3xl bg-surface p-4 md:p-5" open>
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Daftar siap-masak ({portions} porsi)</summary>
-          <ul className="mt-2 space-y-1">
-            {prep.map((s) => (
-              <li key={s.minutes}>
-                <span className="tabular font-semibold">Untuk {clockLabel(s.minutes)}:</span> {s.lines.map((l) => `${l.quantity}x ${l.label}`).join(', ')}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {groups.length === 0 && (
-        <EmptyState title={isToday ? 'Belum ada pesanan untuk hari ini' : 'Belum ada pesanan untuk besok'} body="Pesanan yang sudah dibayar muncul di sini dan berbunyi." />
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {groups.map(([minutes, list]) => (
-          <section key={minutes} aria-labelledby={`jam-${minutes}`} className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id={`jam-${minutes}`} className="tabular text-2xl font-bold">
-                {clockLabel(minutes)} <span className="text-base font-normal text-muted">({list.length} pesanan)</span>
-              </h2>
-              {isToday && list.length > 1 && (
-                <div className="flex gap-2">
-                  {list.some((o) => o.status === 'diterima') && (
-                    <Button icon={<Icon name="masak" />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'disiapkan'))}>
-                      Siapkan semua
-                    </Button>
+      {/* Laptop: pesanan per jam ambil di kiri; cari kode, siap-masak, dan pesanan selesai di kanan. HP dan iPad tegak:
+          alat dapur di atas daftar, supaya serahkan dengan kode tidak perlu menggulir jauh. */}
+      <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6 lg:space-y-0">
+        <aside aria-label="Alat dapur" className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:space-y-4">
+          <form onSubmit={search} className="kartu space-y-3 rounded-3xl bg-surface p-4 md:p-5">
+            <h2 className="text-lg font-bold">Serahkan dengan kode</h2>
+            <div className="flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <Field label="Kode ambil">
+                  {(p) => (
+                    <Input
+                      id={p.id}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
+                      className="tabular font-semibold tracking-[0.2em] uppercase"
+                      autoComplete="off"
+                      autoCapitalize="characters"
+                    />
                   )}
-                  {list.some((o) => o.status === 'diterima' || o.status === 'disiapkan') && (
-                    <Button icon={<Icon name="selesai" />} small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'siap'))}>
-                      Siap semua
-                    </Button>
-                  )}
-                </div>
-              )}
+                </Field>
+              </div>
+              <Button icon={<Icon name="cari" />} type="submit" disabled={code.length !== 4}>
+                Cari
+              </Button>
             </div>
-            <ul className="space-y-2">
-              {list.map((o) => (
-                <li key={o.id}>
-                  <OrderCard order={o} today={isToday} now={now} onAct={act} onHandover={() => setHandover(o)} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+          </form>
 
-      {finished.length > 0 && (
-        <details className="kartu rounded-3xl bg-surface p-4 md:p-5">
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Selesai dan batal ({finished.length})</summary>
-          <ul className="mt-2 space-y-1 text-sm">
-            {finished.map((o) => (
-              <li key={o.id} className="flex justify-between gap-2">
-                <span>
-                  {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
-                </span>
-                <span className="text-muted">{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+          {prep.length > 0 && (
+            <details className="kartu rounded-3xl bg-surface p-4 md:p-5" open={roomy}>
+              <summary className="min-h-11 cursor-pointer py-2 text-lg font-bold">Daftar siap-masak ({portions} porsi)</summary>
+              <ul className="mt-2 space-y-2">
+                {prep.map((s) => (
+                  <li key={s.minutes} className="flex gap-3">
+                    <span className="tabular shrink-0 font-semibold">{clockLabel(s.minutes)}</span>
+                    <span className="min-w-0">{s.lines.map((l) => `${l.quantity}x ${l.label}`).join(', ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
 
-      {handover && <HandoverDialog order={handover} onClose={() => setHandover(null)} />}
-      <Dialog open={pausing} onClose={() => setPausing(false)} title="Tutup sementara" subtitle="Pembeli tidak bisa memesan sampai tenant buka lagi.">
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(
-            [
-              [15, '15 menit'],
-              [30, '30 menit'],
-              [60, '1 jam'],
-              [null, 'Sampai dibuka lagi'],
-            ] as const
-          ).map(([minutes, label]) => (
-            <Button
-              key={label}
-              full
-              onClick={() => {
-                act(() => demo.setPaused(tenant.id, true, minutes))
-                setPausing(false)
-              }}
-            >
-              {label}
-            </Button>
+          {finished.length > 0 && (
+            <details className="kartu rounded-3xl bg-surface p-4 md:col-span-2 md:p-5 lg:col-span-1">
+              <summary className="min-h-11 cursor-pointer py-2 text-lg font-bold">Selesai dan batal ({finished.length})</summary>
+              <ul className="mt-2 divide-y divide-line-soft text-sm">
+                {finished.map((o) => (
+                  <li key={o.id} className="flex justify-between gap-3 py-2">
+                    <span>
+                      {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
+                    </span>
+                    <span className="text-muted">{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </aside>
+
+        {/* Kolom koran selebar minimal 16rem (satu kolom di HP dan iPad mendatar, dua di iPad tegak dan laptop): jam ambil
+            mengalir urut dari atas ke bawah lalu ke kolom berikutnya, tanpa celah. */}
+        <div className="min-w-0 columns-[16rem] gap-6 lg:col-start-1 lg:row-start-1">
+          {groups.length === 0 && (
+            <div className="sm:[column-span:all]">
+              <EmptyState title={isToday ? 'Belum ada pesanan untuk hari ini' : 'Belum ada pesanan untuk besok'} body="Pesanan yang sudah dibayar muncul di sini dan berbunyi." />
+            </div>
+          )}
+          {groups.map(([minutes, list]) => (
+            <section key={minutes} aria-labelledby={`jam-${minutes}`} className="mb-6 flex break-inside-avoid flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id={`jam-${minutes}`} className="flex items-baseline gap-2">
+                  <span className="sr-only">Jam ambil </span>
+                  <span className="tabular rounded-xl bg-kuning px-3 py-0.5 font-display text-2xl leading-tight font-bold text-on-kuning">{clockLabel(minutes)}</span>
+                  <span className="font-sans text-base font-normal text-muted">{list.length} pesanan</span>
+                </h2>
+                {isToday && list.length > 1 && (
+                  <div className="grid w-full grid-cols-2 gap-2">
+                    {list.some((o) => o.status === 'diterima') && (
+                      <Button full small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'disiapkan'))}>
+                        Siapkan semua
+                      </Button>
+                    )}
+                    {list.some((o) => o.status === 'diterima' || o.status === 'disiapkan') && (
+                      <Button full small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'siap'))}>
+                        Siap semua
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+              <ul className="grid gap-3">
+                {list.map((o) => (
+                  <li key={o.id}>
+                    <OrderCard order={o} today={isToday} now={now} onAct={act} onHandover={() => setHandover(o)} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
         </div>
-      </Dialog>
+
+      </div>
+
+      {handover && <HandoverDialog order={handover} onClose={() => setHandover(null)} />}
     </div>
   )
 }
@@ -222,29 +219,28 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
   const prep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
   const startNow = today && o.status === 'diterima' && !late && now >= pickupMs(o) - prep * 60_000
   return (
-    <Card as="div" className="space-y-2">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="text-xl font-bold">
-            {orderNo(o.number)} <span className="font-semibold">{o.pickupName}</span>
-          </p>
+    <div className="kartu flex w-full flex-col gap-3 rounded-3xl bg-surface p-4 md:p-5">
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <p className="tabular font-display text-2xl leading-tight font-bold">{orderNo(o.number)}</p>
+          <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
+        </div>
+        <p className="mt-1 text-lg font-semibold">{o.pickupName}</p>
           <p className="text-sm text-muted">
             {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
             {o.cutlery ? ' · pakai alat makan' : ''}
             {o.paidAt ? ` · masuk ${clockFromMs(o.paidAt)}` : ''}
             {o.rescheduledFrom ? ` · digeser dari ${clockLabel(o.rescheduledFrom.minutes)}` : ''}
           </p>
-        </div>
-        <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
       </div>
-      <ul className="space-y-1">
+      <ul className="divide-y divide-line-soft border-y border-line-soft">
         {o.lines.map((l, i) => {
           const waiting = o.soldOut?.itemIds.includes(l.itemId)
           const canMark = (o.status === 'diterima' || o.status === 'disiapkan') && !waiting
           return (
-            <li key={i} className="flex items-start justify-between gap-2">
+            <li key={i} className="flex min-h-11 items-center justify-between gap-2 py-1.5">
               <span className="min-w-0">
-                <span className="font-semibold">{l.quantity}x</span> {l.name}
+                <span className="tabular font-bold">{l.quantity}x</span> {l.name}
                 {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
                 {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
               </span>
@@ -269,25 +265,38 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
           Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
         </p>
       )}
-      {o.note && <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">Catatan: {o.note}</p>}
-      <div className="flex flex-wrap gap-2">
-        {today && o.status === 'diterima' && (
-          <Button icon={<Icon name="masak" />} small onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
+      {o.note && <p className="rounded-2xl bg-warn-bg p-3 text-sm font-semibold text-warn-ink">Catatan: {o.note}</p>}
+      {today && (() => {
+        // Satu tombol utama untuk langkah berikutnya di dapur; langkah lain lebih kecil di bawahnya.
+        const start = o.status === 'diterima'
+        const ready = (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut
+        const give = !o.soldOut
+        const next = start ? 'mulai' : ready ? 'siap' : give ? 'serah' : null
+        const mulai = (primary: boolean) => (
+          <Button key="mulai" icon={primary ? <Icon name="masak" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
             Mulai siapkan
           </Button>
-        )}
-        {today && (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut && (
-          <Button icon={<Icon name="selesai" />} small variant="primary" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
+        )
+        const siap = (primary: boolean) => (
+          <Button key="siap" icon={primary ? <Icon name="selesai" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
             Siap diambil
           </Button>
-        )}
-        {today && !o.soldOut && (
-          <Button icon={<Icon name="serahkan" />} small variant={o.status === 'siap' ? 'primary' : 'secondary'} onClick={onHandover}>
+        )
+        const serah = (primary: boolean) => (
+          <Button key="serah" icon={primary ? <Icon name="serahkan" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={onHandover}>
             Serahkan
           </Button>
-        )}
-      </div>
-    </Card>
+        )
+        const rest = [next !== 'siap' && ready ? siap(false) : null, next !== 'serah' && give ? serah(false) : null].filter(Boolean)
+        if (!next) return null
+        return (
+          <div className="mt-auto grid gap-2">
+            {next === 'mulai' ? mulai(true) : next === 'siap' ? siap(true) : serah(true)}
+            {rest.length > 0 && <div className={`grid gap-2 ${rest.length > 1 ? 'grid-cols-2' : ''}`}>{rest}</div>}
+          </div>
+        )
+      })()}
+    </div>
   )
 }
 
