@@ -102,6 +102,18 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
         const h = Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top)
         if (w > 2 && h > 2) out.push({ jenis: 'tumpang tindih', teks: `${label(a.el)} / ${label(c.el)}`, detail: `${Math.round(w)}x${Math.round(h)}` })
       }
+    // Simetri: bidang lebar di dalam isi halaman yang menempel ke satu tepi layar harus menempel juga ke tepi lainnya.
+    const lebar = document.documentElement.clientWidth
+    document.querySelectorAll('main *').forEach((el) => {
+      if (!vis(el) || inFloating(el)) return
+      // Isi deret geser (karusel, deret jam) memang menjorok keluar layar.
+      for (let n = el.parentElement; n; n = n.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(n).overflowX)) return
+      const r = el.getBoundingClientRect()
+      if (r.width < lebar * 0.5) return
+      const kiri = Math.round(r.left), kanan = Math.round(lebar - r.right)
+      if ((kiri <= 0) !== (kanan <= 0) && Math.abs(kiri - kanan) > 2)
+        out.push({ jenis: 'tidak simetris', teks: label(el).slice(0, 30) || el.tagName, detail: `kiri ${kiri} kanan ${kanan}` })
+    })
     // Target sentuh.
     document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=radio], [role=switch]').forEach((el) => {
       if (!vis(el) || el.closest('.sr-only')) return
