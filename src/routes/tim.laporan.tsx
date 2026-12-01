@@ -24,8 +24,13 @@ function ReportsPage() {
   const state = useDemo()
   const list = [...state.reports].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.createdAt - a.createdAt)
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <PageHeader title="Laporan" description="Laporan masalah dari pembeli. Balasan tim terlihat di halaman pesanan pembeli." />
+      {list.length > 0 && (
+        <p className="mb-4 text-sm text-muted">
+          {list.filter((r) => r.status === 'baru').length} baru · {list.filter((r) => r.status === 'diproses').length} diproses · {list.filter((r) => r.status === 'selesai').length} selesai
+        </p>
+      )}
       {list.length === 0 ? (
         <EmptyState title="Belum ada laporan" body="Pembeli melapor dari halaman pesanannya. Laporan baru muncul di sini." />
       ) : (
@@ -60,15 +65,19 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
     }
   }
 
+  const refundable = paidAmount(o) - o.refunded > 0
   return (
-    <Card as="article" className="space-y-3">
+    // Laptop: isi laporan di kiri, balasan dan tindakan di kanan.
+    <Card as="article" className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold">
             {tenant?.name} {orderNo(o.number)}
           </h2>
           <p className="text-sm text-muted">
-            {o.pickupName} · ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)} · {statusLabel(o)} · dilaporkan {clockFromMs(r.createdAt)}
+            <span className="whitespace-nowrap">{o.pickupName}</span> · <span className="whitespace-nowrap">ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}</span> ·{' '}
+            <span className="whitespace-nowrap">{statusLabel(o)}</span> · <span className="whitespace-nowrap">dilaporkan {clockFromMs(r.createdAt)}</span>
           </p>
         </div>
         <StatusText tone={r.status === 'selesai' ? 'success' : r.status === 'baru' ? 'warn' : 'info'}>{STATUS[r.status]}</StatusText>
@@ -86,30 +95,33 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
           <span className="font-semibold">Balasan {clockFromMs(x.at)}:</span> {x.text}
         </p>
       ))}
-      <form onSubmit={send} className="space-y-2 border-t border-line-soft pt-3">
+      </div>
+      <div className="@container mt-4 min-w-0 space-y-3 border-t border-line-soft pt-4 lg:mt-0 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+      <form onSubmit={send} className="space-y-3">
         <Field label="Balasan untuk pembeli" optional error={error}>
-          {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={reply} onChange={(e) => setReply(e.target.value.slice(0, 500))} rows={2} />}
+          {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={reply} onChange={(e) => setReply(e.target.value.slice(0, 500))} rows={3} />}
         </Field>
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="block space-y-1">
-            <span className="block text-sm font-semibold">Status</span>
-            <Select value={status} onChange={(e) => setStatus(e.target.value as ReportStatus)} className="w-40">
-              <option value="baru">Baru</option>
-              <option value="diproses">Diproses</option>
-              <option value="selesai">Selesai</option>
-            </Select>
-          </label>
-          <Button type="submit" icon={<Icon name="laporan" />} variant="primary" disabled={!reply.trim() && status === r.status}>
+        <label className="block space-y-1">
+          <span className="block text-sm font-semibold">Status</span>
+          <Select value={status} onChange={(e) => setStatus(e.target.value as ReportStatus)}>
+            <option value="baru">Baru</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+          </Select>
+        </label>
+        <div className="grid gap-2 @sm:grid-cols-2">
+          <Button type="submit" full icon={<Icon name="laporan" />} variant="primary" disabled={!reply.trim() && status === r.status} className={refundable ? '' : '@sm:col-span-2'}>
             Simpan
           </Button>
-          {paidAmount(o) - o.refunded > 0 && (
-            <Button icon={<Icon name="pesanan" />} onClick={() => setRefundOpen((v) => !v)} aria-expanded={refundOpen}>
+          {refundable && (
+            <Button full icon={<Icon name="pesanan" />} onClick={() => setRefundOpen((v) => !v)} aria-expanded={refundOpen}>
               Uang kembali
             </Button>
           )}
         </div>
       </form>
       {refundOpen && <RefundForm order={o} onDone={() => setRefundOpen(false)} />}
+      </div>
     </Card>
   )
 }

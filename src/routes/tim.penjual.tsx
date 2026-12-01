@@ -1,8 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { useState } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea } from '@/components/ui'
+import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
+import { wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
@@ -17,67 +18,81 @@ function SellersPage() {
   const [message, setMessage] = useState<string | null>(null)
   const pending = state.tenants.filter((t) => t.status === 'menunggu')
   const others = state.tenants.filter((t) => t.status !== 'menunggu')
+  const now = useNow(30_000)
+
+  const today = wibDate(now)
+  const todayCount = (id: string) => state.orders.filter((o) => o.tenantId === id && o.paidAt && o.pickupDate === today && o.status !== 'dibatalkan').length
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       <PageHeader title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
       {message && <Notice tone="success">{message}</Notice>}
-      <section aria-labelledby="judul-menunggu" className="space-y-2">
-        <h2 id="judul-menunggu" className="text-lg font-bold">
+      <section aria-labelledby="judul-menunggu">
+        <h2 id="judul-menunggu" className="mb-3 text-lg font-bold">
           Menunggu persetujuan
         </h2>
         {pending.length === 0 ? (
           <EmptyState title="Tidak ada pendaftar baru" />
         ) : (
-          pending.map((t) => (
-            <Card key={t.id} className="space-y-3">
-              <div>
-                <p className="text-lg font-bold">{t.name}</p>
-                <p className="text-muted">{t.description}</p>
-                <p className="text-sm text-muted">{t.kiosk}</p>
-              </div>
-              <ul className="text-sm">
-                {t.items.map((i) => (
-                  <li key={i.id} className="flex justify-between gap-2">
-                    <span>{i.name}</span>
-                    <span className="tabular">{rupiah(i.price)}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Button
-                  icon={<Icon name="centang" />}
-                  variant="primary"
-                  full
-                  onClick={() => {
-                    demo.reviewTenant(t.id, true)
-                    setMessage(`${t.name} disetujui dan sudah tampil di beranda pembeli.`)
-                  }}
-                >
-                  Setujui
-                </Button>
-                <Button icon={<Icon name="batal" />} variant="danger" full onClick={() => setRejecting(t)}>
-                  Tolak
-                </Button>
-              </div>
-            </Card>
-          ))
+          <div className="space-y-4">
+            {pending.map((t) => (
+              <Card key={t.id} className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <FoodPhoto src={t.photo} className="size-16 md:size-20" />
+                  <div className="min-w-0">
+                    <p className="font-display text-xl leading-tight font-bold">{t.name}</p>
+                    <p className="text-muted">{t.description}</p>
+                    <p className="text-sm text-muted">{t.kiosk}</p>
+                  </div>
+                </div>
+                <div>
+                  <h3 className="mb-2 text-sm font-semibold text-muted">Menu yang didaftarkan</h3>
+                  <ul className="grid gap-x-8 gap-y-1.5 border-y border-line-soft py-3 md:grid-cols-2">
+                    {t.items.map((i) => (
+                      <li key={i.id} className="flex justify-between gap-3">
+                        <span>{i.name}</span>
+                        <span className="tabular whitespace-nowrap">{rupiah(i.price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="grid grid-cols-2 gap-2 md:ml-auto md:max-w-md">
+                  <Button
+                    icon={<Icon name="centang" />}
+                    variant="primary"
+                    full
+                    onClick={() => {
+                      demo.reviewTenant(t.id, true)
+                      setMessage(`${t.name} disetujui dan sudah tampil di beranda pembeli.`)
+                    }}
+                  >
+                    Setujui
+                  </Button>
+                  <Button icon={<Icon name="batal" />} variant="danger" full onClick={() => setRejecting(t)}>
+                    Tolak
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
         )}
       </section>
-      <section aria-labelledby="judul-semua" className="space-y-2">
-        <h2 id="judul-semua" className="text-lg font-bold">
+      <section aria-labelledby="judul-semua">
+        <h2 id="judul-semua" className="mb-3 text-lg font-bold">
           Semua penjual
         </h2>
-        <ul className="space-y-2">
+        <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
           {others.map((t) => (
-            <li key={t.id}>
-              <Card as="div" className="flex items-center justify-between gap-3">
-                <span className="min-w-0">
-                  <span className="block font-semibold">{t.name}</span>
-                  <span className="block text-sm text-muted">{t.rejectReason ? `Alasan: ${t.rejectReason}` : t.kiosk}</span>
+            <li key={t.id} className="kartu flex items-center gap-3 rounded-3xl bg-surface p-3 pr-4">
+              <FoodPhoto src={t.photo} className={`size-16 ${t.status === 'disetujui' ? '' : 'grayscale'}`} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t.name}</span>
+                <span className="block text-sm text-muted">{t.rejectReason ? `Alasan: ${t.rejectReason}` : t.kiosk}</span>
+                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <StatusText tone={t.status === 'disetujui' ? 'success' : 'error'}>{t.status === 'disetujui' ? 'Aktif' : 'Ditolak'}</StatusText>
+                  {t.status === 'disetujui' && <span className="tabular text-sm font-semibold">{todayCount(t.id)} pesanan hari ini</span>}
                 </span>
-                <StatusText tone={t.status === 'disetujui' ? 'success' : 'error'}>{t.status === 'disetujui' ? 'Aktif' : 'Ditolak'}</StatusText>
-              </Card>
+              </span>
             </li>
           ))}
         </ul>
