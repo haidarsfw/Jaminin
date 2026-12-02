@@ -34,7 +34,7 @@ Jam ambil pasti tiap 5 menit dengan sisa kuota yang terlihat, untuk hari ini ata
 - Pembayaran simulasi: QR dan kode bayar bertanda simulasi, dengan tombol Bayar sekarang. Tidak ada uang sungguhan.
 - Aturan bisnis mengikuti PRD: jam tercepat = sekarang + 5 menit batas bayar + batas waktu pesan + lama menyiapkan terlama, dibulatkan ke kelipatan 5 menit; kuota 3 pesanan per jam ambil; bayar dalam 5 menit atau batal; biaya layanan Rp1.000 dari pembeli dan potongan Rp1.000 dari penjual, keduanya tidak berlaku untuk pesanan batal.
 - Akun demo dipilih di halaman Masuk (Pembeli, Penjual, Tim Jaminin) dan bisa diganti sekali ketuk.
-- Lingkup demo: pembeli (beranda, tenant, keranjang, checkout, bayar, status dan kode ambil, batal, notifikasi), penjual (pesanan masuk per jam ambil dengan bunyi, siapkan, siap, serahkan dengan kode, daftar siap-masak, menu habis, setoran), tim (ringkasan dan persetujuan penjual baru).
+- Lingkup demo: pembeli (beranda, tenant, keranjang, checkout, bayar, status dan kode ambil, batal, notifikasi), penjual (pesanan masuk per jam ambil dengan bunyi, siapkan, siap, serahkan dengan kode, daftar siap-masak, menu habis, setoran), tim (ringkasan, persetujuan penjual baru, laporan pembeli dengan balasan dan uang kembali manual).
 
 ## Brand Commitments
 
@@ -42,10 +42,11 @@ Jam ambil pasti tiap 5 menit dengan sisa kuota yang terlihat, untuk hari ini ata
 - Gaya tampilan: mengikuti konvensi aplikasi besar seperti Gojek dan Grab (GoFood, GrabFood), dikerjakan rapi tanpa dunia visual khusus. Tiga arah bertema (mading kampus, papan keberangkatan, karcis antrean) ditolak Haidar karena tidak terasa seperti aplikasi sungguhan.
 - Warna dari slide presentasi yang sudah dipakai: biru tua #27323F, kuning #FFEF4D, biru gelap kartu #1A212B. Haidar memilih aplikasi mengikuti warna ini.
 - Logo sementara: konsep A "Piring jam" (piring dilihat dari atas, jarumnya garpu dan sendok) dengan tulisan "jaminin" huruf kecil, Plus Jakarta Sans ExtraBold.
-- Huruf aplikasi: Plus Jakarta Sans untuk logo dan isi (Unbounded tidak dipakai untuk nama merek).
+- Huruf aplikasi: Plus Jakarta Sans untuk logo dan isi; Bricolage Grotesque untuk teks besar (judul halaman dan bagian, jam, kode ambil, angka uang), pilihan Haidar. Unbounded tidak dipakai.
 - Ikon: set ikon khusus Jaminin, garis 2 px membulat, bidang kuning saat aktif.
-- Bentuk: bersih dan membulat seperti Apple dan Gojek. Tombol dan chip bulat penuh, kartu bersudut 24 px tanpa garis tepi, kolom isian dan foto 16 px.
-- Kaca (glisse, Liquid Glass): kaca putih dengan pil biru tua untuk navigasi bawah di HP dan tombol bulat di atas foto; di tema gelap kacanya ikut gelap.
+- Bentuk: bersih dan membulat seperti Apple dan Gojek. Tombol, chip, dan tab bulat penuh; kartu bersudut 1.5rem dengan garis tipis 1 px dan bayangan lembut; kolom isian dan foto 0.75rem; lembar bawah dan jendela 2rem. Ukuran dasar huruf cair (16 px di HP sampai 18 px di laptop), jadi semua ukuran rem ikut membesar.
+- Kaca (glisse, Liquid Glass): tingkat "bening" pilihan Haidar (blur 4 px, kaca putih 50%, gelap 58%) dengan pil biru tua, hanya untuk navigasi bawah di HP dan tombol bulat di atas foto. Label menu 12 px tanpa halo. Di tema gelap kacanya ikut gelap.
+- Navigasi: menu bawah dan kepala biru tua hanya di halaman utama tiap peran, seperti Gojek; halaman dalam memakai tombol kembali. iPad dan laptop memakai menu samping, kecuali checkout dan bayar. Tombol ganti akun di HP berupa ikon peran dan panah kecil; kabar baru ditandai titik kecil yang menimpa ikon.
 - Tema terang dan gelap, mengikuti perangkat dengan tombol ganti.
 
 ## Evidence on Hand

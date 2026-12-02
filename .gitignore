@@ -20,5 +20,5 @@ supabase/.env
 # Mesin impeccable diunduh launcher-nya sendiri dan diverifikasi checksum.
 .claude/skills/impeccable/scripts/bin/
 
-# Pengaturan lokal Claude Code per pengembang (hook desain impeccable dipasang di sini).
+# Pengaturan lokal Claude Code per pengembang. Hook desain impeccable ada di .claude/settings.json.
 .claude/settings.local.json
