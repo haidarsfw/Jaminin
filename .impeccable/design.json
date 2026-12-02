@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T08:00:00+07:00",
+  "title": "Design System: Jaminin",
+  "extensions": {
+    "colorMeta": {
+      "biru-tinta": { "role": "primary", "displayName": "Biru Tinta", "canonical": "#27323f" },
+      "biru-tinta-dalam": { "role": "primary", "displayName": "Biru Tinta Dalam", "canonical": "#1f2833" },
+      "kuning-tiket": { "role": "secondary", "displayName": "Kuning Tiket", "canonical": "#ffef4d" },
+      "arang": { "role": "neutral", "displayName": "Arang", "canonical": "#1a212b" },
+      "kanvas": { "role": "neutral", "displayName": "Kanvas", "canonical": "#f2f4f7" },
+      "permukaan": { "role": "neutral", "displayName": "Permukaan", "canonical": "#ffffff" },
+      "permukaan-2": { "role": "neutral", "displayName": "Permukaan 2", "canonical": "#f4f6f9" },
+      "abu-teks": { "role": "neutral", "displayName": "Abu Teks", "canonical": "#5b6673" },
+      "abu-garis": { "role": "neutral", "displayName": "Abu Garis", "canonical": "#7f8a96" },
+      "biru-lembut": { "role": "neutral", "displayName": "Biru Lembut", "canonical": "#e8ebef" },
+      "hijau-siap": { "role": "status", "displayName": "Hijau Siap", "canonical": "#0f7a4a" },
+      "merah-batal": { "role": "status", "displayName": "Merah Batal", "canonical": "#b42318" },
+      "cokelat-peringatan": { "role": "status", "displayName": "Cokelat Peringatan", "canonical": "#8a5a00" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Angka besar: nilai transaksi, jam tercepat, kode ambil. Selalu angka tabular." },
+      "headline": { "displayName": "Headline", "purpose": "Judul halaman (h1)." },
+      "title": { "displayName": "Title", "purpose": "Judul bagian (h2) dan nama di kepala toko." },
+      "body": { "displayName": "Body", "purpose": "Isi, nama menu, baris daftar." },
+      "label": { "displayName": "Label", "purpose": "Label kolom dan statistik, tombol kecil, tab." },
+      "pill": { "displayName": "Pill", "purpose": "Label status bulat; ukuran teks terkecil di aplikasi." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px -2px rgb(16 24 40 / 0.06)", "purpose": "Semua kartu lewat utilitas kartu, bersama garis 1 px arang 8%." },
+      { "name": "raised", "value": "0 2px 4px -1px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.12)", "purpose": "Bidang yang menimpa bidang lain, seperti kepala tenant di atas foto." },
+      { "name": "float", "value": "0 18px 40px -14px rgb(16 24 40 / 0.32), 0 4px 12px -4px rgb(16 24 40 / 0.12)", "purpose": "Jendela, lembar bawah, bilah keranjang." },
+      { "name": "button", "value": "inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16)", "purpose": "Tombol utama, tombol kuning, tab aktif." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Satu kurva untuk semua gerak: cepat di awal, halus di akhir, tanpa pantulan." },
+      { "name": "duration-default", "value": "160ms", "purpose": "Transisi warna dan tekan tombol." },
+      { "name": "sheet-in", "value": "320ms", "purpose": "Lembar bawah naik dari bawah di HP." },
+      { "name": "dialog-in", "value": "200ms", "purpose": "Jendela memudar naik 12 px di layar lebar." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tombol utama",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Aksi utama satu per layar: bayar, setujui, simpan.",
+      "html": "<button class=\"ds-btn-primary\">Bayar Rp26.000</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 9999px; border: 1px solid #27323f; background: #27323f; color: #fff; font: 600 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.1); } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tombol kedua",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Aksi pendamping di samping tombol utama.",
+      "html": "<button class=\"ds-btn-secondary\">Uang kembali</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; color: #1a212b; font: 600 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; } .ds-btn-secondary:hover { background: #e8ebef; } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Kartu",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Wadah dasar semua isi di atas kanvas.",
+      "html": "<section class=\"ds-card\"><p class=\"ds-card-title\">Pesanan per tenant</p><p class=\"ds-card-body\">Mama Bento, 10 pesanan</p></section>",
+      "css": ".ds-card { border-radius: 1.5rem; border: 1px solid rgb(26 33 43 / 0.08); background: #fff; color: #1a212b; padding: 1rem; box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px -2px rgb(16 24 40 / 0.06); } .ds-card-title { margin: 0 0 0.5rem; font: 700 1.125rem/1.4 'Bricolage Grotesque Variable', system-ui, sans-serif; } .ds-card-body { margin: 0; font: 400 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; }"
+    },
+    {
+      "name": "Kolom isian",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Kolom teks, pilihan, dan area teks.",
+      "html": "<input class=\"ds-input\" placeholder=\"Nama pengambil\" />",
+      "css": ".ds-input { display: block; width: 100%; min-height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; color: #1a212b; font: 400 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-input::placeholder { color: #5b6673; } .ds-input:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; border-color: #27323f; background: #fff; }"
+    },
+    {
+      "name": "Label status",
+      "kind": "chip",
+      "refersTo": "status-pill-siap",
+      "description": "Status singkat yang selalu bertulisan, tidak hanya warna.",
+      "html": "<span class=\"ds-pill ds-pill-ok\">Siap diambil</span> <span class=\"ds-pill ds-pill-warn\">Baru</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font: 600 0.75rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-pill-ok { background: #e3f4ea; color: #0f7a4a; } .ds-pill-warn { background: #fff6d6; color: #8a5a00; }"
+    },
+    {
+      "name": "Tab",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Pilihan tampilan dalam satu halaman, misalnya hari ini dan besok di papan penjual.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-on\" role=\"tab\" aria-selected=\"true\">Hari ini</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Besok</button></div>",
+      "css": ".ds-tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; } .ds-tab { min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: 9999px; background: transparent; color: #5b6673; font: 600 0.875rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; cursor: pointer; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-tab:hover { color: #1a212b; } .ds-tab-on { background: #27323f; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16); } .ds-tab:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
+    },
+    {
+      "name": "Jam tercepat",
+      "kind": "custom",
+      "refersTo": "button-kuning",
+      "description": "Pil kuning berisi jam besar; satu-satunya bidang kuning di kartu Paling cepat.",
+      "html": "<span class=\"ds-jam\">11.10</span>",
+      "css": ".ds-jam { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 0.75rem; background: #ffef4d; color: #1a212b; font: 700 1.5rem/1.25 'Bricolage Grotesque Variable', system-ui, sans-serif; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Jam Ambil di Depan",
+    "overview": "Setiap layar Jaminin menjawab \"siap jam berapa\" sebelum harga, deskripsi, atau hiasan apa pun. Rupanya mengikuti konvensi superapp pesan makanan seperti GoFood dan GrabFood, dikerjakan rapi dan membulat seperti Apple dan Gojek, tanpa dunia visual bertema. Warna datang dari slide presentasi kelompok: biru tinta, kuning tiket, dan arang. iPad dan laptop bukan HP yang diperlebar: menu samping, dua kolom, ukuran dasar huruf yang ikut membesar, dan tata letak simetris.",
+    "keyCharacteristics": [
+      "Jam ambil dan kode ambil selalu yang paling menonjol di layar pembeli.",
+      "Biru tinta untuk struktur dan aksi utama, kuning tiket hanya untuk jam tercepat, kode ambil, dan keadaan aktif.",
+      "Kartu putih berlapis tipis di atas kanvas abu kebiruan.",
+      "Tombol, chip, dan tab bulat penuh dengan target sentuh minimal 44 px.",
+      "Kaca bening hanya di menu bawah HP dan tombol bulat di atas foto.",
+      "Tema terang dan gelap mengikuti perangkat."
+    ],
+    "rules": [
+      { "name": "Aturan Kuning Hemat", "body": "Kuning tiket hanya untuk jam tercepat, kode ambil, dan keadaan aktif. Bidang kuning besar paling banyak satu per layar.", "section": "colors" },
+      { "name": "Aturan Status Bertulisan", "body": "Warna status selalu disertai teks atau ikon.", "section": "colors" },
+      { "name": "Aturan Angka Tabular", "body": "Jam, harga, jumlah, dan kode memakai angka tabular.", "section": "typography" },
+      { "name": "Aturan Kaca Satu Lapis", "body": "Kaca glisse hanya di menu bawah HP dan tombol bulat di atas foto, tidak pernah di dalam elemen yang punya view-transition-name.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do jawab \"siap jam berapa\" lebih dulu di setiap kartu tenant, menu, dan pesanan.",
+      "Do pakai token warna dan utilitas kartu, bukan nilai warna langsung.",
+      "Do jaga target sentuh minimal 44 px dan kontras WCAG AA di tema terang dan gelap.",
+      "Do jalankan pemeriksa tata letak dan bandingkan lewat foto di empat ukuran sebelum meminta persetujuan Haidar.",
+      "Do tumpuk tombol kalau lebar tidak cukup, jangan lipat labelnya."
+    ],
+    "donts": [
+      "Don't menambah banner promo, rating bintang, atau kategori ikon ala beranda superapp generik.",
+      "Don't memakai kuning tiket untuk hiasan atau lebih dari satu bidang kuning besar per layar.",
+      "Don't memberi text-shadow atau halo pada label kaca.",
+      "Don't menampilkan menu bawah dan kepala biru di halaman dalam.",
+      "Don't menyampaikan status hanya dengan warna."
+    ]
+  }
+}

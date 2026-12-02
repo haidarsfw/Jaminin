@@ -1,0 +1,286 @@
+---
+name: Jaminin
+description: Pesan dulu, ambil tanpa antre. PWA pesan makanan kantin BINUS @Bekasi dengan jam ambil tiap 5 menit.
+colors:
+  biru-tinta: "#27323f"
+  biru-tinta-dalam: "#1f2833"
+  kuning-tiket: "#ffef4d"
+  arang: "#1a212b"
+  kanvas: "#f2f4f7"
+  permukaan: "#ffffff"
+  permukaan-2: "#f4f6f9"
+  abu-teks: "#5b6673"
+  abu-garis: "#7f8a96"
+  biru-lembut: "#e8ebef"
+  hijau-siap: "#0f7a4a"
+  hijau-siap-lembut: "#e3f4ea"
+  merah-batal: "#b42318"
+  merah-batal-lembut: "#fdecea"
+  kuning-peringatan: "#fff6d6"
+  cokelat-peringatan: "#8a5a00"
+  kanvas-gelap: "#0f141a"
+  permukaan-gelap-2: "#232c38"
+  teks-gelap: "#eef1f5"
+  abu-teks-gelap: "#a3adb9"
+  hijau-siap-gelap: "#5fd69a"
+  merah-batal-gelap: "#ff8a7a"
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque Variable, Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "3rem"
+    fontWeight: 700
+    lineHeight: 1
+  headline:
+    fontFamily: "Bricolage Grotesque Variable, Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.25
+  title:
+    fontFamily: "Bricolage Grotesque Variable, Plus Jakarta Sans Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.4
+  body:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  pill:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1
+rounded:
+  kontrol: "0.75rem"
+  pemberitahuan: "1rem"
+  kartu: "1.5rem"
+  lembar: "2rem"
+  penuh: "9999px"
+spacing:
+  rapat: "0.5rem"
+  dasar: "1rem"
+  kartu-lebar: "1.25rem"
+  bagian: "1.5rem"
+  tepi-lebar: "2rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.biru-tinta}"
+    textColor: "{colors.permukaan}"
+    rounded: "{rounded.penuh}"
+    padding: "0 1.25rem"
+    height: "3rem"
+  button-primary-gelap:
+    backgroundColor: "{colors.kuning-tiket}"
+    textColor: "{colors.arang}"
+    rounded: "{rounded.penuh}"
+    padding: "0 1.25rem"
+    height: "3rem"
+  button-secondary:
+    backgroundColor: "{colors.permukaan-2}"
+    textColor: "{colors.arang}"
+    rounded: "{rounded.penuh}"
+    padding: "0 1.25rem"
+    height: "3rem"
+  button-kuning:
+    backgroundColor: "{colors.kuning-tiket}"
+    textColor: "{colors.arang}"
+    rounded: "{rounded.penuh}"
+    padding: "0 1.25rem"
+    height: "3rem"
+  button-danger:
+    backgroundColor: "{colors.merah-batal-lembut}"
+    textColor: "{colors.merah-batal}"
+    rounded: "{rounded.penuh}"
+    padding: "0 1.25rem"
+    height: "3rem"
+  card:
+    backgroundColor: "{colors.permukaan}"
+    textColor: "{colors.arang}"
+    rounded: "{rounded.kartu}"
+    padding: "1rem"
+  input:
+    backgroundColor: "{colors.permukaan-2}"
+    textColor: "{colors.arang}"
+    rounded: "{rounded.kontrol}"
+    padding: "0 1rem"
+    height: "3rem"
+  tab-active:
+    backgroundColor: "{colors.biru-tinta}"
+    textColor: "{colors.permukaan}"
+    rounded: "{rounded.penuh}"
+    height: "2.75rem"
+  status-pill-siap:
+    backgroundColor: "{colors.hijau-siap-lembut}"
+    textColor: "{colors.hijau-siap}"
+    rounded: "{rounded.penuh}"
+    padding: "0.25rem 0.625rem"
+  money-card:
+    backgroundColor: "{colors.biru-tinta}"
+    textColor: "{colors.permukaan}"
+    rounded: "{rounded.kartu}"
+    padding: "1.5rem"
+---
+
+# Design System: Jaminin
+
+Dokumen ini diambil dari kode yang sudah disetujui Haidar (Desember 2026), bukan rancangan baru. Token di bagian atas adalah acuan; uraian di bawahnya menjelaskan cara memakainya. Sumber kebenaran tetap `src/styles.css` dan `src/components/ui.tsx`.
+
+## Overview
+
+**Creative North Star: "Jam Ambil di Depan"**
+
+Setiap layar Jaminin menjawab "siap jam berapa" sebelum harga, deskripsi, atau hiasan apa pun. Pembeli membuka aplikasi di sela kelas yang hanya sekitar 20 menit, jadi jam tercepat, sisa kuota, dan kode ambil harus terbaca dalam sekali lihat. Penjual membaca pesanan per jam ambil dari jarak lengan, dengan tangan sibuk di balik konter.
+
+Rupanya mengikuti konvensi superapp pesan makanan seperti GoFood dan GrabFood, dikerjakan rapi dan membulat seperti Apple dan Gojek, tanpa dunia visual bertema. Tiga arah bertema (mading kampus, papan keberangkatan, karcis antrean) ditolak Haidar karena tidak terasa seperti aplikasi sungguhan. Warna datang dari slide presentasi kelompok: biru tinta, kuning tiket, dan arang. Kuning dipakai hemat, sehingga saat muncul matanya langsung tertuju ke jam atau kode.
+
+iPad dan laptop bukan HP yang diperlebar. Layar lebar memakai menu samping, dua kolom, ukuran dasar huruf yang ikut membesar, dan tata letak yang simetris tanpa ruang kosong sia-sia.
+
+**Key Characteristics:**
+- Jam ambil dan kode ambil selalu yang paling menonjol di layar pembeli.
+- Biru tinta untuk struktur dan aksi utama, kuning tiket hanya untuk jam tercepat, kode ambil, dan keadaan aktif.
+- Kartu putih berlapis tipis di atas kanvas abu kebiruan; kedalaman halus, bukan bayangan tebal.
+- Tombol, chip, dan tab bulat penuh dengan target sentuh minimal 44 px.
+- Kaca bening hanya di menu bawah HP dan tombol bulat di atas foto.
+- Tema terang dan gelap, mengikuti perangkat dengan tombol ganti.
+
+## Colors
+
+Palet dua warna merek di atas dasar netral kebiruan, ditambah tiga warna status yang selalu disertai teks.
+
+### Primary
+- **Biru Tinta** (#27323f): kepala biru di halaman utama HP, tombol utama, tab aktif, kartu nilai transaksi tim, panel halaman masuk. Di tema gelap, peran aksi utama diambil alih kuning tiket karena biru tinta tidak cukup kontras di atas arang.
+- **Biru Tinta Dalam** (#1f2833): ujung bawah gradasi `--brand-shade` pada bidang biru tinta yang luas, supaya bidang itu tidak terasa datar.
+
+### Secondary
+- **Kuning Tiket** (#ffef4d): jam tercepat, tiket kode ambil, batang jam teramai di grafik, titik kabar baru di tombol ganti akun, warna sorot teks, dan cincin fokus di atas biru tinta. Teks di atasnya selalu arang (#1a212b).
+
+### Neutral
+- **Arang** (#1a212b): teks utama di tema terang, teks di atas kuning tiket, dan kartu di tema gelap.
+- **Kanvas** (#f2f4f7): latar halaman di tema terang. Gelap: #0f141a.
+- **Permukaan** (#ffffff): kartu dan lembar. Gelap: #1a212b.
+- **Permukaan 2** (#f4f6f9): kolom isian, tombol sekunder, wadah tab. Gelap: #232c38.
+- **Abu Teks** (#5b6673): teks kedua, keterangan, label statistik. Gelap: #a3adb9.
+- **Abu Garis** (#7f8a96): garis kontrol yang perlu kontras 3:1, misalnya sakelar mati. Garis kartu memakai arang 8% (`--c-line-soft`).
+- **Biru Lembut** (#e8ebef): latar ikon di baris pengaturan dan bidang aktif yang tenang.
+
+### Status
+- **Hijau Siap** (#0f7a4a, lembut #e3f4ea): pesanan siap diambil, tenant aktif, sakelar nyala. Gelap: #5fd69a di atas #16352a.
+- **Merah Batal** (#b42318, lembut #fdecea): batal, tolak, galat. Gelap: #ff8a7a di atas #3a1f1b.
+- **Kuning Peringatan** (latar #fff6d6, teks #8a5a00): laporan baru, pendaftar menunggu, tutup sementara. Gelap: #f5cf5c di atas #2e2814.
+
+### Named Rules
+**Aturan Kuning Hemat.** Kuning tiket hanya untuk jam tercepat, kode ambil, dan keadaan aktif. Bidang kuning besar paling banyak satu per layar; kalau semuanya kuning, tidak ada yang tercepat.
+
+**Aturan Status Bertulisan.** Warna status tidak pernah berdiri sendiri: selalu ada teks ("Siap diambil", "Aktif", "Ditolak") atau ikon yang menyertainya.
+
+## Typography
+
+**Display Font:** Bricolage Grotesque Variable (dengan Plus Jakarta Sans Variable sebagai cadangan)
+**Body Font:** Plus Jakarta Sans Variable (dengan system-ui, -apple-system, Segoe UI, Roboto)
+
+**Character:** Plus Jakarta Sans memberi isi yang bersih dan ramah ala aplikasi Indonesia; Bricolage Grotesque memberi angka dan judul besar sedikit karakter tanpa terasa bertema. Keduanya disimpan di aplikasi lewat Fontsource sehingga tetap tampil tanpa sinyal.
+
+Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP, 17 px di iPad tegak, dan 18 px di iPad mendatar serta laptop. Semua ukuran berbasis rem ikut membesar.
+
+### Hierarchy
+- **Display** (700, 2.5 sampai 3rem, tinggi baris 1): angka besar seperti nilai transaksi, jam tercepat, dan kode ambil. Selalu angka tabular.
+- **Headline** (700, 1.5rem): judul halaman (`h1` lewat `PageHeader`).
+- **Title** (700, 1.125rem): judul bagian (`h2`) dan nama di kepala toko.
+- **Body** (400, 1rem, tinggi baris 1.5): isi, nama menu, baris daftar. Paragraf memakai `text-wrap: pretty`, judul `balance`.
+- **Label** (600, 0.875rem): label kolom, label statistik, tombol kecil, label tab.
+- **Pill** (600, 0.75rem): label status bulat seperti "Aktif" dan "Baru". Batas terkecil di seluruh aplikasi; tidak ada teks di bawah 11,5 px, termasuk label menu bawah 12 px.
+
+### Named Rules
+**Aturan Angka Tabular.** Jam, harga, jumlah, dan kode memakai `font-variant-numeric: tabular-nums` (kelas `.tabular`) supaya kolom angka rata dan tidak bergoyang saat berubah.
+
+**Aturan Judul Kecil Tetap Isi.** `h2` yang diberi `text-sm` atau `text-xs` tetap memakai huruf isi; huruf tampilan hanya untuk teks besar.
+
+## Layout
+
+- **Wadah:** isi halaman `max-w-6xl` di tengah, tepi 1rem di HP dan 2rem mulai 768 px.
+- **Navigasi:** HP memakai menu bawah kaca di halaman utama tiap peran; halaman dalam (tenant, checkout, bayar, detail pesanan) tanpa menu bawah, cukup tombol kembali dan tombol aksi yang menempel di bawah. Mulai 768 px menu pindah ke samping kiri (rel 6rem, menjadi 16rem berlabel mulai 1024 px), kecuali checkout dan bayar yang memakai alur tertutup dengan logo saja.
+- **Kolom:** satu kolom di HP; dua kolom dengan kartu sejajar di iPad; panel kanan lekat (`sticky`) di laptop, misalnya keranjang di halaman tenant dan alat dapur di papan penjual. Papan penjual memakai kolom koran `columns-[16rem]` supaya urutan jam ambil tetap terbaca dari atas ke bawah.
+- **Ritme:** jarak antarbagian 1.5rem, antarkartu 1rem, isi kartu 1rem (1.25rem mulai 768 px). Bilah melayang selalu diberi ruang dasar (`pb-32` sampai `pb-44`) supaya isi terakhir tidak tertutup.
+- **Simetri:** bidang lebar yang menempel ke satu tepi layar harus menempel juga ke tepi lainnya. Pemeriksa otomatis di `tests/e2e/periksa-tata-letak.ts` menangkap pelanggaran ini, bersama teks terpotong, keluar kartu, mepet tepi, dan target sentuh di bawah 44 px.
+- **Kartu yang menyesuaikan diri:** kartu yang isinya bisa menyempit di layar lebar (kartu nilai transaksi, kolom balasan laporan) memakai container query (`@container`, `@lg:`, `@sm:`) sehingga menata ulang isinya mengikuti lebar kartu, bukan lebar layar.
+
+## Elevation & Depth
+
+Kedalaman berlapis tiga tingkat: kartu duduk tipis di atas kanvas, yang terangkat sedikit lebih tinggi, dan yang melayang (lembar, jendela, bilah) paling dalam. Di tema gelap kedalaman datang dari tingkat permukaan dan sorot tipis di tepi atas, bukan bayangan tebal.
+
+### Shadow Vocabulary
+- **Kartu** (`0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px -2px rgb(16 24 40 / 0.06)`): semua kartu lewat utilitas `kartu`, bersama garis 1 px arang 8%.
+- **Terangkat** (`0 2px 4px -1px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.12)`): bidang yang menimpa bidang lain, seperti kepala tenant yang menumpuk di atas foto dan penghitung jumlah ringkas di kartu menu.
+- **Melayang** (`0 18px 40px -14px rgb(16 24 40 / 0.32), 0 4px 12px -4px rgb(16 24 40 / 0.12)`): jendela, lembar bawah, bilah keranjang.
+- **Tombol** (`inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16)`): tombol utama, tombol kuning, dan tab aktif.
+- **Tiket** (`drop-shadow` ganda lewat `.tiket-bayang`): tiket kode ambil memakai filter karena mask sobekannya memotong `box-shadow`.
+
+### Named Rules
+**Aturan Kaca Satu Lapis.** Kaca glisse (blur 4 px, kaca putih 50%, gelap 58%) hanya di menu bawah HP dan tombol bulat di atas foto. Elemen kaca tidak boleh berada di dalam elemen yang punya `view-transition-name`, karena backdrop-nya jadi tidak bisa memburamkan isi halaman. Saat pengguna memilih kurangi transparansi, atau browser tidak mendukung blur, kacanya dibuat pekat.
+
+## Shapes
+
+Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol, chip, tab, sakelar, dan label status bulat penuh. Kolom isian, foto, dan sakelar berbaris bersudut 0.75rem. Kotak pemberitahuan 1rem. Kartu 1.5rem. Lembar bawah dan jendela 2rem di atas. Tanda khas Jaminin adalah tiket kuning kode ambil dengan sobekan setengah lingkaran dan garis putus-putus (`.tiket`, lebar potongan diatur `--sobek`).
+
+## Components
+
+### Buttons
+- **Shape:** bulat penuh (9999px), tinggi 3rem; versi kecil 2.75rem; versi besar 3.5rem untuk layar dapur.
+- **Primary:** biru tinta dengan teks putih di tema terang, kuning tiket dengan teks arang di tema gelap; bayangan tombol.
+- **Kuning:** untuk aksi paling penting di atas kartu terang yang berkaitan dengan jam atau kode.
+- **Secondary:** permukaan 2 dengan garis tipis. **Danger:** merah lembut dengan teks merah. **Quiet:** tanpa latar, garis bawah saat diarahkan.
+- **Interaksi:** menyusut ke 97% saat ditekan, terang 10% saat diarahkan, transisi 160 ms dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)`. Tombol nonaktif 60% tanpa efek tekan.
+
+### Chips dan Tabs
+- **Tabs:** wadah bulat permukaan 2; tab aktif biru tinta (kuning di tema gelap) dengan bayangan tombol; tab lain abu teks. Tinggi 2.75rem.
+- **Segmented:** bentuk yang sama untuk pilihan tunggal (tema, pengingat), tetap radio sungguhan.
+- **Chip waktu beranda:** "Secepatnya" dan jam jeda kuliah, tinggi minimal 3rem, bulat penuh.
+- **Pemilih jam ambil:** dua langkah, jam dulu lalu menit tiap 5 menit dengan sisa kuotanya (`SlotPicker`).
+
+### Cards / Containers
+- **Corner Style:** 1.5rem.
+- **Background:** permukaan; kartu uang tim memakai biru tinta dengan gradasi `--brand-shade`.
+- **Shadow Strategy:** tingkat Kartu (lihat Elevation & Depth).
+- **Border:** 1 px arang 8%.
+- **Internal Padding:** 1rem, 1.25rem mulai 768 px.
+
+### Inputs / Fields
+- **Style:** permukaan 2, garis tipis, sudut 0.75rem, tinggi 3rem, teks 1rem.
+- **Focus:** garis berubah ke warna aksi dan latar menjadi permukaan; cincin fokus 2 px berjarak 2 px di semua kontrol.
+- **Error / Disabled:** garis merah dengan pesan teks di bawah kolom; nonaktif 60%.
+- **Select:** panah bawaan diganti ikon sendiri yang berjarak sama dengan isi.
+
+### Status Pill
+- **Style:** bulat penuh, teks 0.75rem tebal 600, jarak dalam 0.25rem atas-bawah dan 0.625rem samping. Warna dari pasangan status (hijau siap, merah batal, kuning peringatan, permukaan 2 untuk info).
+
+### Navigation
+- **Menu bawah HP:** kaca glisse dengan pil biru tinta di tab aktif, label 12 px tebal 600 tanpa halo. Titik merah kecil menimpa ikon untuk kabar belum dibaca.
+- **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya.
+- **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
+
+### Tiket Kode Ambil (komponen khas)
+Bidang kuning tiket dengan kode 4 karakter berhuruf tampilan besar dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** jawab "siap jam berapa" lebih dulu di setiap kartu tenant, menu, dan pesanan.
+- **Do** pakai token warna (`bg-brand`, `bg-kuning`, `text-muted`, `bg-surface-2`) dan utilitas `kartu`, bukan nilai warna langsung.
+- **Do** jaga target sentuh minimal 44 px dan kontras teks WCAG AA di tema terang dan gelap.
+- **Do** beri ukuran ikon dalam rem lewat komponen `Icon` supaya ikut ukuran dasar huruf.
+- **Do** jalankan pemeriksa tata letak (`tests/e2e/tata-letak.spec.ts`) setelah mengubah tampilan, dan bandingkan lewat foto di 390x844, 820x1180, 1180x820, serta 1440x900 sebelum meminta persetujuan Haidar.
+- **Do** biarkan tombol berlabel pendek tetap satu baris; kalau lebar tidak cukup, tumpuk tombolnya, jangan lipat labelnya.
+
+### Don't:
+- **Don't** menambah banner promo, rating bintang, atau kategori ikon ala beranda superapp generik.
+- **Don't** memakai kuning tiket untuk hiasan atau lebih dari satu bidang kuning besar per layar.
+- **Don't** memasang kaca di luar menu bawah dan tombol bulat di atas foto, atau di dalam elemen yang punya `view-transition-name`.
+- **Don't** memberi `text-shadow` atau halo pada label kaca; glisse menggambar label tiga lapis sehingga huruf jadi kabur.
+- **Don't** menampilkan menu bawah dan kepala biru di halaman dalam.
+- **Don't** membuat teks keluar kartu, tertutup bilah, mepet tepi, atau lebih kecil dari 11,5 px.
+- **Don't** menyampaikan status hanya dengan warna.
