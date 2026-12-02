@@ -34,6 +34,8 @@ Buka http://localhost:5173. Untuk melihat tampilan HP di laptop, buka DevTools d
 
 ## Deploy
 
+Versi online: https://jaminin-demo.vercel.app (proyek Vercel `jaminin-demo`). Setiap push ke cabang `claude/adoring-brown-y5df83` otomatis memperbarui situs.
+
 Vercel membaca `vercel.json`: build `npm run build`, keluaran `dist`, dan semua alamat diarahkan ke `index.html`. Kabar di luar aplikasi dan pemasangan ke layar utama HP butuh alamat HTTPS, jadi dicoba di versi online.
 
 ## Foto
