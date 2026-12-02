@@ -171,7 +171,7 @@ function History() {
           return (
             <li key={date}>
               <details className="group">
-                <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_auto] md:px-5 [&::-webkit-details-marker]:hidden">
+                <summary className="grid min-h-16 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 md:grid-cols-[minmax(0,1fr)_5.5rem_5rem_7rem_1.25rem] md:px-5 [&::-webkit-details-marker]:hidden">
                   <span className="font-semibold">
                     {dayLabel(date, today)}
                     <span className="block text-sm font-normal text-muted md:hidden">
@@ -179,14 +179,14 @@ function History() {
                     </span>
                     <span className="tabular block text-sm font-normal text-muted md:hidden">Jaminin {rupiah(revenue)}</span>
                   </span>
-                  <span className="tabular hidden text-right md:block">
+                  <span className="tabular hidden text-right whitespace-nowrap md:block">
                     {kept.length} pesanan<span className="block text-sm text-muted">{paid.length - kept.length} batal</span>
                   </span>
-                  <span className="tabular hidden text-right md:block">
+                  <span className="tabular hidden text-right whitespace-nowrap md:block">
                     {rupiah(revenue)}
                     <span className="block text-sm text-muted">Jaminin</span>
                   </span>
-                  <span className="tabular text-right font-display text-lg font-bold md:text-xl">
+                  <span className="tabular text-right font-display text-lg font-bold whitespace-nowrap md:text-xl">
                     {rupiah(total)}
                     <span className="block font-sans text-sm font-normal text-muted">{date === today ? 'setoran berjalan' : 'setoran terkirim'}</span>
                   </span>
