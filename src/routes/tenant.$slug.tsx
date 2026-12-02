@@ -281,7 +281,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
           >
             <legend className="flex w-full items-center justify-between gap-2 font-semibold">
               {group.name}
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${group.minSelect > 0 && (picked[group.id]?.length ?? 0) < group.minSelect ? 'bg-warn-bg text-warn-ink' : 'bg-canvas text-muted'}`}>
+              <span className={`rounded-full px-2.5 py-1 text-xs leading-none font-semibold ${group.minSelect > 0 && (picked[group.id]?.length ?? 0) < group.minSelect ? 'bg-warn-bg text-warn-ink' : 'bg-canvas text-muted'}`}>
                 {group.minSelect > 0 ? `Wajib, pilih ${group.minSelect}` : group.maxSelect > 1 ? `Opsional, maksimal ${group.maxSelect}` : 'Opsional'}
               </span>
             </legend>

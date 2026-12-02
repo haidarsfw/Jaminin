@@ -116,3 +116,16 @@ test('semua halaman utama tanpa geser ke samping', async ({ page }) => {
   }
   expect(errors, errors.join('\n')).toEqual([])
 })
+
+// Saat berpindah, halaman lama masih dirender sebentar. Halaman Akun tidak boleh ikut dirender tanpa akun.
+test('buka akun sebelum masuk, lalu keluar, tanpa galat', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/akun')
+  await expect(page).toHaveURL(/\/masuk\?next=%2Fakun$/)
+  await page.getByRole('button', { name: /^Pembeli/ }).click()
+  await expect(page).toHaveURL(/\/akun$/)
+  await page.getByRole('button', { name: 'Keluar' }).click()
+  await expect(page).toHaveURL(/\/masuk$/)
+  await expect(page.getByRole('button', { name: /^Penjual/ })).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})

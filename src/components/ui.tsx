@@ -512,5 +512,5 @@ export function useNow(intervalMs = 1000): number {
 export function StatusText({ children, tone = 'info' }: { children: ReactNode; tone?: Tone }) {
   const cls =
     tone === 'success' ? 'bg-ok-soft text-ok' : tone === 'warn' ? 'bg-warn-bg text-warn-ink' : tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-ink'
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs leading-none font-semibold ${cls}`}>{children}</span>
 }

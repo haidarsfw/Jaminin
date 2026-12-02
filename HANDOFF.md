@@ -1,6 +1,6 @@
 # Serah terima Jaminin
 
-Dokumen ini untuk agen AI atau pengembang yang melanjutkan Jaminin. Diperbarui Sabtu, 28 November 2026. Baca sampai habis sebelum menyentuh kode. Bagian 8 berisi posisi kerja terakhir.
+Dokumen ini untuk agen AI atau pengembang yang melanjutkan Jaminin. Diperbarui Rabu, 2 Desember 2026. Baca sampai habis sebelum menyentuh kode. Bagian 8 berisi posisi kerja terakhir.
 
 ## 1. Urutan membaca
 
@@ -28,6 +28,19 @@ Dokumen ini untuk agen AI atau pengembang yang melanjutkan Jaminin. Diperbarui S
 - Nama pengambilan bawaan akun Pembeli: Haidar.
 - Sistem dan alur diaudit dan dirapikan dulu sampai tuntas, baru tampilan. Untuk tampilan: gaya superapp seperti GoFood dan GrabFood, warna dari slide (biru tua #27323F, kuning #FFEF4D, kartu gelap #1A212B), logo A "Piring jam" dengan tulisan "jaminin" huruf kecil, huruf Plus Jakarta Sans untuk logo dan isi, ikon khusus Jaminin, foto stok disimpan di aplikasi, HP dengan navigasi bawah serta iPad dan laptop dengan navigasi kiri, slogan "Pesan dulu, ambil tanpa antre." Glisse (Liquid Glass) dibandingkan dulu dengan versi datar, lalu Haidar memilih.
 - Hosting Vercel sebagai PWA.
+
+## 3a. Keputusan tampilan yang sudah disetujui Haidar
+
+- Kaca "A · Bening": menu bawah dan tombol kaca memakai glisse dengan blur 4 px, kaca 50% di tema terang dan 58% di tema gelap, label menu 12 px tebal tanpa halo. Elemen kaca tidak boleh berada di dalam elemen yang punya `view-transition-name`, karena backdrop jadi tidak bisa memburamkan isi halaman.
+- Menu bawah dan kepala biru tua hanya tampil di halaman utama (seperti Gojek). Halaman dalam, checkout, dan bayar tanpa menu bawah. iPad dan laptop memakai menu samping, kecuali di checkout dan bayar.
+- Tombol ganti akun di HP: ikon peran dan panah kecil, tanpa kaca. Titik kuning menandai kabar baru.
+- Lencana notifikasi berupa titik merah kecil yang menimpa ikon.
+- Huruf: Plus Jakarta Sans untuk isi, Bricolage Grotesque untuk judul dan angka besar.
+- Kartu "Paling cepat" di beranda versi V2 (bukan bentuk tiket), tanpa kata yatim.
+- Halaman masuk: panel biru tua berbentuk kartu dengan tiket contoh J4M1 selebar teks, simetris di iPad dan laptop.
+- iPad dan laptop tidak boleh terlihat seperti HP yang diperlebar: dua kolom di layar lebar, ukuran dasar huruf cair, tidak ada ruang kosong sia-sia, dan tata letak simetris.
+- Target sentuh minimal 44 px. Teks tidak boleh keluar kartu, tertutup, menutupi, atau mepet tepi. Pemeriksa otomatis di `tests/e2e/periksa-tata-letak.ts` menangkap semua itu, termasuk simetri.
+- Halaman penjual dan tim disetujui per kelompok setelah dibandingkan lewat foto sebelum dan sesudah.
 
 ## 4. Aturan kerja yang wajib dipatuhi
 
@@ -79,10 +92,10 @@ Di container cloud Claude, jalankan uji ujung ke ujung dengan `PLAYWRIGHT_CHROMI
 
 ## 8. Posisi kerja terakhir
 
-- Selesai: mesin aturan tanpa database, audit sistem dan alur dua putaran (`docs/audit-sistem.md`), fitur P0 tambahan (menu habis setelah dibayar, laporan, uang kembali manual), penguatan sistem (tanpa sinyal, data rusak, sinkron antartab, header keamanan).
-- Sedang: audit akhir semua hal selain tampilan (matriks kecocokan PRD), lalu minta persetujuan Haidar untuk mulai tampilan.
-- Berikutnya: perombakan tampilan sesuai bagian 3, perbandingan glisse untuk Haidar, audit impeccable, unslop, dan antislop, uji tiga ukuran, deploy Vercel, DESIGN.md lewat dokumenter impeccable.
-- Foto WebP sudah di `public/foto`. Huruf `@fontsource-variable/plus-jakarta-sans` sudah terpasang tapi belum dipakai.
+- Selesai: mesin aturan, audit sistem dan alur, perombakan tampilan semua halaman pembeli, penjual, dan tim (disetujui Haidar lewat foto), pemeriksa tata letak otomatis, audit detektor impeccable di semua halaman.
+- Uji terakhir: 51 uji unit, 53 uji ujung ke ujung lulus (4 dilewati karena memang khusus satu ukuran), pemeriksa tata letak bersih di HP, iPad, laptop, terang dan gelap, serta lebar 320 px.
+- Berikutnya: deploy Vercel PWA setelah Haidar setuju, lalu uji di HP sungguhan (pasang ke layar utama, kabar, tanpa sinyal).
+- Cara mengambil foto pembanding: jalankan server dev, patok jam ke 10.47 WIB dengan `page.clock.install`, lalu foto di 390x844, 820x1180, 1180x820, dan 1440x900. Uji tata letak sendiri tidak memakai jam palsu karena animasi keluar motion tersangkut di bawahnya.
 
 ## 9. Melanjutkan di Kiro CLI
 

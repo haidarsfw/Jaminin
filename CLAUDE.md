@@ -49,7 +49,7 @@ Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haida
 
 ## Techstack
 
-Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mendukung), TanStack Router, Tailwind CSS 4, vite-plugin-pwa (service worker sendiri di `src/sw.ts`, semua berkas dan foto disimpan untuk tanpa sinyal), Motion, qrcode.react, Phosphor (akan diganti ikon khusus), huruf Plus Jakarta Sans. Mesin aturan murni TypeScript di `src/demo` (`rules.ts`, `engine.ts`, `store.ts`, `seed.ts`). Uji: Vitest (`tests/unit`) dan Playwright (`tests/e2e`, ukuran HP, iPad, laptop). Rincian lama berbasis Supabase di `docs/PRD.md` bagian 16 tidak berlaku untuk demo ini.
+Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mendukung), TanStack Router, Tailwind CSS 4, vite-plugin-pwa (service worker sendiri di `src/sw.ts`, semua berkas dan foto disimpan untuk tanpa sinyal), Motion, qrcode.react, glisse 0.6.0 (menu bawah dan tombol kaca), ikon khusus Jaminin di `src/components/icons.tsx`, huruf Plus Jakarta Sans untuk isi dan Bricolage Grotesque untuk judul serta angka besar (keduanya lewat Fontsource, versi dikunci). Mesin aturan murni TypeScript di `src/demo` (`rules.ts`, `engine.ts`, `store.ts`, `seed.ts`). Uji: Vitest (`tests/unit`) dan Playwright (`tests/e2e`, ukuran HP, iPad, laptop). Rincian lama berbasis Supabase di `docs/PRD.md` bagian 16 tidak berlaku untuk demo ini.
 
 ## Aturan domain yang paling mudah salah
 

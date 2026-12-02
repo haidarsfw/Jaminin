@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Button, Dialog, FoodPhoto, Notice, Select, Switch } from '@/components/ui'
+import { Button, Dialog, FoodPhoto, Notice, Select, StatusText, Switch } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockFromMs } from '@/demo/time'
 import { OrderAlarm, selectTenant, useActiveTenant } from '@/features/seller'
@@ -56,9 +56,7 @@ function StoreHeader() {
             <p className="font-display text-xl leading-tight font-bold md:text-2xl">{tenant.name}</p>
             <p className="mt-0.5 text-sm text-muted md:text-base">{tenant.kiosk}</p>
             <p className="mt-1.5">
-              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok'}`}>
-                {tenant.paused ? 'Tutup sementara' : 'Buka, menerima pesanan'}
-              </span>
+              <StatusText tone={tenant.paused ? 'warn' : 'success'}>{tenant.paused ? 'Tutup sementara' : 'Buka, menerima pesanan'}</StatusText>
             </p>
           </div>
         </div>

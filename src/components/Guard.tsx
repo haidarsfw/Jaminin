@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from '@tanstack/react-router'
+import { useLocation, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { demo, useDemo } from '@/demo/store'
 import type { Role } from '@/demo/types'
@@ -19,13 +19,18 @@ export function Redirect({ href }: { href: string }) {
 
 // Setiap halaman butuh akun demo. Halaman milik peran lain menawarkan pindah akun dalam satu ketukan,
 // misalnya saat membuka notifikasi penjual dari akun pembeli.
+// Saat berpindah, useLocation sudah menunjuk alamat tujuan, sementara Outlet masih merender halaman lama sampai
+// perpindahan tuntas. Penjaga memeriksa halaman yang sedang dirender, supaya halaman lama tidak tampil tanpa akun
+// (misalnya sesudah Keluar) atau dengan akun peran lain (sesudah ganti akun).
 export function AccountGate({ children }: { children: ReactNode }) {
   const { accountId } = useDemo()
-  const { pathname, href } = useLocation()
-  if (pathname === '/masuk') return <>{children}</>
-  if (!accountId) return <Redirect href={`/masuk?next=${encodeURIComponent(href)}`} />
-  const needed = routeRole(pathname)
-  if (needed && needed !== accountId) return <SwitchPrompt role={needed} />
+  const target = useLocation()
+  const shown = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname })
+  const moving = shown !== target.pathname
+  if (shown === '/masuk') return <>{children}</>
+  if (!accountId) return moving ? <LoadingState /> : <Redirect href={`/masuk?next=${encodeURIComponent(target.href)}`} />
+  const needed = routeRole(shown)
+  if (needed && needed !== accountId) return moving ? <LoadingState /> : <SwitchPrompt role={needed} />
   return <>{children}</>
 }
 
