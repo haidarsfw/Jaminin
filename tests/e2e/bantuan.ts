@@ -18,6 +18,10 @@ export async function noHorizontalScroll(page: Page): Promise<void> {
 export async function login(page: Page, account: 'Pembeli' | 'Penjual' | 'Tim Jaminin'): Promise<void> {
   await page.goto('/masuk')
   await page.getByRole('button', { name: new RegExp(`^${account}`) }).click()
+  // Tunggu aplikasi selesai pindah dari halaman Masuk, supaya page.goto berikutnya tidak bertabrakan (Firefox).
+  await page.waitForURL((url) => url.pathname !== '/masuk')
+  await page.locator('main h1, main h2').first().waitFor()
+  await page.waitForLoadState('networkidle')
 }
 
 export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' | 'Tim Jaminin'): Promise<void> {
@@ -26,6 +30,12 @@ export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' |
   if (!(await pill.isVisible())) await page.goto('/notifikasi')
   await pill.click()
   await page.getByRole('dialog', { name: 'Ganti akun' }).getByRole('button', { name: new RegExp(`^${account}`) }).click()
+  // Tunggu aplikasi selesai pindah ke halaman utama akun baru, supaya page.goto berikutnya tidak bertabrakan (Firefox).
+  const home = account === 'Pembeli' ? /\/$|\/\?/ : account === 'Penjual' ? /\/penjual/ : /\/tim/
+  await page.waitForURL(home)
+  await expect(page.getByRole('dialog', { name: 'Ganti akun' })).toBeHidden()
+  // Potongan kode halaman akun baru masih diunduh; Firefox mencatat galat kalau halaman dimuat ulang sebelum selesai.
+  await page.waitForLoadState('networkidle')
 }
 
 // Kartu tenant di daftar "Semua tenant" (nama yang sama juga muncul di kartu kuning dan karusel di atasnya).

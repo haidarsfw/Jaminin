@@ -5,7 +5,8 @@ let audio: AudioContext | null = null
 function unlock(): void {
   try {
     audio = audio ?? new AudioContext()
-    if (audio.state !== 'running') void audio.resume()
+    // Firefox menolak resume() kalau halaman ditinggal sebelum selesai; penolakan itu wajar dan tidak perlu dicatat.
+    if (audio.state !== 'running') audio.resume().catch(() => undefined)
   } catch {
     audio = null
   }

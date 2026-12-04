@@ -1,0 +1,34 @@
+# Perombakan tampilan Desember 2026
+
+Keputusan Haidar pada 4 Desember 2026, setelah audit lintas platform. Setiap keputusan diambil satu per satu dari foto atau rekaman pembanding purwarupa.
+
+## Hasil audit yang memicu perombakan
+
+- Audit memakai tiga mesin browser (Chromium untuk Chrome, Edge, Arc, dan Ardia; WebKit untuk Safari; Firefox), 24 ukuran layar (HP 320 px sampai monitor 2560 px, iPad tegak dan mendatar), tema terang dan gelap, dan 26 keadaan halaman, termasuk semua tenant, checkout, bayar, dan jendela.
+- Kerusakan terberat ada di lebar 1024 sampai 1366 px (iPad mendatar dan laptop kecil). Kartu tenant dan kartu menu terlalu sempit, sehingga nama tertimpa foto dan teks keluar kartu. Di iPad Pro 11 mendatar tercatat 556 kejadian teks tertimpa.
+- Di lebar 1024 px ke atas, kolom kanan beranda dan halaman tenant kosong. Di monitor 1920 px ke atas, isi hanya memakai separuh layar.
+- Menu bawah penjual dan tim (lima tab, lebar tetap 368 px) terpotong di HP 320 dan 360 px.
+- Tabel setoran terpotong di iPad mini, dan angka "5 menit" di pengaturan penjual terlalu mepet tombol.
+- Kalau jam ambil kedaluwarsa tepat saat Bayar ditekan, pembayaran ditolak dengan pesan yang muncul di luar layar.
+- Di Firefox, `AudioContext.resume()` yang tidak ditangkap memunculkan galat saat halaman ditinggal. Sudah diperbaiki.
+- Gerak hampir tidak ada: hanya bilah keranjang, kabar, dan pudar silang 90 sampai 220 ms antarhalaman.
+- Kinerja awal (patokan yang tidak boleh turun): di HP dengan CPU 6 kali lebih lambat, elemen terbesar tampil dalam 0,7 detik, tanpa pergeseran tata letak, dan gulir tetap 60 fps.
+
+## Keputusan
+
+| Bagian | Keputusan |
+|---|---|
+| Menu bawah HP | Mengecil seperti iOS 26. Gulir ke bawah: menu menjadi lingkaran kaca berisi ikon tab aktif, dan bilah keranjang muat satu baris di sebelahnya. Gulir ke atas atau ketuk: mengembang lagi. |
+| Notifikasi | Pindah ke lonceng di kepala atas. Menu bawah jadi empat tab untuk penjual dan tim, tiga tab untuk pembeli. |
+| Menu samping (iPad, laptop) | Kaca melayang yang bisa diciutkan menjadi rel ikon. Otomatis ciut di bawah 1280 px, pilihan pengguna diingat, Ctrl atau Cmd + B mengganti. |
+| Kedalaman | Berlapis: kartu jelas terangkat dari kanvas, kepala biru diberi cahaya lembut. Kaca hanya untuk navigasi dan bilah yang melayang. |
+| Gerak | Kaya dan cepat, tetap ringan di semua perangkat. Kurangi gerak di Mac Haidar tidak menyala. |
+| Halaman tenant, layar lebar | Grid foto: tiga sampai empat kolom kartu dengan foto besar dan tombol Tambah selebar kartu. |
+| Beranda, layar lebar | Lebar penuh: kartu tercepat di kepala biru, "Siap paling cepat" empat kolom, tenant tiga kolom. |
+| Keranjang, layar lebar | Di menu samping, di atas tombol akun. Di HP tetap bilah melayang. |
+| Jam ambil lewat saat Bayar | Jam digeser ke jam terdekat yang masih bisa, lalu muncul konfirmasi "Jam 11.05 baru saja lewat batas. Ambil 11.10?" |
+| Cacat mekanis | Langsung diperbaiki bersama perombakan, lalu dicek lewat foto sebelum dan sesudah. |
+
+## Cara cek setelah perombakan
+
+Sapuan matriks yang sama (tiga mesin, 24 ukuran, dua tema), uji alur lengkap di Chrome, Safari, dan Firefox, ukur ulang kinerja dengan patokan di atas, lalu foto sebelum dan sesudah untuk Haidar.
