@@ -2,12 +2,12 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { GlassBack } from '@/components/Glass'
 import { Icon } from '@/components/icons'
 import { useRef, useState } from 'react'
-import { Button, ButtonLink, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow, useWide } from '@/components/ui'
+import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
-import { fastestPrep, firstAvailable, SERVICE_FEE } from '@/demo/rules'
+import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
-import { addToCart, cartCount, cartSubtotal, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
+import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
 
 export const Route = createFileRoute('/tenant/$slug')({
@@ -29,7 +29,6 @@ function TenantPage() {
   const state = useDemo()
   const cart = useCart()
   const now = useNow(15_000)
-  const wide = useWide()
   const tenant = state.tenants.find((t) => t.slug === slug && t.status === 'disetujui')
   const [picked, setPicked] = useState<MenuItem | null>(null)
   const fromSearch = menu ? tenant?.items.find((i) => i.id === menu && i.available) : undefined
@@ -47,8 +46,8 @@ function TenantPage() {
   ].filter(Boolean)
 
   return (
-    // Laptop dan iPad mendatar: menu di kiri, keranjang tetap terlihat di panel kanan (pola Uber Eats dan GoFood web).
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
+    // Keranjang ada di menu samping pada layar lebar dan bilah melayang di HP (keputusan Haidar 4 Desember).
+    <div>
     <div className="min-w-0">
       <div className="relative -mx-4 -mt-4 md:mx-0 md:mt-0">
         <FoodPhoto src={tenant.photo} className="h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
@@ -94,7 +93,9 @@ function TenantPage() {
               <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-bold">
                 {category.name}
               </h2>
-              <ul className="grid gap-3 md:grid-cols-2">
+              {/* Kolom sempit (HP): baris dengan foto di kanan. Kolom 32rem ke atas: kartu foto besar, 2 sampai 4 kolom. */}
+              <div className="@container">
+              <ul className="grid gap-3 @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4">
                 {items.map((item) => {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0
@@ -106,25 +107,25 @@ function TenantPage() {
                         type="button"
                         onClick={() => setPicked(item)}
                         disabled={!item.available}
-                        className="flex h-full w-full items-stretch gap-3 kartu rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100"
+                        className="flex h-full w-full items-stretch gap-3 overflow-hidden kartu rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100 @lg:flex-col @lg:gap-0 @lg:p-0"
                       >
-                        <span className={`min-w-0 flex-1 py-1 ${item.available ? '' : 'opacity-60'}`}>
-                          <span className="block font-semibold">{item.name}</span>
+                        <span className={`order-1 min-w-0 flex-1 py-1 @lg:order-2 @lg:px-4 @lg:pt-3 @lg:pb-17 ${item.available ? '' : 'opacity-60'}`}>
+                          <span className="block font-semibold text-balance">{item.name}</span>
                           <span className="mt-0.5 block text-sm text-muted">
                             {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Bisa diatur' : null].filter(Boolean).join(' · ')}
                           </span>
-                          <span className="tabular mt-2 block font-bold">{rupiah(item.price)}</span>
+                          <span className="tabular mt-2 block font-bold @lg:font-display @lg:text-lg">{rupiah(item.price)}</span>
                           {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
                           {inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-ok">{inCart} di keranjang</span>}
                         </span>
                         {/* Ruang 22 px di bawah foto untuk separuh tombol Tambah (44 px), supaya tombolnya tetap di dalam kartu. */}
-                        <span className="shrink-0 pb-5.5">
-                          <FoodPhoto src={item.photo} className={`size-30 ${item.available ? '' : 'grayscale'}`} />
+                        <span className="order-2 shrink-0 pb-5.5 @lg:order-1 @lg:pb-0">
+                          <FoodPhoto src={item.photo} className={`size-30 @lg:aspect-[4/3] @lg:h-auto @lg:w-full @lg:!rounded-none ${item.available ? '' : 'grayscale'}`} />
                         </span>
                       </button>
                       {item.available && (
-                        // Tombol tepat di tengah foto (kolom 120 px, 12 px dari tepi kanan kartu) dan menimpa separuh tepi bawahnya.
-                        <div className="absolute right-3 bottom-3 flex w-30 justify-center">
+                        // Baris (HP): tombol di tengah foto dan menimpa separuh tepi bawahnya. Kartu foto: tombol selebar kartu di dasar.
+                        <div className="absolute right-3 bottom-3 flex w-30 justify-center @lg:left-4 @lg:right-4 @lg:bottom-4 @lg:w-auto">
                           {line ? (
                             <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} compact />
                           ) : (
@@ -144,12 +145,12 @@ function TenantPage() {
                   )
                 })}
               </ul>
+              </div>
             </section>
           )
         })}
       </div>
     </div>
-      {wide && <CartPanel tenant={tenant} />}
 
       {selected && (
         <ItemDialog
@@ -162,46 +163,6 @@ function TenantPage() {
         />
       )}
     </div>
-  )
-}
-
-function CartPanel({ tenant }: { tenant: Tenant }) {
-  const cart = useCart()
-  return (
-    <aside aria-labelledby="judul-keranjang" className="kartu sticky top-8 rounded-3xl bg-surface p-5">
-      <h2 id="judul-keranjang" className="text-xl font-bold">
-        Keranjang
-      </h2>
-      {!cart ? (
-        <p className="mt-2 text-sm text-muted">Belum ada menu. Pilih menu di kiri, lalu pilih jam ambilnya di checkout.</p>
-      ) : (
-        <>
-          <p className="mt-1 text-sm text-muted">Ambil di {cart.tenantName}</p>
-          {cart.tenantId !== tenant.id && <p className="mt-2 text-sm text-warn-ink">Menambah menu dari {tenant.name} akan mengganti isi keranjang ini.</p>}
-          <ul className="mt-3 divide-y divide-line-soft">
-            {cart.lines.map((l) => (
-              <li key={l.key} className="flex items-center justify-between gap-3 py-3">
-                <span className="min-w-0">
-                  <span className="block font-semibold">{l.name}</span>
-                  {l.optionLabels.length > 0 && <span className="block text-sm text-muted">{l.optionLabels.join(', ')}</span>}
-                  <span className="tabular block text-sm">{rupiah(l.unitPrice * l.quantity)}</span>
-                </span>
-                <Stepper value={l.quantity} onChange={(q) => setQuantity(l.key, q)} label={`Jumlah ${l.name} di keranjang`} />
-              </li>
-            ))}
-          </ul>
-          <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-4">
-            <span className="font-semibold">Subtotal</span>
-            <span className="tabular font-display text-xl font-bold">{rupiah(cartSubtotal(cart))}</span>
-          </div>
-          <p className="mt-1 text-sm text-muted">Biaya layanan {rupiah(SERVICE_FEE)} ditambahkan di checkout.</p>
-          <ButtonLink to="/checkout" variant="primary" full className="mt-4 min-h-14 text-lg">
-            <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
-            Lanjut ke checkout
-          </ButtonLink>
-        </>
-      )}
-    </aside>
   )
 }
 

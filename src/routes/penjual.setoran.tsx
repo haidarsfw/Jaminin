@@ -57,11 +57,12 @@ function PayoutPage() {
               <dd className="mt-2 text-sm text-muted">Ke rekening penjual (simulasi)</dd>
             </div>
           </dl>
-          <section aria-labelledby="judul-rincian">
+          {/* Tabel hanya kalau kolomnya muat (48rem); di HP dan iPad tegak tiap hari jadi kartu. */}
+          <section aria-labelledby="judul-rincian" className="@container">
             <h2 id="judul-rincian" className="mb-3 text-lg font-bold">
               Rincian per hari
             </h2>
-            <ul className="grid gap-3 md:hidden">
+            <ul className="grid gap-3 @3xl:hidden">
               {rows.map(([date, d]) => (
                 <li key={date} className="flex">
                   <Card className="w-full">
@@ -94,7 +95,7 @@ function PayoutPage() {
                 </li>
               ))}
             </ul>
-            <div className="kartu hidden overflow-hidden rounded-3xl bg-surface md:block">
+            <div className="kartu hidden overflow-hidden rounded-3xl bg-surface @3xl:block">
               <table className="w-full text-left">
                 <thead className="bg-surface-2 text-sm text-muted">
                   <tr>

@@ -61,11 +61,20 @@ export function Card({ children, className = '', as: As = 'section' }: { childre
   return <As className={`kartu rounded-3xl bg-surface p-4 md:p-5 ${className}`}>{children}</As>
 }
 
-export function PageHeader({ title, description, back }: { title: string; description?: ReactNode; back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string } }) {
+export function PageHeader({
+  title,
+  description,
+  back,
+}: {
+  title: string
+  description?: ReactNode
+  // phoneOnly: tombol kembali hanya di HP, karena di iPad dan laptop menu samping sudah menunjukkan jalan pulang.
+  back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string; phoneOnly?: boolean }
+}) {
   return (
     <header className="mb-4 flex items-start gap-2">
       {back && (
-        <Link to={back.to} params={back.params} aria-label={back.label} title={back.label} className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2">
+        <Link to={back.to} params={back.params} aria-label={back.label} title={back.label} className={`-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2 ${back.phoneOnly ? 'md:hidden' : ''}`}>
           <Icon name="kembali" size={22} />
         </Link>
       )}

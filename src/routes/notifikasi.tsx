@@ -5,7 +5,7 @@ import { EmptyState, PageHeader, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockFromMs, dayLabel, wibDate } from '@/demo/time'
 import type { Notice, NoticeKind } from '@/demo/types'
-import { ACCOUNTS } from '@/lib/roles'
+import { ACCOUNTS, homeOf } from '@/lib/roles'
 
 // Ikon dan warna tiap jenis kabar, supaya isi daftar terbaca sekilas tanpa membaca judulnya.
 type Tone = 'ok' | 'warn' | 'danger' | 'baru' | 'info'
@@ -65,7 +65,7 @@ function NoticesPage() {
 
   return (
     <div className="mx-auto max-w-2xl lg:max-w-4xl">
-      <PageHeader title="Notifikasi" description={`Untuk akun ${ACCOUNTS.find((a) => a.id === role)?.name}`} />
+      <PageHeader title="Notifikasi" description={`Untuk akun ${ACCOUNTS.find((a) => a.id === role)?.name}`} back={{ to: homeOf(role), label: 'Kembali', phoneOnly: true }} />
       {list.length === 0 ? (
         <EmptyState title="Belum ada notifikasi" body="Kabar tentang pesanan akan muncul di sini." />
       ) : (

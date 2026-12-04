@@ -26,8 +26,8 @@ export async function login(page: Page, account: 'Pembeli' | 'Penjual' | 'Tim Ja
 
 export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' | 'Tim Jaminin'): Promise<void> {
   const pill = page.getByRole('button', { name: /^(Pembeli|Penjual|Tim Jaminin)/, exact: false }).first()
-  // Di HP, halaman dalam tidak punya kepala dengan tombol ganti akun; pindah dulu ke halaman utama.
-  if (!(await pill.isVisible())) await page.goto('/notifikasi')
+  // Di HP, halaman dalam tidak punya kepala dengan tombol ganti akun; pindah dulu ke Akun yang selalu punya kepala.
+  if (!(await pill.isVisible())) await page.goto('/akun')
   await pill.click()
   await page.getByRole('dialog', { name: 'Ganti akun' }).getByRole('button', { name: new RegExp(`^${account}`) }).click()
   // Tunggu aplikasi selesai pindah ke halaman utama akun baru, supaya page.goto berikutnya tidak bertabrakan (Firefox).

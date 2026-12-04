@@ -161,6 +161,12 @@ const ICONS = {
   ),
   bawah: () => <path d="M6 9.5l6 6 6-6" />,
   kanan: () => <path d="M9.5 6l6 6-6 6" />,
+  samping: () => (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" />
+      <path d="M9.5 4.5v15" />
+    </>
+  ),
   bunyi: (f) => (
     <>
       <path d="M6.2 16V11a5.8 5.8 0 0 1 11.6 0v5l1.4 1.6H4.8z" fill={f} />
