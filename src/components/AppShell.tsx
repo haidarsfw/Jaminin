@@ -242,7 +242,7 @@ function BottomNav({ role, section, small, onExpand }: { role: Role; section: st
         inert={small}
         style={{ pointerEvents: small ? 'none' : 'auto' }}
       >
-        <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={24} /> }))} />
+        <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
       </m.div>
     </div>
   )
