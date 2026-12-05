@@ -281,6 +281,11 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 ### Status Pill
 - **Style:** bulat penuh, teks 0.75rem tebal 600, jarak dalam 0.25rem atas-bawah dan 0.625rem samping. Warna dari pasangan status (hijau siap, merah batal, kuning peringatan, permukaan 2 untuk info).
 
+### Kartu Catatan
+- **Style:** latar lembut sesuai nada (info, peringatan, galat, berhasil) dengan garis tipis senada, sudut 1rem, jarak dalam 0.625rem atas-bawah dan 0.875rem samping, teks 0.875rem dengan baris diseimbangkan (`text-pretty`), ikon 18 px di kiri supaya nada tidak dibedakan warna saja.
+- **Lebar:** mengikuti panjang teks dan paling lebar selebar wadahnya. Catatan pendek tidak dibentangkan selebar kartu (keputusan Haidar, foto 45 dan 46).
+- **Galat bayar di HP:** tampil di bilah bayar yang menempel, dekat tombol yang baru diketuk, bukan di ringkasan bawah.
+
 ### Navigation
 - **Menu bawah HP:** kaca glisse selebar layar (paling lebar 30rem) dengan pil biru tinta di tab aktif, tinggi tab 56 px, ikon 26 px, label 12,5 px tebal 600 tanpa halo. Empat tab (penjual, tim) membagi rata lebar bilah. Tiga tab (pembeli) tiap tabnya 1,12 kali lebar tab empat, jadi bilah sedikit lebih sempit dari layar dan tetap di tengah (pilihan Haidar 5 Desember). Titik merah kecil menimpa ikon untuk kabar belum dibaca.
 - **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya. Isi halaman berjarak 1,5rem dari tepi kanan menu samping, lebih rapat daripada jarak isi ke tepi kanan layar (2rem), supaya isi mendapat ruang lebih lebar (keputusan Haidar, foto 26).
