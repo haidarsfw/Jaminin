@@ -9,7 +9,6 @@ import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
-import { useMunculSekali } from '@/lib/muncul'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
 
@@ -34,7 +33,6 @@ const norm = (s: string) => s.toLocaleLowerCase('id').normalize('NFD').replace(/
 function Home() {
   // Saat kembali dari halaman tenant, foto besar mengecil ke kartu yang tadi diketuk.
   useLayoutEffect(() => pulihkanFoto(), [])
-  const urut = useMunculSekali('beranda')
   const state = useDemo()
   const now = useNow(15_000)
   const today = wibDate(now)
@@ -180,7 +178,7 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className={`${urut} no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4`}>
+          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
@@ -220,7 +218,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className={`${urut} grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4`}>
+          <ul className="grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
@@ -343,32 +341,33 @@ function QuickCard({
 }) {
   const body = (
     <>
-      {photo ? (
-        <>
-          {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
-          <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
+      {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
+      {photo && <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
+      {/* Gradasi dan teks satu lapisan, supaya saat pindah ke halaman tenant keduanya bergerak bersama di atas foto. */}
+      <span className="foto-lapis absolute inset-0 isolate flex flex-col justify-between p-4 md:p-5">
+        {photo ? (
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
-        </>
-      ) : (
-        <Icon name="jam" size={140} className="absolute -top-8 -right-6 -z-10 text-white/[0.06]" />
-      )}
-      <span className="flex -space-x-2.5">
-        {!photo && photos.map((src, i) => <FoodPhoto key={i} src={src} className="size-10 !rounded-full ring-2 ring-brand" />)}
-      </span>
-      <span className="flex items-end justify-between gap-3 min-[360px]:gap-4">
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold text-white/85">{label}</span>
-          <span className="line-clamp-2 text-lg leading-snug font-bold min-[360px]:text-xl md:text-2xl">{title}</span>
+        ) : (
+          <Icon name="jam" size={140} className="absolute -top-8 -right-6 -z-10 text-white/[0.06]" />
+        )}
+        <span className="flex -space-x-2.5">
+          {!photo && photos.map((src, i) => <FoodPhoto key={i} src={src} className="size-10 !rounded-full ring-2 ring-brand" />)}
         </span>
-        <span className="tabular shrink-0 text-right leading-none">
-          <span className="block text-sm font-semibold text-white/85">{date !== today ? 'Besok' : timeLabel}</span>
-          <span className="mt-1 block text-[1.625rem] font-extrabold min-[360px]:text-[2rem]">{clockLabel(minutes)}</span>
+        <span className="flex items-end justify-between gap-3 min-[360px]:gap-4">
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-white/85">{label}</span>
+            <span className="line-clamp-2 text-lg leading-snug font-bold min-[360px]:text-xl md:text-2xl">{title}</span>
+          </span>
+          <span className="tabular shrink-0 text-right leading-none">
+            <span className="block text-sm font-semibold text-white/85">{date !== today ? 'Besok' : timeLabel}</span>
+            <span className="mt-1 block text-[1.625rem] font-extrabold min-[360px]:text-[2rem]">{clockLabel(minutes)}</span>
+          </span>
         </span>
       </span>
     </>
   )
   const cls =
-    'kartu relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-white min-[380px]:aspect-[16/9] md:aspect-[5/2] md:p-5 @[50rem]:aspect-[16/9]'
+    'kartu kartu-cepat relative isolate block aspect-[4/3] overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) text-white min-[380px]:aspect-[16/9] md:aspect-[5/2] @[50rem]:aspect-[16/9]'
   return to ? (
     <Link to="/tenant/$slug" params={{ slug: to }} onClick={(e) => tandaiFoto(to, e.currentTarget)} className={`${cls} transition-transform active:scale-[0.98]`}>
       {body}

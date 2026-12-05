@@ -115,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {chrome && (
             <>
               {topLevel ? (
-              <header className="on-brand safe-top sticky top-0 z-30 bg-brand text-on-brand [view-transition-name:app-header] md:hidden">
+              <header className="on-brand safe-top sticky top-0 z-30 bg-brand text-on-brand md:hidden">
                 <div className="flex h-14 items-center gap-2 px-4">
                   <Link to={homeOf(role)} className="flex min-h-11 items-center" aria-label="jaminin, ke halaman utama">
                     <Logo size={28} />

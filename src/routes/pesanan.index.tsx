@@ -5,7 +5,6 @@ import { ACTIVE } from '@/demo/rules'
 import { clockLabel, dayLabel, wibDate } from '@/demo/time'
 import type { Order, Tenant } from '@/demo/types'
 import { orderNo, rupiah } from '@/lib/format'
-import { useMunculSekali } from '@/lib/muncul'
 import { statusLabel, statusTone } from '@/lib/status'
 
 export const Route = createFileRoute('/pesanan/')({
@@ -13,7 +12,6 @@ export const Route = createFileRoute('/pesanan/')({
 })
 
 function OrdersPage() {
-  const urut = useMunculSekali('pesanan')
   const state = useDemo()
   const now = useNow(30_000)
   const today = wibDate(now)
@@ -50,7 +48,7 @@ function OrdersPage() {
           <h2 id="judul-aktif" className="mb-2 px-1 text-lg font-bold">
             Sedang berjalan
           </h2>
-          <ul className={`${urut} space-y-3`}>
+          <ul className="space-y-3">
             {active.map((o) => (
               <li key={o.id}>
                 <ActiveCard order={o} tenant={tenantOf(o)} today={today} />
@@ -68,7 +66,7 @@ function OrdersPage() {
       {groupByDay(past, today).map(([day, orders]) => (
         <section key={day} aria-label={`Riwayat ${day}`}>
           <h2 className="mb-2 px-4 text-sm font-semibold text-muted">{day}</h2>
-          <ul className={`${urut} kartu divide-y divide-line-soft overflow-hidden rounded-3xl bg-surface`}>
+          <ul className="kartu divide-y divide-line-soft overflow-hidden rounded-3xl bg-surface">
             {orders.map((o) => (
               <li key={o.id}>
                 <Link

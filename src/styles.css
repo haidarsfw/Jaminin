@@ -467,35 +467,6 @@ dd {
   }
 }
 
-/* Daftar muncul berurutan sekali per halaman: tiap butir naik sedikit dengan jeda 30 ms, paling lama 210 ms. */
-@media (prefers-reduced-motion: no-preference) {
-  .muncul-urut > * {
-    animation: 320ms var(--vt-masuk) 60ms backwards butir-naik;
-  }
-  .muncul-urut > :nth-child(2) {
-    animation-delay: 90ms;
-  }
-  .muncul-urut > :nth-child(3) {
-    animation-delay: 120ms;
-  }
-  .muncul-urut > :nth-child(4) {
-    animation-delay: 150ms;
-  }
-  .muncul-urut > :nth-child(5) {
-    animation-delay: 180ms;
-  }
-  .muncul-urut > :nth-child(n + 6) {
-    animation-delay: 210ms;
-  }
-}
-
-@keyframes butir-naik {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
 dialog::backdrop {
   background: rgb(10 14 20 / 0.5);
 }
@@ -537,7 +508,8 @@ dialog[open]::backdrop {
 
 /* Elemen bernama transisi menjadi batas latar, jadi kaca di dalamnya tidak bisa memburamkan isi halaman.
    Karena itu menu bawah, menu samping, dan bilah keranjang hanya diberi nama selama pindah halaman berlangsung,
-   sehingga ketiganya diam sementara isi halaman bergerak. */
+   sehingga ketiganya diam sementara isi halaman bergerak. Saat maju dan mundur di HP keduanya tidak diberi nama,
+   jadi ikut terdorong bersama halamannya seperti aplikasi bawaan HP. */
 :active-view-transition .bilah-menu {
   view-transition-name: app-tabbar;
 }
@@ -550,67 +522,98 @@ dialog[open]::backdrop {
   view-transition-name: app-keranjang;
 }
 
-/* Pindah halaman meniru pola sumbu bersama: isi lama keluar dulu dalam 100 ms, isi baru masuk sesudahnya, sehingga dua
-   halaman tidak pernah tampak bertumpuk. Kurva keluar langsung turun sejak awal, kurva masuk melambat di akhir. */
+@media (max-width: 47.99rem) {
+  :active-view-transition-type(maju, mundur) .bilah-menu,
+  :active-view-transition-type(maju, mundur) .bilah-keranjang {
+    view-transition-name: none;
+  }
+}
+
+/* Pindah halaman tanpa celah: halaman yang pergi tetap pekat di bawah selama halaman baru masuk (saat mundur
+   kebalikannya, halaman lama di atas), jadi latar kosong tidak pernah terlihat di tengah perpindahan. Bagian yang
+   sama di kedua halaman, seperti kepala biru antartab, tampak diam dengan sendirinya. */
 :root {
   --vt-keluar: cubic-bezier(0, 0, 0.2, 1);
   --vt-masuk: cubic-bezier(0.05, 0.7, 0.1, 1);
   --vt-ubah: cubic-bezier(0.2, 0, 0, 1);
+  --vt-dorong: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Bawaan, juga untuk browser yang belum mengenal jenis transisi dan untuk pindah antartab: pudar silang singkat. */
+/* Bawaan, juga untuk browser yang belum mengenal jenis transisi dan untuk pindah antartab: pudar silang 160 ms. */
 ::view-transition-old(root) {
-  animation: 90ms var(--vt-keluar) both halaman-keluar;
+  animation: none;
 }
 
 ::view-transition-new(root) {
-  animation: 200ms var(--vt-masuk) 60ms both halaman-masuk;
-}
-
-/* Maju (tenant, checkout, bayar, detail pesanan): halaman baru datang dari kanan. Mundur kebalikannya. */
-:root:active-view-transition-type(maju)::view-transition-old(root) {
-  animation: 100ms var(--vt-keluar) both geser-keluar-kiri;
-}
-
-:root:active-view-transition-type(maju)::view-transition-new(root) {
-  animation: 300ms var(--vt-masuk) 60ms both geser-masuk-kanan;
+  animation: 160ms var(--vt-keluar) both pudar-masuk;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-old(root) {
-  animation: 100ms var(--vt-keluar) both geser-keluar-kanan;
+  z-index: 1;
 }
 
-:root:active-view-transition-type(mundur)::view-transition-new(root) {
-  animation: 300ms var(--vt-masuk) 60ms both geser-masuk-kiri;
+/* HP: maju mendorong halaman baru dari kanan menutup halaman lama yang bergeser sedikit ke kiri; mundur menarik
+   halaman atas ke kanan sampai halaman di bawahnya terlihat penuh. Keduanya pekat, jadi tidak ada teks bertumpuk. */
+@media (max-width: 47.99rem) {
+  :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-old(root) {
+    animation: 340ms var(--vt-dorong) both dorong-keluar;
+  }
+
+  :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-new(root) {
+    animation: 340ms var(--vt-dorong) both dorong-masuk;
+    box-shadow: -0.5rem 0 2rem rgb(10 14 20 / 0.18);
+  }
+
+  :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-old(root) {
+    animation: 320ms var(--vt-dorong) both tarik-keluar;
+    box-shadow: -0.5rem 0 2rem rgb(10 14 20 / 0.18);
+  }
+
+  :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-new(root) {
+    animation: 320ms var(--vt-dorong) both tarik-masuk;
+  }
+}
+
+/* Layar lebar: halaman baru memudar masuk sambil bergeser sedikit; saat mundur halaman atas memudar ke kanan. */
+@media (min-width: 48rem) {
+  :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-new(root) {
+    animation: 260ms var(--vt-masuk) both geser-masuk-kanan;
+  }
+
+  :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-old(root) {
+    animation: 200ms var(--vt-keluar) both geser-keluar-kanan;
+  }
 }
 
 /* Menu bawah dan bilah keranjang yang hanya ada di salah satu halaman turun keluar atau naik masuk, tidak sekadar
-   hilang. Kepala biru HP memudar bersama halaman, tidak tertinggal memudar sendiri. */
+   hilang. */
 ::view-transition-old(app-tabbar):only-child,
 ::view-transition-old(app-keranjang):only-child {
-  animation: 140ms var(--vt-keluar) both bilah-turun;
+  animation: 160ms var(--vt-keluar) both bilah-turun;
 }
 
 ::view-transition-new(app-tabbar):only-child,
 ::view-transition-new(app-keranjang):only-child {
-  animation: 260ms var(--vt-masuk) 60ms both bilah-naik;
-}
-
-::view-transition-old(app-header):only-child {
-  animation: 100ms var(--vt-keluar) both halaman-keluar;
-}
-
-::view-transition-new(app-header):only-child {
-  animation: 240ms var(--vt-masuk) 60ms both pudar-masuk;
+  animation: 260ms var(--vt-masuk) 40ms both bilah-naik;
 }
 
 /* Foto tenant yang diketuk membesar menjadi foto halaman tenant, dan mengecil kembali ke kartunya saat mundur.
-   Kartu info dan tombol kembali diberi nama juga supaya tetap di atas foto yang sedang membesar.
-   Saat Kurangi gerak menyala, tidak ada yang diberi nama, jadi seluruh halaman cukup pudar silang. */
+   Kartu info dan tombol kembali diberi nama juga supaya tetap di atas foto yang sedang membesar. Gradasi dan teks
+   kartu cepat ikut diberi nama supaya tetap di atas fotonya: memudar saat foto mulai membesar, dan muncul lagi tepat
+   saat foto mendarat di kartunya. Saat Kurangi gerak menyala, tidak ada yang diberi nama, jadi seluruh halaman cukup
+   pudar silang. */
 @media (prefers-reduced-motion: no-preference) {
   :root:active-view-transition-type(foto) .foto-tenant-besar,
   :root:active-view-transition-type(foto) [data-foto-aktif] {
     view-transition-name: foto-tenant;
+  }
+
+  :root:active-view-transition-type(foto) [data-foto-aktif] + .foto-lapis {
+    view-transition-name: foto-lapis;
+  }
+
+  :root:active-view-transition-type(foto) .kartu-cepat:has(> [data-foto-aktif]) {
+    view-transition-name: foto-kartu;
   }
 
   :root:active-view-transition-type(foto) .tenant-info {
@@ -623,8 +626,33 @@ dialog[open]::backdrop {
 }
 
 ::view-transition-group(foto-tenant) {
+  z-index: 2;
   animation-duration: 330ms;
   animation-timing-function: var(--vt-ubah);
+}
+
+/* Urutan lapisan ditetapkan sendiri, karena urutan bawaan menaruh kotak kartu di atas fotonya: kotak, foto, teks
+   kartu, lalu kartu info dan tombol kembali tenant, dan menu tetap paling atas. */
+::view-transition-group(foto-kartu) {
+  z-index: 1;
+}
+
+::view-transition-group(foto-lapis) {
+  z-index: 3;
+}
+
+::view-transition-group(tenant-info) {
+  z-index: 4;
+}
+
+::view-transition-group(tenant-kembali) {
+  z-index: 5;
+}
+
+::view-transition-group(app-tabbar),
+::view-transition-group(app-samping),
+::view-transition-group(app-keranjang) {
+  z-index: 6;
 }
 
 /* Sudut foto berubah pelan dari sudut kartu (diukur saat diketuk) ke sudut foto besar: siku di HP, 2rem di layar lebar. */
@@ -682,18 +710,26 @@ dialog[open]::backdrop {
   animation: 120ms var(--vt-masuk) 200ms both pudar-masuk;
 }
 
-/* Saat foto berpindah, halaman tidak ikut bergeser ke samping supaya hanya ada satu arah gerak. Isi tenant naik
-   pelan di bawah foto yang membesar, lalu saat mundur beranda cukup muncul di belakang foto yang mengecil. */
-:root:active-view-transition-type(foto)::view-transition-old(root) {
-  animation: 100ms var(--vt-keluar) both halaman-keluar;
+/* Kotak kartu cepat (latar biru dan bayangannya) ikut memudar bersama teksnya, jadi tidak ada kotak kosong yang
+   menunggu foto mendarat. */
+::view-transition-old(foto-lapis),
+::view-transition-old(foto-kartu) {
+  animation: 80ms var(--vt-keluar) both halaman-keluar;
 }
 
+::view-transition-new(foto-lapis),
+::view-transition-new(foto-kartu) {
+  animation: 140ms var(--vt-ubah) 190ms both pudar-masuk;
+}
+
+/* Saat foto berpindah, halaman tidak ikut bergeser ke samping supaya hanya ada satu arah gerak. Maju: isi tenant naik
+   pelan di atas beranda yang masih pekat. Mundur: halaman tenant memudar dan beranda sudah utuh di bawahnya. */
 :root:active-view-transition-type(maju):active-view-transition-type(foto)::view-transition-new(root) {
-  animation: 260ms var(--vt-masuk) 60ms both isi-naik;
+  animation: 200ms var(--vt-keluar) both isi-naik;
 }
 
-:root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-new(root) {
-  animation: 240ms var(--vt-masuk) 50ms both pudar-masuk;
+:root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-old(root) {
+  animation: 160ms var(--vt-keluar) both halaman-keluar;
 }
 
 :root:active-view-transition-type(maju)::view-transition-new(tenant-info) {
@@ -704,13 +740,37 @@ dialog[open]::backdrop {
   animation: 200ms var(--vt-masuk) 120ms both pudar-masuk;
 }
 
-/* Saat mundur kartu info hilang dalam 50 ms, sebelum foto yang mulai mengecil sempat lewat di baliknya. */
+/* Saat mundur kartu info hilang dalam 80 ms, sebelum foto yang mulai mengecil sempat lewat di baliknya. */
 :root:active-view-transition-type(mundur)::view-transition-old(tenant-info) {
-  animation: 50ms var(--vt-keluar) both kartu-turun;
+  animation: 80ms var(--vt-keluar) both kartu-turun;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-old(tenant-kembali) {
-  animation: 50ms var(--vt-keluar) both halaman-keluar;
+  animation: 80ms var(--vt-keluar) both halaman-keluar;
+}
+
+@keyframes dorong-masuk {
+  from {
+    transform: translateX(calc(100% + 2.5rem));
+  }
+}
+
+@keyframes dorong-keluar {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+@keyframes tarik-keluar {
+  to {
+    transform: translateX(calc(100% + 2.5rem));
+  }
+}
+
+@keyframes tarik-masuk {
+  from {
+    transform: translateX(-25%);
+  }
 }
 
 @keyframes halaman-keluar {
@@ -719,31 +779,10 @@ dialog[open]::backdrop {
   }
 }
 
-@keyframes halaman-masuk {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 @keyframes geser-masuk-kanan {
   from {
     opacity: 0;
     transform: translateX(1.75rem);
-  }
-}
-
-@keyframes geser-keluar-kiri {
-  to {
-    opacity: 0;
-    transform: translateX(-1rem);
-  }
-}
-
-@keyframes geser-masuk-kiri {
-  from {
-    opacity: 0;
-    transform: translateX(-1.75rem);
   }
 }
 
@@ -807,9 +846,11 @@ dialog[open]::backdrop {
     animation: none !important;
   }
 
-  /* Kurangi gerak: tanpa geser dan tanpa foto berpindah, cukup pudar silang singkat supaya pergantian tetap terbaca. */
+  /* Kurangi gerak: tanpa geser dan tanpa foto berpindah, cukup pudar silang singkat supaya pergantian tetap terbaca.
+     Halaman lama tetap pekat di bawah sampai halaman baru penuh. */
   ::view-transition-old(*) {
-    animation: 120ms ease both halaman-keluar !important;
+    z-index: auto !important;
+    animation: none !important;
   }
 
   ::view-transition-new(*) {

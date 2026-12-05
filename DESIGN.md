@@ -233,6 +233,23 @@ Kedalaman berlapis tiga tingkat: kartu duduk tipis di atas kanvas, yang terangka
 
 Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol, chip, tab, sakelar, dan label status bulat penuh. Kolom isian, foto, dan sakelar berbaris bersudut 0.75rem. Kotak pemberitahuan 1rem. Kartu 1.5rem. Lembar bawah dan jendela 2rem di atas. Tanda khas Jaminin adalah tiket kuning kode ambil dengan sobekan setengah lingkaran dan garis putus-putus (`.tiket`, lebar potongan diatur `--sobek`).
 
+## Motion
+
+Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu arah gerak, dan tidak ada yang muncul tiba-tiba di akhir.
+
+- **Kurva:** keluar `cubic-bezier(0, 0, 0.2, 1)`, masuk `cubic-bezier(0.05, 0.7, 0.1, 1)`, berubah di tempat `cubic-bezier(0.2, 0, 0, 1)`, dan dorong halaman `cubic-bezier(0.32, 0.72, 0, 1)` (token `--vt-*` di `src/styles.css`).
+- **Pindah halaman:** View Transitions. Halaman yang pergi tetap pekat di bawah selama halaman baru masuk, jadi latar kosong tidak pernah terlihat. Antartab pudar silang 160 ms. Di HP maju mendorong halaman baru dari kanan dalam 340 ms dan mundur menariknya ke kanan dalam 320 ms, dengan kepala biru dan menu bawah ikut halamannya. Di layar lebar halaman baru memudar sambil bergeser 1.75rem. Arahnya ditentukan `src/lib/arah.ts` dari kedalaman alamat.
+- **Foto tenant:** foto kartu yang diketuk membesar menjadi foto halaman tenant dalam 330 ms dan mengecil kembali saat mundur. Di kartu "Paling cepat diambil", kotak, gradasi, dan teks ikut diberi nama, jadi memudar saat foto mulai bergerak dan muncul tepat saat foto mendarat.
+- **Angka:** angka yang berubah bergulir seperti odometer (`AngkaGulir`), hanya digit yang berubah.
+- **Karcis:** kode ambil keluar seperti dicetak, sekali saja setelah tombol Bayar sekarang.
+- **Lembar dan jendela:** lembar bawah naik dalam 320 ms di HP, jendela memudar naik dalam 200 ms di layar lebar.
+- **Kurangi gerak:** semua gerak di atas mati, dan pindah halaman cukup pudar silang 120 ms tanpa celah.
+
+### Named Rules
+**Aturan Tanpa Celah.** Menimpa animasi View Transition ikut membuang campuran `plus-lighter` bawaannya, sehingga dua lapisan yang sama-sama setengah tembus memperlihatkan latar kosong. Satu lapisan harus tetap pekat selama lapisan lain bergerak.
+
+**Aturan Satu Gerak.** Isi halaman tidak dianimasikan lagi di dalam pindah halaman, misalnya daftar yang muncul satu per satu, karena terasa patah-patah dan memberatkan render (video 40, ditolak Haidar).
+
 ## Components
 
 ### Buttons
