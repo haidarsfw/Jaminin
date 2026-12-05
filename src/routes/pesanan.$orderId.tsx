@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { SlotPicker } from '@/components/SlotPicker'
 import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -10,6 +10,7 @@ import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import type { Order, ReportCategory } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
+import { karcisBaru, lupakanKarcis } from '@/lib/arah'
 import { errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { orderNo, rupiah } from '@/lib/format'
@@ -27,6 +28,10 @@ function OrderPage() {
   const [moving, setMoving] = useState(false)
   const [shared, setShared] = useState<string | null>(null)
   const [reporting, setReporting] = useState(false)
+  const [cetak] = useState(() => karcisBaru(orderId))
+  useEffect(() => {
+    if (cetak) lupakanKarcis()
+  }, [cetak])
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
   if (!o) return <EmptyState title="Pesanan tidak ditemukan" />
   const tenant = state.tenants.find((t) => t.id === o.tenantId)
@@ -121,7 +126,7 @@ function OrderPage() {
 
       {active && o.pickupCode && (
         <>
-        <div className="tiket-bayang">
+        <div className={cetak ? 'tiket-bayang karcis-cetak' : 'tiket-bayang'}>
           <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
             <div className="min-w-0 p-5">
               <p className="text-sm font-semibold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>

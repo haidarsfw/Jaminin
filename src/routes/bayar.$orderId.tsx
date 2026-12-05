@@ -6,6 +6,7 @@ import { Button, ButtonLink, Card, confirmDialog, EmptyState, Notice, PageHeader
 import { demo, useDemo } from '@/demo/store'
 import { clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import { RetryOrderButton } from '@/features/retry'
+import { tandaiKarcis } from '@/lib/arah'
 import { errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
 
@@ -21,11 +22,13 @@ function PayPage() {
   const state = useDemo()
   const now = useNow(250)
   const [error, setError] = useState<string | null>(null)
+  // Selama pindah ke halaman pesanan, layar bayar tetap tampil supaya transisi tidak memotret layar "Pembayaran diterima".
+  const [pergi, setPergi] = useState(false)
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
   if (!o) return <EmptyState title="Pesanan tidak ditemukan" />
   const tenant = state.tenants.find((t) => t.id === o.tenantId)
 
-  if (o.paidAt) {
+  if (o.paidAt && !pergi) {
     return (
       <div className="mx-auto max-w-md space-y-4">
         <Notice tone="success" title="Pembayaran diterima">
@@ -39,7 +42,7 @@ function PayPage() {
   }
 
   const secondsLeft = Math.max(0, (o.payDeadline - now) / 1000)
-  if (o.status === 'kedaluwarsa' || secondsLeft === 0) {
+  if (!o.paidAt && (o.status === 'kedaluwarsa' || secondsLeft === 0)) {
     const cancelled = o.endReason === 'dibatalkan_pembeli'
     return (
       <div className="mx-auto max-w-md space-y-4">
@@ -98,10 +101,13 @@ function PayPage() {
         icon={<Icon name="bayar" />}
         onClick={() => {
           setError(null)
+          setPergi(true)
           try {
             demo.pay(o.id)
+            tandaiKarcis(o.id)
             void navigate({ to: '/pesanan/$orderId', params: { orderId: o.id }, replace: true })
           } catch (e) {
+            setPergi(false)
             setError(errorMessage(e))
           }
         }}

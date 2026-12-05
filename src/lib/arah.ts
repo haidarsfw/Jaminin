@@ -51,3 +51,18 @@ export function tandaiFoto(slug: string, el: Element) {
 export function pulihkanFoto() {
   if (fotoTerakhir) aktifkan(document.querySelector(`img[data-foto-slug="${CSS.escape(fotoTerakhir)}"]`))
 }
+
+// Kode ambil keluar seperti karcis dicetak hanya sekali, saat datang dari tombol Bayar sekarang.
+let karcisTercetak: string | null = null
+
+export function tandaiKarcis(orderId: string) {
+  karcisTercetak = orderId
+}
+
+export function karcisBaru(orderId: string) {
+  return karcisTercetak === orderId
+}
+
+export function lupakanKarcis() {
+  karcisTercetak = null
+}
