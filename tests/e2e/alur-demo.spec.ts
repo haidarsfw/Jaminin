@@ -101,18 +101,24 @@ test('semua halaman utama tanpa geser ke samping', async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
     await noHorizontalScroll(page)
+    // Foto halaman ini selesai diunduh dulu; Firefox mencatat unduhan yang terputus karena pindah halaman sebagai galat.
+    await page.waitForLoadState('networkidle')
   }
   await switchAccount(page, 'Penjual')
   for (const path of ['/penjual', '/penjual/menu', '/penjual/setoran']) {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
     await noHorizontalScroll(page)
+    // Foto halaman ini selesai diunduh dulu; Firefox mencatat unduhan yang terputus karena pindah halaman sebagai galat.
+    await page.waitForLoadState('networkidle')
   }
   await switchAccount(page, 'Tim Jaminin')
   for (const path of ['/tim', '/tim/penjual']) {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
     await noHorizontalScroll(page)
+    // Foto halaman ini selesai diunduh dulu; Firefox mencatat unduhan yang terputus karena pindah halaman sebagai galat.
+    await page.waitForLoadState('networkidle')
   }
   expect(errors, errors.join('\n')).toEqual([])
 })
