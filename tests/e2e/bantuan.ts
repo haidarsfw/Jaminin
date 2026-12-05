@@ -34,8 +34,10 @@ export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' |
   const home = account === 'Pembeli' ? /\/$|\/\?/ : account === 'Penjual' ? /\/penjual/ : /\/tim/
   await page.waitForURL(home)
   await expect(page.getByRole('dialog', { name: 'Ganti akun' })).toBeHidden()
-  // Potongan kode halaman akun baru masih diunduh; Firefox mencatat galat kalau halaman dimuat ulang sebelum selesai.
-  await page.waitForLoadState('networkidle')
+  // Tunggu judul halaman akun baru: selama potongan kodenya masih diunduh, Firefox membatalkan page.goto berikutnya.
+  // waitForLoadState('networkidle') tidak membantu karena hanya berlaku untuk pemuatan dokumen, bukan pindah di dalam aplikasi.
+  const title = account === 'Pembeli' ? 'Mau makan apa di jeda nanti?' : account === 'Penjual' ? 'Pesanan masuk' : 'Ringkasan hari ini'
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 }
 
 // Kartu tenant di daftar "Semua tenant" (nama yang sama juga muncul di kartu kuning dan karusel di atasnya).
