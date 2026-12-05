@@ -190,7 +190,7 @@ Palet dua warna merek di atas dasar netral kebiruan, ditambah tiga warna status 
 
 **Character:** Plus Jakarta Sans memberi isi yang bersih dan ramah ala aplikasi Indonesia; Bricolage Grotesque memberi judul besar dan logo sedikit karakter tanpa terasa bertema. Angka besar memakai Plus Jakarta Sans tebal 800, bukan Bricolage, atas keputusan Haidar pada 5 Desember 2026 setelah membandingkan keduanya di kode ambil, jam, total, kode bayar, dan nilai transaksi. Keduanya disimpan di aplikasi lewat Fontsource sehingga tetap tampil tanpa sinyal.
 
-Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP, 17 px di iPad tegak, dan 18 px di iPad mendatar serta laptop. Semua ukuran berbasis rem ikut membesar.
+Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP, 17 px di iPad tegak, dan 18 px di iPad mendatar serta laptop. Mulai 1600 px ukurannya naik lagi sebanding lebar layar, `clamp(112.5%, 0.9375vw + 0.1875rem, 243.75%)`: 21 px di 1920 px, 27 px (150%) di 2560 px, dan paling besar 39 px di 3840 px, atas keputusan Haidar bahwa tampilan di monitor 2560 terlalu kecil. Semua ukuran berbasis rem, termasuk ikon, ikut membesar.
 
 ### Hierarchy
 - **Display** (Bricolage 700, 2 sampai 3rem): judul besar seperti sapaan beranda dan judul halaman masuk.
@@ -199,7 +199,7 @@ Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di 
 - **Title** (700, 1.125rem): judul bagian (`h2`) dan nama di kepala toko.
 - **Body** (400, 1rem, tinggi baris 1.5): isi, nama menu, baris daftar. Paragraf memakai `text-wrap: pretty`, judul `balance`.
 - **Label** (600, 0.875rem): label kolom, label statistik, tombol kecil, label tab.
-- **Pill** (600, 0.75rem): label status bulat seperti "Aktif" dan "Baru". Batas terkecil di seluruh aplikasi; tidak ada teks di bawah 11,5 px, termasuk label menu bawah 12,5 px dan label 12 px di pil jam kartu tercepat.
+- **Pill** (600, 0.75rem): label status bulat seperti "Aktif" dan "Baru". Batas terkecil di seluruh aplikasi; tidak ada teks di bawah 11,5 px, termasuk label menu bawah 12,5 px.
 
 ### Named Rules
 **Aturan Angka Tabular.** Jam, harga, jumlah, dan kode memakai `font-variant-numeric: tabular-nums` (kelas `.tabular`) supaya kolom angka rata dan tidak bergoyang saat berubah.
@@ -272,8 +272,8 @@ Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol,
 ### Tiket Kode Ambil (komponen khas)
 Bidang kuning tiket dengan kode 4 karakter berhuruf isi tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
 
-### Kartu Jam Tercepat (bilah ringkas)
-Kapsul bulat penuh di beranda pembeli: foto tenant bulat 48 px (atau ikon jam di lingkaran untuk jam pilihan), label kecil abu dan nama tenant tebal yang boleh terlipat sampai tiga baris, lalu pil kuning di kanan berisi "Mulai", "Jam", atau "Besok" di atas jamnya. Di HP kartu ada di bawah pemilih jam; mulai lebar isi 50rem kartu pindah ke kolom kanan kepala biru. Desain ini pilihan Haidar pada 5 Desember 2026, menggantikan kartu dengan angka huruf tampilan yang dinilai kurang enak dibaca.
+### Kartu Jam Tercepat (foto sorot)
+Kartu sudut 3xl di beranda pembeli dengan foto tenant memenuhi kartu. Tirai gelap kebiruan dari warna merek (rgb 14 20 28, 95% di bawah, 80% di tengah, hilang di 90%) menjaga teks putih minimal 4,5:1 di atas foto apa pun. Kiri bawah: label "Paling cepat diambil" dan nama tenant tebal sampai dua baris. Kanan bawah: "Mulai" atau "Besok" di atas jam putih 2rem tebal 800. Tidak memakai kuning. Saat jam dipilih, latarnya biru merek dengan tumpukan foto bulat tenant yang masih bisa melayani dan jam samar di pojok. Rasio 4:3 di HP di bawah 380 px, 16:9 di HP, 5:2 di iPad tegak, dan 16:9 di kolom kanan kepala biru (24rem) saat isi selebar 50rem atau lebih. Fotonya dimuat segera karena ada di layar pertama. Desain ini pilihan Haidar pada 5 Desember 2026 (foto 23, versi A), menggantikan kapsul bilah ringkas yang dinilai terlalu kecil dan tidak serasi dengan bentuk kartu lain. Deret "Siap paling cepat" di bawahnya mulai dari tenant kedua supaya foto tenant tercepat tidak tampil dua kali, dan deret itu disembunyikan kalau sisanya kurang dari dua tenant (keputusan Haidar, foto 24).
 
 ## Do's and Don'ts
 

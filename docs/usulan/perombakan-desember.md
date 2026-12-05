@@ -29,7 +29,8 @@ Keputusan Haidar pada 4 Desember 2026, setelah audit lintas platform. Setiap kep
 | Jam ambil lewat saat Bayar | Jam digeser ke jam terdekat yang masih bisa, lalu muncul konfirmasi "Jam 11.05 baru saja lewat batas. Ambil 11.10?" |
 | Cacat mekanis | Langsung diperbaiki bersama perombakan, lalu dicek lewat foto sebelum dan sesudah. |
 | Ukuran menu bawah HP (5 Desember) | Bilah selebar layar dan lebih tinggi (tab 56 px, ikon 26 px, label 12,5 px). Empat tab membagi rata. Tiga tab memakai pilihan B: tiap tab 1,12 kali tab empat, sekitar 309 px di HP 390. |
-| Kartu "Paling cepat diambil" (5 Desember) | Desain 3, bilah ringkas: kapsul dengan foto bulat, nama tenant, dan jam di pil kuning. |
+| Kartu "Paling cepat diambil" (5 Desember) | Awalnya desain 3, bilah ringkas (kapsul). Setelah dilihat di layar, Haidar menilainya terlalu kecil dan tidak serasi, lalu memilih foto sorot tanpa kuning dengan jam putih besar (foto 22 dan 23, versi A). Deret "Siap paling cepat" mulai dari tenant kedua supaya tidak ada foto yang diulang (foto 24). |
+| Monitor besar (5 Desember) | Semua isi membesar merata mulai 1600 px sampai 150% di 2560 px (foto 21, pilihan D). |
 | Huruf angka (5 Desember) | Semua angka besar memakai Plus Jakarta Sans tebal 800. Judul besar dan logo tetap Bricolage Grotesque. |
 
 ## Cara cek setelah perombakan

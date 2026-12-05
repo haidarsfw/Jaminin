@@ -94,11 +94,7 @@ function Home() {
 
   const quick = chosen ? (
     <QuickCard
-      visual={
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
-          <Icon name="jam" size={24} />
-        </span>
-      }
+      photos={servable.slice(0, 4).map((t) => t.tenant.photo)}
       label="Jam ambil pilihanmu"
       title={servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
       timeLabel="Jam"
@@ -110,7 +106,7 @@ function Home() {
     fastest?.earliest && (
       <QuickCard
         to={fastest.tenant.slug}
-        visual={<FoodPhoto src={fastest.tenant.photo} className="size-12 shrink-0 !rounded-full" />}
+        photo={fastest.tenant.photo}
         label="Paling cepat diambil"
         title={fastest.tenant.name}
         timeLabel="Mulai"
@@ -129,7 +125,7 @@ function Home() {
     <div className="@container space-y-6">
       <section
         aria-labelledby="judul-beranda"
-        className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? '@[50rem]:grid @[50rem]:grid-cols-[minmax(0,1fr)_21rem] @[50rem]:items-center @[50rem]:gap-9' : ''}`}
+        className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? '@[50rem]:grid @[50rem]:grid-cols-[minmax(0,1fr)_24rem] @[50rem]:items-center @[50rem]:gap-9' : ''}`}
       >
         <div>
         <p className="text-sm text-on-brand-muted">Halo, {state.profile.name}</p>
@@ -173,13 +169,14 @@ function Home() {
         </section>
       )}
 
-      {!q && !chosen && ready.length > 1 && (
+      {/* Tenant tercepat sudah tampil di kartu sorot, jadi deret ini mulai dari tenant kedua (keputusan Haidar). */}
+      {!q && !chosen && ready.length > 2 && (
         <section aria-labelledby="judul-cepat">
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
           <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
-            {ready.slice(0, 4).map(({ tenant, earliest }) => (
+            {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
                   <FoodPhoto src={tenant.photo} className="aspect-[4/3] w-full !rounded-none" />
@@ -315,11 +312,13 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
   )
 }
 
-// Kartu jam tercepat atau jam pilihan (bilah ringkas, pilihan Haidar 5 Desember): satu kapsul berisi foto bulat, nama
-// yang boleh terlipat dua baris, dan jam di pil kuning. Angkanya huruf isi, bukan huruf tampilan, atas permintaan Haidar.
+// Kartu jam tercepat atau jam pilihan (foto sorot dengan jam putih besar, pilihan Haidar 5 Desember): foto tenant memenuhi
+// kartu, tirai gelap kebiruan dari warna merek menjaga kontras teks putih minimal 4,5:1, tanpa kuning. Saat jam dipilih,
+// latar biru merek dengan tumpukan foto tenant yang masih bisa melayani.
 function QuickCard({
   to,
-  visual,
+  photo,
+  photos = [],
   label,
   title,
   timeLabel,
@@ -328,7 +327,8 @@ function QuickCard({
   minutes,
 }: {
   to?: string
-  visual: React.ReactNode
+  photo?: string | null
+  photos?: (string | null | undefined)[]
   label: string
   title: string
   timeLabel: string
@@ -338,20 +338,34 @@ function QuickCard({
 }) {
   const body = (
     <>
-      {visual}
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs text-muted">{label}</span>
-        <span className="line-clamp-3 leading-snug font-bold">{title}</span>
+      {photo ? (
+        <>
+          {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
+          <img src={photo} alt="" decoding="async" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
+        </>
+      ) : (
+        <Icon name="jam" size={140} className="absolute -top-8 -right-6 -z-10 text-white/[0.06]" />
+      )}
+      <span className="flex -space-x-2.5">
+        {!photo && photos.map((src, i) => <FoodPhoto key={i} src={src} className="size-10 !rounded-full ring-2 ring-brand" />)}
       </span>
-      <span className="tabular shrink-0 rounded-full bg-kuning px-3.5 py-2 text-center leading-none font-extrabold text-on-kuning">
-        <span className="block text-xs font-semibold">{date !== today ? 'Besok' : timeLabel}</span>
-        <span className="block text-lg">{clockLabel(minutes)}</span>
+      <span className="flex items-end justify-between gap-4">
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-white/85">{label}</span>
+          <span className="line-clamp-2 text-xl leading-snug font-bold md:text-2xl">{title}</span>
+        </span>
+        <span className="tabular shrink-0 text-right leading-none">
+          <span className="block text-sm font-semibold text-white/85">{date !== today ? 'Besok' : timeLabel}</span>
+          <span className="mt-1 block text-[2rem] font-extrabold">{clockLabel(minutes)}</span>
+        </span>
       </span>
     </>
   )
-  const cls = 'kartu flex items-center gap-3 rounded-full bg-surface p-2 pr-2.5'
+  const cls =
+    'kartu relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-white min-[380px]:aspect-[16/9] md:aspect-[5/2] md:p-5 @[50rem]:aspect-[16/9]'
   return to ? (
-    <Link to="/tenant/$slug" params={{ slug: to }} className={`${cls} transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99]`}>
+    <Link to="/tenant/$slug" params={{ slug: to }} className={`${cls} transition-transform active:scale-[0.98]`}>
       {body}
     </Link>
   ) : (
