@@ -92,34 +92,34 @@ function Home() {
         </section>
   )
 
-  const quick = (chosen ? (
-          <QuickCard
-            visual={
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-ink">
-                <Icon name="jam" size={24} />
-              </span>
-            }
-            label="Jam ambil pilihanmu"
-            title={servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
-            footer="Jam ambil"
-            date={chosen.date}
-            today={today}
-            minutes={chosen.minutes}
-          />
-        ) : (
-          fastest?.earliest && (
-            <QuickCard
-              to={fastest.tenant.slug}
-              visual={<FoodPhoto src={fastest.tenant.photo} className="size-12" />}
-              label="Paling cepat diambil"
-              title={fastest.tenant.name}
-              footer="Bisa diambil mulai"
-              date={fastest.earliest.date}
-              today={today}
-              minutes={fastest.earliest.minutes}
-            />
-          )
-        ))
+  const quick = chosen ? (
+    <QuickCard
+      visual={
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
+          <Icon name="jam" size={24} />
+        </span>
+      }
+      label="Jam ambil pilihanmu"
+      title={servable.length > 0 ? `${servable.length} tenant masih bisa melayani` : 'Belum ada tenant yang bisa melayani jam ini'}
+      timeLabel="Jam"
+      date={chosen.date}
+      today={today}
+      minutes={chosen.minutes}
+    />
+  ) : (
+    fastest?.earliest && (
+      <QuickCard
+        to={fastest.tenant.slug}
+        visual={<FoodPhoto src={fastest.tenant.photo} className="size-12 shrink-0 !rounded-full" />}
+        label="Paling cepat diambil"
+        title={fastest.tenant.name}
+        timeLabel="Mulai"
+        date={fastest.earliest.date}
+        today={today}
+        minutes={fastest.earliest.minutes}
+      />
+    )
+  )
 
   // Layar lebar (keputusan Haidar, beranda B lebar penuh): kartu tercepat pindah ke kepala biru, di samping judul kalau
   // isi cukup lebar dan di bawah kolom cari kalau tidak. Kolom kartu mengikuti lebar isi, bukan lebar layar, karena menu
@@ -315,14 +315,14 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
   )
 }
 
-// Kartu jam tercepat atau jam pilihan (V2 pilihan Haidar): kartu putih, nama mendapat lebar penuh supaya tidak terlipat
-// menyisakan satu kata, dan jam besar di pil kuning pada baris bawah.
+// Kartu jam tercepat atau jam pilihan (bilah ringkas, pilihan Haidar 5 Desember): satu kapsul berisi foto bulat, nama
+// yang boleh terlipat dua baris, dan jam di pil kuning. Angkanya huruf isi, bukan huruf tampilan, atas permintaan Haidar.
 function QuickCard({
   to,
   visual,
   label,
   title,
-  footer,
+  timeLabel,
   date,
   today,
   minutes,
@@ -331,31 +331,25 @@ function QuickCard({
   visual: React.ReactNode
   label: string
   title: string
-  footer: string
+  timeLabel: string
   date: string
   today: string
   minutes: number
 }) {
   const body = (
     <>
-      <span className="flex items-center gap-3">
-        {visual}
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm text-muted">{label}</span>
-          <span className="block text-base leading-snug font-bold text-balance">{title}</span>
-        </span>
-        {to && <Icon name="kanan" size={20} className="hidden shrink-0 text-muted min-[380px]:block" />}
+      {visual}
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs text-muted">{label}</span>
+        <span className="line-clamp-3 leading-snug font-bold">{title}</span>
       </span>
-      <span className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-line-soft pt-3">
-        <span className="text-sm font-semibold">
-          {footer}
-          {date !== today && ' besok'}
-        </span>
-        <span className="tabular rounded-xl bg-kuning px-3 py-1 font-display text-2xl leading-tight font-bold text-on-kuning">{clockLabel(minutes)}</span>
+      <span className="tabular shrink-0 rounded-full bg-kuning px-3.5 py-2 text-center leading-none font-extrabold text-on-kuning">
+        <span className="block text-[0.6875rem] font-semibold">{date !== today ? 'Besok' : timeLabel}</span>
+        <span className="block text-lg">{clockLabel(minutes)}</span>
       </span>
     </>
   )
-  const cls = 'kartu block rounded-3xl bg-surface p-4'
+  const cls = 'kartu flex items-center gap-3 rounded-full bg-surface p-2 pr-2.5'
   return to ? (
     <Link to="/tenant/$slug" params={{ slug: to }} className={`${cls} transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99]`}>
       {body}
