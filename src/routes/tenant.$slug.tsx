@@ -114,7 +114,7 @@ function TenantPage() {
                           <span className="mt-0.5 block text-sm text-muted">
                             {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Bisa diatur' : null].filter(Boolean).join(' · ')}
                           </span>
-                          <span className="tabular mt-2 block font-bold @lg:font-display @lg:text-lg">{rupiah(item.price)}</span>
+                          <span className="tabular mt-2 block font-bold @lg:text-lg @lg:font-extrabold">{rupiah(item.price)}</span>
                           {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
                           {inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-ok">{inCart} di keranjang</span>}
                         </span>

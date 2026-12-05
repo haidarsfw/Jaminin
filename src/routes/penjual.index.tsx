@@ -98,7 +98,7 @@ function Board() {
         {stats.map((s) => (
           <div key={s.label} className={`kartu rounded-3xl p-4 ${s.tone}`}>
             <dt className="text-sm font-semibold">{s.label}</dt>
-            <dd className="tabular mt-1 font-display text-[2rem] leading-none font-bold md:text-[2.5rem]">{s.value}</dd>
+            <dd className="tabular mt-1 text-[2rem] leading-none font-extrabold md:text-[2.5rem]">{s.value}</dd>
           </div>
         ))}
       </dl>
@@ -176,7 +176,7 @@ function Board() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id={`jam-${minutes}`} className="flex items-baseline gap-2">
                   <span className="sr-only">Jam ambil </span>
-                  <span className="tabular rounded-xl bg-kuning px-3 py-0.5 font-display text-2xl leading-tight font-bold text-on-kuning">{clockLabel(minutes)}</span>
+                  <span className="tabular rounded-xl bg-kuning px-3 py-0.5 text-2xl leading-tight font-extrabold text-on-kuning">{clockLabel(minutes)}</span>
                   <span className="font-sans text-base font-normal text-muted">{list.length} pesanan</span>
                 </h2>
                 {isToday && list.length > 1 && (
@@ -222,7 +222,7 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
     <div className="kartu flex w-full flex-col gap-3 rounded-3xl bg-surface p-4 md:p-5">
       <div>
         <div className="flex items-center justify-between gap-3">
-          <p className="tabular font-display text-2xl leading-tight font-bold">{orderNo(o.number)}</p>
+          <p className="tabular text-2xl leading-tight font-extrabold">{orderNo(o.number)}</p>
           <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
         </div>
         <p className="mt-1 text-lg font-semibold">{o.pickupName}</p>

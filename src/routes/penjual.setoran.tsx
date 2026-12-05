@@ -48,12 +48,12 @@ function PayoutPage() {
           <dl className="grid gap-3 md:grid-cols-2 md:gap-4">
             <div className="kartu rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
               <dt className="text-sm font-semibold text-on-brand-muted">Setoran hari ini, masih berjalan</dt>
-              <dd className="tabular mt-2 font-display text-[2.5rem] leading-none font-bold lg:text-[3rem]">{rupiah(todayRow?.net ?? 0)}</dd>
+              <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold lg:text-[3rem]">{rupiah(todayRow?.net ?? 0)}</dd>
               <dd className="mt-2 text-sm text-on-brand-muted">{todayRow ? `${todayRow.done} pesanan selesai` : 'Belum ada pesanan selesai hari ini'}</dd>
             </div>
             <div className="kartu rounded-3xl bg-surface p-5 md:p-6">
               <dt className="text-sm font-semibold text-muted">Sudah terkirim ({sent.length} hari)</dt>
-              <dd className="tabular mt-2 font-display text-[2.5rem] leading-none font-bold lg:text-[3rem]">{rupiah(sentTotal)}</dd>
+              <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold lg:text-[3rem]">{rupiah(sentTotal)}</dd>
               <dd className="mt-2 text-sm text-muted">Ke rekening penjual (simulasi)</dd>
             </div>
           </dl>
@@ -87,7 +87,7 @@ function PayoutPage() {
                       )}
                       <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-2">
                         <dt className="text-base font-semibold">Diterima penjual</dt>
-                        <dd className="tabular font-display text-xl font-bold">{rupiah(d.net)}</dd>
+                        <dd className="tabular text-xl font-extrabold">{rupiah(d.net)}</dd>
                       </div>
                       {d.cancelled > 0 && <p className="text-muted">{d.cancelled} pesanan batal, tanpa potongan.</p>}
                     </dl>
@@ -120,7 +120,7 @@ function PayoutPage() {
                         -{rupiah(d.fee + d.charged)}
                         {d.charged > 0 && <span className="block text-sm text-muted">termasuk uang kembali {rupiah(d.charged)}</span>}
                       </td>
-                      <td className="px-3 py-4 text-right font-display text-xl font-bold whitespace-nowrap">{rupiah(d.net)}</td>
+                      <td className="px-3 py-4 text-right text-xl font-extrabold whitespace-nowrap">{rupiah(d.net)}</td>
                       <td className="px-5 py-4 text-right text-sm text-muted">{date === today ? 'Berjalan' : 'Terkirim'}</td>
                     </tr>
                   ))}

@@ -410,7 +410,7 @@ function Checkout() {
             {slot && (
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm">Ambil {dayLabel(date, today).toLowerCase()}</span>
-                <span className="tabular rounded-xl bg-kuning px-3 py-1 font-display text-xl leading-tight font-bold text-on-kuning">
+                <span className="tabular rounded-xl bg-kuning px-3 py-1 text-xl leading-tight font-extrabold text-on-kuning">
                   {clockLabel(slot.minutes)}
                 </span>
               </div>
@@ -426,7 +426,7 @@ function Checkout() {
               </div>
               <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3">
                 <dt className="text-base font-semibold">Total</dt>
-                <dd className="tabular font-display text-2xl font-bold">{rupiah(total)}</dd>
+                <dd className="tabular text-2xl font-extrabold">{rupiah(total)}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Bayar dengan</dt>
@@ -466,7 +466,7 @@ function Checkout() {
                 ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}`
                 : "Belum ada jam"}
             </p>
-            <p className="tabular font-display text-xl leading-tight font-bold">
+            <p className="tabular text-xl leading-tight font-extrabold">
               {rupiah(total)}
             </p>
           </div>

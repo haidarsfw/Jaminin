@@ -8,18 +8,19 @@
       "biru-tinta-dalam": { "role": "primary", "displayName": "Biru Tinta Dalam", "canonical": "#1f2833" },
       "kuning-tiket": { "role": "secondary", "displayName": "Kuning Tiket", "canonical": "#ffef4d" },
       "arang": { "role": "neutral", "displayName": "Arang", "canonical": "#1a212b" },
-      "kanvas": { "role": "neutral", "displayName": "Kanvas", "canonical": "#f2f4f7" },
+      "kanvas": { "role": "neutral", "displayName": "Kanvas", "canonical": "#e7ebf0" },
       "permukaan": { "role": "neutral", "displayName": "Permukaan", "canonical": "#ffffff" },
-      "permukaan-2": { "role": "neutral", "displayName": "Permukaan 2", "canonical": "#f4f6f9" },
+      "permukaan-2": { "role": "neutral", "displayName": "Permukaan 2", "canonical": "#eef1f5" },
       "abu-teks": { "role": "neutral", "displayName": "Abu Teks", "canonical": "#5b6673" },
-      "abu-garis": { "role": "neutral", "displayName": "Abu Garis", "canonical": "#7f8a96" },
+      "abu-garis": { "role": "neutral", "displayName": "Abu Garis", "canonical": "#7a8591" },
       "biru-lembut": { "role": "neutral", "displayName": "Biru Lembut", "canonical": "#e8ebef" },
-      "hijau-siap": { "role": "status", "displayName": "Hijau Siap", "canonical": "#0f7a4a" },
+      "hijau-siap": { "role": "status", "displayName": "Hijau Siap", "canonical": "#0d7043" },
       "merah-batal": { "role": "status", "displayName": "Merah Batal", "canonical": "#b42318" },
       "cokelat-peringatan": { "role": "status", "displayName": "Cokelat Peringatan", "canonical": "#8a5a00" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Angka besar: nilai transaksi, jam tercepat, kode ambil. Selalu angka tabular." },
+      "display": { "displayName": "Display", "purpose": "Judul besar dengan Bricolage Grotesque: sapaan beranda dan judul halaman masuk." },
+      "numeral": { "displayName": "Numeral", "purpose": "Angka besar dengan Plus Jakarta Sans tebal 800: nilai transaksi, jam ambil, total, kode bayar, kode ambil. Selalu angka tabular." },
       "headline": { "displayName": "Headline", "purpose": "Judul halaman (h1)." },
       "title": { "displayName": "Title", "purpose": "Judul bagian (h2) dan nama di kepala toko." },
       "body": { "displayName": "Body", "purpose": "Isi, nama menu, baris daftar." },
@@ -60,7 +61,7 @@
       "refersTo": "button-secondary",
       "description": "Aksi pendamping di samping tombol utama.",
       "html": "<button class=\"ds-btn-secondary\">Uang kembali</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; color: #1a212b; font: 600 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; } .ds-btn-secondary:hover { background: #e8ebef; } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #eef1f5; color: #1a212b; font: 600 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; } .ds-btn-secondary:hover { background: #e8ebef; } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
     },
     {
       "name": "Kartu",
@@ -76,7 +77,7 @@
       "refersTo": "input",
       "description": "Kolom teks, pilihan, dan area teks.",
       "html": "<input class=\"ds-input\" placeholder=\"Nama pengambil\" />",
-      "css": ".ds-input { display: block; width: 100%; min-height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; color: #1a212b; font: 400 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-input::placeholder { color: #5b6673; } .ds-input:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; border-color: #27323f; background: #fff; }"
+      "css": ".ds-input { display: block; width: 100%; min-height: 3rem; padding: 0 1rem; border-radius: 0.75rem; border: 1px solid rgb(26 33 43 / 0.08); background: #eef1f5; color: #1a212b; font: 400 1rem/1.5 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-input::placeholder { color: #5b6673; } .ds-input:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; border-color: #27323f; background: #fff; }"
     },
     {
       "name": "Label status",
@@ -84,7 +85,7 @@
       "refersTo": "status-pill-siap",
       "description": "Status singkat yang selalu bertulisan, tidak hanya warna.",
       "html": "<span class=\"ds-pill ds-pill-ok\">Siap diambil</span> <span class=\"ds-pill ds-pill-warn\">Baru</span>",
-      "css": ".ds-pill { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font: 600 0.75rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-pill-ok { background: #e3f4ea; color: #0f7a4a; } .ds-pill-warn { background: #fff6d6; color: #8a5a00; }"
+      "css": ".ds-pill { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font: 600 0.75rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; } .ds-pill-ok { background: #e3f4ea; color: #0d7043; } .ds-pill-warn { background: #fff6d6; color: #8a5a00; }"
     },
     {
       "name": "Tab",
@@ -92,7 +93,7 @@
       "refersTo": "tab-active",
       "description": "Pilihan tampilan dalam satu halaman, misalnya hari ini dan besok di papan penjual.",
       "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-on\" role=\"tab\" aria-selected=\"true\">Hari ini</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Besok</button></div>",
-      "css": ".ds-tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #f4f6f9; } .ds-tab { min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: 9999px; background: transparent; color: #5b6673; font: 600 0.875rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; cursor: pointer; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-tab:hover { color: #1a212b; } .ds-tab-on { background: #27323f; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16); } .ds-tab:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
+      "css": ".ds-tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 9999px; border: 1px solid rgb(26 33 43 / 0.08); background: #eef1f5; } .ds-tab { min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: 9999px; background: transparent; color: #5b6673; font: 600 0.875rem/1 'Plus Jakarta Sans Variable', system-ui, sans-serif; cursor: pointer; transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-tab:hover { color: #1a212b; } .ds-tab-on { background: #27323f; color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16); } .ds-tab:focus-visible { outline: 2px solid #27323f; outline-offset: 2px; }"
     },
     {
       "name": "Jam tercepat",

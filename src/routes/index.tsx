@@ -344,7 +344,7 @@ function QuickCard({
         <span className="line-clamp-3 leading-snug font-bold">{title}</span>
       </span>
       <span className="tabular shrink-0 rounded-full bg-kuning px-3.5 py-2 text-center leading-none font-extrabold text-on-kuning">
-        <span className="block text-[0.6875rem] font-semibold">{date !== today ? 'Besok' : timeLabel}</span>
+        <span className="block text-xs font-semibold">{date !== today ? 'Besok' : timeLabel}</span>
         <span className="block text-lg">{clockLabel(minutes)}</span>
       </span>
     </>

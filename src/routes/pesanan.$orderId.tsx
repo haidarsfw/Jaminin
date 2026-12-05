@@ -125,7 +125,7 @@ function OrderPage() {
           <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
             <div className="min-w-0 p-5">
               <p className="text-sm font-semibold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
-              <p data-testid="kode-ambil" className="tabular mt-2 font-display text-[2rem] leading-none font-bold tracking-[0.12em] min-[380px]:text-[2.5rem]">
+              <p data-testid="kode-ambil" className="tabular mt-2 text-[2rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-[2.5rem]">
                 {o.pickupCode}
               </p>
               <p className="mt-3 text-sm font-semibold">
@@ -143,7 +143,7 @@ function OrderPage() {
           <div className="flex items-end justify-between gap-3">
             <div>
               <p className="text-sm text-muted">Jam ambil {dayLabel(o.pickupDate, today).toLowerCase()}</p>
-              <p className="tabular font-display text-[2rem] leading-tight font-bold">{clockLabel(o.pickupMinutes)}</p>
+              <p className="tabular text-[2rem] leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</p>
             </div>
             {beforePickup && o.pickupDate === today && (
               <p className="tabular rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold" role="timer">

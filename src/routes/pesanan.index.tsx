@@ -120,7 +120,7 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
           </span>
         </span>
         {o.pickupCode ? (
-          <span className="tabular shrink-0 rounded-xl bg-kuning px-3 py-1.5 font-display text-lg leading-tight font-bold tracking-[0.08em] text-on-kuning">
+          <span className="tabular shrink-0 rounded-xl bg-kuning px-3 py-1.5 text-lg leading-tight font-extrabold tracking-[0.08em] text-on-kuning">
             <span className="sr-only">Kode ambil </span>
             {o.pickupCode}
           </span>

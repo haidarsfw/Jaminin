@@ -74,7 +74,7 @@ function Dashboard() {
         {stats.map((s, i) => (
           <div key={s.label} className={`p-4 md:p-5 ${i % 2 ? 'border-l border-line-soft' : ''} ${i > 1 ? 'border-t border-line-soft md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}>
             <dt className="text-sm text-muted">{s.label}</dt>
-            <dd className="tabular mt-1 font-display text-[2rem] leading-none font-bold">{s.value}</dd>
+            <dd className="tabular mt-1 text-[2rem] leading-none font-extrabold">{s.value}</dd>
           </div>
         ))}
       </dl>
@@ -85,12 +85,12 @@ function Dashboard() {
             <dl className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-end @lg:gap-8">
               <div>
                 <dt className="text-sm font-semibold text-on-brand-muted">Nilai transaksi hari ini</dt>
-                <dd className="tabular mt-1 font-display text-[2.5rem] leading-none font-bold md:text-[3rem]">{rupiah(value)}</dd>
+                <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold md:text-[3rem]">{rupiah(value)}</dd>
                 <dd className="mt-2 text-sm text-on-brand-muted">Yang dibayar pembeli, setelah uang kembali.</dd>
               </div>
               <div className="@lg:text-right">
                 <dt className="text-sm font-semibold text-on-brand-muted">Pendapatan Jaminin</dt>
-                <dd className="tabular mt-1 font-display text-2xl leading-none font-bold text-kuning">{rupiah(revenue)}</dd>
+                <dd className="tabular mt-1 text-2xl leading-none font-extrabold text-kuning">{rupiah(revenue)}</dd>
                 <dd className="mt-2 text-sm text-on-brand-muted">Rp2.000 per pesanan tidak batal</dd>
               </div>
             </dl>
@@ -186,9 +186,9 @@ function History() {
                     {rupiah(revenue)}
                     <span className="block text-sm text-muted">Jaminin</span>
                   </span>
-                  <span className="tabular text-right font-display text-lg font-bold whitespace-nowrap md:text-xl">
+                  <span className="tabular text-right text-lg font-extrabold whitespace-nowrap md:text-xl">
                     {rupiah(total)}
-                    <span className="block font-sans text-sm font-normal text-muted">{date === today ? 'setoran berjalan' : 'setoran terkirim'}</span>
+                    <span className="block text-sm font-normal text-muted">{date === today ? 'setoran berjalan' : 'setoran terkirim'}</span>
                   </span>
                   <Icon name="bawah" size={20} className="hidden text-muted transition-transform group-open:rotate-180 md:block" />
                 </summary>

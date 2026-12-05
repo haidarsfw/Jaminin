@@ -64,7 +64,7 @@ function PayPage() {
           <div className="flex items-end justify-between gap-3">
             <span>
               <span className="block text-sm text-muted">Sisa waktu bayar</span>{' '}
-              <span className={`tabular font-display text-[2rem] leading-tight font-bold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
+              <span className={`tabular text-[2rem] leading-tight font-extrabold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
             </span>
             <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
           </div>
@@ -77,7 +77,7 @@ function PayPage() {
         </div>
         <div className="border-t border-dashed border-line-soft pt-5 text-center md:text-left">
           <p className="text-sm text-muted">Total bayar</p>
-          <p className="tabular mt-1 font-display text-[2.5rem] leading-tight font-bold tracking-[-0.02em]">{rupiah(o.total)}</p>
+          <p className="tabular mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[-0.02em]">{rupiah(o.total)}</p>
         </div>
       </Card>
       <Card className="space-y-4 text-center md:col-start-1 md:row-span-2 md:row-start-1">
@@ -87,7 +87,7 @@ function PayPage() {
         <p className="text-sm text-muted">QR simulasi, bukan QRIS sungguhan.</p>
         <div className="rounded-2xl bg-surface-2 p-3">
           <p className="text-sm text-muted">Kode bayar</p>
-          <p className="tabular font-display text-[2rem] font-bold tracking-[0.18em]">{o.paymentCode}</p>
+          <p className="tabular text-[2rem] font-extrabold tracking-[0.18em]">{o.paymentCode}</p>
         </div>
       </Card>
       <div className="space-y-4 md:col-start-2 md:row-start-2">

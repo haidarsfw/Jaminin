@@ -6,20 +6,20 @@ colors:
   biru-tinta-dalam: "#1f2833"
   kuning-tiket: "#ffef4d"
   arang: "#1a212b"
-  kanvas: "#f2f4f7"
+  kanvas: "#e7ebf0"
   permukaan: "#ffffff"
-  permukaan-2: "#f4f6f9"
+  permukaan-2: "#eef1f5"
   abu-teks: "#5b6673"
-  abu-garis: "#7f8a96"
+  abu-garis: "#7a8591"
   biru-lembut: "#e8ebef"
-  hijau-siap: "#0f7a4a"
+  hijau-siap: "#0d7043"
   hijau-siap-lembut: "#e3f4ea"
   merah-batal: "#b42318"
   merah-batal-lembut: "#fdecea"
   kuning-peringatan: "#fff6d6"
   cokelat-peringatan: "#8a5a00"
-  kanvas-gelap: "#0f141a"
-  permukaan-gelap-2: "#232c38"
+  kanvas-gelap: "#07090d"
+  permukaan-gelap-2: "#212b37"
   teks-gelap: "#eef1f5"
   abu-teks-gelap: "#a3adb9"
   hijau-siap-gelap: "#5fd69a"
@@ -29,6 +29,11 @@ typography:
     fontFamily: "Bricolage Grotesque Variable, Plus Jakarta Sans Variable, system-ui, sans-serif"
     fontSize: "3rem"
     fontWeight: 700
+    lineHeight: 1
+  numeral:
+    fontFamily: "Plus Jakarta Sans Variable, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 800
     lineHeight: 1
   headline:
     fontFamily: "Bricolage Grotesque Variable, Plus Jakarta Sans Variable, system-ui, sans-serif"
@@ -161,15 +166,15 @@ Palet dua warna merek di atas dasar netral kebiruan, ditambah tiga warna status 
 
 ### Neutral
 - **Arang** (#1a212b): teks utama di tema terang, teks di atas kuning tiket, dan kartu di tema gelap.
-- **Kanvas** (#f2f4f7): latar halaman di tema terang. Gelap: #0f141a.
+- **Kanvas** (#e7ebf0): latar halaman di tema terang, sedikit lebih gelap supaya kartu putih jelas terangkat. Gelap: #07090d.
 - **Permukaan** (#ffffff): kartu dan lembar. Gelap: #1a212b.
-- **Permukaan 2** (#f4f6f9): kolom isian, tombol sekunder, wadah tab. Gelap: #232c38.
+- **Permukaan 2** (#eef1f5): kolom isian, tombol sekunder, wadah tab. Gelap: #212b37.
 - **Abu Teks** (#5b6673): teks kedua, keterangan, label statistik. Gelap: #a3adb9.
-- **Abu Garis** (#7f8a96): garis kontrol yang perlu kontras 3:1, misalnya sakelar mati. Garis kartu memakai arang 8% (`--c-line-soft`).
+- **Abu Garis** (#7a8591): garis kontrol yang perlu kontras 3:1 di atas kanvas, misalnya sakelar mati. Garis kartu memakai arang 6% (`--c-line-soft`).
 - **Biru Lembut** (#e8ebef): latar ikon di baris pengaturan dan bidang aktif yang tenang.
 
 ### Status
-- **Hijau Siap** (#0f7a4a, lembut #e3f4ea): pesanan siap diambil, tenant aktif, sakelar nyala. Gelap: #5fd69a di atas #16352a.
+- **Hijau Siap** (#0d7043, lembut #e3f4ea): pesanan siap diambil, tenant aktif, sakelar nyala. Gelap: #5fd69a di atas #16352a.
 - **Merah Batal** (#b42318, lembut #fdecea): batal, tolak, galat. Gelap: #ff8a7a di atas #3a1f1b.
 - **Kuning Peringatan** (latar #fff6d6, teks #8a5a00): laporan baru, pendaftar menunggu, tutup sementara. Gelap: #f5cf5c di atas #2e2814.
 
@@ -183,17 +188,18 @@ Palet dua warna merek di atas dasar netral kebiruan, ditambah tiga warna status 
 **Display Font:** Bricolage Grotesque Variable (dengan Plus Jakarta Sans Variable sebagai cadangan)
 **Body Font:** Plus Jakarta Sans Variable (dengan system-ui, -apple-system, Segoe UI, Roboto)
 
-**Character:** Plus Jakarta Sans memberi isi yang bersih dan ramah ala aplikasi Indonesia; Bricolage Grotesque memberi angka dan judul besar sedikit karakter tanpa terasa bertema. Keduanya disimpan di aplikasi lewat Fontsource sehingga tetap tampil tanpa sinyal.
+**Character:** Plus Jakarta Sans memberi isi yang bersih dan ramah ala aplikasi Indonesia; Bricolage Grotesque memberi judul besar dan logo sedikit karakter tanpa terasa bertema. Angka besar memakai Plus Jakarta Sans tebal 800, bukan Bricolage, atas keputusan Haidar pada 5 Desember 2026 setelah membandingkan keduanya di kode ambil, jam, total, kode bayar, dan nilai transaksi. Keduanya disimpan di aplikasi lewat Fontsource sehingga tetap tampil tanpa sinyal.
 
 Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP, 17 px di iPad tegak, dan 18 px di iPad mendatar serta laptop. Semua ukuran berbasis rem ikut membesar.
 
 ### Hierarchy
-- **Display** (700, 2.5 sampai 3rem, tinggi baris 1): angka besar seperti nilai transaksi, jam tercepat, dan kode ambil. Selalu angka tabular.
+- **Display** (Bricolage 700, 2 sampai 3rem): judul besar seperti sapaan beranda dan judul halaman masuk.
+- **Numeral** (Plus Jakarta Sans 800, 1.125 sampai 3rem, tinggi baris 1): angka besar seperti nilai transaksi, jam ambil, total, kode bayar, dan kode ambil. Selalu angka tabular, tidak pernah memakai huruf tampilan.
 - **Headline** (700, 1.5rem): judul halaman (`h1` lewat `PageHeader`).
 - **Title** (700, 1.125rem): judul bagian (`h2`) dan nama di kepala toko.
 - **Body** (400, 1rem, tinggi baris 1.5): isi, nama menu, baris daftar. Paragraf memakai `text-wrap: pretty`, judul `balance`.
 - **Label** (600, 0.875rem): label kolom, label statistik, tombol kecil, label tab.
-- **Pill** (600, 0.75rem): label status bulat seperti "Aktif" dan "Baru". Batas terkecil di seluruh aplikasi; tidak ada teks di bawah 11,5 px, termasuk label menu bawah 12 px.
+- **Pill** (600, 0.75rem): label status bulat seperti "Aktif" dan "Baru". Batas terkecil di seluruh aplikasi; tidak ada teks di bawah 11,5 px, termasuk label menu bawah 12,5 px dan label 12 px di pil jam kartu tercepat.
 
 ### Named Rules
 **Aturan Angka Tabular.** Jam, harga, jumlah, dan kode memakai `font-variant-numeric: tabular-nums` (kelas `.tabular`) supaya kolom angka rata dan tidak bergoyang saat berubah.
@@ -259,12 +265,15 @@ Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol,
 - **Style:** bulat penuh, teks 0.75rem tebal 600, jarak dalam 0.25rem atas-bawah dan 0.625rem samping. Warna dari pasangan status (hijau siap, merah batal, kuning peringatan, permukaan 2 untuk info).
 
 ### Navigation
-- **Menu bawah HP:** kaca glisse dengan pil biru tinta di tab aktif, label 12 px tebal 600 tanpa halo. Titik merah kecil menimpa ikon untuk kabar belum dibaca.
+- **Menu bawah HP:** kaca glisse selebar layar (paling lebar 30rem) dengan pil biru tinta di tab aktif, tinggi tab 56 px, ikon 26 px, label 12,5 px tebal 600 tanpa halo. Empat tab (penjual, tim) membagi rata lebar bilah. Tiga tab (pembeli) tiap tabnya 1,12 kali lebar tab empat, jadi bilah sedikit lebih sempit dari layar dan tetap di tengah (pilihan Haidar 5 Desember). Titik merah kecil menimpa ikon untuk kabar belum dibaca.
 - **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya.
 - **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
 
 ### Tiket Kode Ambil (komponen khas)
-Bidang kuning tiket dengan kode 4 karakter berhuruf tampilan besar dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
+Bidang kuning tiket dengan kode 4 karakter berhuruf isi tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
+
+### Kartu Jam Tercepat (bilah ringkas)
+Kapsul bulat penuh di beranda pembeli: foto tenant bulat 48 px (atau ikon jam di lingkaran untuk jam pilihan), label kecil abu dan nama tenant tebal yang boleh terlipat sampai tiga baris, lalu pil kuning di kanan berisi "Mulai", "Jam", atau "Besok" di atas jamnya. Di HP kartu ada di bawah pemilih jam; mulai lebar isi 50rem kartu pindah ke kolom kanan kepala biru. Desain ini pilihan Haidar pada 5 Desember 2026, menggantikan kartu dengan angka huruf tampilan yang dinilai kurang enak dibaca.
 
 ## Do's and Don'ts
 
