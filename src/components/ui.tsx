@@ -304,6 +304,45 @@ export function FoodPhoto({ src, className = '', iconSize = 28, slug }: { src?: 
   )
 }
 
+// Angka yang berubah bergulir seperti odometer: digit lama keluar ke atas dan digit baru masuk dari bawah saat
+// bertambah, sebaliknya saat berkurang. Awalan dan akhiran yang sama ("Rp", ".000") diam. Pembaca layar mendapat
+// teks utuh, bukan digit satu per satu.
+export function AngkaGulir({ teks, nilai }: { teks: string; nilai: number }) {
+  const [jejak, setJejak] = useState({ teks, nilai, lalu: teks, naik: true, versi: 0 })
+  let j = jejak
+  if (jejak.teks !== teks) {
+    j = { teks, nilai, lalu: jejak.teks, naik: nilai >= jejak.nilai, versi: jejak.versi + 1 }
+    setJejak(j)
+  }
+  const lalu = j.versi > 0 ? j.lalu : teks
+  let awal = 0
+  while (awal < lalu.length && awal < teks.length && lalu[awal] === teks[awal]) awal++
+  let akhir = 0
+  while (akhir < lalu.length - awal && akhir < teks.length - awal && lalu[lalu.length - 1 - akhir] === teks[teks.length - 1 - akhir]) akhir++
+  const tengah = teks.slice(awal, teks.length - akhir)
+  const tengahLalu = lalu.slice(awal, lalu.length - akhir)
+  const arah = j.naik ? 'angka-sel' : 'angka-sel turun'
+  return (
+    <>
+      <span aria-hidden="true">
+        {teks.slice(0, awal)}
+        {Array.from(tengah, (c, i) => {
+          const dariKanan = tengah.length - 1 - i
+          const lama = tengahLalu[tengahLalu.length - 1 - dariKanan]
+          return (
+            <span key={`${dariKanan}-${j.versi}`} className={arah}>
+              {lama !== undefined && <span className="angka-lama">{lama}</span>}
+              <span className="angka-baru">{c}</span>
+            </span>
+          )
+        })}
+        {teks.slice(teks.length - akhir)}
+      </span>
+      <span className="sr-only">{teks}</span>
+    </>
+  )
+}
+
 // Penghitung jumlah berbentuk kapsul. compact: versi melayang di atas foto menu, berwarna aksen.
 export function Stepper({
   value,
@@ -333,7 +372,7 @@ export function Stepper({
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
       <span className={`tabular text-center font-bold whitespace-nowrap ${unit ? 'min-w-20 px-2' : 'min-w-7'}`} aria-live="polite">
-        {value}
+        <AngkaGulir teks={String(value)} nilai={value} />
         {unit ? ` ${unit}` : ''}
       </span>
       <button type="button" className={btn} aria-label="Tambah" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>

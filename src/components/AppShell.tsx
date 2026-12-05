@@ -11,7 +11,7 @@ import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar } from './Glass'
 import { Icon, type IconName } from './icons'
-import { ConfirmHost, Dialog, useWide } from './ui'
+import { AngkaGulir, ConfirmHost, Dialog, useWide } from './ui'
 
 // Satu kurva gerak untuk seluruh aplikasi (sama dengan --ease-out di CSS): cepat di awal, halus di akhir, tanpa pantulan.
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -186,7 +186,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       {!small && <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>}
                     </span>
                   </span>
-                  <span className="tabular shrink-0 text-lg font-extrabold">{rupiah(cartSubtotal(cart))}</span>
+                  <span className="tabular shrink-0 text-lg font-extrabold">
+                    <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
+                  </span>
                 </Link>
               </BilahGerak>
             )}
@@ -378,7 +380,9 @@ function SideCart({ lebar }: { lebar: boolean }) {
           <span aria-hidden="true" className="min-w-0 flex-1 leading-tight">
             <span className="block font-bold">Lihat keranjang</span>
             <span className="block truncate text-sm">{cart.tenantName}</span>
-            <span className="tabular block text-lg font-extrabold">{rupiah(cartSubtotal(cart))}</span>
+            <span className="tabular block text-lg font-extrabold">
+              <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
+            </span>
           </span>
         )}
       </Link>

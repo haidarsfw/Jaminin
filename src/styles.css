@@ -410,6 +410,63 @@ dd {
   }
 }
 
+/* Digit yang berubah bergulir seperti odometer. Tanpa gerak, digit lama langsung diganti. */
+.angka-lama {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .angka-sel {
+    position: relative;
+    display: inline-block;
+  }
+  .angka-baru {
+    display: inline-block;
+    animation: 280ms var(--vt-masuk) 40ms both angka-masuk-bawah;
+  }
+  .angka-lama {
+    display: block;
+    position: absolute;
+    inset: 0;
+    user-select: none;
+    animation: 180ms var(--vt-keluar) both angka-keluar-atas;
+  }
+  .turun > .angka-baru {
+    animation-name: angka-masuk-atas;
+  }
+  .turun > .angka-lama {
+    animation-name: angka-keluar-bawah;
+  }
+}
+
+@keyframes angka-masuk-bawah {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+}
+
+@keyframes angka-masuk-atas {
+  from {
+    opacity: 0;
+    transform: translateY(-0.55em);
+  }
+}
+
+@keyframes angka-keluar-atas {
+  to {
+    opacity: 0;
+    transform: translateY(-0.55em);
+  }
+}
+
+@keyframes angka-keluar-bawah {
+  to {
+    opacity: 0;
+    transform: translateY(0.55em);
+  }
+}
+
 dialog::backdrop {
   background: rgb(10 14 20 / 0.5);
 }

@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { useRef, useState } from "react";
 import { SlotPicker, useSlots } from "@/components/SlotPicker";
 import {
+  AngkaGulir,
   Button,
   ButtonLink,
   Card,
@@ -272,7 +273,7 @@ function Checkout() {
                         </p>
                       )}
                       <p className="tabular text-sm">
-                        {rupiah(l.unitPrice * l.quantity)}
+                        <AngkaGulir teks={rupiah(l.unitPrice * l.quantity)} nilai={l.unitPrice * l.quantity} />
                       </p>
                       {gone && (
                         <p className="text-sm font-semibold text-danger">
@@ -411,14 +412,16 @@ function Checkout() {
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm">Ambil {dayLabel(date, today).toLowerCase()}</span>
                 <span className="tabular rounded-xl bg-kuning px-3 py-1 text-xl leading-tight font-extrabold text-on-kuning">
-                  {clockLabel(slot.minutes)}
+                  <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
                 </span>
               </div>
             )}
             <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Subtotal</dt>
-                <dd className="tabular">{rupiah(subtotal)}</dd>
+                <dd className="tabular">
+                  <AngkaGulir teks={rupiah(subtotal)} nilai={subtotal} />
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Biaya layanan</dt>
@@ -426,7 +429,9 @@ function Checkout() {
               </div>
               <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3">
                 <dt className="text-base font-semibold">Total</dt>
-                <dd className="tabular text-2xl font-extrabold">{rupiah(total)}</dd>
+                <dd className="tabular text-2xl font-extrabold">
+                  <AngkaGulir teks={rupiah(total)} nilai={total} />
+                </dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Bayar dengan</dt>
@@ -462,12 +467,19 @@ function Checkout() {
         <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">
-              {slot
-                ? `Ambil ${dayLabel(date, today).toLowerCase()} ${clockLabel(slot.minutes)}`
-                : "Belum ada jam"}
+              {slot ? (
+                <>
+                  Ambil {dayLabel(date, today).toLowerCase()}{" "}
+                  <span className="tabular">
+                    <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
+                  </span>
+                </>
+              ) : (
+                "Belum ada jam"
+              )}
             </p>
             <p className="tabular text-xl leading-tight font-extrabold">
-              {rupiah(total)}
+              <AngkaGulir teks={rupiah(total)} nilai={total} />
             </p>
           </div>
           <Button
