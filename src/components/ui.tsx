@@ -285,11 +285,12 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
-export function FoodPhoto({ src, className = '', iconSize = 28 }: { src?: string | null; className?: string; iconSize?: number }) {
+export function FoodPhoto({ src, className = '', iconSize = 28, slug }: { src?: string | null; className?: string; iconSize?: number; slug?: string }) {
   if (src)
     return (
       <img
         src={src}
+        data-foto-slug={slug}
         alt=""
         loading="lazy"
         decoding="async"

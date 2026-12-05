@@ -1,6 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
+import { jenisTransisi } from '@/lib/arah'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -19,8 +20,8 @@ const router = createRouter({
   routeTree,
   defaultPreload: 'intent',
   scrollRestoration: true,
-  // Pindah halaman memudar halus di browser yang mendukung View Transitions; browser lain langsung berpindah.
-  defaultViewTransition: true,
+  // Pindah halaman berarah di browser yang mendukung View Transitions; browser lain langsung berpindah.
+  defaultViewTransition: { types: jenisTransisi },
 })
 
 declare module '@tanstack/react-router' {

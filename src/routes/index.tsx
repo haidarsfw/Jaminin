@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useState } from 'react'
 import { EmptyState, FoodPhoto, Select, StatusText, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
 import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
 import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
+import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
@@ -30,6 +31,8 @@ function breakChoices(now: number): Chosen[] {
 const norm = (s: string) => s.toLocaleLowerCase('id').normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 function Home() {
+  // Saat kembali dari halaman tenant, foto besar mengecil ke kartu yang tadi diketuk.
+  useLayoutEffect(() => pulihkanFoto(), [])
   const state = useDemo()
   const now = useNow(15_000)
   const today = wibDate(now)
@@ -178,8 +181,8 @@ function Home() {
           <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
-                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
-                  <FoodPhoto src={tenant.photo} className="aspect-[4/3] w-full !rounded-none" />
+                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
+                  <FoodPhoto src={tenant.photo} slug={tenant.slug} className="aspect-[4/3] w-full !rounded-none" />
                   <span className="block p-3">
                     <span className="block font-semibold text-balance">{tenant.name}</span>
                     <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-semibold text-ok">
@@ -342,7 +345,7 @@ function QuickCard({
       {photo ? (
         <>
           {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
-          <img src={photo} alt="" decoding="async" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
+          <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" />
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
         </>
       ) : (
@@ -366,7 +369,7 @@ function QuickCard({
   const cls =
     'kartu relative isolate flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-white min-[380px]:aspect-[16/9] md:aspect-[5/2] md:p-5 @[50rem]:aspect-[16/9]'
   return to ? (
-    <Link to="/tenant/$slug" params={{ slug: to }} className={`${cls} transition-transform active:scale-[0.98]`}>
+    <Link to="/tenant/$slug" params={{ slug: to }} onClick={(e) => tandaiFoto(to, e.currentTarget)} className={`${cls} transition-transform active:scale-[0.98]`}>
       {body}
     </Link>
   ) : (
@@ -416,8 +419,8 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   // Status jam pilihan dari beranda memakai menu tercepat; jam pastinya dicek ulang di checkout sesuai isi keranjang.
   const atChosen = chosen && prep !== null ? slotsFor(tenant, state.orders, chosen.date, prep, now).find((s) => s.minutes === chosen.minutes) : undefined
   return (
-    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
-      <FoodPhoto src={tenant.photo} className="size-20" />
+    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
+      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20" />
       <div className="min-w-0 flex-1 py-0.5">
         <p className="font-semibold">{tenant.name}</p>
         <p className="mt-0.5 line-clamp-1 text-sm text-muted">{tenant.description}</p>

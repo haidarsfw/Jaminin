@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.32, ease: EASE }}
-                className={`fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[6.25rem]' : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[6.25rem]' : ''} ${
                   small ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[5.25rem]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >

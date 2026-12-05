@@ -50,12 +50,12 @@ function TenantPage() {
     <div>
     <div className="min-w-0">
       <div className="relative -mx-4 -mt-4 md:mx-0 md:mt-0">
-        <FoodPhoto src={tenant.photo} className="h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
-        <div className="absolute top-3 left-3 md:top-4 md:left-4">
+        <FoodPhoto src={tenant.photo} className="foto-tenant-besar h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
+        <div className="tenant-kembali absolute top-3 left-3 md:top-4 md:left-4">
           <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => void navigate({ to: '/' })} />
         </div>
       </div>
-      <div className="relative -mt-8 rounded-3xl border border-line-soft bg-surface p-5 shadow-raised md:mx-6 md:-mt-12">
+      <div className="tenant-info relative -mt-8 rounded-3xl border border-line-soft bg-surface p-5 shadow-raised md:mx-6 md:-mt-12">
         <h1 className="text-2xl leading-tight font-bold">{tenant.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {tenant.description} {tenant.kiosk}.

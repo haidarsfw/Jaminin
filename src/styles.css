@@ -427,18 +427,88 @@ dialog[open]::backdrop {
 }
 
 /* Elemen bernama transisi menjadi batas latar, jadi kaca di dalamnya tidak bisa memburamkan isi halaman.
-   Karena itu menu bawah hanya diberi nama selama pindah halaman berlangsung. */
+   Karena itu menu bawah, menu samping, dan bilah keranjang hanya diberi nama selama pindah halaman berlangsung,
+   sehingga ketiganya diam sementara isi halaman bergerak. */
 :active-view-transition .bilah-menu {
   view-transition-name: app-tabbar;
 }
 
-/* Pindah halaman: isi lama memudar cepat, isi baru muncul dan naik sedikit. Kepala dan navigasi tetap diam. */
+:active-view-transition .samping-kaca {
+  view-transition-name: app-samping;
+}
+
+:active-view-transition .bilah-keranjang {
+  view-transition-name: app-keranjang;
+}
+
+/* Bawaan (juga dipakai browser yang belum mengenal jenis transisi): isi lama memudar cepat, isi baru muncul naik sedikit. */
 ::view-transition-old(root) {
-  animation: 90ms cubic-bezier(0.22, 1, 0.36, 1) both halaman-keluar;
+  animation: 90ms var(--ease-out) both halaman-keluar;
 }
 
 ::view-transition-new(root) {
-  animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both halaman-masuk;
+  animation: 220ms var(--ease-out) both halaman-masuk;
+}
+
+/* Maju (tenant, checkout, bayar, detail pesanan): halaman baru datang dari kanan, halaman lama mundur ke kiri.
+   Mundur kebalikannya. Keluar lebih cepat daripada masuk. */
+:root:active-view-transition-type(maju)::view-transition-old(root) {
+  animation: 160ms var(--ease-out) both geser-keluar-kiri;
+}
+
+:root:active-view-transition-type(maju)::view-transition-new(root) {
+  animation: 280ms var(--ease-out) both geser-masuk-kanan;
+}
+
+:root:active-view-transition-type(mundur)::view-transition-old(root) {
+  animation: 160ms var(--ease-out) both geser-keluar-kanan;
+}
+
+:root:active-view-transition-type(mundur)::view-transition-new(root) {
+  animation: 280ms var(--ease-out) both geser-masuk-kiri;
+}
+
+/* Foto tenant yang diketuk membesar menjadi foto halaman tenant, dan mengecil kembali ke kartunya saat mundur.
+   Kartu info dan tombol kembali diberi nama juga supaya tetap di atas foto yang sedang membesar.
+   Saat Kurangi gerak menyala, tidak ada yang diberi nama, jadi seluruh halaman cukup pudar silang. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(foto) .foto-tenant-besar,
+  :root:active-view-transition-type(foto) [data-foto-aktif] {
+    view-transition-name: foto-tenant;
+  }
+
+  :root:active-view-transition-type(foto) .tenant-info {
+    view-transition-name: tenant-info;
+  }
+
+  :root:active-view-transition-type(foto) .tenant-kembali {
+    view-transition-name: tenant-kembali;
+  }
+}
+
+:root:active-view-transition-type(maju)::view-transition-new(tenant-info),
+:root:active-view-transition-type(maju)::view-transition-new(tenant-kembali) {
+  animation: 280ms var(--ease-out) both geser-masuk-kanan;
+}
+
+:root:active-view-transition-type(mundur)::view-transition-old(tenant-info),
+:root:active-view-transition-type(mundur)::view-transition-old(tenant-kembali) {
+  animation: 160ms var(--ease-out) both geser-keluar-kanan;
+}
+
+::view-transition-group(foto-tenant) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-out);
+  border-radius: 1.5rem;
+  overflow: clip;
+}
+
+::view-transition-old(foto-tenant),
+::view-transition-new(foto-tenant) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 340ms;
 }
 
 @keyframes halaman-keluar {
@@ -454,6 +524,34 @@ dialog[open]::backdrop {
   }
 }
 
+@keyframes geser-masuk-kanan {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+
+@keyframes geser-keluar-kiri {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes geser-masuk-kiri {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+  }
+}
+
+@keyframes geser-keluar-kanan {
+  to {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -463,9 +561,22 @@ dialog[open]::backdrop {
   }
 
   dialog::backdrop,
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(*) {
     animation: none !important;
+  }
+
+  /* Kurangi gerak: tanpa geser dan tanpa foto berpindah, cukup pudar silang singkat supaya pergantian tetap terbaca. */
+  ::view-transition-old(*) {
+    animation: 120ms ease both halaman-keluar !important;
+  }
+
+  ::view-transition-new(*) {
+    animation: 120ms ease both pudar-masuk !important;
+  }
+}
+
+@keyframes pudar-masuk {
+  from {
+    opacity: 0;
   }
 }
