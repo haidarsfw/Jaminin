@@ -136,6 +136,27 @@ test('jam terakhir penuh dari tab lain: pindah ke jam lebih awal yang masih ada,
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('tenant tutup tepat saat Bayar diketuk: galat jelas dan tidak ada pesanan', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await checkoutMamaBento(page)
+  // Penjual menutup tenant di tab lain dan pembeli mengetuk Bayar sebelum layar sempat diperbarui.
+  await page.evaluate(() => {
+    const key = 'jaminin:demo'
+    const s = JSON.parse(localStorage.getItem(key)!)
+    s.tenants.find((t: { slug: string }) => t.slug === 'mama-bento').paused = true
+    const nilai = JSON.stringify(s)
+    localStorage.setItem(key, nilai)
+    window.dispatchEvent(new StorageEvent('storage', { key, newValue: nilai }))
+    const tombol = [...document.querySelectorAll('button')].filter((b) => b.checkVisibility() && /^Bayar Rp/.test(b.textContent!.trim()))
+    tombol[0].click()
+  })
+  await expect(page.getByRole('alert').filter({ hasText: 'Mama Bento baru saja tutup sementara. Isi keranjang tetap tersimpan.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tenant tutup sementara' }).filter({ visible: true })).toBeDisabled()
+  await expect(page).toHaveURL(/\/checkout$/)
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
 test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })

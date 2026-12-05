@@ -195,7 +195,14 @@ function Checkout() {
     // Diulang sampai jamnya pasti: selama dialog terbuka waktu tetap berjalan, jadi jam dicek lagi sesudahnya.
     for (;;) {
       // Layar menghitung ulang jam tiap 5 detik dan kuota bisa habis di tab lain, jadi pakai data saat ini juga.
-      const fresh = slotsFor(tenant, getState().orders, date, maxPrep, Date.now());
+      const data = getState();
+      const toko = data.tenants.find((t) => t.id === tenant.id) ?? tenant;
+      if (toko.paused) {
+        setOffer(null);
+        setError(`${toko.name} baru saja tutup sementara. Isi keranjang tetap tersimpan.`);
+        return;
+      }
+      const fresh = slotsFor(toko, data.orders, date, maxPrep, Date.now());
       const kini = fresh.find((s) => s.minutes === minutes);
       if (kini?.status !== "tersedia") {
         segarkanJam();
