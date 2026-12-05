@@ -33,6 +33,7 @@ Keputusan Haidar pada 4 Desember 2026, setelah audit lintas platform. Setiap kep
 | Monitor besar (5 Desember) | Semua isi membesar merata mulai 1600 px sampai 150% di 2560 px (foto 21, pilihan D). |
 | Jarak menu samping ke isi (5 Desember) | Jarak 48 sampai 50 px di iPad dan laptop dinilai terlalu jauh. Haidar memilih 1,5rem (27 px di laptop), lebih rapat daripada tepi kanan (foto 26, pilihan B). |
 | Kartu toko penjual di laptop (5 Desember) | Cacat mekanis: nama tenant terlipat satu kata per baris di 1280 sampai 1440 px. Tiga kolom kini ditentukan lebar kartu, kolom pilihan tenant dilebarkan, dan pemeriksa tata letak menolak teks yang terlipat per kata (foto 28). |
+| Kotak di kartu toko penjual (5 Desember) | Kotak sakelar disamakan dengan pilihan tenant: label "Terima pesanan baru" di atas, kotak setinggi pilihan tenant yang hanya berisi "Buka" atau "Tutup sampai jam X". Kalimat "Pesanan yang sudah masuk tetap dikerjakan" pindah ke dialog Tutup sementara (foto 32 dan 33). |
 | HP sempit 320 px (5 Desember) | Kartu foto sorot di bawah 360 px memakai nama 18 px dan jam 26 px (foto 29, pilihan B). Kartu pesanan berjalan di bawah 380 px menaruh kode ambil di bawah jam ambil (foto 30 dan 31, pilihan B). |
 | Huruf angka (5 Desember) | Semua angka besar memakai Plus Jakarta Sans tebal 800. Judul besar dan logo tetap Bricolage Grotesque. |
 

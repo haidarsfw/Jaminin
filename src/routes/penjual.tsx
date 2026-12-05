@@ -50,7 +50,7 @@ function StoreHeader() {
   return (
     <section aria-label="Toko" className="kartu @container rounded-3xl bg-surface p-4 md:p-5">
       {/* Tiga kolom ditentukan lebar kartu, bukan lebar layar, supaya nama tenant tidak terlipat per kata di samping menu samping. */}
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @[65rem]:grid-cols-[minmax(0,1fr)_17rem_19rem] @[65rem]:items-center @[65rem]:gap-6">
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @[65rem]:grid-cols-[minmax(0,1fr)_17rem_17rem] @[65rem]:items-center @[65rem]:gap-6">
         <div className="flex min-w-0 items-center gap-4 md:col-span-2 @[65rem]:col-span-1">
           <FoodPhoto src={tenant.photo} className="size-16 md:size-20" />
           <div className="min-w-0">
@@ -71,21 +71,22 @@ function StoreHeader() {
             ))}
           </Select>
         </label>
-        <Switch checked={!tenant.paused} onChange={(on) => (on ? act(() => demo.setPaused(tenant.id, false)) : setPausing(true))}>
-          <span className="block font-semibold">Terima pesanan baru</span>
-          <span className="block text-sm text-pretty text-muted">
-            {tenant.paused
-              ? `Tutup sementara${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ''}. Pesanan yang sudah masuk tetap dikerjakan.`
-              : 'Matikan kalau dapur sedang kewalahan.'}
+        {/* Disamakan dengan pilihan tenant: label di atas, kotak setinggi Select yang hanya berisi keadaannya (foto 32). */}
+        <div>
+          <span id="label-terima" className="mb-1 block text-sm font-semibold text-muted">
+            Terima pesanan baru
           </span>
-        </Switch>
+          <Switch compact labelledBy="label-terima" checked={!tenant.paused} onChange={(on) => (on ? act(() => demo.setPaused(tenant.id, false)) : setPausing(true))}>
+            <span className="block">{tenant.paused ? `Tutup${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ' sementara'}` : 'Buka'}</span>
+          </Switch>
+        </div>
       </div>
       {error && (
         <Notice tone="error" className="mt-4">
           {error}
         </Notice>
       )}
-      <Dialog open={pausing} onClose={() => setPausing(false)} title="Tutup sementara" subtitle="Pembeli tidak bisa memesan sampai tenant buka lagi.">
+      <Dialog open={pausing} onClose={() => setPausing(false)} title="Tutup sementara" subtitle="Pembeli tidak bisa memesan sampai tenant buka lagi. Pesanan yang sudah masuk tetap dikerjakan.">
         <div className="grid gap-2 sm:grid-cols-2">
           {(
             [

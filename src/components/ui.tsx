@@ -249,15 +249,17 @@ export function Choice({
 }
 
 // Sakelar nyala/mati untuk pilihan ya atau tidak. Tetap checkbox asli supaya jalan dengan papan ketik dan pembaca layar.
-export function Switch({ checked, onChange, children, disabled }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; disabled?: boolean }) {
+// compact: setinggi Select (48 px) untuk isi satu baris. labelledBy: nama sakelar dari label di luar kotak, saat isi kotak
+// hanya menampilkan keadaannya.
+export function Switch({ checked, onChange, children, disabled, compact, labelledBy }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; disabled?: boolean; compact?: boolean; labelledBy?: string }) {
   return (
     <label
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line-soft bg-surface-2 px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
+      className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line-soft bg-surface-2 px-4 ${compact ? 'py-2' : 'py-3'} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
       }`}
     >
       <span className="flex-1">{children}</span>
-      <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
+      <input type="checkbox" role="switch" checked={checked} disabled={disabled} aria-labelledby={labelledBy} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
       <span
         aria-hidden="true"
         className={`flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-ok bg-ok' : 'border-line bg-surface-2'}`}
