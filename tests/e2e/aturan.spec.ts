@@ -107,6 +107,35 @@ test('jam terakhir hari ini lewat saat Bayar: galat terlihat di dekat tombol', a
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('jam terakhir penuh dari tab lain: pindah ke jam lebih awal yang masih ada, lalu ditanya', async ({ page, baseURL }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: new Date('2026-12-01T21:58:00+07:00') })
+  await checkoutMamaBento(page)
+  await page.getByRole('group', { name: 'Jam' }).getByRole('button', { name: '23.00' }).click()
+  await page.getByRole('radio', { name: '23.50, sisa 3' }).click()
+
+  // Tab lain di browser yang sama menghabiskan kuota 23.50 (pembeli lain membayar tiga pesanan).
+  const tabLain = await page.context().newPage()
+  await tabLain.goto(`${baseURL}/favicon.svg`)
+  await tabLain.evaluate(() => {
+    const key = 'jaminin:demo'
+    const s = JSON.parse(localStorage.getItem(key)!)
+    const contoh = s.orders.find((o: { tenantId: string; status: string }) => o.tenantId === s.tenants.find((t: { slug: string }) => t.slug === 'mama-bento').id && o.status === 'diterima')
+    for (let i = 0; i < 3; i++) s.orders.push({ ...contoh, id: `lain-${i}`, pickupDate: '2026-12-01', pickupMinutes: 23 * 60 + 50 })
+    localStorage.setItem(key, JSON.stringify(s))
+  })
+  await tabLain.close()
+
+  await expect(page.getByText('Jam 23.50 penuh. Jam lain yang masih ada, 22.20, sudah dipilih.')).toBeVisible()
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Pindah ke jam 22.20?' })
+  await expect(dialog.getByText('Jam 23.50 baru saja penuh dipesan orang lain.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Ya, pindah' }).click()
+  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
+  await expect(page.getByText('Mama Bento · ambil hari ini 22.20')).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
 test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })

@@ -99,7 +99,7 @@ function Checkout() {
       tampil?.date === date
         ? slots.find((s) => s.minutes === tampil.minutes)
         : undefined;
-    if (lama && lama.status !== "tersedia" && lama.minutes < slot.minutes) {
+    if (lama && lama.status !== "tersedia") {
       setOffer({
         from: lama.minutes,
         to: slot.minutes,
@@ -172,7 +172,9 @@ function Checkout() {
       if (next) setPicked(next.minutes);
       else
         setError(
-          `Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya. Coba pilih besok.`,
+          open.length > 0
+            ? `Jam ${clockLabel(minutes)} penuh dan tidak ada jam sesudahnya. Pilih jam yang lebih awal.`
+            : `Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya.${date === today ? " Coba pilih besok." : ""}`,
         );
       return;
     }
@@ -194,10 +196,14 @@ function Checkout() {
     for (;;) {
       // Layar menghitung ulang jam tiap 5 detik dan kuota bisa habis di tab lain, jadi pakai data saat ini juga.
       const fresh = slotsFor(tenant, getState().orders, date, maxPrep, Date.now());
-      const now = fresh.find((s) => s.minutes === minutes);
-      if (now?.status !== "tersedia") {
+      const kini = fresh.find((s) => s.minutes === minutes);
+      if (kini?.status !== "tersedia") {
         segarkanJam();
-        const next = nextOpenSlot(fresh, minutes);
+        // Jam sesudahnya lebih dulu; kalau jam terakhir hari itu yang penuh, jam lebih awal yang masih ada.
+        const next =
+          nextOpenSlot(fresh, minutes) ??
+          fresh.find((s) => s.status === "tersedia") ??
+          null;
         if (!next) {
           setOffer(null);
           setPicked(null);
@@ -211,7 +217,7 @@ function Checkout() {
         tanya = {
           from: minutes,
           to: next.minutes,
-          alasan: now?.status === "penuh" ? "penuh" : "lewat",
+          alasan: kini?.status === "penuh" ? "penuh" : "lewat",
           pastikan: true,
         };
         setOffer(tanya);
@@ -403,7 +409,7 @@ function Checkout() {
             {shownOffer && (
               <Notice tone="warn" className="mt-3">
                 {shownOffer.alasan === "penuh"
-                  ? `Jam ${clockLabel(shownOffer.from)} penuh. Jam berikutnya yang masih ada, ${clockLabel(shownOffer.to)}, sudah dipilih.`
+                  ? `Jam ${clockLabel(shownOffer.from)} penuh. Jam ${shownOffer.to > shownOffer.from ? "berikutnya" : "lain"} yang masih ada, ${clockLabel(shownOffer.to)}, sudah dipilih.`
                   : `Jam ${clockLabel(shownOffer.from)} terlalu mepet, pesananmu tidak sempat disiapkan. Jam ${clockLabel(shownOffer.to)} sudah dipilih.`}
               </Notice>
             )}
@@ -536,7 +542,10 @@ function Checkout() {
       </div>
 
       {/* Ruang setinggi tombol bayar yang menempel, supaya isi terakhir tidak tertutup di HP. */}
-      <div aria-hidden="true" className="h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
+      <div
+        aria-hidden="true"
+        className={`${error && !nameMissing ? "h-[calc(11rem+env(safe-area-inset-bottom))]" : "h-[calc(6.5rem+env(safe-area-inset-bottom))]"} md:hidden`}
+      />
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
         {/* Di HP ringkasan ada jauh di bawah, jadi galat bayar tampil di sini, dekat tombol yang baru diketuk. */}
         {error && !nameMissing && (
