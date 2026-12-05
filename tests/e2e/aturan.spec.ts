@@ -187,6 +187,29 @@ test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali',
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await checkoutMamaBento(page)
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  await page.getByRole('button', { name: 'Bayar sekarang Rp26.000' }).click()
+
+  await page.getByRole('button', { name: 'Geser jam ambil' }).click()
+  const move = page.getByRole('dialog', { name: 'Geser jam ambil' })
+  // Jam yang dipilih terlewat selagi dialog terbuka: pilihan batal dan pembeli diminta memilih lagi.
+  await move.getByRole('radio', { name: /^11\.15, sisa/ }).click()
+  await page.clock.fastForward('10:00')
+  await expect(move.getByText('Jam 11.15 sudah tidak bisa dipilih. Pilih jam lain.')).toBeVisible()
+  await expect(move.getByRole('button', { name: 'Pilih jam baru' })).toBeDisabled()
+  // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35.
+  await move.getByRole('radio', { name: '11.30, penuh' }).click()
+  await expect(move.getByText('Jam 11.30 penuh. Jam berikutnya yang masih ada, 11.40, sudah dipilih.')).toBeVisible()
+  await expect(move.getByRole('radio', { name: '11.40, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+  await move.getByRole('button', { name: 'Geser ke 11.40' }).click()
+  await expect(page.getByText('Digeser dari 11.10')).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
 test('penjual menutup sementara: pembeli melihat tutup dan tidak bisa memesan', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })
