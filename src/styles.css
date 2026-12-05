@@ -467,6 +467,35 @@ dd {
   }
 }
 
+/* Daftar muncul berurutan sekali per halaman: tiap butir naik sedikit dengan jeda 30 ms, paling lama 210 ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .muncul-urut > * {
+    animation: 320ms var(--vt-masuk) 60ms backwards butir-naik;
+  }
+  .muncul-urut > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .muncul-urut > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .muncul-urut > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .muncul-urut > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+  .muncul-urut > :nth-child(n + 6) {
+    animation-delay: 210ms;
+  }
+}
+
+@keyframes butir-naik {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
 dialog::backdrop {
   background: rgb(10 14 20 / 0.5);
 }

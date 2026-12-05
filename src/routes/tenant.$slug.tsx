@@ -9,6 +9,7 @@ import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
 import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
+import { useMunculSekali } from '@/lib/muncul'
 
 export const Route = createFileRoute('/tenant/$slug')({
   // ?menu=<id> dari hasil pencarian beranda langsung membuka rincian menu itu.
@@ -24,6 +25,7 @@ export function prepLabel(minutes: number): string {
 
 function TenantPage() {
   const { slug } = Route.useParams()
+  const urut = useMunculSekali(`tenant:${slug}`)
   const { menu } = Route.useSearch()
   const navigate = useNavigate()
   const state = useDemo()
@@ -95,7 +97,7 @@ function TenantPage() {
               </h2>
               {/* Kolom sempit (HP): baris dengan foto di kanan. Kolom 32rem ke atas: kartu foto besar, 2 sampai 4 kolom. */}
               <div className="@container">
-              <ul className="grid gap-3 @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4">
+              <ul className={`${urut} grid gap-3 @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4`}>
                 {items.map((item) => {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0

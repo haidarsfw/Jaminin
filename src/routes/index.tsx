@@ -9,6 +9,7 @@ import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
+import { useMunculSekali } from '@/lib/muncul'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
 
@@ -33,6 +34,7 @@ const norm = (s: string) => s.toLocaleLowerCase('id').normalize('NFD').replace(/
 function Home() {
   // Saat kembali dari halaman tenant, foto besar mengecil ke kartu yang tadi diketuk.
   useLayoutEffect(() => pulihkanFoto(), [])
+  const urut = useMunculSekali('beranda')
   const state = useDemo()
   const now = useNow(15_000)
   const today = wibDate(now)
@@ -178,7 +180,7 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
+          <ul className={`${urut} no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4`}>
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
@@ -218,7 +220,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
+          <ul className={`${urut} grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4`}>
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
@@ -253,7 +255,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
             </Link>
           )}
         </div>
-        <ul className={`grid gap-2 ${active.length > 1 ? 'md:grid-cols-2' : ''}`}>
+        <ul className={`grid grid-cols-1 gap-2 ${active.length > 1 ? 'md:grid-cols-2' : ''}`}>
           {active.slice(0, 2).map((o) => {
             const tenant = tenantOf(o)
             const unpaid = o.status === 'menunggu_bayar'
@@ -266,9 +268,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                 >
                   <FoodPhoto src={tenant?.photo} className="size-14" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">
-                      {tenant?.name} {orderNo(o.number)}
-                    </span>
+                    <span className="block truncate font-semibold">{tenant?.name}</span>
                     <span className="block text-sm text-muted">
                       Ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
                       {o.pickupCode && (
@@ -278,8 +278,9 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                         </>
                       )}
                     </span>
-                    <span className="mt-1 block">
+                    <span className="mt-1 flex items-center gap-2">
                       <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
+                      <span className="tabular text-sm text-muted">{orderNo(o.number)}</span>
                     </span>
                   </span>
                   <Icon name="kanan" size={20} className="shrink-0 text-muted" />
