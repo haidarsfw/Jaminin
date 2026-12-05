@@ -57,8 +57,12 @@ export function ButtonLink({ variant = 'secondary', full, small, icon, className
   )
 }
 
-export function Card({ children, className = '', as: As = 'section' }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li' }) {
-  return <As className={`kartu rounded-3xl bg-surface p-4 md:p-5 ${className}`}>{children}</As>
+export function Card({ children, className = '', as: As = 'section', id }: { children: ReactNode; className?: string; as?: 'section' | 'div' | 'article' | 'li'; id?: string }) {
+  return (
+    <As id={id} className={`kartu rounded-3xl bg-surface p-4 md:p-5 ${className}`}>
+      {children}
+    </As>
+  )
 }
 
 export function PageHeader({
@@ -447,14 +451,15 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
 
 // Konfirmasi di dalam aplikasi sebagai pengganti window.confirm ("localhost says ...").
 // Tombolnya "Kembali" dan "Ya, lanjutkan", supaya tidak tertukar dengan kata Batal pada "Batalkan pesanan?".
-let pendingConfirm: { message: string; resolve: (ok: boolean) => void } | null = null
+type ConfirmLabels = { title?: string; cancel?: string; confirm?: string }
+let pendingConfirm: ({ message: string; resolve: (ok: boolean) => void } & ConfirmLabels) | null = null
 const confirmListeners = new Set<() => void>()
 const emitConfirm = () => confirmListeners.forEach((l) => l())
 
-export function confirmDialog(message: string): Promise<boolean> {
+export function confirmDialog(message: string, labels: ConfirmLabels = {}): Promise<boolean> {
   pendingConfirm?.resolve(false)
   return new Promise((resolve) => {
-    pendingConfirm = { message, resolve }
+    pendingConfirm = { message, resolve, ...labels }
     emitConfirm()
   })
 }
@@ -476,14 +481,14 @@ export function ConfirmHost() {
     r?.resolve(ok)
   }
   return (
-    <Dialog open={!!request} onClose={() => answer(false)} title={'Yakin?'}>
+    <Dialog open={!!request} onClose={() => answer(false)} title={request?.title ?? 'Yakin?'}>
       <p>{request?.message}</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button full onClick={() => answer(false)}>
-          {'Kembali'}
+          {request?.cancel ?? 'Kembali'}
         </Button>
         <Button full variant="primary" onClick={() => answer(true)}>
-          {'Ya, lanjutkan'}
+          {request?.confirm ?? 'Ya, lanjutkan'}
         </Button>
       </div>
     </Dialog>
@@ -551,11 +556,21 @@ export function useWide(): boolean {
   return useMedia('(min-width: 64rem)')
 }
 
+// Memaksa semua useNow membaca jam saat ini juga, misalnya ketika tombol mendapati jam ambil baru saja lewat.
+export function segarkanJam(): void {
+  window.dispatchEvent(new Event('jam-segar'))
+}
+
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs)
-    return () => window.clearInterval(id)
+    const tick = () => setNow(Date.now())
+    const id = window.setInterval(tick, intervalMs)
+    window.addEventListener('jam-segar', tick)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('jam-segar', tick)
+    }
   }, [intervalMs])
   return now
 }

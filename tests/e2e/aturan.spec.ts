@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 // Jam palsu supaya batas bayar dan jam penuh di data contoh bisa diuji tanpa menunggu. 10.47 WIB seperti contoh PRD.
@@ -43,6 +43,67 @@ test('jam penuh: aplikasi menawarkan jam berikutnya', async ({ page }) => {
   await page.getByRole('radio', { name: '11.30, penuh' }).click()
   await expect(page.getByText('Jam 11.30 penuh. Jam berikutnya yang masih ada, 11.40, sudah dipilih.')).toBeVisible()
   await expect(page.getByRole('radio', { name: '11.40, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+async function checkoutMamaBento(page: Page): Promise<void> {
+  await login(page, 'Pembeli')
+  await openTenant(page, 'Mama Bento')
+  await page.getByRole('button', { name: 'Tambah Chicken Katsu' }).click()
+  await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
+  await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
+}
+
+test('jam ambil kemepetan selagi checkout: pilihan bergeser dan ditanya sebelum bayar', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await checkoutMamaBento(page)
+  // 10.47 + 5 menit bayar + 5 menit batas pesan + 10 menit siap = 11.07, dibulatkan ke 11.10.
+  await expect(page.getByRole('radio', { name: '11.10, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+
+  await page.clock.fastForward('05:00')
+  await expect(page.getByText('Jam 11.10 terlalu mepet, pesananmu tidak sempat disiapkan. Jam 11.15 sudah dipilih.')).toBeVisible()
+  await expect(page.getByRole('radio', { name: '11.15, sisa 2' })).toHaveAttribute('aria-checked', 'true')
+
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Pindah ke jam 11.15?' })
+  await expect(dialog.getByText('Jam 11.10 terlalu mepet, pesananmu tidak sempat disiapkan.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Pilih jam lain' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('radio', { name: '11.15, sisa 2' })).toBeInViewport()
+
+  // Pembeli sudah melihat jamnya, jadi ketukan berikutnya langsung membuat pesanan.
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
+  await expect(page.getByText('Mama Bento · ambil hari ini 11.15')).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('jam ambil kemepetan tepat saat Bayar diketuk: pindah lalu lanjut bayar', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await checkoutMamaBento(page)
+  // Jam berganti tanpa layar sempat menghitung ulang, seperti ketukan di detik yang sama.
+  await page.clock.setSystemTime(new Date(PAGI.getTime() + 5 * 60_000))
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Pindah ke jam 11.15?' })
+  await dialog.getByRole('button', { name: 'Ya, pindah' }).click()
+  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
+  await expect(page.getByText('Mama Bento · ambil hari ini 11.15')).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+test('jam terakhir hari ini lewat saat Bayar: galat terlihat di dekat tombol', async ({ page }) => {
+  const errors = watchErrors(page)
+  // Jam ambil terakhir 23.50. Pukul 23.28 masih terkejar, pukul 23.33 sudah tidak.
+  await page.clock.install({ time: new Date('2026-12-01T23:28:00+07:00') })
+  await checkoutMamaBento(page)
+  await page.clock.setSystemTime(new Date('2026-12-01T23:33:00+07:00'))
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  const alert = page.getByRole('alert').filter({ hasText: 'Jam 23.50 sudah tidak bisa dipilih, dan hari ini tidak ada jam lain lagi. Pilih jam besok.' })
+  await expect(alert).toBeVisible()
+  await expect(alert).toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Pilih jam dulu' })).toBeDisabled()
   expect(errors, errors.join('\n')).toEqual([])
 })
 

@@ -15,6 +15,7 @@ import {
   Input,
   Notice,
   PageHeader,
+  segarkanJam,
   Stepper,
   Switch,
   TextArea,
@@ -23,7 +24,7 @@ import {
 import { demo, getState, useDemo } from "@/demo/store";
 import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
 import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
-import type { Order, Tenant } from "@/demo/types";
+import type { Order } from "@/demo/types";
 import {
   cartMaxPrep,
   cartSubtotal,
@@ -40,18 +41,9 @@ export const Route = createFileRoute("/checkout")({
   component: Checkout,
 });
 
-// Jam berikutnya dihitung dari data terbaru, karena kuota bisa berubah di tab lain sesudah halaman digambar.
-function freshNextSlot(
-  tenant: Tenant,
-  date: string,
-  maxPrep: number,
-  minutes: number,
-) {
-  return nextOpenSlot(
-    slotsFor(tenant, getState().orders, date, maxPrep, Date.now()),
-    minutes,
-  );
-}
+// Jam pilihan yang bergeser ke jam berikutnya. `pastikan` berarti pergeseran terjadi tanpa diketuk pembeli
+// (jam lewat batas siap atau penuh dipesan orang lain), jadi pembeli ditanya dulu sebelum membayar.
+type Geser = { from: number; to: number; alasan: "penuh" | "lewat"; pastikan: boolean };
 
 // Keranjang dan checkout dalam satu halaman, seperti GrabFood dan GoFood: isi pesanan bisa diubah di sini,
 // lalu pilih jam ambil dan bayar. Satu langkah lebih sedikit daripada halaman keranjang terpisah.
@@ -70,7 +62,7 @@ function Checkout() {
       : today,
   );
   const [picked, setPicked] = useState<number | null>(null);
-  const [offer, setOffer] = useState<{ from: number; to: number } | null>(null);
+  const [offer, setOffer] = useState<Geser | null>(null);
   const [pickupName, setPickupName] = useState(state.profile.name);
   const [dining, setDining] = useState<Order["dining"]>("bungkus");
   const [cutlery, setCutlery] = useState(false);
@@ -88,22 +80,46 @@ function Checkout() {
     recalled?.date === date
       ? open.find((s) => s.minutes >= Number(recalled.time))
       : undefined;
+  const pickedSlot =
+    picked !== null ? slots.find((s) => s.minutes === picked) : undefined;
   const slot =
-    (picked !== null ? open.find((s) => s.minutes === picked) : undefined) ??
+    (pickedSlot && picked !== null
+      ? pickedSlot.status === "tersedia"
+        ? pickedSlot
+        : nextOpenSlot(slots, picked)
+      : undefined) ??
     fromHome ??
     open[0] ??
     null;
+  // Jam yang terakhir tampil terpilih. Kalau jam itu tidak lagi tersedia dan pilihan pindah tanpa diketuk
+  // pembeli, pergeseran itu dicatat supaya terlihat dan ditanyakan sebelum bayar.
+  const [tampil, setTampil] = useState<{ date: string; minutes: number } | null>(null);
+  if (slot && (tampil?.date !== date || tampil.minutes !== slot.minutes)) {
+    const lama =
+      tampil?.date === date
+        ? slots.find((s) => s.minutes === tampil.minutes)
+        : undefined;
+    if (lama && lama.status !== "tersedia" && lama.minutes < slot.minutes) {
+      setOffer({
+        from: lama.minutes,
+        to: slot.minutes,
+        alasan: lama.status === "penuh" ? "penuh" : "lewat",
+        pastikan: true,
+      });
+    }
+    setTampil({ date, minutes: slot.minutes });
+  }
   const homeFull =
     picked === null && fromHome && recalled
       ? slots.find(
           (s) => s.minutes === Number(recalled.time) && s.status === "penuh",
         )
       : undefined;
-  const shownOffer =
+  const shownOffer: Geser | null =
     offer && slot?.minutes === offer.to
       ? offer
       : homeFull && fromHome
-        ? { from: homeFull.minutes, to: fromHome.minutes }
+        ? { from: homeFull.minutes, to: fromHome.minutes, alasan: "penuh", pastikan: false }
         : null;
   const unpaid = state.orders.find(
     (o) => o.buyer === "pembeli" && o.status === "menunggu_bayar",
@@ -148,7 +164,11 @@ function Checkout() {
     const s = slots.find((x) => x.minutes === minutes);
     if (s && s.status !== "tersedia") {
       const next = nextOpenSlot(slots, minutes);
-      setOffer(next ? { from: minutes, to: next.minutes } : null);
+      setOffer(
+        next
+          ? { from: minutes, to: next.minutes, alasan: "penuh", pastikan: false }
+          : null,
+      );
       if (next) setPicked(next.minutes);
       else
         setError(
@@ -160,20 +180,77 @@ function Checkout() {
     setPicked(minutes);
   }
 
-  function submit() {
+  async function submit() {
     if (!cart || !slot || !tenant) return;
     if (nameMissing) {
       setError("Isi nama pengambil dulu.");
       nameRef.current?.focus();
       return;
     }
-    setBusy(true);
     setError(null);
+    let minutes = slot.minutes;
+    let tanya = shownOffer?.pastikan ? shownOffer : null;
+    // Diulang sampai jamnya pasti: selama dialog terbuka waktu tetap berjalan, jadi jam dicek lagi sesudahnya.
+    for (;;) {
+      // Layar menghitung ulang jam tiap 5 detik dan kuota bisa habis di tab lain, jadi pakai data saat ini juga.
+      const fresh = slotsFor(tenant, getState().orders, date, maxPrep, Date.now());
+      const now = fresh.find((s) => s.minutes === minutes);
+      if (now?.status !== "tersedia") {
+        segarkanJam();
+        const next = nextOpenSlot(fresh, minutes);
+        if (!next) {
+          setOffer(null);
+          setPicked(null);
+          setError(
+            date === today
+              ? `Jam ${clockLabel(minutes)} sudah tidak bisa dipilih, dan hari ini tidak ada jam lain lagi. Pilih jam besok.`
+              : `Jam ${clockLabel(minutes)} sudah tidak bisa dipilih, dan tidak ada jam lain lagi.`,
+          );
+          return;
+        }
+        tanya = {
+          from: minutes,
+          to: next.minutes,
+          alasan: now?.status === "penuh" ? "penuh" : "lewat",
+          pastikan: true,
+        };
+        setOffer(tanya);
+        setPicked(next.minutes);
+        minutes = next.minutes;
+      }
+      if (tanya) {
+        const g = tanya;
+        tanya = null;
+        const ok = await confirmDialog(
+          g.alasan === "penuh"
+            ? `Jam ${clockLabel(g.from)} baru saja penuh dipesan orang lain.`
+            : `Jam ${clockLabel(g.from)} terlalu mepet, pesananmu tidak sempat disiapkan.`,
+          {
+            title: `Pindah ke jam ${clockLabel(g.to)}?`,
+            cancel: "Pilih jam lain",
+            confirm: "Ya, pindah",
+          },
+        );
+        if (!ok) {
+          setOffer({ ...g, pastikan: false });
+          document.getElementById("jam-ambil")?.scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "auto"
+              : "smooth",
+            block: "center",
+          });
+          return;
+        }
+        continue;
+      }
+      break;
+    }
+    setBusy(true);
     try {
       const orderId = demo.createOrder({
         tenantId: cart.tenantId,
         pickupDate: date,
-        pickupMinutes: slot.minutes,
+        pickupMinutes: minutes,
         lines: cart.lines.map((l) => ({
           itemId: l.menuItemId,
           optionIds: l.optionIds,
@@ -188,17 +265,8 @@ function Checkout() {
       forgetSlot();
       void navigate({ to: "/bayar/$orderId", params: { orderId } });
     } catch (e) {
-      const code = errorCode(e);
-      if (code === "slot_full") {
-        // Kuota jam itu habis di tab lain tepat sebelum pesanan dibuat: tawarkan jam berikutnya yang masih ada.
-        const next = freshNextSlot(tenant, date, maxPrep, slot.minutes);
-        setOffer(next ? { from: slot.minutes, to: next.minutes } : null);
-        setPicked(next ? next.minutes : null);
-        if (!next) setError(errorMessage(e));
-      } else {
-        setError(errorMessage(e));
-        if (code === "slot_too_soon" || code === "slot_closed") setPicked(null);
-      }
+      setError(errorMessage(e));
+      if (errorCode(e) === "slot_closed") setPicked(null);
     } finally {
       setBusy(false);
     }
@@ -313,7 +381,7 @@ function Checkout() {
             </ul>
           </Card>
 
-          <Card>
+          <Card id="jam-ambil">
             <h2 className="mb-1 text-lg font-bold">Jam ambil</h2>
             <p className="mb-3 text-sm text-muted">
               Pesananmu disiapkan untuk jam ini. Tiap jam punya kuota supaya
@@ -324,6 +392,7 @@ function Checkout() {
               maxPrep={maxPrep}
               date={date}
               onDateChange={(d) => {
+                setError(null);
                 setDate(d);
                 setPicked(null);
                 setOffer(null);
@@ -333,8 +402,9 @@ function Checkout() {
             />
             {shownOffer && (
               <Notice tone="warn" className="mt-3">
-                Jam {clockLabel(shownOffer.from)} penuh. Jam berikutnya yang
-                masih ada, {clockLabel(shownOffer.to)}, sudah dipilih.
+                {shownOffer.alasan === "penuh"
+                  ? `Jam ${clockLabel(shownOffer.from)} penuh. Jam berikutnya yang masih ada, ${clockLabel(shownOffer.to)}, sudah dipilih.`
+                  : `Jam ${clockLabel(shownOffer.from)} terlalu mepet, pesananmu tidak sempat disiapkan. Jam ${clockLabel(shownOffer.to)} sudah dipilih.`}
               </Notice>
             )}
           </Card>
@@ -438,7 +508,11 @@ function Checkout() {
                 <dd>QRIS (simulasi)</dd>
               </div>
             </dl>
-            {error && !nameMissing && <Notice tone="error">{error}</Notice>}
+            {error && !nameMissing && (
+              <Notice tone="error" className="max-md:hidden">
+                {error}
+              </Notice>
+            )}
             <div className="hidden md:block">
               <Button
                 variant="primary"
@@ -464,6 +538,13 @@ function Checkout() {
       {/* Ruang setinggi tombol bayar yang menempel, supaya isi terakhir tidak tertutup di HP. */}
       <div aria-hidden="true" className="h-[calc(6.5rem+env(safe-area-inset-bottom))] md:hidden" />
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
+        {/* Di HP ringkasan ada jauh di bawah, jadi galat bayar tampil di sini, dekat tombol yang baru diketuk. */}
+        {error && !nameMissing && (
+          <p role="alert" className="mx-auto mb-2 flex max-w-lg items-start gap-2 text-sm font-semibold text-danger">
+            <Icon name="peringatan" size={18} className="mt-px shrink-0" />
+            {error}
+          </p>
+        )}
         <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">
