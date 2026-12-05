@@ -94,7 +94,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
-        <div className={`min-h-dvh transition-[padding] duration-300 ease-(--ease-out) ${rail ? (ciut ? 'md:pl-[7.5rem]' : 'md:pl-[7.5rem] lg:pl-[17.5rem]') : ''}`}>
+        {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
+        <div className={`min-h-dvh transition-[padding] duration-300 ease-(--ease-out) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -152,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.32, ease: EASE }}
-                className={`fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[7.5rem]' : ''} ${
+                className={`fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[6.25rem]' : ''} ${
                   small ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[5.25rem]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >

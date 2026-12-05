@@ -266,7 +266,7 @@ Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol,
 
 ### Navigation
 - **Menu bawah HP:** kaca glisse selebar layar (paling lebar 30rem) dengan pil biru tinta di tab aktif, tinggi tab 56 px, ikon 26 px, label 12,5 px tebal 600 tanpa halo. Empat tab (penjual, tim) membagi rata lebar bilah. Tiga tab (pembeli) tiap tabnya 1,12 kali lebar tab empat, jadi bilah sedikit lebih sempit dari layar dan tetap di tengah (pilihan Haidar 5 Desember). Titik merah kecil menimpa ikon untuk kabar belum dibaca.
-- **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya.
+- **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya. Isi halaman berjarak 1,5rem dari tepi kanan menu samping, lebih rapat daripada jarak isi ke tepi kanan layar (2rem), supaya isi mendapat ruang lebih lebar (keputusan Haidar, foto 26).
 - **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
 
 ### Tiket Kode Ambil (komponen khas)
