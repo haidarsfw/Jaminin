@@ -20,6 +20,7 @@ Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haida
 5. Fungsi lebih dulu dengan tampilan rapi dan sederhana. Haidar sendiri yang memoles tampilan setelah semua fungsi benar. Tampilan ditandai "Draf tampilan".
 6. Prioritas: P0 wajib sempurna sebelum P1 dikerjakan. Urutan P1 ada di `docs/PRD.md` bagian 22.
 7. HP lebih dulu, lalu iPad, lalu laptop, dengan kenyamanan yang sama di ketiganya.
+   Browser yang diuji hanya Chrome, Safari, dan browser berbasis Chromium (keputusan Haidar, 5 Desember 2026). Firefox tidak perlu diuji.
 8. Commit sesering mungkin setelah setiap bagian selesai, karena container sesi bisa dimulai ulang.
 
 ## Skill
