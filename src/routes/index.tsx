@@ -178,7 +178,7 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
+          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">

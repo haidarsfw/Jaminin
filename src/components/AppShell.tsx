@@ -1,6 +1,6 @@
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react'
+import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
@@ -62,12 +62,18 @@ export function unreadByRole(state: DemoState): Record<Role, number> {
   return counts
 }
 
+// Alamat halaman yang sedang tampil. useLocation sudah berganti ke alamat tujuan sebelum halaman baru selesai dimuat,
+// sehingga kepala dan menu bawah ikut berganti lebih dulu dan tampak berkedip di atas halaman lama saat transisi.
+function useHalaman() {
+  return useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname })
+}
+
 // Kerangka aplikasi. HP: kepala biru tua dengan logo dan tombol ganti akun, navigasi di bawah. iPad dan laptop:
 // navigasi di sisi kiri dan isi selebar layar (keputusan Haidar). Bilah keranjang melayang di atas navigasi bawah,
 // atau di dasar layar pada halaman tanpa navigasi bawah.
 export function AppShell({ children }: { children: ReactNode }) {
   const state = useDemo()
-  const { pathname } = useLocation()
+  const pathname = useHalaman()
   const cart = useCart()
   const role = state.accountId
   const unread = unreadByRole(state)
@@ -90,6 +96,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Di layar lebar keranjang ada di menu samping (keputusan Haidar), jadi bilah melayang hanya untuk HP dan iPad tegak.
   const showCartBar =
     role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar') && !(wide && rail)
+  // Apakah bilah keranjang terakhir muncul atau pergi karena pindah halaman (bukan karena isi keranjang berubah).
+  const [jejakBilah, setJejakBilah] = useState({ path: pathname, tampil: showCartBar, dariRute: false })
+  let bilahDariRute = jejakBilah.dariRute
+  if (jejakBilah.path !== pathname || jejakBilah.tampil !== showCartBar) {
+    bilahDariRute = jejakBilah.path !== pathname
+    setJejakBilah({ path: pathname, tampil: showCartBar, dariRute: bilahDariRute })
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -145,14 +158,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             {children}
           </main>
 
-          <AnimatePresence>
+          <AnimatePresence custom={bilahDariRute}>
             {showCartBar && cart && (
-              <m.div
+              <BilahGerak
                 key="bilah-keranjang"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 24, transition: { duration: 0.15 } }}
-                transition={{ duration: 0.32, ease: EASE }}
                 className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[6.25rem]' : ''} ${
                   small ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[5.25rem]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
@@ -179,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </span>
                   <span className="tabular shrink-0 text-lg font-extrabold">{rupiah(cartSubtotal(cart))}</span>
                 </Link>
-              </m.div>
+              </BilahGerak>
             )}
           </AnimatePresence>
 
@@ -323,10 +332,30 @@ function ToggleSide({ onToggle, ciut }: { onToggle: () => void; ciut: boolean })
   )
 }
 
+// Bilah keranjang yang muncul atau pergi karena pindah halaman digerakkan View Transition bersama halamannya. Motion
+// hanya menggerakkannya saat isi keranjang berubah di halaman yang sama, supaya bilah tidak tertinggal memudar di atas
+// tombol Bayar sesudah pindah ke checkout.
+function BilahGerak({ className, children }: { className: string; children: ReactNode }) {
+  const hadir = useIsPresent()
+  const dariRute = usePresenceData() === true
+  const lepas = !hadir && dariRute
+  return (
+    <m.div
+      initial={dariRute ? false : { opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={lepas ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 24, transition: { duration: 0.15 } }}
+      transition={{ duration: 0.32, ease: EASE }}
+      className={lepas ? `invisible ${className.replace('bilah-keranjang', '')}` : className}
+    >
+      {children}
+    </m.div>
+  )
+}
+
 // Keranjang di menu samping pada layar lebar, supaya tidak pernah menutupi isi halaman (keputusan Haidar).
 function SideCart({ lebar }: { lebar: boolean }) {
   const cart = useCart()
-  const { pathname } = useLocation()
+  const pathname = useHalaman()
   if (!cart || pathname === '/checkout') return null
   return (
     <div className="hidden px-2.5 lg:block">
@@ -498,7 +527,7 @@ function AccountSwitch({ current, unread, wide = false, ciut = false }: { curren
 // dibuka tidak ditampilkan lagi, dan halaman tujuan yang sedang terbuka tidak perlu ditutupi toast.
 function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notice[]; withHeader: boolean }) {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const pathname = useHalaman()
   const seen = useRef<Set<string> | null>(null)
   const [toast, setToast] = useState<Notice | null>(null)
 

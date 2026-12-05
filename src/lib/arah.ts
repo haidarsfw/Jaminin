@@ -25,14 +25,29 @@ export function jenisTransisi(info: { fromLocation?: { pathname: string }; toLoc
 // Foto tenant yang diketuk ikut berpindah menjadi foto besar di halaman tenant, dan kembali ke kartunya saat mundur.
 let fotoTerakhir: string | null = null
 
+function aktifkan(img: Element | null) {
+  document.querySelectorAll('[data-foto-aktif]').forEach((n) => n.removeAttribute('data-foto-aktif'))
+  if (!img) return
+  img.setAttribute('data-foto-aktif', '')
+  document.documentElement.style.setProperty('--foto-r-kartu', `${sudutTampak(img)}px`)
+}
+
+// Sudut foto seperti yang terlihat: sudut foto itu sendiri, atau sudut kartu yang memotongnya.
+function sudutTampak(img: Element) {
+  let el: Element | null = img
+  for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+    const gaya = getComputedStyle(el)
+    const r = parseFloat(gaya.borderTopLeftRadius) || 0
+    if (r > 0 && (el === img || gaya.overflow !== 'visible')) return r
+  }
+  return 0
+}
+
 export function tandaiFoto(slug: string, el: Element) {
   fotoTerakhir = slug
-  document.querySelectorAll('[data-foto-aktif]').forEach((n) => n.removeAttribute('data-foto-aktif'))
-  el.querySelector('img')?.setAttribute('data-foto-aktif', '')
+  aktifkan(el.querySelector('img'))
 }
 
 export function pulihkanFoto() {
-  if (!fotoTerakhir) return
-  document.querySelectorAll('[data-foto-aktif]').forEach((n) => n.removeAttribute('data-foto-aktif'))
-  document.querySelector(`img[data-foto-slug="${CSS.escape(fotoTerakhir)}"]`)?.setAttribute('data-foto-aktif', '')
+  if (fotoTerakhir) aktifkan(document.querySelector(`img[data-foto-slug="${CSS.escape(fotoTerakhir)}"]`))
 }
