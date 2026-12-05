@@ -16,6 +16,7 @@ function SellersPage() {
   const state = useDemo()
   const [rejecting, setRejecting] = useState<Tenant | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
   const pending = state.tenants.filter((t) => t.status === 'menunggu')
   const others = state.tenants.filter((t) => t.status !== 'menunggu')
   const now = useNow(30_000)
@@ -27,6 +28,7 @@ function SellersPage() {
     <div className="space-y-6">
       <PageHeader title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
       {message && <Notice tone="success">{message}</Notice>}
+      {failed && <Notice tone="error">{failed}</Notice>}
       <section aria-labelledby="judul-menunggu">
         <h2 id="judul-menunggu" className="mb-3 text-lg font-bold">
           Menunggu persetujuan
@@ -62,8 +64,15 @@ function SellersPage() {
                     variant="primary"
                     full
                     onClick={() => {
-                      demo.reviewTenant(t.id, true)
-                      setMessage(`${t.name} disetujui dan sudah tampil di beranda pembeli.`)
+                      // Tim lain bisa saja sudah memutuskan pendaftaran ini di tab lain.
+                      try {
+                        demo.reviewTenant(t.id, true)
+                        setFailed(null)
+                        setMessage(`${t.name} disetujui dan sudah tampil di beranda pembeli.`)
+                      } catch (e) {
+                        setMessage(null)
+                        setFailed(errorMessage(e))
+                      }
                     }}
                   >
                     Setujui
@@ -102,6 +111,7 @@ function SellersPage() {
           tenant={rejecting}
           onClose={() => setRejecting(null)}
           onDone={() => {
+            setFailed(null)
             setMessage(`${rejecting.name} ditolak. Alasannya dikirim ke pendaftar.`)
             setRejecting(null)
           }}
