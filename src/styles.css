@@ -239,11 +239,12 @@ dd {
   font-weight: 600;
 }
 
-/* Menu bawah HP selebar layar seperti bilah tab iOS 26 dan Material (masukan Haidar 5 Desember): tiap tab membagi rata
-   lebar layar dikurangi tepi 12 px, paling lebar 30rem di HP besar. Tinggi 64 px, sama dengan tombol menu mini dan
-   bilah keranjang. Glisse mengukur ulang posisi lensa dari lebar bilah, jadi geser dan seret tetap pas. */
+/* Menu bawah HP (masukan Haidar 5 Desember): menu empat tab penjual dan tim membagi rata lebar layar dikurangi tepi
+   12 px, paling lebar 30rem di HP besar. Menu tiga tab pembeli memakai tab 1,12 kali tab empat (pilihan B), jadi tidak
+   selebar layar. Tinggi 64 px, sama dengan tombol menu mini dan bilah keranjang. Glisse mengukur ulang posisi lensa
+   dari lebar bilah, jadi geser dan seret tetap pas. */
 .bilah-menu .lg-tab-bar[data-icons] {
-  --lg-tab-width: calc((min(100vw, 30rem) - 1.5rem - 2 * var(--lg-tab-inset)) / var(--lg-tabs, 3));
+  --lg-tab-width: calc((min(100vw, 30rem) - 1.5rem - 2 * var(--lg-tab-inset)) / 4 * (1 + 0.12 * (4 - var(--lg-tabs, 4))));
   --lg-tab-height: 56px;
 }
 
