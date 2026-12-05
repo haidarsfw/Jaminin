@@ -4,8 +4,10 @@
 export function LogoMark({ size = 32, tone = 'kuning' }: { size?: number; tone?: 'kuning' | 'biru' }) {
   const plate = tone === 'kuning' ? 'var(--c-kuning)' : 'var(--c-brand)'
   const ink = tone === 'kuning' ? 'var(--c-on-kuning)' : 'var(--c-kuning)'
+  // Ukuran px sampai laptop, lalu ikut membesar bersama huruf akar di monitor besar (18 px = ukuran asli).
+  const dim = `max(${size}px, ${size / 18}rem)`
   return (
-    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true" focusable="false" className="shrink-0">
+    <svg width={size} height={size} style={{ width: dim, height: dim }} viewBox="0 0 56 56" aria-hidden="true" focusable="false" className="shrink-0">
       <circle cx="28" cy="28" r="26" fill={plate} />
       <circle cx="28" cy="28" r="19" fill="none" stroke={ink} strokeOpacity=".35" strokeWidth="2" />
       <path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />

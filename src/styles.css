@@ -136,6 +136,14 @@ html {
   scrollbar-color: var(--c-line) transparent;
 }
 
+/* Monitor besar (keputusan Haidar 5 Desember): mulai 1600 px semua isi membesar merata, 18 px di 1600 px sampai
+   27 px (150%) di 2560 px, terus sebanding sampai 3840 px supaya monitor 4K tidak kembali terlihat kecil. */
+@media (min-width: 1600px) {
+  html {
+    font-size: clamp(112.5%, 0.9375vw + 0.1875rem, 243.75%);
+  }
+}
+
 html:has(dialog:modal) {
   overflow: hidden;
 }
