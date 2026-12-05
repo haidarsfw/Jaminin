@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test'
 
 // Pemeriksa tata letak di dalam browser. Mencari teks yang terpotong, keluar dari kartunya, terlalu mepet tepi
-// kartu, saling tumpang tindih, huruf yang terlalu kecil, dan target sentuh di bawah 24 px (WCAG 2.2 AA).
+// kartu, saling tumpang tindih, terlipat satu kata per baris, huruf yang terlalu kecil, dan target sentuh di bawah
+// 24 px (WCAG 2.2 AA).
 export type Temuan = { jenis: string; teks: string; detail: string }
 
 export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
@@ -74,6 +75,19 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
       const s = getComputedStyle(el)
       const size = parseFloat(s.fontSize)
       if (size < 11.5) out.push({ jenis: 'huruf kecil', teks: label(el), detail: `${size}px` })
+      // Teks tiga kata atau lebih yang terlipat satu kata per baris: kolomnya terlalu sempit untuk isinya.
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3)
+      const words = own.map((n) => n.textContent ?? '').join(' ').trim().split(/\s+/).filter(Boolean).length
+      if (words >= 3) {
+        const tops: number[] = []
+        for (const n of own) {
+          const range = document.createRange()
+          range.selectNodeContents(n)
+          for (const rc of range.getClientRects()) if (rc.width > 0) tops.push(rc.top)
+        }
+        const lines = tops.sort((x, y) => x - y).filter((t, i, all) => i === 0 || t - all[i - 1] > 3).length
+        if (lines >= 3 && lines >= words) out.push({ jenis: 'terlipat per kata', teks: label(el), detail: `${words} kata dalam ${lines} baris` })
+      }
       const clamped = isClamped(el)
       if (!clamped && (el.scrollWidth > el.clientWidth + 1) && ['hidden', 'clip'].includes(s.overflowX)) out.push({ jenis: 'terpotong', teks: label(el), detail: `${el.scrollWidth}>${el.clientWidth}` })
       if (clamped && el.scrollWidth > el.clientWidth + 1) out.push({ jenis: 'elipsis', teks: label(el), detail: 'teks dipotong dengan ...' })

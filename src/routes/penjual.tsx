@@ -48,9 +48,10 @@ function StoreHeader() {
   }
 
   return (
-    <section aria-label="Toko" className="kartu rounded-3xl bg-surface p-4 md:p-5">
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_19rem] xl:items-center xl:gap-6">
-        <div className="flex min-w-0 items-center gap-4 md:col-span-2 xl:col-span-1">
+    <section aria-label="Toko" className="kartu @container rounded-3xl bg-surface p-4 md:p-5">
+      {/* Tiga kolom ditentukan lebar kartu, bukan lebar layar, supaya nama tenant tidak terlipat per kata di samping menu samping. */}
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @[65rem]:grid-cols-[minmax(0,1fr)_17rem_19rem] @[65rem]:items-center @[65rem]:gap-6">
+        <div className="flex min-w-0 items-center gap-4 md:col-span-2 @[65rem]:col-span-1">
           <FoodPhoto src={tenant.photo} className="size-16 md:size-20" />
           <div className="min-w-0">
             <p className="font-display text-xl leading-tight font-bold md:text-2xl">{tenant.name}</p>

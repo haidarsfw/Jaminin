@@ -143,7 +143,7 @@ Setiap layar Jaminin menjawab "siap jam berapa" sebelum harga, deskripsi, atau h
 
 Rupanya mengikuti konvensi superapp pesan makanan seperti GoFood dan GrabFood, dikerjakan rapi dan membulat seperti Apple dan Gojek, tanpa dunia visual bertema. Tiga arah bertema (mading kampus, papan keberangkatan, karcis antrean) ditolak Haidar karena tidak terasa seperti aplikasi sungguhan. Warna datang dari slide presentasi kelompok: biru tinta, kuning tiket, dan arang. Kuning dipakai hemat, sehingga saat muncul matanya langsung tertuju ke jam atau kode.
 
-iPad dan laptop bukan HP yang diperlebar. Layar lebar memakai menu samping, dua kolom, ukuran dasar huruf yang ikut membesar, dan tata letak yang simetris tanpa ruang kosong sia-sia.
+iPad dan laptop bukan HP yang diperlebar. Layar lebar memakai menu samping, dua kolom, ukuran dasar huruf yang ikut membesar, dan tata letak yang simetris tanpa ruang kosong sia-sia. Jumlah kolom di dalam kartu ditentukan lebar kartu itu sendiri (container query), bukan lebar layar, karena menu samping berlabel memakan sekitar 290 px di laptop 1280 sampai 1440 px. Pemeriksa tata letak menolak teks tiga kata atau lebih yang terlipat satu kata per baris.
 
 **Key Characteristics:**
 - Jam ambil dan kode ambil selalu yang paling menonjol di layar pembeli.
@@ -272,8 +272,11 @@ Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol,
 ### Tiket Kode Ambil (komponen khas)
 Bidang kuning tiket dengan kode 4 karakter berhuruf isi tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
 
+### Kartu Pesanan Berjalan
+Kartu di halaman Pesanan: foto tenant, nama dengan nomor pesanan, jam ambil, dan kode ambil kuning di kanan. Di layar di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tetap satu baris (foto 30 dan 31, pilihan B). Di bawahnya ada empat garis langkah dan status.
+
 ### Kartu Jam Tercepat (foto sorot)
-Kartu sudut 3xl di beranda pembeli dengan foto tenant memenuhi kartu. Tirai gelap kebiruan dari warna merek (rgb 14 20 28, 95% di bawah, 80% di tengah, hilang di 90%) menjaga teks putih minimal 4,5:1 di atas foto apa pun. Kiri bawah: label "Paling cepat diambil" dan nama tenant tebal sampai dua baris. Kanan bawah: "Mulai" atau "Besok" di atas jam putih 2rem tebal 800. Tidak memakai kuning. Saat jam dipilih, latarnya biru merek dengan tumpukan foto bulat tenant yang masih bisa melayani dan jam samar di pojok. Rasio 4:3 di HP di bawah 380 px, 16:9 di HP, 5:2 di iPad tegak, dan 16:9 di kolom kanan kepala biru (24rem) saat isi selebar 50rem atau lebih. Fotonya dimuat segera karena ada di layar pertama. Desain ini pilihan Haidar pada 5 Desember 2026 (foto 23, versi A), menggantikan kapsul bilah ringkas yang dinilai terlalu kecil dan tidak serasi dengan bentuk kartu lain. Deret "Siap paling cepat" di bawahnya mulai dari tenant kedua supaya foto tenant tercepat tidak tampil dua kali, dan deret itu disembunyikan kalau sisanya kurang dari dua tenant (keputusan Haidar, foto 24).
+Kartu sudut 3xl di beranda pembeli dengan foto tenant memenuhi kartu. Tirai gelap kebiruan dari warna merek (rgb 14 20 28, 95% di bawah, 80% di tengah, hilang di 90%) menjaga teks putih minimal 4,5:1 di atas foto apa pun. Kiri bawah: label "Paling cepat diambil" dan nama tenant tebal sampai dua baris. Kanan bawah: "Mulai" atau "Besok" di atas jam putih 2rem tebal 800. Tidak memakai kuning. Saat jam dipilih, latarnya biru merek dengan tumpukan foto bulat tenant yang masih bisa melayani dan jam samar di pojok. Rasio 4:3 di HP di bawah 380 px, 16:9 di HP, 5:2 di iPad tegak, dan 16:9 di kolom kanan kepala biru (24rem) saat isi selebar 50rem atau lebih. Fotonya dimuat segera karena ada di layar pertama. Desain ini pilihan Haidar pada 5 Desember 2026 (foto 23, versi A), menggantikan kapsul bilah ringkas yang dinilai terlalu kecil dan tidak serasi dengan bentuk kartu lain. Deret "Siap paling cepat" di bawahnya mulai dari tenant kedua supaya foto tenant tercepat tidak tampil dua kali, dan deret itu disembunyikan kalau sisanya kurang dari dua tenant (keputusan Haidar, foto 24). Di layar di bawah 360 px nama turun ke 18 px dan jam ke 26 px supaya nama tenant tidak terpotong (foto 29, pilihan B).
 
 ## Do's and Don'ts
 

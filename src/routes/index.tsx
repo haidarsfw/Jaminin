@@ -314,7 +314,8 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
 
 // Kartu jam tercepat atau jam pilihan (foto sorot dengan jam putih besar, pilihan Haidar 5 Desember): foto tenant memenuhi
 // kartu, tirai gelap kebiruan dari warna merek menjaga kontras teks putih minimal 4,5:1, tanpa kuning. Saat jam dipilih,
-// latar biru merek dengan tumpukan foto tenant yang masih bisa melayani.
+// latar biru merek dengan tumpukan foto tenant yang masih bisa melayani. Di bawah 360 px nama dan jam sedikit diperkecil
+// supaya nama tenant tidak terpotong (foto 29, pilihan B).
 function QuickCard({
   to,
   photo,
@@ -350,14 +351,14 @@ function QuickCard({
       <span className="flex -space-x-2.5">
         {!photo && photos.map((src, i) => <FoodPhoto key={i} src={src} className="size-10 !rounded-full ring-2 ring-brand" />)}
       </span>
-      <span className="flex items-end justify-between gap-4">
+      <span className="flex items-end justify-between gap-3 min-[360px]:gap-4">
         <span className="min-w-0">
           <span className="block text-sm font-semibold text-white/85">{label}</span>
-          <span className="line-clamp-2 text-xl leading-snug font-bold md:text-2xl">{title}</span>
+          <span className="line-clamp-2 text-lg leading-snug font-bold min-[360px]:text-xl md:text-2xl">{title}</span>
         </span>
         <span className="tabular shrink-0 text-right leading-none">
           <span className="block text-sm font-semibold text-white/85">{date !== today ? 'Besok' : timeLabel}</span>
-          <span className="mt-1 block text-[2rem] font-extrabold">{clockLabel(minutes)}</span>
+          <span className="mt-1 block text-[1.625rem] font-extrabold min-[360px]:text-[2rem]">{clockLabel(minutes)}</span>
         </span>
       </span>
     </>

@@ -13,11 +13,12 @@ async function kunjungi(page: Page, hasil: Record<string, Temuan[]>, nama: strin
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const lebar of [0, 320]) {
+  for (const lebar of [0, 320, 1280]) {
     test(`tata letak rapi di semua halaman (${scheme}${lebar ? `, ${lebar} px` : ''})`, async ({ page }, info) => {
       test.skip(lebar === 320 && info.project.name !== 'hp', 'Lebar 320 px cukup diuji sekali di proyek HP')
+      test.skip(lebar === 1280 && info.project.name !== 'laptop', 'Laptop kecil 1280 px dengan menu samping lebar cukup diuji di proyek laptop')
       test.setTimeout(120_000)
-      if (lebar) await page.setViewportSize({ width: lebar, height: 640 })
+      if (lebar) await page.setViewportSize({ width: lebar, height: lebar === 320 ? 640 : 800 })
       await page.emulateMedia({ colorScheme: scheme })
       // Tanpa jam palsu: di bawah page.clock animasi keluar motion tersangkut dan bar keranjang tidak hilang.
       const hasil: Record<string, Temuan[]> = {}

@@ -109,9 +109,10 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
       params={{ orderId: o.id }}
       className="kartu block rounded-3xl bg-surface p-4 transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99]"
     >
-      <span className="flex items-center gap-3">
-        <FoodPhoto src={tenant?.photo} className="size-14" />
-        <span className="min-w-0 flex-1">
+      {/* Di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tidak terlipat (foto 30 dan 31, pilihan B). */}
+      <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 min-[380px]:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <FoodPhoto src={tenant?.photo} className="row-span-2 size-14 self-start min-[380px]:row-span-1 min-[380px]:self-center" />
+        <span className="min-w-0">
           <span className="block font-semibold">
             {tenant?.name} {orderNo(o.number)}
           </span>
@@ -119,14 +120,16 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
             Ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
           </span>
         </span>
-        {o.pickupCode ? (
-          <span className="tabular shrink-0 rounded-xl bg-kuning px-3 py-1.5 text-lg leading-tight font-extrabold tracking-[0.08em] text-on-kuning">
-            <span className="sr-only">Kode ambil </span>
-            {o.pickupCode}
-          </span>
-        ) : (
-          <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
-        )}
+        <span className="col-start-2 mt-2 justify-self-start min-[380px]:col-start-3 min-[380px]:row-start-1 min-[380px]:mt-0">
+          {o.pickupCode ? (
+            <span className="tabular block rounded-xl bg-kuning px-3 py-1.5 text-lg leading-tight font-extrabold tracking-[0.08em] text-on-kuning">
+              <span className="sr-only">Kode ambil </span>
+              {o.pickupCode}
+            </span>
+          ) : (
+            <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
+          )}
+        </span>
       </span>
       {!unpaid && step >= 0 && (
         <span className="mt-4 block border-t border-dashed border-line-soft pt-3">
