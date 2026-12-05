@@ -16,7 +16,7 @@ export function getThemePref(): ThemePref {
 function apply(pref: ThemePref): void {
   const dark = pref === 'gelap' || (pref === 'sistem' && media.matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1a212b' : '#27323f'))
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1a2531' : '#27323f'))
 }
 
 export function setThemePref(pref: ThemePref): void {

@@ -121,9 +121,17 @@ function Home() {
           )
         ))
 
+  // Layar lebar (keputusan Haidar, beranda B lebar penuh): kartu tercepat pindah ke kepala biru, di samping judul kalau
+  // isi cukup lebar dan di bawah kolom cari kalau tidak. Kolom kartu mengikuti lebar isi, bukan lebar layar, karena menu
+  // samping bisa diciutkan.
+  const quickInHead = wide && !q && quick
   return (
-    <div className="space-y-6">
-      <section aria-labelledby="judul-beranda" className="on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade) px-4 pt-3 pb-6 text-on-brand shadow-raised md:mx-0 md:mt-0 md:rounded-[2rem] md:px-8 md:pt-8 md:pb-8">
+    <div className="@container space-y-6">
+      <section
+        aria-labelledby="judul-beranda"
+        className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? '@[50rem]:grid @[50rem]:grid-cols-[minmax(0,1fr)_21rem] @[50rem]:items-center @[50rem]:gap-9' : ''}`}
+      >
+        <div>
         <p className="text-sm text-on-brand-muted">Halo, {state.profile.name}</p>
         <h1 id="judul-beranda" className="mt-0.5 text-2xl leading-tight font-bold md:text-[2rem] lg:text-[2.5rem]">
           Mau makan apa di jeda nanti?
@@ -140,12 +148,11 @@ function Home() {
             className="block min-h-12 w-full rounded-full border-0 bg-surface pr-4 pl-11 text-base text-ink shadow-card placeholder:text-muted"
           />
         </label>
+        </div>
+        {quickInHead && <div className="mt-5 max-w-xl text-ink @[50rem]:mt-0 @[50rem]:max-w-none">{quick}</div>}
       </section>
 
-      {/* Laptop: pesanan dan jam tercepat di panel kanan yang menempel (pola panel pendukung 70/30). */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,32%)] lg:items-start lg:gap-8">
-        <div className="min-w-0 space-y-6">
-      {!q && !wide && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
+      {!q && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
 
       {timeSection}
 
@@ -156,7 +163,7 @@ function Home() {
           <h2 id="judul-menu" className="mb-3 text-lg font-bold">
             Menu
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {menuHits.map(({ tenant, item }) => (
               <li key={item.id}>
                 <MenuHit tenant={tenant} item={item} />
@@ -171,7 +178,7 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
+          <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
             {ready.slice(0, 4).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
@@ -211,7 +218,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+          <ul className="grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
@@ -220,14 +227,6 @@ function Home() {
           </ul>
         )}
       </section>
-        </div>
-        {wide && !q && (
-          <aside aria-label="Pesananmu dan jam tercepat" className="sticky top-8 space-y-6">
-            <MyOrders orders={state.orders} tenants={state.tenants} today={today} stacked />
-            {quick}
-          </aside>
-        )}
-      </div>
     </div>
   )
 }
@@ -235,7 +234,7 @@ function Home() {
 
 // Pesanan yang masih berjalan tampil paling atas, seperti beranda Gojek, supaya kode ambil langsung terlihat saat
 // aplikasi dibuka lagi. Kalau tidak ada yang berjalan, pesanan terakhir yang selesai bisa dipesan lagi.
-function MyOrders({ orders, tenants, today, stacked = false }: { orders: Order[]; tenants: Tenant[]; today: string; stacked?: boolean }) {
+function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant[]; today: string }) {
   const mine = orders.filter((o) => o.buyer === 'pembeli').sort((a, b) => b.createdAt - a.createdAt)
   const active = mine.filter((o) => ACTIVE.has(o.status))
   const last = active.length === 0 ? mine.find((o) => o.status === 'selesai') : undefined
@@ -254,7 +253,7 @@ function MyOrders({ orders, tenants, today, stacked = false }: { orders: Order[]
             </Link>
           )}
         </div>
-        <ul className={`grid gap-2 ${!stacked && active.length > 1 ? 'md:grid-cols-2' : ''}`}>
+        <ul className={`grid gap-2 ${active.length > 1 ? 'md:grid-cols-2' : ''}`}>
           {active.slice(0, 2).map((o) => {
             const tenant = tenantOf(o)
             const unpaid = o.status === 'menunggu_bayar'

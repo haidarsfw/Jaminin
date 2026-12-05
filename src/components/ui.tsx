@@ -329,7 +329,7 @@ export function Stepper({
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
-      <span className={`tabular text-center font-bold ${unit ? 'min-w-16' : 'min-w-7'}`} aria-live="polite">
+      <span className={`tabular text-center font-bold whitespace-nowrap ${unit ? 'min-w-20 px-2' : 'min-w-7'}`} aria-live="polite">
         {value}
         {unit ? ` ${unit}` : ''}
       </span>

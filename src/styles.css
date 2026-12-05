@@ -16,40 +16,50 @@
   --c-on-brand-muted: #c9d2dc;
   --c-kuning: #ffef4d;
   --c-on-kuning: #1a212b;
-  --c-canvas: #f2f4f7;
+  --c-canvas: #e7ebf0;
   --c-surface: #ffffff;
-  --c-surface-2: #f4f6f9;
+  --c-surface-2: #eef1f5;
   --c-ink: #1a212b;
   --c-muted: #5b6673;
-  --c-line: #7f8a96;
-  --c-line-soft: rgb(26 33 43 / 0.08);
+  --c-line: #7a8591;
+  --c-line-soft: rgb(26 33 43 / 0.06);
   --c-accent: #27323f;
   --c-on-accent: #ffffff;
   --c-accent-soft: #e8ebef;
-  --c-ok: #0f7a4a;
+  --c-ok: #0d7043;
   --c-ok-soft: #e3f4ea;
   --c-danger: #b42318;
   --c-danger-soft: #fdecea;
   --c-warn-bg: #fff6d6;
   --c-warn-ink: #8a5a00;
-  /* Kedalaman berlapis: kartu duduk di kanvas, yang terangkat sedikit lebih tinggi, yang melayang paling dalam. */
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 2px 6px -2px rgb(16 24 40 / 0.06);
-  --shadow-raised: 0 2px 4px -1px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.12);
+  /* Kedalaman berlapis (keputusan Haidar 4 Desember): kanvas sedikit lebih gelap supaya kartu putih jelas terangkat.
+     Bayangan kartu tiga lapis (kontak, dekat, jauh); yang terangkat lebih dalam; yang melayang paling dalam. */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 20px -6px rgb(16 24 40 / 0.14), 0 24px 44px -20px rgb(16 24 40 / 0.22);
+  --shadow-raised: 0 2px 6px rgb(16 24 40 / 0.08), 0 18px 40px -12px rgb(16 24 40 / 0.3);
   --shadow-float: 0 18px 40px -14px rgb(16 24 40 / 0.32), 0 4px 12px -4px rgb(16 24 40 / 0.12);
   --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16);
-  --brand-shade: linear-gradient(180deg, #27323f 0%, #1f2833 100%);
+  /* Kepala biru diberi cahaya lembut: kilau kuning tipis di pojok kanan atas, biru lebih terang di kiri bawah. */
+  --brand-shade:
+    radial-gradient(90% 120% at 100% 0%, rgb(255 239 77 / 0.16) 0%, transparent 55%),
+    radial-gradient(120% 90% at 0% 100%, #3a4b5f 0%, transparent 60%), linear-gradient(165deg, #2c3a4a 0%, #1b2430 100%);
+  /* Versi HP untuk kepala beranda yang menyambung ke kepala atas: tepi atasnya sama persis dengan biru kepala, cahaya
+     dipindah ke bawah supaya tidak ada garis sambungan. */
+  --shadow-sambung: 0 2px 6px rgb(16 24 40 / 0.08), 0 18px 40px -12px rgb(16 24 40 / 0.3);
+  --brand-shade-sambung:
+    radial-gradient(80% 100% at 100% 100%, rgb(255 239 77 / 0.12) 0%, transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, #3a4b5f 0%, transparent 65%), linear-gradient(180deg, #27323f 0%, #1f2a36 100%);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-brand: #1a212b;
+  --c-brand: #1a2531;
   --c-on-brand: #eef1f5;
   --c-on-brand-muted: #a3adb9;
   --c-kuning: #ffef4d;
   --c-on-kuning: #1a212b;
-  --c-canvas: #0f141a;
-  --c-surface: #1a212b;
-  --c-surface-2: #232c38;
+  --c-canvas: #07090d;
+  --c-surface: #17202a;
+  --c-surface-2: #212b37;
   --c-ink: #eef1f5;
   --c-muted: #a3adb9;
   --c-line: #6b7684;
@@ -63,12 +73,20 @@
   --c-danger-soft: #3a1f1b;
   --c-warn-bg: #2e2814;
   --c-warn-ink: #f5cf5c;
-  /* Di tema gelap kedalaman datang dari tingkat permukaan dan sorot tipis di tepi atas, bukan bayangan tebal. */
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  /* Di tema gelap kanvas hampir hitam dan kartu naik satu tingkat; sorot tipis di tepi atas dan bayangan pekat
+     memberi kedalaman tanpa garis tebal. */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 2px 4px rgb(0 0 0 / 0.6), 0 20px 40px -14px rgb(0 0 0 / 0.9);
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 24px 48px -14px rgb(0 0 0 / 0.95);
   --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -14px rgb(0 0 0 / 0.8), 0 4px 12px -4px rgb(0 0 0 / 0.5);
   --shadow-button: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.4);
-  --brand-shade: linear-gradient(180deg, #1a212b 0%, #141a22 100%);
+  --brand-shade:
+    radial-gradient(90% 120% at 100% 0%, rgb(255 239 77 / 0.12) 0%, transparent 55%),
+    radial-gradient(120% 90% at 0% 100%, #2d3d50 0%, transparent 60%), linear-gradient(165deg, #1f2b38 0%, #121922 100%);
+  /* Tanpa sorot tepi atas, supaya tidak tampak garis di bawah kepala atas HP. */
+  --shadow-sambung: 0 24px 48px -14px rgb(0 0 0 / 0.95);
+  --brand-shade-sambung:
+    radial-gradient(80% 100% at 100% 100%, rgb(255 239 77 / 0.09) 0%, transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, #2d3d50 0%, transparent 65%), linear-gradient(180deg, #1a2531 0%, #121922 100%);
 }
 
 @theme inline {
