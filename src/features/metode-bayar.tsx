@@ -37,33 +37,34 @@ export function brandKey(b: CardBrand): LogoKey {
 // Logo yang bagian gelapnya tidak terbaca di latar gelap punya versi putih ({kunci}-gelap.svg).
 const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa'])
 
+// Kotak tempat logo dimuat: logo dibesarkan sampai menyentuh lebar atau tinggi kotak, jadi semua logo sama besar.
 const UKURAN = {
-  xs: { luas: 200, maxW: 36, maxH: 15, ikon: 14 },
-  sm: { luas: 620, maxW: 60, maxH: 22, ikon: 20 },
-  md: { luas: 1000, maxW: 76, maxH: 30, ikon: 24 },
-  lg: { luas: 1500, maxW: 100, maxH: 40, ikon: 28 },
+  xs: { w: 40, h: 14, ikon: 14 },
+  sm: { w: 52, h: 20, ikon: 20 },
+  md: { w: 64, h: 24, ikon: 24 },
+  lg: { w: 92, h: 34, ikon: 28 },
 }
 
-// Lebar logo diatur dari luas tampaknya, jadi GoPay yang memanjang tidak terlihat lebih berat dari Amex yang persegi.
 // putih: selalu versi putih, untuk latar yang gelap di kedua tema seperti kartu bernuansa merek.
-// rata: lebar tetap (80px, 64px di layar sempit) supaya teks sesudahnya sejajar antarbaris; logo ikut mengecil bila perlu.
+// rata: logo ditaruh di tengah kotak selebar tetap, supaya logo sebaris rapi dan teks sesudahnya sejajar antarbaris.
 export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata = false }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string; putih?: boolean; rata?: boolean }) {
   const u = UKURAN[size]
-  const slot = rata ? 'w-16 min-[22rem]:w-20' : ''
+  const kotak = rata ? { width: u.w, height: u.h } : undefined
+  const tengah = rata ? 'justify-center' : ''
   if (!kunci)
     return (
-      <span aria-hidden="true" className={`flex shrink-0 items-center text-ink ${slot}`}>
+      <span aria-hidden="true" style={kotak} className={`flex shrink-0 items-center text-ink ${tengah}`}>
         <Icon name="kalender" size={u.ikon} />
       </span>
     )
   const r = RASIO[kunci]
-  const w = Math.min(Math.sqrt(u.luas * r), u.maxW, u.maxH * r)
+  const w = Math.min(u.w, u.h * r)
   const gelap = PUNYA_GELAP.has(kunci)
   const img = (src: string, className?: string) => (
-    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={`h-auto max-w-full ${className ?? ''}`} decoding="async" draggable={false} />
+    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={className} decoding="async" draggable={false} />
   )
   return (
-    <span aria-hidden={alt ? undefined : true} className={`flex shrink-0 items-center ${slot}`}>
+    <span aria-hidden={alt ? undefined : true} style={kotak} className={`flex shrink-0 items-center ${tengah}`}>
       {gelap && putih ? (
         img(`/logo-bayar/${kunci}-gelap.svg`)
       ) : (
@@ -135,12 +136,12 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
               ),
             )}
             <button type="button" onClick={() => setView('kartu')} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-line-soft/60">
-              <span aria-hidden="true" className="flex h-11 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line text-muted">
+              <span aria-hidden="true" className="flex h-10 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line text-muted">
                 <Icon name="tambah" size={20} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Tambah kartu</span>
-                <span className="mt-1.5 flex items-center gap-2.5">
+                <span className="mt-1.5 flex items-center gap-2">
                   {CARD_BRANDS.map((b) => (
                     <LogoMetode key={b} kunci={brandKey(b)} size="xs" />
                   ))}
