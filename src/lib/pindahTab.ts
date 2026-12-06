@@ -23,10 +23,13 @@ function potretIsi() {
   const salinan = isi.cloneNode(true) as HTMLElement
   salinan.removeAttribute('id')
   salinan.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
+  salinan.classList.add('potret-isi')
   salinan.setAttribute('aria-hidden', 'true')
   salinan.inert = true
-  // Di bawah kepala biru, menu bawah, dan bilah keranjang (z-30), di atas isi tab baru.
-  salinan.style.cssText = `position:fixed;top:${r.top}px;left:${r.left}px;width:${r.width}px;margin:0;z-index:20;pointer-events:none;background:var(--c-canvas)`
+  // Di bawah kepala biru, menu bawah, dan bilah keranjang (z-30), di atas isi tab baru. Potret selalu menutup layar sampai
+  // bawah: kalau isi lama pendek, bagian bawah isi tab baru tidak boleh terlihat penuh lebih dulu sebelum potret memudar.
+  const tinggi = Math.max(r.height, window.innerHeight - r.top)
+  salinan.style.cssText = `position:fixed;top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${tinggi}px;overflow:hidden;margin:0;z-index:20;pointer-events:none;background:var(--c-canvas)`
   document.body.append(salinan)
   potret = salinan
 }
@@ -49,6 +52,24 @@ export function pasangPindahTab(router: AnyRouter) {
     )
     potret = null
   })
+}
+
+// Perubahan besar di halaman yang sama, misalnya ganti tenant penjual, memudar dengan cara yang sama seperti pindah tab:
+// potret isi lama memudar di atas isi baru setelah React selesai menggambar perubahan.
+export function pudarSilang(ubah: () => void) {
+  potretIsi()
+  const p = potret
+  potret = null
+  ubah()
+  if (!p) return
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() =>
+      p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: GERAK.cepat, easing: kubik(PUDAR), fill: 'forwards' }).finished.then(
+        () => p.remove(),
+        () => p.remove(),
+      ),
+    ),
+  )
 }
 
 // Mengetuk tab yang sedang terbuka menggulir halus ke atas, seperti tab di iOS. Di puncak, ketukan berjalan seperti biasa.

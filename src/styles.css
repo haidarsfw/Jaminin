@@ -1400,6 +1400,16 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Potret isi lama saat pindah tab (src/lib/pindahTab.ts) adalah gambar diam. Salinan elemen memutar ulang animasi CSS
+   masuknya (misalnya kartu pesanan baru), jadi semua animasi dan transisi di dalamnya dimatikan. */
+.potret-isi,
+.potret-isi *,
+.potret-isi *::before,
+.potret-isi *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 /* Kartu pesanan baru penjual (src/features/seller.tsx) naik masuk sekali saat pesanan datang. */
 .alarm-masuk {
   animation: isi-naik var(--gerak-sedang) var(--kurva-pegas) both;

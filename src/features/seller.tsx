@@ -4,6 +4,7 @@ import { Button } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import type { Tenant } from '@/demo/types'
 import { GERAK, kubik, PUDAR } from '@/lib/gerak'
+import { pudarSilang } from '@/lib/pindahTab'
 import { beep } from '@/lib/sound'
 
 // Tenant yang sedang diurus penjual. Akun Penjual demo mengelola semua tenant contoh, dan pilihannya diingat per tab.
@@ -81,10 +82,12 @@ export function OrderAlarm() {
       <Button
         icon={<Icon name="centang" />}
         variant="gelap"
-        onClick={() => {
-          if (latest.tenantId) selectTenant(latest.tenantId)
-          demo.markRead(fresh.map((n) => n.id))
-        }}
+        onClick={() =>
+          pudarSilang(() => {
+            if (latest.tenantId) selectTenant(latest.tenantId)
+            demo.markRead(fresh.map((n) => n.id))
+          })
+        }
       >
         Lihat
       </Button>

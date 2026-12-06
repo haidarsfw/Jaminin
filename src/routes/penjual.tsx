@@ -6,6 +6,7 @@ import { demo, useDemo } from '@/demo/store'
 import { clockFromMs } from '@/demo/time'
 import { OrderAlarm, selectTenant, useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
+import { pudarSilang } from '@/lib/pindahTab'
 import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/penjual')({
@@ -70,7 +71,10 @@ function StoreHeader() {
           <select
             aria-label="Tenant yang dikelola"
             value={tenant.id}
-            onChange={(e) => selectTenant(e.target.value)}
+            onChange={(e) => {
+              const id = e.target.value
+              pudarSilang(() => selectTenant(id))
+            }}
             className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
           >
             {approved.map((t) => (
