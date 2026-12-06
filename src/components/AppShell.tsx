@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
@@ -11,7 +11,7 @@ import { showSystemNotice } from '@/lib/notify'
 import { bunyi } from '@/lib/sound'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
-import { GlassTabBar } from './Glass'
+import { GlassTabBar, KacaLatar } from './Glass'
 import { Icon, type IconName } from './icons'
 import { AngkaGulir, ConfirmHost, Dialog } from './ui'
 
@@ -47,7 +47,13 @@ const NAV: Record<Role, NavItem[]> = {
 
 // Tab bawah di HP tanpa Notifikasi: lonceng di kepala atas seperti GoFood dan Grab (keputusan Haidar), supaya menu
 // bawah penjual dan tim muat di HP 320 px. Menu samping di iPad dan laptop tetap memuat Notifikasi.
-const tabsOf = (role: Role) => NAV[role].filter((i) => i.icon !== 'notifikasi')
+// Disimpan sekali per peran supaya pil menu (memo) tidak dirender ulang dan kacanya tidak menggambar ulang rim.
+const TABS: Record<Role, NavItem[]> = {
+  pembeli: NAV.pembeli.filter((i) => i.icon !== 'notifikasi'),
+  penjual: NAV.penjual.filter((i) => i.icon !== 'notifikasi'),
+  tim: NAV.tim.filter((i) => i.icon !== 'notifikasi'),
+}
+const tabsOf = (role: Role) => TABS[role]
 
 // Bagian menu yang sedang aktif. Halaman tenant, checkout, dan bayar termasuk Beranda, supaya menu samping tetap
 // menandai bagiannya saat pembeli masuk ke halaman dalam.
@@ -96,13 +102,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const small = topLevel && scrolledDown
   const isiRef = useMasukTab(path)
   const akarRef = useRef<HTMLDivElement>(null)
-  // Lebar angka total keranjang menentukan lebar pil keranjang di samping menu yang mengecil (CSS --total-keranjang).
-  const ukurTotal = useCallback((el: HTMLSpanElement | null) => {
-    if (!el) return
-    const ro = new ResizeObserver(() => akarRef.current?.style.setProperty('--total-keranjang', `${el.offsetWidth}px`))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  // Lebar kedua angka total dipakai CSS: yang besar untuk ruang teks bilah penuh, yang kecil untuk lebar pil keranjang.
+  const ukurTotalPenuh = useUkurLebar(akarRef, '--total-penuh')
+  const ukurTotalKecil = useUkurLebar(akarRef, '--total-kecil')
   // Bilah keranjang melayang di semua ukuran layar. Di iPad dan laptop letaknya di tengah area isi, bukan di menu
   // samping (keputusan Haidar, 6 Desember 2026).
   const showCartBar =
@@ -173,29 +175,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
-                  small ? 'keranjang-kecil bottom-[calc(0.75rem+env(safe-area-inset-bottom))]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
+                  topLevel ? `bottom-[calc(5.5rem+env(safe-area-inset-bottom))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
-                <Link to="/checkout" className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-3 rounded-full bg-accent py-2 pr-6 pl-3 text-on-accent shadow-float transition-transform active:scale-[0.99]">
-                  <span className="keranjang-kiri flex min-w-0 items-center gap-3 font-semibold">
+                <Link
+                  to="/checkout"
+                  className="keranjang-tautan kaca relative mx-auto flex min-h-16 w-full max-w-xl items-center py-2 pr-[calc(var(--total-penuh,6rem)+2.25rem)] pl-16 text-on-accent transition-transform active:scale-[0.99]"
+                >
+                  {/* Latar, lingkaran jumlah, dan total ada di satu lapisan yang menyusut jadi pil di samping menu kecil. */}
+                  <span className="keranjang-latar" aria-hidden="true">
                     <span
                       data-keranjang-tujuan
-                      className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning dark:bg-on-accent dark:text-accent"
-                      aria-hidden="true"
+                      className="keranjang-angka tabular flex size-10 items-center justify-center rounded-full text-base font-bold"
                     >
                       <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
                     </span>
-                    <span className="keranjang-teks min-w-0 leading-tight">
-                      <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
-                      <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
-                        Lihat keranjang
-                      </span>
-                      <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
+                    <span ref={ukurTotalPenuh} className="keranjang-total total-penuh tabular text-lg font-extrabold">
+                      <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
+                    </span>
+                    <span ref={ukurTotalKecil} className="keranjang-total total-kecil tabular text-base font-bold">
+                      <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
                     </span>
                   </span>
-                  <span ref={ukurTotal} className="tabular shrink-0 text-lg font-extrabold">
-                    <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
+                  <KacaLatar className="keranjang-rim" />
+                  <span className="keranjang-teks relative min-w-0 leading-tight font-semibold">
+                    <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
+                    <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
+                      Lihat keranjang
+                    </span>
+                    <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
+                    <span className="sr-only">, total {rupiah(cartSubtotal(cart))}</span>
                   </span>
                 </Link>
               </BilahGerak>
@@ -230,17 +240,48 @@ const SPRING = { type: 'spring' as const, stiffness: 520, damping: 40, mass: 0.8
 
 function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Role; section: string | null; small: boolean; berdampingan: boolean; onExpand: () => void }) {
   const tabs = tabsOf(role)
-  // Satu bilah kaca yang sama mengecil jadi pil ikon di tengah (pilihan Haidar, foto 55); ukurannya dianimasikan CSS.
-  // Tab tetap bisa diketuk saat kecil, dan ketukan apa pun membukanya lagi. Kalau ada keranjang, pil bergeser ke kiri
-  // memberi tempat pil keranjang di sampingnya (pilihan Haidar, foto 58).
+  const pilih = tabs.findIndex((t) => t.to === section)
+  // Menu mengecil jadi pil ikon di tengah (pilihan Haidar, foto 55). Bilah glisse tidak pernah berubah ukuran: saat
+  // mengecil, tiruannya (PilMenu) mengambil alih dan hanya bergeser dengan translate, sehingga tiap bingkai ringan.
+  // Fokus papan ketik ke tautan menu membukanya lagi. Kalau ada keranjang, pil bergeser ke kiri memberi tempat pil
+  // keranjang di sampingnya (pilihan Haidar, foto 58).
   return (
-    <div data-kecil={small || undefined} data-berdampingan={berdampingan || undefined} className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
-      <div className="pointer-events-auto" onClickCapture={small ? onExpand : undefined}>
-        <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
+    <div
+      data-kecil={small || undefined}
+      data-berdampingan={berdampingan || undefined}
+      className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden"
+      style={{ '--n': tabs.length, '--pilih': pilih } as CSSProperties}
+    >
+      <div className="relative">
+        <div className="menu-penuh" onFocusCapture={small ? onExpand : undefined}>
+          <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
+        </div>
+        <PilMenu tabs={tabs} pilih={pilih} onExpand={onExpand} />
       </div>
     </div>
   )
 }
+
+// Tiruan menu bawah yang tampil selama mengecil dan saat kecil, digambar persis seperti bilah glisse supaya pergantian
+// keduanya tidak terlihat. Pembaca layar tetap memakai tautan asli di bilah glisse.
+const PilMenu = memo(function PilMenu({ tabs, pilih, onExpand }: { tabs: NavItem[]; pilih: number; onExpand: () => void }) {
+  return (
+    <div aria-hidden="true" className="pil-menu kaca" onClick={onExpand}>
+      <span className="pil-latar" />
+      <KacaLatar className="pil-rim pil-rim-penuh" />
+      <KacaLatar className="pil-rim pil-rim-kecil" />
+      {tabs.map((t, i) => (
+        <span key={t.to} className="pil-tab" data-pilih={i === pilih || undefined} style={{ '--i': i } as CSSProperties}>
+          <span className="lg-tab-icon">
+            <Icon name={t.icon} size={26} />
+          </span>
+          <span className="lg-tab-label">{t.label}</span>
+        </span>
+      ))}
+      {pilih >= 0 && <span className="pil-sorot" />}
+    </div>
+  )
+})
 
 // Menu samping kaca yang melayang (iPadOS 26, macOS). Di iPad tegak selalu rel ikon; di layar lebar bisa diciutkan.
 function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread: Record<Role, number>; section: string | null; ciut: boolean; onToggle: () => void }) {
@@ -414,7 +455,21 @@ function useScrolledDown(pathname: string): [boolean, () => void] {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [pathname])
-  return [state.path === pathname && state.down, () => setState({ path: pathname, down: false })]
+  const buka = useCallback(() => setState({ path: pathname, down: false }), [pathname])
+  return [state.path === pathname && state.down, buka]
+}
+
+// Lebar sebuah elemen ditulis ke variabel CSS di akar kerangka, untuk ukuran yang dihitung CSS.
+function useUkurLebar(akarRef: RefObject<HTMLDivElement | null>, nama: string) {
+  return useCallback(
+    (el: HTMLElement | null) => {
+      if (!el) return
+      const ro = new ResizeObserver(() => akarRef.current?.style.setProperty(nama, `${el.offsetWidth}px`))
+      ro.observe(el)
+      return () => ro.disconnect()
+    },
+    [akarRef, nama],
+  )
 }
 
 // Ganti akun demo dalam satu ketukan. Notifikasi akun lain ditandai titik, supaya saat demo di satu perangkat

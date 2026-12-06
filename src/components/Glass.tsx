@@ -1,7 +1,7 @@
 import 'glisse/styles.css'
 import { Link } from '@tanstack/react-router'
-import { Button as GlassButton, TabBar } from 'glisse'
-import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react'
+import { Button as GlassButton, Glass, TabBar } from 'glisse'
+import { forwardRef, memo, type AnchorHTMLAttributes, type ReactNode } from 'react'
 
 // Kaca (glisse, Liquid Glass) untuk navigasi bawah di HP dan tombol bulat di atas foto. Pilihan Haidar: kaca putih
 // dengan pil biru tua (di tema gelap kacanya ikut gelap).
@@ -25,3 +25,9 @@ export function GlassBack({ onClick, label, icon }: { onClick: () => void; label
     </div>
   )
 }
+
+// Kaca glisse berukuran tetap. Jangan dianimasikan ukurannya: glisse menggambar ulang rim dan pembiasan setiap kali
+// ukurannya berubah. Dibungkus memo karena glisse juga menggambar ulang rim di setiap render.
+export const KacaLatar = memo(function KacaLatar({ className }: { className: string }) {
+  return <Glass className={className} />
+})

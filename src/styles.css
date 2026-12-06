@@ -257,10 +257,19 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 /* Menu bawah HP (masukan Haidar 5 Desember): menu empat tab penjual dan tim membagi rata lebar layar dikurangi tepi
    12 px, paling lebar 30rem di HP besar. Menu tiga tab pembeli memakai tab 1,12 kali tab empat (pilihan B), jadi tidak
-   selebar layar. Tinggi 64 px, sama dengan tombol menu mini dan bilah keranjang. Glisse mengukur ulang posisi lensa
-   dari lebar bilah, jadi geser dan seret tetap pas. */
+   selebar layar. Tinggi 64 px, sama dengan bilah keranjang. Glisse mengukur ulang posisi lensa dari lebar bilah, jadi
+   geser dan seret tetap pas. --n (jumlah tab) dan --pilih (tab aktif) diisi dari React. */
+.bilah-menu {
+  --tab-penuh: calc((min(100vw, 30rem) - 1.5rem - 8px) / 4 * (1 + 0.12 * (4 - var(--n, 4))));
+  --tab-kecil: 52px;
+  --pil-kecil: calc(var(--n, 4) * var(--tab-kecil) + 8px);
+  /* Pegas tanpa pantulan yang terlihat (rasio redaman 0,9, lewat 0,15%), dicuplik untuk CSS. */
+  --gerak-morf: 420ms;
+  --ease-morf: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
+}
+
 .bilah-menu .lg-tab-bar[data-icons] {
-  --lg-tab-width: calc((min(100vw, 30rem) - 1.5rem - 2 * var(--lg-tab-inset)) / 4 * (1 + 0.12 * (4 - var(--lg-tabs, 4))));
+  --lg-tab-width: var(--tab-penuh);
   --lg-tab-height: 56px;
 }
 
@@ -268,184 +277,374 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   font-size: 12.5px;
 }
 
-/* Menu bawah yang mengecil saat digulir (pilihan Haidar, foto 55): bilah yang sama menyusut jadi pil ikon di tengah.
-   Lebar dan tinggi tab didaftarkan sebagai panjang supaya bisa dianimasikan; lensa, pil pilihan, dan sudut bilah
-   mengikuti karena semuanya dihitung dari dua variabel ini. Label memudar lebih dulu saat mengecil dan muncul
-   belakangan saat membesar, jadi tidak pernah terlihat terjepit. */
-@property --lg-tab-width {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
+/* Menu yang mengecil saat digulir (pilihan Haidar, foto 55). Bilah glisse tetap berukuran penuh. Saat mengecil, bilah
+   itu langsung disembunyikan dan tiruannya (.pil-menu) yang tampak sama persis mengambil alih: latar kacanya menyusut
+   ke tengah, ikon bergeser dengan translate, label memudar. Saat membesar, tiruan kembali ke ukuran penuh lalu bilah
+   glisse muncul lagi tepat di akhir gerak. Tidak ada variabel yang dianimasikan, jadi gaya anak-anak menu tidak
+   dihitung ulang tiap bingkai (penyebab patah-patah sebelumnya). */
+.menu-penuh {
+  pointer-events: auto;
+  transition: opacity 0s var(--gerak-morf);
 }
 
-@property --lg-tab-height {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
-.bilah-menu .lg-tab-bar[data-icons] {
-  transition:
-    --lg-tab-width 300ms var(--ease-out),
-    --lg-tab-height 300ms var(--ease-out);
-}
-
-.bilah-menu[data-kecil] .lg-tab-bar[data-icons] {
-  --lg-tab-width: 52px;
-  --lg-tab-height: 44px;
-}
-
-.bilah-menu .lg-tab-label {
-  transition:
-    opacity 180ms ease 120ms,
-    margin-top 300ms var(--ease-out);
-}
-
-.bilah-menu[data-kecil] .lg-tab-label {
-  margin-top: calc(-1lh - 1px);
+.bilah-menu[data-kecil] .menu-penuh {
   opacity: 0;
-  transition:
-    opacity 120ms ease,
-    margin-top 300ms var(--ease-out);
+  pointer-events: none;
+  transition: none;
+}
+
+/* Pertukaran memakai visibility, bukan opacity: transisi opacity pada induk membuat kaca di dalamnya berhenti
+   memburamkan halaman selama transisi berjalan. */
+.pil-menu {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s var(--gerak-morf);
+}
+
+.bilah-menu[data-kecil] .pil-menu {
+  visibility: visible;
+  transition: none;
+}
+
+/* Latar yang menyusut memakai kaca CSS polos dengan warna, blur, dan bayangan yang sama dengan kaca glisse. Kaca glisse
+   menggambar ulang rim dan pembiasannya setiap kali ukurannya berubah (mahal), jadi rim diambil dari dua kaca glisse
+   berukuran tetap, penuh dan kecil, yang hanya memudar bergantian. Pembiasan tepi (hanya Chromium) tampil di menu penuh. */
+.pil-latar {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: var(--lg-glass);
+  -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
+  backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
+  box-shadow: 0 1px 3px var(--lg-drop);
+  contain: size layout;
+  transition: inset var(--gerak-morf) var(--ease-morf);
+}
+
+.bilah-menu[data-kecil] .pil-latar {
+  inset: 12px calc((100% - var(--pil-kecil)) / 2) 0;
+  pointer-events: auto;
+}
+
+.pil-menu .pil-rim {
+  position: absolute;
+  border-radius: 999px;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.pil-rim-penuh {
+  inset: 0;
+  transition: opacity 160ms ease calc(var(--gerak-morf) - 160ms);
+}
+
+.pil-rim-kecil {
+  inset: 12px calc((100% - var(--pil-kecil)) / 2) 0;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.bilah-menu[data-kecil] .pil-rim-penuh {
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.bilah-menu[data-kecil] .pil-rim-kecil {
+  opacity: 1;
+  transition: opacity 160ms ease calc(var(--gerak-morf) - 160ms);
+}
+
+.pil-tab {
+  position: absolute;
+  top: 4px;
+  left: calc(4px + (100% - 8px) / var(--n) * var(--i));
+  display: flex;
+  width: calc((100% - 8px) / var(--n));
+  height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  color: var(--lg-foreground);
+  font-size: 10px;
+  font-weight: 500;
+  transition: translate var(--gerak-morf) var(--ease-morf);
+}
+
+.pil-tab[data-pilih] {
+  color: var(--lg-tab-selected);
+}
+
+/* Ikon ke-i pindah ke kolom ke-i pil kecil; turun 16 px karena pil kecil 12 px lebih pendek dan ikonnya di tengah. */
+.bilah-menu[data-kecil] .pil-tab {
+  translate: calc((100% - var(--tab-kecil)) * ((var(--n) - 1) / 2 - var(--i))) 16px;
+}
+
+.pil-tab .lg-tab-label {
+  transition: opacity 160ms ease 160ms;
+}
+
+.bilah-menu[data-kecil] .pil-tab .lg-tab-label {
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.pil-sorot {
+  position: absolute;
+  top: 4px;
+  left: calc(4px + (100% - 8px) / var(--n) * var(--pilih));
+  width: calc((100% - 8px) / var(--n));
+  height: 56px;
+  border-radius: 999px;
+  background: var(--lg-selection);
+  contain: size layout;
+  transition-property: top, left, width, height;
+  transition-duration: var(--gerak-morf);
+  transition-timing-function: var(--ease-morf);
+}
+
+.bilah-menu[data-kecil] .pil-sorot {
+  top: 16px;
+  left: calc((100% - var(--pil-kecil)) / 2 + 4px + var(--tab-kecil) * var(--pilih));
+  width: var(--tab-kecil);
+  height: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bilah-menu .lg-tab-bar[data-icons],
-  .bilah-menu .lg-tab-label {
+  .menu-penuh,
+  .pil-menu,
+  .pil-latar,
+  .pil-menu .pil-rim,
+  .pil-tab,
+  .pil-tab .lg-tab-label,
+  .pil-sorot {
     transition: none;
   }
 }
 
-/* Bilah keranjang saat menu mengecil (pilihan Haidar, foto 58, "kaca berbingkai"): keranjang menyusut jadi pil biru
-   (kuning di tema gelap) berbingkai kaca 4 px, sejajar di samping pil menu, seperti pil pilihan di dalam menu.
-   Pil menu = 3 tab + 8 px; pil keranjang = sisi kiri 4 + angka + celah 8 + total + sisi kanan, ditambah bingkai 4 px
-   di kiri dan kanan. Kelompok keduanya selalu di tengah layar. Hanya di HP; iPad dan laptop tanpa menu bawah. */
+/* Bilah keranjang. Latar, lingkaran jumlah, dan total berada di satu lapisan (.keranjang-latar); teks ada di alur
+   tautan dan menentukan tinggi bilah. Lingkaran jumlah kuning dengan angka biru tua; di tema gelap bilahnya kuning,
+   jadi lingkarannya biru tua. */
+.keranjang-latar {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: var(--c-accent);
+  box-shadow: var(--shadow-float);
+  contain: size layout;
+}
+
+.keranjang-angka {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  translate: 0 -50%;
+  background-color: var(--c-kuning);
+  color: var(--c-on-kuning);
+  transform-origin: left center;
+}
+
+[data-theme='dark'] .keranjang-angka {
+  background-color: var(--c-on-accent);
+  color: var(--c-accent);
+}
+
+.keranjang-total {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  translate: 0 -50%;
+  white-space: nowrap;
+  transform-origin: right center;
+}
+
+.total-kecil {
+  opacity: 0;
+}
+
+/* Rim kaca glisse berukuran tetap untuk pil keranjang kecil; hanya tampil saat menu mengecil di HP. */
+.keranjang-tautan .keranjang-rim {
+  position: absolute;
+  border-radius: 999px;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.total-kecil {
+  color: var(--lg-foreground);
+}
+
+/* Keranjang saat menu mengecil (masukan Haidar, video 59). Bilah menyusut jadi pil kaca yang sama dengan pil menu,
+   sejajar di sampingnya: tinggi 52 px, lingkaran jumlah 36 px dengan sisi 8 px, lalu total, lalu sisi kanan 16 px.
+   Kelompok kedua pil selalu di tengah layar. Hanya di HP; iPad dan laptop tanpa menu bawah.
+   Yang bergerak hanya satu latar (sisi-sisinya) serta translate, scale, dan opacity, jadi tiap bingkai ringan.
+   Tautan tetap di tempat bilah penuh dan tidak menerima ketukan; ketukan pada pil diteruskan ke tautan. */
 .bilah-menu,
 .bilah-keranjang {
   --tab-kecil: 52px;
+  --kiri-kecil: 8px;
   --angka-kecil: 36px;
-  --kanan-kecil: 14px;
+  --celah-kecil: 8px;
+  --kanan-kecil: 16px;
   --pil-menu: calc(3 * var(--tab-kecil) + 8px);
-  --keranjang-dalam: calc(var(--total-keranjang, 86px) + 12px + var(--angka-kecil) + var(--kanan-kecil));
-  --keranjang-luar: calc(var(--keranjang-dalam) + 8px);
+  --pil-keranjang: calc(var(--kiri-kecil) + var(--angka-kecil) + var(--celah-kecil) + var(--total-kecil, 76px) + var(--kanan-kecil));
 }
 
 /* HP 320 px: kedua pil dirapatkan supaya muat dengan tepi 8 px. */
 @media (width < 22.5rem) {
-  .bilah-menu,
+  .bilah-menu[data-berdampingan],
   .bilah-keranjang {
     --tab-kecil: 46px;
+    --kiri-kecil: 10px;
     --angka-kecil: 32px;
-    --kanan-kecil: 10px;
-  }
-
-  .bilah-menu[data-berdampingan] .lg-tab-bar[data-icons] {
-    --lg-tab-width: var(--tab-kecil);
+    --celah-kecil: 6px;
+    --kanan-kecil: 12px;
   }
 }
 
 @media (width < 48rem) {
   .bilah-menu > div {
-    transition: transform 300ms var(--ease-out);
+    transition: translate var(--gerak-morf) var(--ease-morf);
   }
 
   .bilah-menu[data-berdampingan] > div {
-    transform: translateX(calc((8px + var(--keranjang-luar)) / -2));
+    translate: calc((8px + var(--pil-keranjang)) / -2) 0;
   }
 
-  .bilah-keranjang > a {
-    margin-left: calc((100% - min(100%, 36rem)) / 2);
+  .bilah-keranjang {
+    --jeda-morf: 150ms;
+    --gerak-morf: 420ms;
+    --ease-morf: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
+  }
+
+  /* Membesar: pil naik dulu ke atas menu, lalu melebar ke kiri dan berganti warna selagi masih kecil. Menyusut:
+     kebalikannya, bilah merapat ke kanan di atas menu, lalu turun ke samping menu. Dengan begitu bilah tidak pernah
+     menyeberangi pil menu, dan peralihan warna biru tua ke kaca terjadi saat bentuknya sudah kecil. */
+  .bilah-keranjang .keranjang-latar {
     transition:
-      width 300ms var(--ease-out),
-      margin-left 300ms var(--ease-out),
-      min-height 300ms var(--ease-out),
-      padding 300ms var(--ease-out),
-      column-gap 300ms var(--ease-out),
-      box-shadow 300ms var(--ease-out),
-      scale 150ms var(--ease-out);
+      translate var(--gerak-morf) var(--ease-morf),
+      top var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      right var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      bottom var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      left var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      background-color 200ms ease,
+      box-shadow 200ms ease,
+      -webkit-backdrop-filter 0s calc(var(--gerak-morf) + var(--jeda-morf)),
+      backdrop-filter 0s calc(var(--gerak-morf) + var(--jeda-morf));
   }
 
-  .bilah-keranjang .keranjang-kiri {
-    transition: column-gap 300ms var(--ease-out);
-  }
-
-  .bilah-keranjang .keranjang-teks {
-    max-width: 100%;
-    max-height: 6rem;
+  .bilah-keranjang .keranjang-angka,
+  .bilah-keranjang .keranjang-total {
     transition:
-      max-width 300ms var(--ease-out),
-      max-height 300ms var(--ease-out),
-      opacity 180ms ease 120ms;
+      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      opacity 160ms ease 100ms,
+      background-color 200ms ease,
+      color 200ms ease;
   }
 
-  .bilah-keranjang [data-keranjang-tujuan] {
+  .bilah-keranjang .total-kecil {
+    scale: 1.125;
     transition:
-      width 300ms var(--ease-out),
-      height 300ms var(--ease-out);
-  }
-
-  .bilah-keranjang.keranjang-kecil > a {
-    width: var(--keranjang-dalam);
-    min-height: 44px;
-    margin-left: calc(50% - (var(--pil-menu) + 8px + var(--keranjang-luar)) / 2 + var(--pil-menu) + 12px);
-    padding: 4px var(--kanan-kecil) 4px 4px;
-    column-gap: 8px;
-    box-shadow:
-      0 0 0 4px rgb(255 255 255 / 0.5),
-      0 0 0 4.5px rgb(39 50 63 / 0.1),
-      0 2px 6px 4px rgb(10 14 20 / 0.12);
-  }
-
-  [data-theme='dark'] .bilah-keranjang.keranjang-kecil > a {
-    box-shadow:
-      0 0 0 4px rgb(26 33 43 / 0.58),
-      0 0 0 4.5px rgb(255 255 255 / 0.12),
-      0 2px 6px 4px rgb(0 0 0 / 0.3);
-  }
-
-  .bilah-keranjang.keranjang-kecil .keranjang-kiri {
-    column-gap: 0;
-  }
-
-  .bilah-keranjang.keranjang-kecil .keranjang-teks {
-    max-width: 0;
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition:
-      max-width 300ms var(--ease-out),
-      max-height 300ms var(--ease-out),
+      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       opacity 120ms ease;
   }
 
-  .bilah-keranjang.keranjang-kecil [data-keranjang-tujuan] {
-    width: var(--angka-kecil);
-    height: var(--angka-kecil);
-  }
-}
-
-@media (width < 48rem) and (prefers-reduced-transparency: reduce) {
-  .bilah-keranjang.keranjang-kecil > a {
-    box-shadow:
-      0 0 0 4px rgb(255 255 255 / 0.97),
-      0 0 0 4.5px rgb(39 50 63 / 0.1),
-      0 2px 6px 4px rgb(10 14 20 / 0.12);
+  .bilah-keranjang .keranjang-teks {
+    transition: opacity 180ms ease calc(var(--gerak-morf) - 120ms);
   }
 
-  [data-theme='dark'] .bilah-keranjang.keranjang-kecil > a {
-    box-shadow:
-      0 0 0 4px rgb(26 33 43 / 0.97),
-      0 0 0 4.5px rgb(255 255 255 / 0.12),
-      0 2px 6px 4px rgb(0 0 0 / 0.3);
+  .bilah-keranjang .keranjang-rim {
+    inset: calc(100% - 52px) calc(50% - (var(--pil-menu) + 8px + var(--pil-keranjang)) / 2) 0 calc(50% + (var(--pil-menu) + 8px - var(--pil-keranjang)) / 2);
+    translate: 0 80px;
+    transition: opacity 100ms ease;
+  }
+
+  .keranjang-kecil .keranjang-tautan {
+    pointer-events: none;
+  }
+
+  /* Pil kecil dibentuk di dasar bilah penuh, lalu diturunkan 80 px: dari 5,5rem (di atas menu) ke 0,5rem (sejajar menu). */
+  .keranjang-kecil .keranjang-latar {
+    inset: calc(100% - 52px) calc(50% - (var(--pil-menu) + 8px + var(--pil-keranjang)) / 2) 0 calc(50% + (var(--pil-menu) + 8px - var(--pil-keranjang)) / 2);
+    translate: 0 80px;
+    background-color: var(--lg-glass);
+    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
+    backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
+    box-shadow: 0 1px 3px var(--lg-drop);
+    pointer-events: auto;
+    transition:
+      top var(--gerak-morf) var(--ease-morf),
+      right var(--gerak-morf) var(--ease-morf),
+      bottom var(--gerak-morf) var(--ease-morf),
+      left var(--gerak-morf) var(--ease-morf),
+      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
+      background-color 220ms ease var(--jeda-morf),
+      box-shadow 220ms ease var(--jeda-morf);
+  }
+
+  .keranjang-kecil .keranjang-angka {
+    translate: calc(var(--kiri-kecil) - 12px) -50%;
+    scale: calc(var(--angka-kecil) / 40px);
+    background-color: var(--c-kuning);
+    color: var(--c-on-kuning);
+    transition:
+      translate var(--gerak-morf) var(--ease-morf),
+      scale var(--gerak-morf) var(--ease-morf),
+      background-color 220ms ease var(--jeda-morf),
+      color 220ms ease var(--jeda-morf);
+  }
+
+  .keranjang-kecil .keranjang-total {
+    translate: calc(24px - var(--kanan-kecil)) -50%;
+  }
+
+  .keranjang-kecil .total-penuh {
+    opacity: 0;
+    scale: 0.889;
+    transition:
+      translate var(--gerak-morf) var(--ease-morf),
+      scale var(--gerak-morf) var(--ease-morf),
+      opacity 120ms ease var(--jeda-morf);
+  }
+
+  .keranjang-kecil .total-kecil {
+    opacity: 1;
+    scale: 1;
+    transition:
+      translate var(--gerak-morf) var(--ease-morf),
+      scale var(--gerak-morf) var(--ease-morf),
+      opacity 180ms ease calc(var(--jeda-morf) + 60ms);
+  }
+
+  .keranjang-kecil .keranjang-teks {
+    opacity: 0;
+    transition: opacity 100ms ease;
+  }
+
+  .keranjang-kecil .keranjang-rim {
+    opacity: 1;
+    transition: opacity 160ms ease calc(var(--gerak-morf) + var(--jeda-morf) - 160ms);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bilah-menu > div,
-  .bilah-keranjang > a,
-  .bilah-keranjang .keranjang-kiri,
+  .bilah-keranjang .keranjang-latar,
+  .bilah-keranjang .keranjang-angka,
+  .bilah-keranjang .keranjang-total,
   .bilah-keranjang .keranjang-teks,
-  .bilah-keranjang [data-keranjang-tujuan] {
+  .bilah-keranjang .keranjang-rim {
     transition: none;
   }
 }
