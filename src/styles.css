@@ -946,8 +946,10 @@ dialog[open][data-tutup] {
   animation: lembar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
 }
 
+/* Latar memakai kurva yang sama dengan jendela, jadi redupnya hilang sejalan dengan turunnya lembar. Dengan kurva
+   pudar, latar sudah hampir hilang saat lembar baru mulai turun, sehingga terlihat mati dulu baru lembar bergerak. */
 dialog[open][data-tutup]::backdrop {
-  animation: latar-keluar var(--gerak-cepat) var(--kurva-pudar) both;
+  animation: latar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
 }
 
 @media (min-width: 640px) {
@@ -1516,6 +1518,11 @@ dialog.kode-besar[open][data-tutup] {
 
 dialog.kode-besar::backdrop {
   background: rgb(10 14 20 / 0.82);
+}
+
+/* Kartu kode kembali ke tiket dengan kurva pegas yang cepat di awal, jadi latarnya ikut pudar cepat di awal. */
+dialog.kode-besar[open][data-tutup]::backdrop {
+  animation-timing-function: var(--kurva-pudar);
 }
 
 /* Sakelar dan kontrol bersegmen kaca (glisse) di dalam halaman, menggantikan sakelar datar (butir 12 dan 39).
