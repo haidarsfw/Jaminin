@@ -22,6 +22,13 @@ const ICONS = {
       <path d="M9 8.4V7a3 3 0 0 1 6 0v1.4M9.4 14.2h5.2M9.4 17.2h3.2" />
     </>
   ),
+  // Keranjang belanja anyaman, sengaja berbeda dari tas di ikon Pesanan.
+  keranjang: (f) => (
+    <>
+      <path d="M5.2 10.5h13.6l-1.4 8a2 2 0 0 1-2 1.7H8.6a2 2 0 0 1-2-1.7z" fill={f} />
+      <path d="M3.8 10.5h16.4M8.6 10.5l2.6-5.6M15.4 10.5l-2.6-5.6M10.2 14v3M13.8 14v3" />
+    </>
+  ),
   notifikasi: (f) => (
     <>
       <path d="M6.2 16.8V11a5.8 5.8 0 0 1 11.6 0v5.8l1.4 1.6H4.8z" fill={f} />

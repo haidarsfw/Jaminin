@@ -175,23 +175,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
                   topLevel ? `bottom-[calc(5.5rem+env(safe-area-inset-bottom))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
                 <Link
                   to="/checkout"
-                  className="keranjang-tautan kaca relative mx-auto flex min-h-16 w-full max-w-xl items-center py-2 pr-[calc(var(--total-penuh,6rem)+2.25rem)] pl-16 text-on-accent transition-transform active:scale-[0.99]"
+                  className="keranjang-tautan kaca relative mx-auto flex min-h-16 w-full max-w-xl items-center py-2 pr-[calc(var(--total-penuh,6rem)+var(--kanan-penuh)+12px)] pl-16 transition-transform active:scale-[0.99]"
                 >
-                  {/* Latar, lingkaran jumlah, dan total ada di satu lapisan yang menyusut jadi pil di samping menu kecil. */}
+                  {/* Latar, bulatan ikon, dan total ada di satu lapisan yang menyusut jadi pil di samping menu kecil. */}
                   <span className="keranjang-latar" aria-hidden="true">
-                    <span
-                      data-keranjang-tujuan
-                      className="keranjang-angka tabular flex size-10 items-center justify-center rounded-full text-base font-bold"
-                    >
-                      <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
+                    <span data-keranjang-tujuan className="keranjang-angka flex size-10 items-center justify-center rounded-full">
+                      <Icon name="keranjang" size={22} />
+                      <span className="keranjang-lencana tabular">
+                        <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
+                      </span>
                     </span>
-                    <span ref={ukurTotalPenuh} className="keranjang-total total-penuh tabular text-lg font-extrabold">
+                    <span ref={ukurTotalPenuh} className="keranjang-total total-penuh tabular text-lg font-extrabold max-[22.5rem]:text-base">
                       <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
                     </span>
                     <span ref={ukurTotalKecil} className="keranjang-total total-kecil tabular text-base font-bold">
@@ -201,10 +201,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <KacaLatar className="keranjang-rim" />
                   <span className="keranjang-teks relative min-w-0 leading-tight font-semibold">
                     <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
-                    <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
+                    <span aria-hidden="true" className="block truncate text-base font-bold">
                       Lihat keranjang
                     </span>
-                    <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
+                    <span className="block truncate text-sm opacity-85">
+                      <span className="sr-only">Ambil di </span>
+                      {cart.tenantName}
+                    </span>
                     <span className="sr-only">, total {rupiah(cartSubtotal(cart))}</span>
                   </span>
                 </Link>

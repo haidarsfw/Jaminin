@@ -427,37 +427,79 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   }
 }
 
-/* Bilah keranjang. Latar, lingkaran jumlah, dan total berada di satu lapisan (.keranjang-latar); teks ada di alur
-   tautan dan menentukan tinggi bilah. Lingkaran jumlah kuning dengan angka biru tua; di tema gelap bilahnya kuning,
-   jadi lingkarannya biru tua. */
+/* Bilah keranjang kaca (pilihan Haidar: foto 61 arah 1, nada kuning 1a di foto 62). Latar, bulatan ikon, dan total
+   berada di satu lapisan (.keranjang-latar); teks ada di alur tautan dan menentukan tinggi bilah. Kacanya lebih buram
+   dan lebih pekat dari menu supaya teks tetap terbaca di atas foto. */
+.keranjang-tautan {
+  color: var(--lg-foreground);
+}
+
 .keranjang-latar {
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background-color: var(--c-accent);
-  box-shadow: var(--shadow-float);
+  background-color: var(--lg-glass-active);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 1px 3px var(--lg-drop),
+    0 10px 24px -12px rgb(16 24 40 / 0.35);
   contain: size layout;
 }
 
+[data-theme='dark'] .keranjang-latar {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 1px 3px var(--lg-drop),
+    0 10px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/* Bulatan ikon: kuning tembus pandang, pucat di tema terang dan emas redup dengan ikon kuning di tema gelap. */
 .keranjang-angka {
   position: absolute;
   top: 50%;
   left: 12px;
   translate: 0 -50%;
-  background-color: var(--c-kuning);
-  color: var(--c-on-kuning);
+  background-color: rgb(255 239 77 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  color: var(--lg-foreground);
   transform-origin: left center;
 }
 
 [data-theme='dark'] .keranjang-angka {
-  background-color: var(--c-on-accent);
-  color: var(--c-accent);
+  background-color: rgb(255 239 77 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 239 77 / 0.25);
+  color: var(--c-kuning);
+}
+
+.keranjang-lencana {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.375rem;
+  min-width: 1.1875rem;
+  height: 1.1875rem;
+  padding: 0 0.3125rem;
+  border-radius: 999px;
+  background-color: var(--lg-foreground);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  color: var(--c-on-accent);
+  font-size: 0.71875rem;
+  font-weight: 800;
+  line-height: 1.1875rem;
+  text-align: center;
+}
+
+[data-theme='dark'] .keranjang-lencana {
+  background-color: var(--c-kuning);
+  box-shadow: 0 0 0 2px var(--c-surface);
+  color: var(--c-on-kuning);
 }
 
 .keranjang-total {
   position: absolute;
   top: 50%;
-  right: 24px;
+  right: var(--kanan-penuh);
   translate: 0 -50%;
   white-space: nowrap;
   transform-origin: right center;
@@ -479,15 +521,22 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   pointer-events: none;
 }
 
-.total-kecil {
-  color: var(--lg-foreground);
-}
-
-/* Keranjang saat menu mengecil (masukan Haidar, video 59). Bilah menyusut jadi pil kaca yang sama dengan pil menu,
-   sejajar di sampingnya: tinggi 52 px, lingkaran jumlah 36 px dengan sisi 8 px, lalu total, lalu sisi kanan 16 px.
+/* Keranjang saat menu mengecil (masukan Haidar, video 59). Bilah menyusut jadi pil kaca sejajar di samping pil menu:
+   tinggi 52 px, bulatan ikon 36 px dengan sisi 8 px, lalu total, lalu sisi kanan 16 px.
    Kelompok kedua pil selalu di tengah layar. Hanya di HP; iPad dan laptop tanpa menu bawah.
    Yang bergerak hanya satu latar (sisi-sisinya) serta translate, scale, dan opacity, jadi tiap bingkai ringan.
    Tautan tetap di tempat bilah penuh dan tidak menerima ketukan; ketukan pada pil diteruskan ke tautan. */
+.bilah-keranjang {
+  --kanan-penuh: 24px;
+}
+
+/* HP 320 px: total bilah penuh dirapatkan ke kanan supaya "Lihat keranjang" tidak menabraknya. */
+@media (width < 22.5rem) {
+  .bilah-keranjang {
+    --kanan-penuh: 16px;
+  }
+}
+
 .bilah-menu,
 .bilah-keranjang {
   --tab-kecil: 52px;
@@ -526,21 +575,15 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     --ease-morf: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
   }
 
-  /* Membesar: pil naik dulu ke atas menu, lalu melebar ke kiri dan berganti warna selagi masih kecil. Menyusut:
-     kebalikannya, bilah merapat ke kanan di atas menu, lalu turun ke samping menu. Dengan begitu bilah tidak pernah
-     menyeberangi pil menu, dan peralihan warna biru tua ke kaca terjadi saat bentuknya sudah kecil. Blur hanya menyala selagi bilah kecil,
-     karena memburamkan bilah selebar layar di setiap bingkai mahal. */
+  /* Membesar: pil naik dulu ke atas menu, lalu melebar ke kiri. Menyusut: kebalikannya, bilah merapat ke kanan di
+     atas menu, lalu turun ke samping menu. Dengan begitu bilah tidak pernah menyeberangi pil menu. */
   .bilah-keranjang .keranjang-latar {
     transition:
       translate var(--gerak-morf) var(--ease-morf),
       top var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       right var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       bottom var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      left var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      background-color var(--jeda-morf) ease,
-      box-shadow var(--jeda-morf) ease,
-      -webkit-backdrop-filter 0s var(--jeda-morf),
-      backdrop-filter 0s var(--jeda-morf);
+      left var(--gerak-morf) var(--ease-morf) var(--jeda-morf);
   }
 
   .bilah-keranjang .keranjang-angka,
@@ -548,9 +591,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     transition:
       translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      opacity 160ms ease 100ms,
-      background-color 200ms ease,
-      color 200ms ease;
+      opacity 160ms ease 100ms;
   }
 
   .bilah-keranjang .total-kecil {
@@ -579,37 +620,25 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   .keranjang-kecil .keranjang-latar {
     inset: calc(100% - 52px) calc(50% - (var(--pil-menu) + 8px + var(--pil-keranjang)) / 2) 0 calc(50% + (var(--pil-menu) + 8px - var(--pil-keranjang)) / 2);
     translate: 0 80px;
-    background-color: var(--lg-glass);
-    -webkit-backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
-    backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
-    box-shadow: 0 1px 3px var(--lg-drop);
     pointer-events: auto;
     transition:
       top var(--gerak-morf) var(--ease-morf),
       right var(--gerak-morf) var(--ease-morf),
       bottom var(--gerak-morf) var(--ease-morf),
       left var(--gerak-morf) var(--ease-morf),
-      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      background-color 220ms ease var(--jeda-morf),
-      box-shadow 220ms ease var(--jeda-morf),
-      -webkit-backdrop-filter 0s var(--jeda-morf),
-      backdrop-filter 0s var(--jeda-morf);
+      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf);
   }
 
   .keranjang-kecil .keranjang-angka {
     translate: calc(var(--kiri-kecil) - 12px) -50%;
     scale: calc(var(--angka-kecil) / 40px);
-    background-color: var(--c-kuning);
-    color: var(--c-on-kuning);
     transition:
       translate var(--gerak-morf) var(--ease-morf),
-      scale var(--gerak-morf) var(--ease-morf),
-      background-color 220ms ease var(--jeda-morf),
-      color 220ms ease var(--jeda-morf);
+      scale var(--gerak-morf) var(--ease-morf);
   }
 
   .keranjang-kecil .keranjang-total {
-    translate: calc(24px - var(--kanan-kecil)) -50%;
+    translate: calc(var(--kanan-penuh) - var(--kanan-kecil)) -50%;
   }
 
   .keranjang-kecil .total-penuh {
@@ -667,10 +696,12 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .kaca {
     --lg-glass: rgb(255 255 255 / 0.97);
+    --lg-glass-active: rgb(255 255 255 / 0.97);
   }
 
   [data-theme='dark'] .kaca {
     --lg-glass: rgb(26 33 43 / 0.97);
+    --lg-glass-active: rgb(26 33 43 / 0.97);
   }
 }
 
@@ -678,10 +709,17 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   .kaca {
     --lg-blur: 0px;
     --lg-glass: rgb(255 255 255 / 0.97);
+    --lg-glass-active: rgb(255 255 255 / 0.97);
   }
 
   [data-theme='dark'] .kaca {
     --lg-glass: rgb(26 33 43 / 0.97);
+    --lg-glass-active: rgb(26 33 43 / 0.97);
+  }
+
+  .keranjang-latar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
