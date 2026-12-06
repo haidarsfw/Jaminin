@@ -1288,8 +1288,8 @@ dialog[open][data-tutup]::backdrop {
 }
 
 /* Kotak dan teks kartu cepat bergerak bersama fotonya. Maju: teks kartu memudar di 120 ms pertama sambil membesar.
-   Mundur: teks kartu mulai tampak saat foto masih mengecil dan utuh tepat saat foto mendarat, jadi tidak ada teks yang
-   muncul tiba-tiba sesudahnya. */
+   Mundur: teks kartu muncul setelah kartu info tenant hilang dan sudah pekat sebelum foto mendarat. Teksnya tidak
+   ikut melar: ukurannya tetap dan menempel di sudut kiri bawah foto yang mengecil, seperti teks kartu sungguhan. */
 ::view-transition-old(foto-lapis),
 ::view-transition-old(foto-kartu) {
   animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
@@ -1297,7 +1297,12 @@ dialog[open][data-tutup]::backdrop {
 
 ::view-transition-new(foto-lapis),
 ::view-transition-new(foto-kartu) {
-  animation: var(--gerak-cepat) var(--kurva-pudar) calc(var(--gerak-sedang) - var(--gerak-cepat)) both pudar-masuk;
+  animation: var(--gerak-kilat) var(--kurva-pudar) var(--gerak-kilat) both pudar-masuk;
+}
+
+:root:active-view-transition-type(mundur)::view-transition-new(foto-lapis) {
+  object-fit: none;
+  object-position: left bottom;
 }
 
 /* Saat foto berpindah, halaman tidak ikut bergeser ke samping supaya hanya ada satu arah gerak. Halaman lama hilang
@@ -1312,6 +1317,12 @@ dialog[open][data-tutup]::backdrop {
 
 :root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-old(root) {
   animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
+}
+
+/* Beranda muncul setelah halaman tenant hampir hilang, di tempatnya tanpa naik, supaya celah kartu dan kartu yang
+   sedang mendarat tetap segaris. */
+:root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-new(root) {
+  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both pudar-masuk;
 }
 
 /* Kartu info tenant naik setelah foto hampir sampai di atas, tidak mendahuluinya. */
