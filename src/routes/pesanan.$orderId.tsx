@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { KodeBesar } from '@/components/KodeBesar'
 import { SlotPicker, useSlots } from '@/components/SlotPicker'
 import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -29,6 +30,8 @@ function OrderPage() {
   const [moving, setMoving] = useState(false)
   const [shared, setShared] = useState<string | null>(null)
   const [reporting, setReporting] = useState(false)
+  const [besar, setBesar] = useState(false)
+  const qrRef = useRef<HTMLDivElement>(null)
   const [cetak] = useState(() => karcisBaru(orderId))
   useEffect(() => {
     if (cetak) lupakanKarcis()
@@ -127,10 +130,10 @@ function OrderPage() {
 
       {active && o.pickupCode && (
         <>
-        <div className={cetak ? 'tiket-bayang karcis-cetak' : 'tiket-bayang'}>
+        <div className={`tiket-bayang transition-transform duration-(--gerak-kilat) has-[.tiket-tombol:active]:scale-[0.98] ${cetak ? 'karcis-cetak' : ''}`}>
           <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
             <div className="min-w-0 p-5">
-              <p className="text-sm font-semibold">{o.status === 'siap' ? 'Siap. Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
+              <p className="text-sm font-semibold">{o.status === 'siap' ? 'Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
               <p data-testid="kode-ambil" className="tabular mt-2 text-[2rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-[2.5rem]">
                 {o.pickupCode}
               </p>
@@ -139,12 +142,28 @@ function OrderPage() {
               </p>
             </div>
             <div className="flex items-center justify-center p-3">
-              <div className="rounded-xl bg-white p-1.5">
-                <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={88} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} className="size-18 min-[380px]:size-22" />
+              {/* Saat diperbesar, kotak QR "terlepas" dari tiket: tempatnya tinggal garis putus-putus. */}
+              <div ref={qrRef} className={`relative rounded-xl p-1.5 ${besar ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'bg-white'}`}>
+                <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={88} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} className={`size-18 min-[380px]:size-22 ${besar ? 'invisible' : ''}`} />
+                <span aria-hidden="true" className={`absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full bg-on-kuning text-kuning shadow-raised transition-opacity duration-(--gerak-cepat) ${besar ? 'opacity-0' : ''}`}>
+                  <Icon name="perbesar" size={16} />
+                </span>
               </div>
             </div>
+            <button type="button" onClick={() => setBesar(true)} aria-label="Perbesar kode ambil untuk ditunjukkan ke penjual" className="tiket-tombol absolute inset-0 rounded-3xl" />
           </div>
         </div>
+        {besar && tenant && (
+          <KodeBesar
+            nilai={`JMN1:${o.id}:${o.pickupCode}`}
+            kode={o.pickupCode}
+            baris={`${orderNo(o.number)} atas nama ${o.pickupName}`}
+            jam={`Jam ambil ${dayLabel(o.pickupDate, today).toLowerCase()} ${clockLabel(o.pickupMinutes)}`}
+            tempat={`${tenant.name}, ${tenant.kiosk.replace(/^Kantin BINUS @Bekasi, k/, 'K')}`}
+            sumber={qrRef}
+            onClose={() => setBesar(false)}
+          />
+        )}
         <Card className="space-y-4">
           <div className="flex items-end justify-between gap-3">
             <div>
@@ -539,7 +558,7 @@ function Timeline({ order: o }: { order: Order }) {
   const steps: { label: string; at?: number }[] = [
     { label: 'Diterima', at: o.paidAt },
     { label: 'Disiapkan', at: o.preparingAt },
-    { label: 'Siap', at: o.readyAt },
+    { label: 'Siap diambil', at: o.readyAt },
     { label: 'Diambil', at: o.completedAt },
   ]
   if (!o.paidAt || o.status === 'dibatalkan') return null
@@ -548,10 +567,10 @@ function Timeline({ order: o }: { order: Order }) {
       <h2 className="sr-only">Tahap pesanan</h2>
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((s) => (
-          <li key={s.label} className="min-w-0">
+          <li key={s.label} className="flex min-w-0 flex-col">
             <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-(--gerak-sedang) ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
-            <span className={`mt-2 block truncate text-xs ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
-            <span className="tabular block text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
+            <span className={`mt-2 block text-xs leading-tight ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
+            <span className="tabular mt-auto block pt-0.5 text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
           </li>
         ))}
       </ol>

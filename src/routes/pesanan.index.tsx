@@ -98,7 +98,7 @@ function OrdersPage() {
 
 // Langkah pesanan yang sudah dibayar, sama dengan bilah langkah di halaman detail pesanan.
 const STEPS = ['diterima', 'disiapkan', 'siap'] as const
-const STEP_LABEL = ['Diterima', 'Disiapkan', 'Siap', 'Diambil']
+const STEP_LABEL = ['Diterima', 'Disiapkan', 'Siap diambil', 'Diambil']
 
 function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant; today: string }) {
   const unpaid = o.status === 'menunggu_bayar'

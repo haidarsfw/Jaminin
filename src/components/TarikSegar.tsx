@@ -3,7 +3,7 @@
 // piringnya terisi sampai ambang. Lepas setelah ambang: data demo dibaca ulang dan jarumnya berputar sebentar.
 import { useEffect, useRef } from 'react'
 import { demo } from '@/demo/store'
-import { GERAK, KURVA_PEGAS } from '@/lib/gerak'
+import { GERAK, pegas } from '@/lib/gerak'
 import { bunyi } from '@/lib/sound'
 
 const AMBANG = 72
@@ -57,8 +57,7 @@ export function TarikSegar({ aktif, menyambung }: { aktif: boolean; menyambung: 
       const mulai = performance.now()
       const langkah = (kini: number) => {
         const k = Math.min((kini - mulai) / lama, 1)
-        const titik = KURVA_PEGAS_TITIK(k)
-        gambar(dari + (ke - dari) * titik)
+        gambar(dari + (ke - dari) * pegas(k))
         if (k < 1) requestAnimationFrame(langkah)
         else selesai?.()
       }
@@ -181,17 +180,3 @@ export function TarikSegar({ aktif, menyambung }: { aktif: boolean; menyambung: 
   )
 }
 
-// Titik pegas yang sama dengan --kurva-pegas, untuk gerak yang digambar per frame.
-function KURVA_PEGAS_TITIK(t: number) {
-  return pegasDariKurva(t)
-}
-
-const pegasDariKurva = (() => {
-  const titik = KURVA_PEGAS.slice('linear('.length, -1).split(',').map(Number)
-  const n = titik.length - 1
-  return (t: number) => {
-    const x = Math.min(Math.max(t, 0), 1) * n
-    const i = Math.min(Math.floor(x), n - 1)
-    return titik[i] + (titik[i + 1] - titik[i]) * (x - i)
-  }
-})()

@@ -1484,3 +1484,14 @@ dialog[open][data-tutup]::backdrop {
     transform: rotate(660deg);
   }
 }
+
+/* Kode ambil yang diperbesar (src/components/KodeBesar.tsx): kartunya digerakkan lewat Web Animations dari tiket,
+   jadi gerak bawaan jendela dimatikan dan hanya latarnya yang memudar. */
+dialog.kode-besar[open],
+dialog.kode-besar[open][data-tutup] {
+  animation: none;
+}
+
+dialog.kode-besar::backdrop {
+  background: rgb(10 14 20 / 0.82);
+}
