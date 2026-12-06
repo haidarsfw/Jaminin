@@ -1,4 +1,4 @@
-import type { CardBrand, Order, PayMethod, VaBank, Wallet } from '@/demo/types'
+import type { CardBrand, Order, PayMethod, VaBank, Wallet } from '../demo/types'
 
 // Nama dan keterangan metode bayar simulasi. Nama layanan hanya ditulis sebagai teks dengan ikon generik
 // Jaminin, tanpa logo resmi, supaya tidak terkesan bermitra.
