@@ -20,7 +20,7 @@ const variantClass: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[transform,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
     'disabled:cursor-not-allowed disabled:opacity-60',
     small ? 'min-h-11 px-4 text-sm' : large ? 'min-h-14 px-6 text-lg' : 'min-h-12 px-5 text-base',
     full ? 'w-full' : '',
@@ -358,6 +358,8 @@ export function Stepper({
   unit,
   label,
   compact = false,
+  masuk = false,
+  className = '',
 }: {
   value: number
   onChange: (v: number) => void
@@ -367,12 +369,15 @@ export function Stepper({
   unit?: string
   label: string
   compact?: boolean
+  // Baru muncul karena ketukan Tambah: melebar dari ukuran tombol dengan sedikit pantulan.
+  masuk?: boolean
+  className?: string
 }) {
   const shell = compact ? 'bg-accent text-on-accent shadow-raised' : 'border border-line-soft bg-surface-2 text-ink'
   // compact: 120 x 44 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
   const btn = `flex size-11 items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
-    <div className={`inline-flex items-center rounded-full ${compact ? 'w-30 justify-between' : 'p-0.5'} ${shell}`} role="group" aria-label={label}>
+    <div className={`inline-flex items-center rounded-full ${compact ? 'w-30 justify-between' : 'p-0.5'} ${masuk ? 'stepper-masuk' : ''} ${shell} ${className}`} role="group" aria-label={label}>
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
@@ -402,23 +407,24 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
   // Isi tetap ada selama jendela turun keluar, baru dilepas setelah gerak tutup selesai.
   const [rendered, setRendered] = useState(open)
   if (open && !rendered) setRendered(true)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    if (open) {
-      delete el.dataset.tutup
-      if (!el.open) el.showModal()
-      return
-    }
-    if (!el.open) return
+  const closing = useRef(false)
+
+  // Gerak tutup lalu tutup sungguhan. Dipakai saat induk mengubah open menjadi false dan saat pembeli menutup sendiri
+  // (tombol Tutup, ketuk latar, Esc), supaya jendela yang dipasang bersyarat oleh induknya juga sempat turun keluar.
+  function animateOut(el: HTMLDialogElement, then: () => void) {
+    if (closing.current) return () => {}
+    closing.current = true
     el.dataset.tutup = ''
     let done = false
     const finish = () => {
       if (done) return
       done = true
+      el.removeEventListener('animationend', onEnd)
+      window.clearTimeout(t)
       delete el.dataset.tutup
+      closing.current = false
       el.close()
-      setRendered(false)
+      then()
     }
     const onEnd = (e: AnimationEvent) => {
       if (e.target === el) finish()
@@ -426,25 +432,40 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
     el.addEventListener('animationend', onEnd)
     // Cadangan kalau animationend tidak datang (tab di latar, gerak dimatikan peramban).
     const t = window.setTimeout(finish, 320)
-    return () => {
-      el.removeEventListener('animationend', onEnd)
-      window.clearTimeout(t)
+    return finish
+  }
+
+  function requestClose() {
+    const el = ref.current
+    if (!el?.open) return onClose()
+    animateOut(el, () => {
+      setRendered(false)
+      onClose()
+    })
+  }
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (open) {
+      if (!el.open) el.showModal()
+      return
     }
+    if (el.open) animateOut(el, () => setRendered(false))
   }, [open])
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
       onCancel={(e) => {
         // Esc tidak langsung menutup: jendela turun dulu lewat jalur tutup yang sama.
         e.preventDefault()
-        onClose()
+        requestClose()
       }}
       onPointerDown={(e) => {
         pressedOutside.current = outside(e)
       }}
       onClick={(e) => {
-        if (pressedOutside.current && outside(e)) onClose()
+        if (pressedOutside.current && outside(e)) requestClose()
         pressedOutside.current = false
       }}
       aria-labelledby={titleId}
@@ -466,7 +487,7 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label={'Tutup'}
               className={`flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink`}
             >

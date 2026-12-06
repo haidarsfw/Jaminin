@@ -168,16 +168,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <Link to="/checkout" className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-3 rounded-full bg-accent py-2 pr-6 pl-3 text-on-accent shadow-float transition-transform active:scale-[0.99]">
                   <span className="flex min-w-0 items-center gap-3 font-semibold">
-                    <m.span
-                      key={cartCount(cart)}
-                      initial={{ scale: 0.85 }}
-                      animate={{ scale: 1 }}
-                      transition={{ duration: 0.2, ease: EASE }}
+                    <span
+                      data-keranjang-tujuan
                       className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning"
                       aria-hidden="true"
                     >
-                      {cartCount(cart)}
-                    </m.span>
+                      <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
+                    </span>
                     <span className="min-w-0 leading-tight">
                       <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
                       <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
@@ -343,10 +340,11 @@ function BilahGerak({ className, children }: { className: string; children: Reac
   const lepas = !hadir && dariRute
   return (
     <m.div
-      initial={dariRute ? false : { opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={lepas ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 24, transition: { duration: 0.15 } }}
-      transition={{ duration: 0.32, ease: EASE }}
+      // Naik pekat dari bawah (dari balik menu bawah), tidak memudar, supaya tidak pernah tembus menimpa isi halaman.
+      initial={dariRute ? false : { y: '150%' }}
+      animate={{ y: 0 }}
+      exit={lepas ? { opacity: 0, transition: { duration: 0 } } : { y: '150%', transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }}
+      transition={SPRING}
       className={lepas ? `invisible ${className.replace('bilah-keranjang', '')}` : className}
     >
       {children}
@@ -366,16 +364,9 @@ function SideCart({ lebar }: { lebar: boolean }) {
         aria-label={`Keranjang (${cartCount(cart)}) · ${rupiah(cartSubtotal(cart))} · ambil di ${cart.tenantName}`}
         className={`flex items-center gap-3 rounded-2xl bg-kuning text-on-kuning shadow-raised transition-transform active:scale-[0.98] ${lebar ? 'p-3' : 'justify-center p-2'}`}
       >
-        <m.span
-          key={cartCount(cart)}
-          initial={{ scale: 0.8 }}
-          animate={{ scale: 1 }}
-          transition={SPRING}
-          aria-hidden="true"
-          className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-on-kuning font-bold text-kuning"
-        >
-          {cartCount(cart)}
-        </m.span>
+        <span data-keranjang-tujuan aria-hidden="true" className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-on-kuning font-bold text-kuning">
+          <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
+        </span>
         {lebar && (
           <span aria-hidden="true" className="min-w-0 flex-1 leading-tight">
             <span className="block font-bold">Lihat keranjang</span>

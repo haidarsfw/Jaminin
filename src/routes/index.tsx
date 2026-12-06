@@ -80,7 +80,7 @@ function Home() {
           <h2 id="judul-jam" className="text-sm font-semibold">
             Mau ambil kapan?
           </h2>
-          <div role="group" aria-labelledby="judul-jam" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+          <div role="group" aria-labelledby="judul-jam" className="geser-baris no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
             <TimeChip active={!chosen} onClick={() => choose(null)}>
               Secepatnya
             </TimeChip>
@@ -385,7 +385,7 @@ function TimeChip({ active, onClick, children }: { active: boolean; onClick: () 
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`tabular min-h-12 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
+      className={`tabular min-h-12 shrink-0 snap-start rounded-full px-5 text-sm md:px-4 font-semibold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
     >
       {children}
     </button>

@@ -522,6 +522,72 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Deret tombol: dua kolom kalau muat, satu kolom kalau sempit, dan tombol yang sendirian selalu selebar baris. */
+.baris-tombol {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+/* Deret geser satu baris: tepi memudar hanya di sisi yang masih bisa digeser, jadi terlihat ada isi lanjutan. */
+@property --tepi-kiri {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tepi-kanan {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.geser-baris {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem;
+  mask-image: linear-gradient(to right, transparent, #000 var(--tepi-kiri), #000 calc(100% - var(--tepi-kanan)), transparent);
+}
+
+@supports (animation-timeline: scroll()) {
+  .geser-baris {
+    animation: tepi-geser linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+@keyframes tepi-geser {
+  0% {
+    --tepi-kiri: 0px;
+    --tepi-kanan: 2.5rem;
+  }
+
+  8%,
+  92% {
+    --tepi-kiri: 2.5rem;
+    --tepi-kanan: 2.5rem;
+  }
+
+  100% {
+    --tepi-kiri: 2.5rem;
+    --tepi-kanan: 0px;
+  }
+}
+
+/* Stepper menggantikan tombol Tambah: isinya muncul dari tengah dengan pantulan kecil, ikon menyusul. */
+.stepper-masuk {
+  animation: stepper-muncul 320ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.stepper-masuk > * {
+  animation: pudar-masuk 200ms 80ms both;
+}
+
+@keyframes stepper-muncul {
+  from {
+    transform: scale(0.92);
+  }
+}
+
 @keyframes lembar-masuk {
   from {
     transform: translateY(100%);
@@ -909,6 +975,11 @@ dialog[open][data-tutup]::backdrop {
   dialog::backdrop,
   ::view-transition-group(*) {
     animation: none !important;
+  }
+
+  /* Tepi deret geser mengikuti posisi geser, bukan waktu, jadi tetap dipakai saat Kurangi gerak menyala. */
+  .geser-baris {
+    animation-duration: auto !important;
   }
 
   /* Kurangi gerak: tanpa geser dan tanpa foto berpindah, cukup pudar silang singkat supaya pergantian tetap terbaca.

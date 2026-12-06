@@ -165,7 +165,7 @@ function OrderPage() {
               </span>
             </p>
           )}
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="baris-tombol">
             <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
               Bagikan kode
             </Button>
@@ -238,7 +238,7 @@ function OrderPage() {
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="baris-tombol">
         {(o.status === 'disiapkan' || o.status === 'siap') && !o.soldOut && (
           <Button
             icon={<Icon name="selesai" />}
@@ -259,7 +259,7 @@ function OrderPage() {
       </div>
       <Reports order={o} />
       {finished ? (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="baris-tombol">
           <div className="sm:order-2">
             <RetryOrderButton order={o} label="Pesan lagi" />
           </div>

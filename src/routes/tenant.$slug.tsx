@@ -8,6 +8,7 @@ import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
 import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
+import { baruDitambah, tandaiTambah, terbangKeKeranjang } from '@/lib/terbang'
 import { rupiah } from '@/lib/format'
 
 export const Route = createFileRoute('/tenant/$slug')({
@@ -129,12 +130,12 @@ function TenantPage() {
                         // Baris (HP): tombol di tengah foto dan menimpa separuh tepi bawahnya. Kartu foto: tombol selebar kartu di dasar.
                         <div className="absolute right-3 bottom-3 flex w-30 justify-center @lg:left-4 @lg:right-4 @lg:bottom-4 @lg:w-auto">
                           {line ? (
-                            <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} compact />
+                            <Stepper value={line.quantity} onChange={(q) => setQuantity(line.key, q)} label={`Jumlah ${item.name}`} compact masuk={baruDitambah(line.key)} className="@lg:w-full" />
                           ) : (
                             <button
                               type="button"
                               aria-label={`Tambah ${item.name}`}
-                              onClick={() => (simple ? void quickAdd(tenant, item) : setPicked(item))}
+                              onClick={(e) => (simple ? void quickAdd(tenant, item, e.currentTarget.closest('li')) : setPicked(item))}
                               className="flex h-11 w-full items-center justify-center gap-1 rounded-full bg-accent text-sm font-semibold text-on-accent shadow-raised transition-transform active:scale-[0.96]"
                             >
                               <Icon name="tambah" size={16} />
@@ -174,9 +175,11 @@ async function confirmSwitch(tenant: Tenant): Promise<boolean> {
   return confirmDialog(`Ganti keranjang? Isi keranjang dari ${current.tenantName} akan dihapus, karena satu pesanan hanya untuk satu tenant.`)
 }
 
-async function quickAdd(tenant: Tenant, item: MenuItem) {
+async function quickAdd(tenant: Tenant, item: MenuItem, from: Element | null) {
   if (!(await confirmSwitch(tenant))) return
+  tandaiTambah(lineKey(item.id, []))
   addToCart({ id: tenant.id, slug: tenant.slug, name: tenant.name }, { menuItemId: item.id, name: item.name, unitPrice: item.price, prepMinutes: item.prepMinutes, optionIds: [], optionLabels: [], quantity: 1 })
+  terbangKeKeranjang(from)
 }
 
 function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant; onClose: () => void }) {
@@ -185,6 +188,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
   const [quantity, setQuantity] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const groupRefs = useRef<Record<string, HTMLFieldSetElement | null>>({})
+  const photoRef = useRef<HTMLDivElement>(null)
 
   const optionIds = Object.values(picked).flat()
   const allOptions = groups.flatMap((g) => g.options)
@@ -223,13 +227,16 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
         quantity,
       },
     )
+    terbangKeKeranjang(photoRef.current)
     onClose()
   }
 
   return (
     <Dialog open onClose={onClose} title={item.name}>
       <div className="space-y-4">
-        <FoodPhoto src={item.photo} className="aspect-[4/3] max-h-64 w-full !rounded-3xl" iconSize={48} />
+        <div ref={photoRef}>
+          <FoodPhoto src={item.photo} className="aspect-[4/3] max-h-64 w-full !rounded-3xl" iconSize={48} />
+        </div>
         <p>
           <span className="tabular text-lg font-bold">{rupiah(item.price)}</span>
           <span className="text-muted"> · {prepLabel(item.prepMinutes)}</span>
