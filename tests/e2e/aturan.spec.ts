@@ -215,7 +215,7 @@ test('penjual menutup sementara: pembeli melihat tutup dan tidak bisa memesan', 
   await page.clock.install({ time: PAGI })
   await login(page, 'Penjual')
   await page.getByRole('combobox', { name: 'Tenant yang dikelola' }).selectOption('warung-nusantara')
-  await page.locator('label', { has: page.getByRole('switch', { name: 'Terima pesanan baru' }) }).click()
+  await page.getByRole('switch', { name: 'Terima pesanan baru' }).click()
   await page.getByRole('dialog', { name: 'Tutup sementara' }).getByRole('button', { name: '30 menit' }).click()
   await expect(page.getByText('Tutup sampai 11.17', { exact: true })).toBeVisible()
   await switchAccount(page, 'Pembeli')
@@ -238,9 +238,12 @@ test('menu habis setelah dibayar, laporan, dan uang kembali manual lintas tiga a
 
   await switchAccount(page, 'Penjual')
   await page.getByRole('alert').getByRole('button', { name: 'Lihat' }).click()
-  const kartu = page.locator('li', { hasText: 'Haidar' }).filter({ hasText: 'Chicken Katsu' }).first()
-  await kartu.getByRole('button', { name: 'Habis' }).click()
+  const kartu = page.locator('li', { hasText: 'Haidar' }).filter({ hasText: 'Chicken Katsu' }).filter({ visible: true }).first()
+  await kartu.getByRole('button', { name: 'Rincian' }).click()
+  await page.getByRole('dialog', { name: /^Pesanan #\d{3}$/ }).getByRole('button', { name: 'Habis' }).click()
   await page.getByRole('dialog', { name: 'Yakin?' }).getByRole('button', { name: 'Ya, lanjutkan' }).click()
+  await expect(page.getByRole('dialog', { name: /^Pesanan #\d{3}$/ }).getByText('Habis, menunggu pilihan pembeli')).toBeVisible()
+  await page.getByRole('dialog', { name: /^Pesanan #\d{3}$/ }).getByRole('button', { name: 'Tutup' }).click()
   await expect(kartu.getByText('Habis, menunggu pilihan pembeli')).toBeVisible()
 
   await switchAccount(page, 'Pembeli')

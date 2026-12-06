@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Button, Dialog, FoodPhoto, Notice, Select, StatusText, Switch } from '@/components/ui'
+import { Icon } from '@/components/icons'
+import { Button, Dialog, FoodPhoto, Notice } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockFromMs } from '@/demo/time'
 import { OrderAlarm, selectTenant, useActiveTenant } from '@/features/seller'
@@ -28,8 +29,8 @@ function SellerLayout() {
   )
 }
 
-// Kepala toko di semua halaman penjual (pola GrabMerchant): foto, nama, kios, status buka, ganti tenant, dan
-// sakelar terima pesanan dalam satu kartu.
+// Kepala toko di semua halaman penjual, satu baris (pilihan Haidar, 6 Desember 2026): foto, nama tenant yang bisa
+// diketuk untuk ganti tenant (pilihan bawaan HP), dan tombol status buka atau tutup.
 function StoreHeader() {
   const state = useDemo()
   const tenant = useActiveTenant()
@@ -47,39 +48,42 @@ function StoreHeader() {
     }
   }
 
+  const buka = !tenant.paused
   return (
-    <section aria-label="Toko" className="kartu @container rounded-3xl bg-surface p-4 md:p-5">
-      {/* Tiga kolom ditentukan lebar kartu, bukan lebar layar, supaya nama tenant tidak terlipat per kata di samping menu samping. */}
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @[65rem]:grid-cols-[minmax(0,1fr)_17rem_17rem] @[65rem]:items-center @[65rem]:gap-6">
-        <div className="flex min-w-0 items-center gap-4 md:col-span-2 @[65rem]:col-span-1">
-          <FoodPhoto src={tenant.photo} className="size-16 md:size-20" />
-          <div className="min-w-0">
-            <p className="font-display text-xl leading-tight font-bold md:text-2xl">{tenant.name}</p>
-            <p className="mt-0.5 text-sm text-muted md:text-base">{tenant.kiosk}</p>
-            <p className="mt-1.5">
-              <StatusText tone={tenant.paused ? 'warn' : 'success'}>{tenant.paused ? 'Tutup sementara' : 'Buka, menerima pesanan'}</StatusText>
-            </p>
-          </div>
-        </div>
-        <label className="block">
-          <span className="mb-1 block text-sm font-semibold text-muted">Tenant yang dikelola</span>
-          <Select value={tenant.id} onChange={(e) => selectTenant(e.target.value)}>
+    <section aria-label="Toko" className="kartu rounded-3xl bg-surface p-3 pr-4">
+      <div className="flex items-center gap-3.5">
+        <FoodPhoto src={tenant.photo} className="size-14 shrink-0 rounded-2xl" />
+        {/* Pilihan tenant asli dibuat tembus pandang di atas nama, supaya ketukan membuka pilihan bawaan HP. */}
+        <label className="relative min-w-0 flex-1 rounded-xl has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+          <span className="line-clamp-2 font-display text-xl leading-tight font-bold md:text-2xl">
+            {tenant.name}
+            <Icon name="bawah" size={20} className="ml-1 inline-block align-[-0.15em] text-muted" />
+          </span>
+          <span className="block text-[0.9375rem] text-muted">{tenant.kiosk.replace(/^Kantin BINUS @Bekasi, k/, 'K')}</span>
+          <select
+            aria-label="Tenant yang dikelola"
+            value={tenant.id}
+            onChange={(e) => selectTenant(e.target.value)}
+            className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+          >
             {approved.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
               </option>
             ))}
-          </Select>
+          </select>
         </label>
-        {/* Disamakan dengan pilihan tenant: label di atas, kotak setinggi Select yang hanya berisi keadaannya (foto 32). */}
-        <div>
-          <span id="label-terima" className="mb-1 block text-sm font-semibold text-muted">
-            Terima pesanan baru
-          </span>
-          <Switch compact labelledBy="label-terima" checked={!tenant.paused} onChange={(on) => (on ? act(() => demo.setPaused(tenant.id, false)) : setPausing(true))}>
-            <span className="block">{tenant.paused ? `Tutup${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ' sementara'}` : 'Buka'}</span>
-          </Switch>
-        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={buka}
+          aria-label="Terima pesanan baru"
+          onClick={() => (buka ? setPausing(true) : act(() => demo.setPaused(tenant.id, false)))}
+          className={`flex min-h-13 shrink-0 items-center gap-2 rounded-full px-4 text-base font-bold transition-transform active:scale-[0.97] ${buka ? 'bg-ok-soft text-ok' : 'bg-warn-bg text-warn-ink'}`}
+        >
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-current" />
+          <span>{buka ? 'Buka' : `Tutup${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ' sementara'}`}</span>
+        </button>
       </div>
       {error && (
         <Notice tone="error" className="mt-4">

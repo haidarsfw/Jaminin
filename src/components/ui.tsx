@@ -547,7 +547,7 @@ export function ConfirmHost() {
   )
 }
 
-export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string }) {
+export function Tabs<T extends string>({ value, onChange, items, label, besar = false }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string; besar?: boolean }) {
   return (
     <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
       {items.map((item) => (
@@ -557,7 +557,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
           role="tab"
           aria-selected={value === item.value}
           onClick={() => onChange(item.value)}
-          className={`min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition-colors ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
+          className={`shrink-0 rounded-full font-semibold transition-colors ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>

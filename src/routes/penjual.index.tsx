@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Icon } from '@/components/icons'
-import { useMemo, useState, type FormEvent } from 'react'
-import { Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, StatusText, Tabs, useMedia, useNow } from '@/components/ui'
+import { Icon, type IconName } from '@/components/icons'
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { findByCode } from '@/demo/engine'
@@ -11,7 +11,7 @@ import { prepSummary, useWakeLock } from '@/features/kitchen'
 import { useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
 import { orderNo } from '@/lib/format'
-import { statusLabel, statusTone } from '@/lib/status'
+import { statusLabel } from '@/lib/status'
 
 export const Route = createFileRoute('/penjual/')({
   component: Board,
@@ -19,20 +19,24 @@ export const Route = createFileRoute('/penjual/')({
 
 const FINISHED = new Set(['selesai', 'dibatalkan', 'kedaluwarsa'])
 
-// Pesanan masuk per jam ambil. Di iPad dan laptop kartunya besar dan layar dijaga tetap menyala, jadi papan ini
-// sekaligus menjadi layar dapur.
+type Kolom = 'perlu' | 'siap' | 'selesai'
+type Lembar = 'kode' | 'rekap' | 'selesai'
+
+// Papan pesanan "sekali lihat" (pilihan Haidar, 6 Desember 2026): pesanan dipisah per status, tiap kartu besar dengan
+// satu tombol utama, rincian dan langkah lain di lembar Rincian. Kalau isi selebar 52rem atau lebih (iPad mendatar dan
+// laptop), Perlu disiapkan dan Siap diambil tampil berdampingan; di bawahnya status dipilih lewat tiga kartu tab.
 function Board() {
   const state = useDemo()
   const tenant = useActiveTenant()
   const now = useNow(15_000)
   const today = wibDate(now)
   const [day, setDay] = useState(today)
+  const [kolom, setKolom] = useState<Kolom>('perlu')
+  const [lembar, setLembar] = useState<Lembar | null>(null)
   const [handover, setHandover] = useState<Order | null>(null)
-  const [code, setCode] = useState('')
+  const [rincian, setRincian] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   useWakeLock()
-  // Daftar siap-masak terbuka di iPad dan laptop; di HP tertutup supaya pesanan tidak terdorong jauh ke bawah.
-  const roomy = useMedia('(min-width: 48rem)')
 
   const orders = useMemo(
     () =>
@@ -41,24 +45,15 @@ function Board() {
         .sort((a, b) => a.pickupMinutes - b.pickupMinutes || (a.number ?? 0) - (b.number ?? 0)),
     [state.orders, tenant?.id, day],
   )
-  const groups = useMemo(() => {
-    const map = new Map<number, Order[]>()
-    for (const o of orders) if (!FINISHED.has(o.status)) map.set(o.pickupMinutes, [...(map.get(o.pickupMinutes) ?? []), o])
-    return [...map.entries()]
-  }, [orders])
+  const perlu = orders.filter((o) => o.status === 'diterima' || o.status === 'disiapkan')
+  const siap = orders.filter((o) => o.status === 'siap')
   const finished = orders.filter((o) => FINISHED.has(o.status))
   const prep = prepSummary(orders)
   const portions = prep.reduce((sum, s) => sum + s.portions, 0)
+  const detail = rincian ? (orders.find((o) => o.id === rincian) ?? null) : null
 
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const isToday = day === today
-  const count = (status: Order['status']) => orders.filter((o) => o.status === status).length
-  const stats = [
-    { label: 'Baru', value: count('diterima'), tone: 'bg-kuning text-on-kuning' },
-    { label: 'Disiapkan', value: count('disiapkan'), tone: 'bg-surface text-ink' },
-    { label: 'Siap diambil', value: count('siap'), tone: 'bg-surface text-ink' },
-    { label: 'Selesai', value: count('selesai'), tone: 'bg-surface text-ink' },
-  ]
 
   function act(run: () => void) {
     setError(null)
@@ -69,21 +64,24 @@ function Board() {
     }
   }
 
-  function search(e: FormEvent) {
-    e.preventDefault()
-    const found = findByCode(state, tenant!.id, code, Date.now())
-    if (found && found.status !== 'selesai' && found.status !== 'dibatalkan') {
-      setDay(found.pickupDate)
-      setHandover(found)
-      setError(null)
-    } else setError(found ? `Pesanan ${orderNo(found.number)} sudah ${statusLabel(found).toLowerCase()}.` : 'Kode ambil itu tidak ada di pesanan hari ini.')
-  }
+  const tabs: { value: Kolom; label: string; count: number }[] = [
+    { value: 'perlu', label: 'Perlu disiapkan', count: perlu.length },
+    { value: 'siap', label: 'Siap diambil', count: siap.length },
+    { value: 'selesai', label: 'Selesai', count: finished.length },
+  ]
+  const kartuProps = { today: isToday, now, onAct: act, onSerah: setHandover, onRincian: (o: Order) => setRincian(o.id) }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold md:text-[2rem]">Pesanan masuk</h1>
+    <div className="@container space-y-5">
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="mr-auto text-[1.75rem] font-bold md:text-[2rem]">Pesanan</h1>
+        <div className="hidden gap-2.5 @[52rem]:flex">
+          <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
+          <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
+          <Alat icon="selesai" label="Selesai" sub={String(finished.length)} onClick={() => setLembar('selesai')} />
+        </div>
         <Tabs
+          besar
           label="Hari ambil"
           value={day}
           onChange={setDay}
@@ -94,160 +92,292 @@ function Board() {
         />
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {stats.map((s) => (
-          <div key={s.label} className={`kartu rounded-3xl p-4 ${s.tone}`}>
-            <dt className="text-sm font-semibold">{s.label}</dt>
-            <dd className="tabular mt-1 text-[2rem] leading-none font-extrabold md:text-[2.5rem]">{s.value}</dd>
-          </div>
+      <div role="group" aria-label="Status pesanan" className="grid grid-cols-3 gap-2.5 @[52rem]:hidden">
+        {tabs.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            aria-pressed={kolom === t.value}
+            onClick={() => setKolom(t.value)}
+            className={`kartu flex min-h-28 flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.97] ${
+              kolom === t.value ? 'bg-brand bg-(image:--brand-shade) text-on-brand outline-2 -outline-offset-2 outline-kuning' : 'bg-surface text-ink'
+            }`}
+          >
+            <span className={`text-base leading-tight font-semibold ${kolom === t.value ? 'text-on-brand-muted' : 'text-muted'}`}>{t.label}</span>
+            <span className="tabular mt-2 font-display text-[2.75rem] leading-none font-extrabold">{t.count}</span>
+          </button>
         ))}
-      </dl>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 @[52rem]:hidden">
+        <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
+        <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
+      </div>
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      {/* Laptop: pesanan per jam ambil di kiri; cari kode, siap-masak, dan pesanan selesai di kanan. HP dan iPad tegak:
-          alat dapur di atas daftar, supaya serahkan dengan kode tidak perlu menggulir jauh. */}
-      <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-6 lg:space-y-0">
-        <aside aria-label="Alat dapur" className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-1 lg:block lg:space-y-4">
-          <form onSubmit={search} className="kartu space-y-3 rounded-3xl bg-surface p-4 md:p-5">
-            <h2 className="text-lg font-bold">Serahkan dengan kode</h2>
-            <div className="flex items-end gap-2">
-              <div className="min-w-0 flex-1">
-                <Field label="Kode ambil">
-                  {(p) => (
-                    <Input
-                      id={p.id}
-                      value={code}
-                      onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
-                      className="tabular font-semibold tracking-[0.2em] uppercase"
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                    />
-                  )}
-                </Field>
-              </div>
-              <Button icon={<Icon name="cari" />} type="submit" disabled={code.length !== 4}>
-                Cari
-              </Button>
-            </div>
-          </form>
-
-          {prep.length > 0 && (
-            <details className="kartu rounded-3xl bg-surface p-4 md:p-5" open={roomy}>
-              <summary className="min-h-11 cursor-pointer py-2 text-lg font-bold">Daftar siap-masak ({portions} porsi)</summary>
-              <ul className="mt-2 space-y-2">
-                {prep.map((s) => (
-                  <li key={s.minutes} className="flex gap-3">
-                    <span className="tabular shrink-0 font-semibold">{clockLabel(s.minutes)}</span>
-                    <span className="min-w-0">{s.lines.map((l) => `${l.quantity}x ${l.label}`).join(', ')}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-
-          {finished.length > 0 && (
-            <details className="kartu rounded-3xl bg-surface p-4 md:col-span-2 md:p-5 lg:col-span-1">
-              <summary className="min-h-11 cursor-pointer py-2 text-lg font-bold">Selesai dan batal ({finished.length})</summary>
-              <ul className="mt-2 divide-y divide-line-soft text-sm">
-                {finished.map((o) => (
-                  <li key={o.id} className="flex justify-between gap-3 py-2">
-                    <span>
-                      {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
-                    </span>
-                    <span className="text-muted">{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </aside>
-
-        {/* Kolom koran selebar minimal 16rem (satu kolom di HP dan iPad mendatar, dua di iPad tegak dan laptop): jam ambil
-            mengalir urut dari atas ke bawah lalu ke kolom berikutnya, tanpa celah. */}
-        <div className="min-w-0 columns-[16rem] gap-6 lg:col-start-1 lg:row-start-1">
-          {groups.length === 0 && (
-            <div className="sm:[column-span:all]">
-              <EmptyState title={isToday ? 'Belum ada pesanan untuk hari ini' : 'Belum ada pesanan untuk besok'} body="Pesanan yang sudah dibayar muncul di sini dan berbunyi." />
-            </div>
-          )}
-          {groups.map(([minutes, list]) => (
-            <section key={minutes} aria-labelledby={`jam-${minutes}`} className="mb-6 flex break-inside-avoid flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id={`jam-${minutes}`} className="flex items-baseline gap-2">
-                  <span className="sr-only">Jam ambil </span>
-                  <span className="jam-lembut tabular rounded-xl px-3 py-0.5 text-2xl leading-tight font-extrabold">{clockLabel(minutes)}</span>
-                  <span className="font-sans text-base font-normal text-muted">{list.length} pesanan</span>
-                </h2>
-                {isToday && list.length > 1 && (
-                  <div className="grid w-full grid-cols-2 gap-2">
-                    {list.some((o) => o.status === 'diterima') && (
-                      <Button full small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'disiapkan'))}>
-                        Siapkan semua
-                      </Button>
-                    )}
-                    {list.some((o) => o.status === 'diterima' || o.status === 'disiapkan') && (
-                      <Button full small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, 'siap'))}>
-                        Siap semua
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-              <ul className="grid gap-3">
-                {list.map((o) => (
-                  <li key={o.id}>
-                    <OrderCard order={o} today={isToday} now={now} onAct={act} onHandover={() => setHandover(o)} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-
+      <div className="grid gap-8 @[52rem]:grid-cols-2 @[52rem]:items-start @[52rem]:gap-7">
+        <KolomPesanan
+          judul="Perlu disiapkan"
+          tampil={kolom === 'perlu'}
+          orders={perlu}
+          kosong={isToday ? 'Belum ada yang perlu disiapkan' : 'Belum ada pesanan untuk besok'}
+          kartu={kartuProps}
+          bulk={
+            isToday
+              ? (list, minutes) => {
+                  if (list.length < 2) return null
+                  const mulai = list.some((o) => o.status === 'diterima')
+                  return (
+                    <Button small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, mulai ? 'disiapkan' : 'siap'))}>
+                      {mulai ? 'Mulai semua' : 'Siap semua'}
+                    </Button>
+                  )
+                }
+              : undefined
+          }
+        />
+        <KolomPesanan judul="Siap diambil" tampil={kolom === 'siap'} orders={siap} kosong="Belum ada yang siap diambil" kartu={kartuProps} siapKolom />
+        <section aria-label="Selesai dan batal" className={`${kolom === 'selesai' ? '' : 'hidden'} @[52rem]:hidden`}>
+          <DaftarSelesai orders={finished} />
+        </section>
       </div>
 
+      <Dialog open={lembar === 'kode'} onClose={() => setLembar(null)} title="Serahkan dengan kode" subtitle="Ketik kode ambil yang ditunjukkan pembeli.">
+        <SerahKode tenantId={tenant.id} onSelesai={() => setLembar(null)} />
+      </Dialog>
+      <Dialog open={lembar === 'rekap'} onClose={() => setLembar(null)} title="Rekap masak" subtitle={`${portions} porsi yang belum siap, per jam ambil.`}>
+        {prep.length === 0 ? (
+          <p className="text-muted">Tidak ada yang perlu dimasak.</p>
+        ) : (
+          <ul className="space-y-4">
+            {prep.map((s) => (
+              <li key={s.minutes} className="flex gap-4">
+                <span className="jam-lembut tabular h-fit shrink-0 rounded-xl px-3 py-0.5 font-display text-xl font-extrabold">{clockLabel(s.minutes)}</span>
+                <ul className="min-w-0 space-y-1 text-lg">
+                  {s.lines.map((l) => (
+                    <li key={l.label}>
+                      <span className="tabular font-extrabold">{l.quantity}x</span> {l.label}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Dialog>
+      <Dialog open={lembar === 'selesai'} onClose={() => setLembar(null)} title={`Selesai dan batal (${finished.length})`}>
+        <DaftarSelesai orders={finished} />
+      </Dialog>
+      {detail && (
+        <Dialog open onClose={() => setRincian(null)} title={`Pesanan ${orderNo(detail.number)}`} subtitle={detail.pickupName}>
+          <Rincian
+            order={detail}
+            today={isToday}
+            onAct={act}
+            onSerah={() => {
+              setRincian(null)
+              setHandover(detail)
+            }}
+          />
+        </Dialog>
+      )}
       {handover && <HandoverDialog order={handover} onClose={() => setHandover(null)} />}
     </div>
   )
 }
 
-function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; today: boolean; now: number; onAct: (run: () => void) => void; onHandover: () => void }) {
+function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; sub?: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface-2 px-4 py-3 text-left text-base leading-tight font-bold transition-transform active:scale-[0.97]"
+    >
+      {icon && (
+        <span aria-hidden="true" className="jam-lembut flex size-10 shrink-0 items-center justify-center rounded-xl">
+          <Icon name={icon} size={22} />
+        </span>
+      )}
+      <span className="min-w-0">
+        {label}
+        {sub && <span className="tabular block text-sm font-semibold text-muted">{sub}</span>}
+      </span>
+    </button>
+  )
+}
+
+type KartuProps = { today: boolean; now: number; onAct: (run: () => void) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
+
+function KolomPesanan({
+  judul,
+  tampil,
+  orders,
+  kosong,
+  kartu,
+  bulk,
+  siapKolom = false,
+}: {
+  judul: string
+  tampil: boolean
+  orders: Order[]
+  kosong: string
+  kartu: KartuProps
+  bulk?: (list: Order[], minutes: number) => ReactNode
+  siapKolom?: boolean
+}) {
+  const groups = useMemo(() => {
+    const map = new Map<number, Order[]>()
+    for (const o of orders) map.set(o.pickupMinutes, [...(map.get(o.pickupMinutes) ?? []), o])
+    return [...map.entries()]
+  }, [orders])
+  return (
+    <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 @[52rem]:block`}>
+      <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[52rem]:flex">
+        {judul}
+        <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">{orders.length}</span>
+      </h2>
+      {groups.length === 0 && (
+        <div className="mt-4">
+          <EmptyState title={kosong} body={siapKolom ? undefined : 'Pesanan yang sudah dibayar muncul di sini dan berbunyi.'} />
+        </div>
+      )}
+      {groups.map(([minutes, list]) => {
+        const sisa = sisaWaktu(minutes, list[0], kartu.now, kartu.today, siapKolom)
+        return (
+          <section key={minutes} aria-labelledby={`jam-${judul}-${minutes}`} className="mt-5 first-of-type:mt-4">
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h3 id={`jam-${judul}-${minutes}`}>
+                <span className="sr-only">Jam ambil </span>
+                <span className="jam-lembut tabular inline-block rounded-xl px-3.5 py-0.5 font-display text-[2rem] leading-tight font-extrabold">{clockLabel(minutes)}</span>
+              </h3>
+              {sisa && <span className={`text-lg font-bold ${sisa.tone}`}>{sisa.label}</span>}
+              <span className="ml-auto flex items-center gap-2">
+                {bulk?.(list, minutes) ?? <span className="text-base text-muted">{list.length} pesanan</span>}
+              </span>
+            </div>
+            <ul className="grid gap-3.5">
+              {list.map((o) => (
+                <li key={o.id}>
+                  <KartuPesanan order={o} {...kartu} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+    </section>
+  )
+}
+
+// Sisa waktu menuju jam ambil, berwarna peringatan di bawah 10 menit dan bahaya kalau lewat (masih perlu disiapkan).
+function sisaWaktu(minutes: number, o: Order, now: number, today: boolean, siapKolom: boolean): { label: string; tone: string } | null {
+  if (!today) return null
+  const sisa = Math.ceil((pickupMs(o) - now) / 60_000)
+  if (sisa <= 0) return siapKolom ? { label: 'Waktunya diambil', tone: 'text-ok' } : { label: `Lewat ${-sisa || 1} mnt`, tone: 'text-danger' }
+  const label = sisa >= 60 ? `${Math.floor(sisa / 60)} jam ${sisa % 60} mnt lagi` : `${sisa} mnt lagi`
+  return { label, tone: siapKolom ? 'text-muted' : sisa <= 10 ? 'text-warn-ink' : 'text-muted' }
+}
+
+function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { order: Order } & KartuProps) {
   const late = (o.status === 'diterima' || o.status === 'disiapkan') && now >= pickupMs(o)
   // Seperti penanda umur tiket di layar dapur: pesanan yang seharusnya sudah mulai dimasak (jam ambil dikurangi
   // lama menyiapkan menu terlama) diberi tanda, supaya tidak terlambat.
   const prep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
   const startNow = today && o.status === 'diterima' && !late && now >= pickupMs(o) - prep * 60_000
+  const chip = late
+    ? { label: 'Lewat jam ambil', cls: 'bg-danger-soft text-danger' }
+    : startNow
+      ? { label: 'Mulai sekarang', cls: 'bg-warn-bg text-warn-ink' }
+      : o.status === 'siap'
+        ? { label: 'Siap diambil', cls: 'bg-ok-soft text-ok' }
+        : { label: statusLabel(o), cls: 'bg-surface-2 text-muted' }
+  const next = !today ? null : o.status === 'diterima' ? 'mulai' : o.soldOut ? null : o.status === 'disiapkan' ? 'siap' : o.status === 'siap' ? 'serah' : null
   return (
-    <div className="kartu flex w-full flex-col gap-3 rounded-3xl bg-surface p-4 md:p-5">
-      <div>
-        <div className="flex items-center justify-between gap-3">
-          <p className="tabular text-2xl leading-tight font-extrabold">{orderNo(o.number)}</p>
-          <StatusText tone={late || startNow ? 'warn' : statusTone(o)}>{late ? 'Lewat jam ambil' : startNow ? 'Mulai siapkan sekarang' : statusLabel(o)}</StatusText>
-        </div>
-        <p className="mt-1 text-lg font-semibold">{o.pickupName}</p>
-          <p className="text-sm text-muted">
-            {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
-            {o.cutlery ? ' · pakai alat makan' : ''}
-            {o.paidAt ? ` · masuk ${clockFromMs(o.paidAt)}` : ''}
-            {o.rescheduledFrom ? ` · digeser dari ${clockLabel(o.rescheduledFrom.minutes)}` : ''}
-          </p>
+    <article className="kartu flex flex-col gap-3.5 rounded-[1.75rem] bg-surface p-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <p className="tabular font-display text-[2rem] leading-none font-extrabold">{orderNo(o.number)}</p>
+        <p className="min-w-0 text-xl font-semibold text-muted">{o.pickupName}</p>
+        <span className={`ml-auto rounded-full px-3 py-1.5 text-sm leading-none font-bold ${chip.cls}`}>{chip.label}</span>
       </div>
+      <ul className="space-y-1 text-[1.375rem] leading-snug font-semibold">
+        {o.lines.map((l, i) => (
+          <li key={i}>
+            <span className="tabular font-extrabold">{l.quantity}x</span> {l.name}
+            {l.options.length > 0 && <span className="block text-base font-medium text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
+            {o.soldOut?.itemIds.includes(l.itemId) && <span className="block text-base font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
+          </li>
+        ))}
+      </ul>
+      {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 text-lg font-bold text-warn-ink">Catatan: {o.note}</p>}
+      {o.soldOut && (
+        <p className="rounded-2xl bg-warn-bg px-4 py-3 text-base text-warn-ink">
+          Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
+        </p>
+      )}
+      {next === 'mulai' && (
+        <Button variant="primary" full large icon={<Icon name="masak" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
+          Mulai siapkan
+        </Button>
+      )}
+      {next === 'siap' && (
+        <Button variant="primary" full large icon={<Icon name="selesai" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
+          Tandai siap
+        </Button>
+      )}
+      {next === 'serah' && (
+        <Button variant="primary" full large icon={<Icon name="serahkan" />} className="min-h-16 text-xl font-bold" onClick={() => onSerah(o)}>
+          Serahkan
+        </Button>
+      )}
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-base text-muted">
+          {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
+          {o.paidAt ? ` · masuk ${clockFromMs(o.paidAt)}` : ''}
+        </p>
+        <button type="button" onClick={() => onRincian(o)} className="-mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-base font-semibold text-ink hover:bg-surface-2">
+          Rincian
+          <Icon name="kanan" size={18} />
+        </button>
+      </div>
+    </article>
+  )
+}
+
+// Semua yang tidak perlu terlihat setiap saat: data pengambilan, tanda menu habis, dan langkah selain langkah berikutnya.
+function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boolean; onAct: (run: () => void) => void; onSerah: () => void }) {
+  const aktif = o.status === 'diterima' || o.status === 'disiapkan'
+  const rows: [string, string][] = [
+    ['Jam ambil', clockLabel(o.pickupMinutes)],
+    ['Cara makan', o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'],
+    ['Alat makan', o.cutlery ? 'Minta' : 'Tidak minta'],
+    ['Masuk', o.paidAt ? clockFromMs(o.paidAt) : '-'],
+    ['Status', statusLabel(o)],
+  ]
+  if (o.rescheduledFrom) rows.splice(1, 0, ['Digeser dari', clockLabel(o.rescheduledFrom.minutes)])
+  return (
+    <div className="space-y-4">
+      <dl className="space-y-2 text-base">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3">
+            <dt className="text-muted">{k}</dt>
+            <dd className="tabular font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
       <ul className="divide-y divide-line-soft border-y border-line-soft">
         {o.lines.map((l, i) => {
           const waiting = o.soldOut?.itemIds.includes(l.itemId)
-          const canMark = (o.status === 'diterima' || o.status === 'disiapkan') && !waiting
           return (
-            <li key={i} className="flex min-h-11 items-center justify-between gap-2 py-1.5">
-              <span className="min-w-0">
+            <li key={i} className="flex min-h-12 items-center justify-between gap-2 py-2">
+              <span className="min-w-0 text-lg">
                 <span className="tabular font-bold">{l.quantity}x</span> {l.name}
                 {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
                 {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
               </span>
-              {canMark && (
+              {aktif && !waiting && (
                 <Button
                   small
-                  variant="quiet"
+                  variant="danger"
                   onClick={async () => {
                     if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
                       onAct(() => demo.markLineSoldOut(o.id, l.itemId))
@@ -260,43 +390,118 @@ function OrderCard({ order: o, today, now, onAct, onHandover }: { order: Order; 
           )
         })}
       </ul>
-      {o.soldOut && (
-        <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
-          Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
-        </p>
+      {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 font-semibold text-warn-ink">Catatan: {o.note}</p>}
+      {today && aktif && !o.soldOut && (
+        <div className="baris-tombol">
+          {o.status === 'diterima' && <Button onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>Langsung tandai siap</Button>}
+          <Button onClick={onSerah}>Langsung serahkan</Button>
+        </div>
       )}
-      {o.note && <p className="rounded-2xl bg-warn-bg p-3 text-sm font-semibold text-warn-ink">Catatan: {o.note}</p>}
-      {today && (() => {
-        // Satu tombol utama untuk langkah berikutnya di dapur; langkah lain lebih kecil di bawahnya.
-        const start = o.status === 'diterima'
-        const ready = (o.status === 'diterima' || o.status === 'disiapkan') && !o.soldOut
-        const give = !o.soldOut
-        const next = start ? 'mulai' : ready ? 'siap' : give ? 'serah' : null
-        const mulai = (primary: boolean) => (
-          <Button key="mulai" icon={primary ? <Icon name="masak" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
-            Mulai siapkan
+    </div>
+  )
+}
+
+function DaftarSelesai({ orders }: { orders: Order[] }) {
+  if (orders.length === 0) return <EmptyState title="Belum ada pesanan selesai" />
+  return (
+    <ul className="kartu divide-y divide-line-soft rounded-3xl bg-surface">
+      {orders.map((o) => (
+        <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-3.5 text-lg">
+          <span className="tabular font-semibold">
+            {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
+          </span>
+          <span className={`text-base ${o.status === 'selesai' ? 'text-muted' : 'text-danger'}`}>{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Cari pesanan dari kode di HP pembeli, tampilkan isinya untuk dicocokkan, lalu serahkan.
+function SerahKode({ tenantId, onSelesai }: { tenantId: string; onSelesai: () => void }) {
+  const state = useDemo()
+  const [code, setCode] = useState('')
+  const [found, setFound] = useState<Order | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState<Order | null>(null)
+
+  function cari(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    const o = findByCode(state, tenantId, code, Date.now())
+    if (o && o.status !== 'selesai' && o.status !== 'dibatalkan') setFound(o)
+    else setError(o ? `Pesanan ${orderNo(o.number)} sudah ${statusLabel(o).toLowerCase()}.` : 'Kode ambil itu tidak ada di pesanan hari ini.')
+  }
+
+  function serah() {
+    if (!found) return
+    setError(null)
+    try {
+      demo.handover(found.id, code)
+      setDone(found)
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  if (done)
+    return (
+      <div className="space-y-4">
+        <Notice tone="success">
+          Pesanan {orderNo(done.number)} atas nama {done.pickupName} selesai.
+        </Notice>
+        <Button full large onClick={onSelesai}>
+          Tutup
+        </Button>
+      </div>
+    )
+  if (found)
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl bg-surface-2 p-4">
+          <p className="tabular font-display text-2xl font-extrabold">
+            {orderNo(found.number)} <span className="font-sans text-lg font-semibold text-muted">{found.pickupName}</span>
+          </p>
+          <ul className="mt-2 space-y-1 text-lg">
+            {found.lines.map((l, i) => (
+              <li key={i}>
+                <span className="tabular font-bold">{l.quantity}x</span> {l.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="baris-tombol">
+          <Button large onClick={() => setFound(null)}>
+            Kode lain
           </Button>
-        )
-        const siap = (primary: boolean) => (
-          <Button key="siap" icon={primary ? <Icon name="selesai" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
-            Siap diambil
-          </Button>
-        )
-        const serah = (primary: boolean) => (
-          <Button key="serah" icon={primary ? <Icon name="serahkan" /> : undefined} full small={!primary} variant={primary ? 'primary' : 'secondary'} className={primary ? '' : 'px-2 whitespace-nowrap'} onClick={onHandover}>
+          <Button variant="primary" large icon={<Icon name="serahkan" />} onClick={serah}>
             Serahkan
           </Button>
-        )
-        const rest = [next !== 'siap' && ready ? siap(false) : null, next !== 'serah' && give ? serah(false) : null].filter(Boolean)
-        if (!next) return null
-        return (
-          <div className="mt-auto grid gap-2">
-            {next === 'mulai' ? mulai(true) : next === 'siap' ? siap(true) : serah(true)}
-            {rest.length > 0 && <div className={`grid gap-2 ${rest.length > 1 ? 'grid-cols-2' : ''}`}>{rest}</div>}
-          </div>
-        )
-      })()}
-    </div>
+        </div>
+      </div>
+    )
+  return (
+    <form onSubmit={cari} className="space-y-4">
+      <Field label="Kode ambil" error={error}>
+        {(p) => (
+          <Input
+            id={p.id}
+            aria-describedby={p.describedBy}
+            invalid={p.invalid}
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4))}
+            className="tabular text-2xl font-bold tracking-[0.3em] uppercase"
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoFocus
+          />
+        )}
+      </Field>
+      <Button icon={<Icon name="cari" />} type="submit" variant="primary" large full disabled={code.length !== 4}>
+        Cari pesanan
+      </Button>
+    </form>
   )
 }
 
@@ -321,13 +526,13 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
       {done ? (
         <div className="space-y-3">
           <Notice tone="success">Pesanan {o.pickupName} selesai.</Notice>
-          <Button full onClick={onClose}>
+          <Button full large onClick={onClose}>
             Tutup
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-3">
-          <p>
+        <form onSubmit={submit} className="space-y-4">
+          <p className="text-lg">
             Minta pembeli atas nama <strong>{o.pickupName}</strong> menunjukkan kode ambil di HP-nya, lalu ketik kode itu.
           </p>
           <Field label="Kode ambil" error={error}>
@@ -345,7 +550,7 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
               />
             )}
           </Field>
-          <Button icon={<Icon name="serahkan" />} type="submit" variant="primary" full disabled={code.length !== 4}>
+          <Button icon={<Icon name="serahkan" />} type="submit" variant="primary" large full disabled={code.length !== 4}>
             Serahkan
           </Button>
         </form>
