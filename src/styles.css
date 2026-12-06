@@ -522,6 +522,13 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Jam ambil yang ditonjolkan: kuning pudar bergaris tipis, bukan kotak kuning pekat (pilihan Haidar, 6 Desember 2026). */
+.jam-lembut {
+  background: color-mix(in srgb, var(--c-kuning) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c-kuning) 55%, transparent);
+  color: var(--c-ink);
+}
+
 /* Deret tombol: dua kolom kalau muat, satu kolom kalau sempit, dan tombol yang sendirian selalu selebar baris. */
 .baris-tombol {
   display: grid;

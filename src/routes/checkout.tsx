@@ -494,7 +494,7 @@ function Checkout() {
             {slot && (
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm">Ambil {dayLabel(date, today).toLowerCase()}</span>
-                <span className="tabular rounded-xl bg-kuning px-3 py-1 text-xl leading-tight font-extrabold text-on-kuning">
+                <span className="jam-lembut tabular rounded-xl px-3 py-1 font-display text-xl leading-tight font-extrabold">
                   <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
                 </span>
               </div>

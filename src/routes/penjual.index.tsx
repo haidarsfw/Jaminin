@@ -176,7 +176,7 @@ function Board() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id={`jam-${minutes}`} className="flex items-baseline gap-2">
                   <span className="sr-only">Jam ambil </span>
-                  <span className="tabular rounded-xl bg-kuning px-3 py-0.5 text-2xl leading-tight font-extrabold text-on-kuning">{clockLabel(minutes)}</span>
+                  <span className="jam-lembut tabular rounded-xl px-3 py-0.5 text-2xl leading-tight font-extrabold">{clockLabel(minutes)}</span>
                   <span className="font-sans text-base font-normal text-muted">{list.length} pesanan</span>
                 </h2>
                 {isToday && list.length > 1 && (
