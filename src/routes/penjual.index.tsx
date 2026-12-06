@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, Tabs, useNow } from '@/components/ui'
+import { useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { AngkaGulir, Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { findByCode } from '@/demo/engine'
@@ -10,6 +10,7 @@ import type { Order } from '@/demo/types'
 import { prepSummary, useWakeLock } from '@/features/kitchen'
 import { useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
+import { geserPapan, namaPapan } from '@/lib/geserPapan'
 import { orderNo } from '@/lib/format'
 import { statusLabel } from '@/lib/status'
 import { bunyi } from '@/lib/sound'
@@ -65,13 +66,15 @@ function Board() {
       setError(errorMessage(e))
     }
   }
+  // Tombol di kartu dan tombol semua per jam memindahkan kartu antarkolom, jadi perubahannya digerakkan.
+  const actGeser = (run: () => void, suara?: () => void, naik?: string) => geserPapan(() => act(run, suara), naik)
 
   const tabs: { value: Kolom; label: string; count: number }[] = [
     { value: 'perlu', label: 'Perlu disiapkan', count: perlu.length },
     { value: 'siap', label: 'Siap diambil', count: siap.length },
     { value: 'selesai', label: 'Selesai', count: finished.length },
   ]
-  const kartuProps = { today: isToday, now, onAct: act, onSerah: setHandover, onRincian: (o: Order) => setRincian(o.id) }
+  const kartuProps = { today: isToday, now, onAct: actGeser, onSerah: setHandover, onRincian: (o: Order) => setRincian(o.id) }
 
   return (
     <div className="@container space-y-5">
@@ -106,7 +109,9 @@ function Board() {
             }`}
           >
             <span className={`text-base leading-tight font-semibold @max-[22rem]:text-sm ${kolom === t.value ? 'text-on-brand-muted' : 'text-muted'}`}>{t.label}</span>
-            <span className="tabular mt-2 font-display text-[2.75rem] leading-none font-extrabold">{t.count}</span>
+            <span className="tabular mt-2 font-display text-[2.75rem] leading-none font-extrabold">
+              <AngkaGulir teks={String(t.count)} nilai={t.count} />
+            </span>
           </button>
         ))}
       </div>
@@ -130,7 +135,7 @@ function Board() {
                   if (list.length < 2) return null
                   const mulai = list.some((o) => o.status === 'diterima')
                   return (
-                    <Button small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, mulai ? 'disiapkan' : 'siap'), mulai ? bunyi.masak : bunyi.tandaiSiap)}>
+                    <Button small onClick={() => actGeser(() => demo.setSlot(tenant.id, day, minutes, mulai ? 'disiapkan' : 'siap'), mulai ? bunyi.masak : bunyi.tandaiSiap)}>
                       {mulai ? 'Mulai semua' : 'Siap semua'}
                     </Button>
                   )
@@ -208,7 +213,7 @@ function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; s
   )
 }
 
-type KartuProps = { today: boolean; now: number; onAct: (run: () => void, suara?: () => void) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
+type KartuProps = { today: boolean; now: number; onAct: (run: () => void, suara?: () => void, naik?: string) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
 
 function KolomPesanan({
   judul,
@@ -232,6 +237,7 @@ function KolomPesanan({
     for (const o of orders) map.set(o.pickupMinutes, [...(map.get(o.pickupMinutes) ?? []), o])
     return [...map.entries()]
   }, [orders])
+  const kolom = siapKolom ? 'siap' : 'perlu'
   return (
     <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 @[52rem]:block`}>
       <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[52rem]:flex">
@@ -239,7 +245,7 @@ function KolomPesanan({
         <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">{orders.length}</span>
       </h2>
       {groups.length === 0 && (
-        <div className="mt-4">
+        <div data-vt style={{ '--vt': namaPapan('kosong', kolom) } as CSSProperties} className="mt-4">
           <EmptyState title={kosong} body={siapKolom ? undefined : 'Pesanan yang sudah dibayar muncul di sini dan berbunyi.'} />
         </div>
       )}
@@ -247,7 +253,7 @@ function KolomPesanan({
         const sisa = sisaWaktu(list[0], kartu.now, kartu.today, siapKolom)
         return (
           <section key={minutes} aria-labelledby={`jam-${judul}-${minutes}`} className="mt-5 first-of-type:mt-4">
-            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div data-vt style={{ '--vt': namaPapan(`jam-${kolom}`, minutes) } as CSSProperties} className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
               <h3 id={`jam-${judul}-${minutes}`}>
                 <span className="sr-only">Jam ambil </span>
                 <span className="jam-lembut tabular inline-block rounded-xl px-3.5 py-0.5 font-display text-[2rem] leading-tight font-extrabold">{clockLabel(minutes)}</span>
@@ -295,7 +301,7 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
         : { label: statusLabel(o), cls: 'bg-surface-2 text-muted' }
   const next = !today ? null : o.status === 'diterima' ? 'mulai' : o.soldOut ? null : o.status === 'disiapkan' ? 'siap' : o.status === 'siap' ? 'serah' : null
   return (
-    <article className="kartu flex flex-col gap-3.5 rounded-[1.75rem] bg-surface p-5">
+    <article data-vt style={{ '--vt': namaPapan('pesanan', o.id) } as CSSProperties} className="kartu flex flex-col gap-3.5 rounded-[1.75rem] bg-surface p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p className="tabular font-display text-[2rem] leading-none font-extrabold">{orderNo(o.number)}</p>
         <p className="min-w-0 text-xl font-semibold text-muted">{o.pickupName}</p>
@@ -317,12 +323,12 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
         </p>
       )}
       {next === 'mulai' && (
-        <Button variant="primary" full large icon={<Icon name="masak" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'), bunyi.masak)}>
+        <Button variant="primary" full large icon={<Icon name="masak" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'), bunyi.masak, namaPapan('pesanan', o.id))}>
           Mulai siapkan
         </Button>
       )}
       {next === 'siap' && (
-        <Button variant="primary" full large icon={<Icon name="selesai" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>
+        <Button variant="primary" full large icon={<Icon name="selesai" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap, namaPapan('pesanan', o.id))}>
           Tandai siap
         </Button>
       )}

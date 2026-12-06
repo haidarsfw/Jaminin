@@ -5,7 +5,7 @@ import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
 import { bunyi } from '@/lib/sound'
 import { pasangTarikTutup } from '@/lib/tarik'
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
 // Komponen dasar gaya superapp Jaminin (Gojek dan Apple sebagai acuan Haidar): tombol dan chip bulat penuh, kartu 24 px
@@ -615,9 +615,31 @@ export function ConfirmHost() {
   )
 }
 
+// Pil pilihan meluncur ke tab yang diketuk, bukan berganti warna di tempat. Posisinya diukur ulang saat ukuran berubah.
 export function Tabs<T extends string>({ value, onChange, items, label, besar = false }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string; besar?: boolean }) {
+  const wadah = useRef<HTMLDivElement>(null)
+  const [pil, setPil] = useState<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = wadah.current
+    if (!el) return
+    const ukur = () => {
+      const b = el.querySelector<HTMLElement>('[aria-selected="true"]')
+      setPil(b ? { x: b.offsetLeft, w: b.offsetWidth } : null)
+    }
+    ukur()
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [value])
   return (
-    <div role="tablist" aria-label={label} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
+    <div ref={wadah} role="tablist" aria-label={label} className="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
+      {pil && (
+        <span
+          aria-hidden="true"
+          style={{ width: pil.w, transform: `translateX(${pil.x}px)` }}
+          className="absolute top-1 bottom-1 left-0 rounded-full bg-accent shadow-button transition-[transform,width] duration-(--gerak-sedang) ease-(--kurva-pegas)"
+        />
+      )}
       {items.map((item) => (
         <button
           key={item.value}
@@ -628,7 +650,7 @@ export function Tabs<T extends string>({ value, onChange, items, label, besar = 
             if (item.value !== value) bunyi.pilih()
             onChange(item.value)
           }}
-          className={`shrink-0 rounded-full font-semibold transition-colors ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
+          className={`relative shrink-0 rounded-full font-semibold transition-colors duration-(--gerak-sedang) ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? `text-on-accent ${pil ? '' : 'bg-accent shadow-button'}` : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>
