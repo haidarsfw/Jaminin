@@ -1,8 +1,10 @@
+import 'glisse/styles.css'
 import { Link, useRouter, type LinkProps } from '@tanstack/react-router'
+import { SegmentedControl, Switch as SakelarKaca } from 'glisse'
 import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
 import { pasangTarikTutup } from '@/lib/tarik'
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
 // Komponen dasar gaya superapp Jaminin (Gojek dan Apple sebagai acuan Haidar): tombol dan chip bulat penuh, kartu 24 px
@@ -266,39 +268,36 @@ export function Choice({
   )
 }
 
-// Sakelar nyala/mati untuk pilihan ya atau tidak. Tetap checkbox asli supaya jalan dengan papan ketik dan pembaca layar.
-// compact: setinggi Select (48 px) untuk isi satu baris. labelledBy: nama sakelar dari label di luar kotak, saat isi kotak
-// hanya menampilkan keadaannya.
-export function Switch({ checked, onChange, children, disabled, compact, labelledBy }: { checked: boolean; onChange: (checked: boolean) => void; children: ReactNode; disabled?: boolean; compact?: boolean; labelledBy?: string }) {
+// Sakelar kaca (glisse, seperti iOS 26) untuk pilihan ya atau tidak, sama dengan menu bawah yang juga kaca. Barisnya
+// bergaya baris Akun: ikon di kiri, teks, sakelar di kanan; mengetuk di mana saja pada baris ikut menyalakan.
+export function Switch({ checked, onChange, judul, keterangan, disabled, ikon }: { checked: boolean; onChange: (checked: boolean) => void; judul: string; keterangan?: string; disabled?: boolean; ikon?: IconName }) {
+  const id = useId()
   return (
-    <label
-      className={`flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line-soft bg-surface-2 px-4 ${compact ? 'py-2' : 'py-3'} has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
-      }`}
-    >
-      <span className="flex-1">{children}</span>
-      <input type="checkbox" role="switch" checked={checked} disabled={disabled} aria-labelledby={labelledBy} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
-      <span
-        aria-hidden="true"
-        className={`flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-ok bg-ok' : 'border-line bg-surface-2'}`}
-      >
-        <span className={`size-5.5 rounded-full transition-transform motion-reduce:transition-none ${checked ? 'translate-x-5 bg-surface' : 'bg-muted'}`} />
+    <label className={`flex min-h-12 items-center gap-3 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+      {ikon && (
+        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+          <Icon name={ikon} size={20} />
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span id={`${id}-j`} className="block font-semibold">
+          {judul}
+        </span>
+        {keterangan && (
+          <span id={`${id}-k`} className="block text-sm text-muted">
+            {keterangan}
+          </span>
+        )}
       </span>
+      <SakelarKaca checked={checked} disabled={disabled} onCheckedChange={onChange} aria-labelledby={`${id}-j`} aria-describedby={keterangan ? `${id}-k` : undefined} />
     </label>
   )
 }
 
-// Sakelar ringkas tanpa teks di sampingnya (teksnya lewat label aksesibel), untuk baris yang punya isi sendiri.
-// Bidang sentuhnya 48 x 44 px.
+// Sakelar kaca tanpa teks di sampingnya (teksnya lewat label aksesibel), untuk baris yang punya isi sendiri.
+// Bidang sentuhnya 76 x 44 px.
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
-  return (
-    <label className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="sr-only" />
-      <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full border p-0.5 transition-colors motion-reduce:transition-none ${checked ? 'border-ok bg-ok' : 'border-line bg-surface-2'}`}>
-        <span className={`size-5.5 rounded-full transition-transform motion-reduce:transition-none ${checked ? 'translate-x-5 bg-surface' : 'bg-muted'}`} />
-      </span>
-    </label>
-  )
+  return <SakelarKaca checked={checked} onCheckedChange={onChange} aria-label={label} className="mx-2" />
 }
 
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
@@ -596,28 +595,18 @@ export function Tabs<T extends string>({ value, onChange, items, label, besar = 
 }
 
 // Pilihan tunggal berbentuk kapsul bersegmen (seperti iOS), tetap radio sungguhan untuk papan ketik dan pembaca layar.
-export function Segmented<T extends string | number>({ label, value, onChange, items }: { label: string; value: T; onChange: (v: T) => void; items: { value: T; label: string }[] }) {
-  const name = useId()
+// Pilihan di antara beberapa nilai: kontrol bersegmen kaca (glisse, seperti iOS 26). Lebarnya penuh, segmen dibagi rata.
+export function Segmented<T extends string>({ label, value, onChange, items }: { label: string; value: T; onChange: (v: T) => void; items: { value: T; label: string }[] }) {
+  const id = useId()
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-semibold">{label}</legend>
-      <div className="flex gap-1 rounded-full border border-line-soft bg-surface-2 p-1">
-        {items.map((item) => {
-          const checked = item.value === value
-          return (
-            <label
-              key={String(item.value)}
-              className={`flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-                checked ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'
-              }`}
-            >
-              <input type="radio" name={name} className="sr-only" checked={checked} onChange={() => onChange(item.value)} />
-              {item.label}
-            </label>
-          )
-        })}
+    <div>
+      <p id={id} className="mb-2 text-sm font-semibold">
+        {label}
+      </p>
+      <div className="segmen" style={{ '--n': items.length } as CSSProperties}>
+        <SegmentedControl aria-labelledby={id} items={items} value={value} onValueChange={(v) => onChange(v as T)} />
       </div>
-    </fieldset>
+    </div>
   )
 }
 

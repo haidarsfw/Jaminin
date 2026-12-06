@@ -7,7 +7,7 @@ import {
   Button,
   ButtonLink,
   Card,
-  Choice,
+  Segmented,
   confirmDialog,
   EmptyState,
   FoodPhoto,
@@ -454,33 +454,16 @@ function Checkout() {
                 />
               )}
             </Field>
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-semibold">Makan di mana?</legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Choice
-                  name="dining"
-                  value="bungkus"
-                  checked={dining === "bungkus"}
-                  onChange={() => setDining("bungkus")}
-                >
-                  Bungkus
-                </Choice>
-                <Choice
-                  name="dining"
-                  value="di_sini"
-                  checked={dining === "di_sini"}
-                  onChange={() => setDining("di_sini")}
-                >
-                  Makan di sini
-                </Choice>
-              </div>
-            </fieldset>
-            <Switch checked={cutlery} onChange={setCutlery}>
-              <span className="block font-semibold">Minta alat makan</span>
-              <span className="block text-sm text-muted">
-                Sendok dan garpu plastik. Biarkan mati kalau sudah bawa sendiri.
-              </span>
-            </Switch>
+            <Segmented
+              label="Makan di mana?"
+              value={dining}
+              onChange={setDining}
+              items={[
+                { value: "bungkus", label: "Bungkus" },
+                { value: "di_sini", label: "Makan di sini" },
+              ]}
+            />
+            <Switch checked={cutlery} onChange={setCutlery} ikon="alat" judul="Minta alat makan" keterangan="Sendok dan garpu plastik" />
             <Field
               label="Catatan untuk penjual"
               optional

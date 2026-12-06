@@ -1495,3 +1495,30 @@ dialog.kode-besar[open][data-tutup] {
 dialog.kode-besar::backdrop {
   background: rgb(10 14 20 / 0.82);
 }
+
+/* Sakelar dan kontrol bersegmen kaca (glisse) di dalam halaman, menggantikan sakelar datar (butir 12 dan 39).
+   Warna nyala mengikuti hijau aplikasi dan label mengikuti warna tulisan utama di kedua tema. Segmen membagi rata
+   lebar wadahnya dan setinggi 44 px sebagai target sentuh; glisse mengukur ulang lensanya dari lebar itu. */
+:root {
+  --lg-on: var(--c-ok);
+  --lg-segment-label: var(--c-ink);
+}
+
+.segmen {
+  container-type: inline-size;
+}
+
+.segmen .lg-segmented {
+  --lg-tab-width: calc(100cqw / var(--n, 2));
+  --lg-tab-height: 44px;
+  display: flex;
+}
+
+.segmen .lg-segmented :is(.lg-tab, .lg-tab-copy) {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.segmen .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {
+  font-weight: 600;
+}
