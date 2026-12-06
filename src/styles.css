@@ -1610,8 +1610,10 @@ dialog.kode-besar::backdrop {
   background: rgb(10 14 20 / 0.82);
 }
 
-/* Kartu kode kembali ke tiket dengan kurva pegas yang cepat di awal, jadi latarnya ikut pudar cepat di awal. */
+/* Kartu kode kembali ke tiket dengan kurva pegas yang cepat di awal, jadi latarnya ikut pudar cepat di awal. Lamanya
+   sama dengan terbangnya kartu (GERAK.cepat) di semua lebar layar, bukan 120 ms seperti jendela lain di layar lebar. */
 dialog.kode-besar[open][data-tutup]::backdrop {
+  animation-duration: var(--gerak-cepat);
   animation-timing-function: var(--kurva-pudar);
 }
 
