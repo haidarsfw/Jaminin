@@ -7,12 +7,15 @@ import { periksaDasar, periksaTataLetak, type Temuan } from './periksa-tata-leta
 // menimpa, huruf minimal 12 px, target sentuh minimal 24 px, dan isi terakhir tidak tertutup bilah melayang.
 async function kunjungi(page: Page, hasil: Record<string, Temuan[]>, nama: string) {
   await page.waitForTimeout(500)
+  // Transisi pindah halaman ditunggu selesai dulu. Animasi dibaca dari body, bukan document: WebKit 26 mogok kalau
+  // document.getAnimations() dipanggil selagi atau sesaat setelah transisi pindah halaman (animasi ::view-transition).
+  await page.waitForFunction(() => !CSS.supports('selector(:active-view-transition)') || !document.documentElement.matches(':active-view-transition'))
   // Gerak yang masih berjalan (misalnya denyut lencana keranjang) ditunggu selesai, supaya yang diukur posisi akhirnya.
   await page.evaluate(() =>
     Promise.race([
       Promise.all(
-        document
-          .getAnimations()
+        document.body
+          .getAnimations({ subtree: true })
           .filter((a) => a.timeline === document.timeline && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
           .map((a) => a.finished.catch(() => undefined)),
       ),
@@ -27,8 +30,8 @@ async function kunjungi(page: Page, hasil: Record<string, Temuan[]>, nama: strin
 for (const scheme of ['light', 'dark'] as const) {
   for (const lebar of [0, 320, 1280]) {
     test(`tata letak rapi di semua halaman (${scheme}${lebar ? `, ${lebar} px` : ''})`, async ({ page }, info) => {
-      test.skip(lebar === 320 && info.project.name !== 'hp', 'Lebar 320 px cukup diuji sekali di proyek HP')
-      test.skip(lebar === 1280 && info.project.name !== 'laptop', 'Laptop kecil 1280 px dengan menu samping lebar cukup diuji di proyek laptop')
+      test.skip(lebar === 320 && !info.project.name.startsWith('hp'), 'Lebar 320 px cukup diuji di proyek HP')
+      test.skip(lebar === 1280 && !info.project.name.startsWith('laptop'), 'Laptop kecil 1280 px dengan menu samping lebar cukup diuji di proyek laptop')
       test.setTimeout(120_000)
       if (lebar) await page.setViewportSize({ width: lebar, height: lebar === 320 ? 640 : 800 })
       await page.emulateMedia({ colorScheme: scheme })

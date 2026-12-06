@@ -17,10 +17,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
+  // Chrome dan Safari (mesin WebKit) di tiga ukuran yang sama. Firefox tidak diuji (keputusan Haidar, 5 Desember 2026).
   projects: [
     { name: 'hp', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
     { name: 'ipad', use: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true } },
     { name: 'laptop', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'hp-safari', use: { browserName: 'webkit', launchOptions: {}, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } },
+    { name: 'ipad-safari', use: { browserName: 'webkit', launchOptions: {}, viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true } },
+    { name: 'laptop-safari', use: { browserName: 'webkit', launchOptions: {}, viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1',

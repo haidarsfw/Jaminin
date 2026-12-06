@@ -63,11 +63,13 @@ Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mend
 ## Menjalankan proyek
 
 - `npm install`, lalu `npm run dev`, buka http://localhost:5173. Tidak perlu `.env`, Docker, atau akun layanan apa pun.
-- Pemeriksaan: `npm run typecheck`, `npm run lint`, `npm test` (uji unit), `npm run test:e2e` (uji ujung ke ujung di HP, iPad, laptop).
+- Pemeriksaan: `npm run typecheck`, `npm run lint`, `npm test` (uji unit), `npm run test:e2e` (uji ujung ke ujung di HP, iPad, laptop, masing-masing di Chrome dan Safari). Satu mesin saja: `--project=hp --project=ipad --project=laptop` untuk Chrome, `--project=hp-safari --project=ipad-safari --project=laptop-safari` untuk Safari.
 - Build dan cek PWA: `npm run build`, lalu `npx vite preview`.
 - Deploy: Vercel membaca `vercel.json` (build `npm run build`, keluaran `dist`, semua alamat diarahkan ke `index.html`).
 
 ## Catatan lingkungan
 
 - Di container cloud Claude, Chromium bawaan Playwright tidak cocok versinya. Jalankan uji dengan `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --trace off`.
+- WebKit (mesin Safari) di container cocok dengan Playwright proyek (1.56.1, `/opt/pw-browsers/webkit-2215`), jadi proyek `*-safari` jalan tanpa pengaturan tambahan. Untuk skrip lepas, pakai `require('/home/user/Jaminin/node_modules/playwright')`, bukan Playwright global.
+- WebKit 26 mogok kalau `document.getAnimations()` dipanggil selagi atau sesaat setelah transisi pindah halaman. Di uji dan kode aplikasi, baca animasi lewat elemen (`document.body.getAnimations({ subtree: true })`).
 - Jangan menjalankan `npm audit fix --omit=dev`: perintah itu ikut membuang paket pengembangan dari `node_modules`. Pakai `npm audit fix` biasa lalu `npm install`.
