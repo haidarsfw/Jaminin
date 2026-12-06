@@ -1194,6 +1194,12 @@ dialog[open][data-tutup]::backdrop {
   animation: var(--gerak-cepat) var(--kurva-pudar) var(--gerak-kilat) both tembus-masuk;
 }
 
+/* Angka tab bergulir setelah kartu selesai bergeser. Kalau digit beranimasi selama transisi, Chromium bisa tetap
+   menggambar digit baru tembus pandang setelah transisi selesai sampai halaman digambar ulang. */
+:root:active-view-transition-type(papan) :is(.angka-baru, .angka-lama) {
+  animation-play-state: paused;
+}
+
 @keyframes kartu-keluar {
   to {
     opacity: 0;
