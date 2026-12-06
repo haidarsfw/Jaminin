@@ -22,6 +22,10 @@
   --kurva-keluar: cubic-bezier(0.4, 0, 1, 1);
   --kurva-pudar: cubic-bezier(0.22, 1, 0.36, 1);
   --kurva-pantul: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Gerak berulang hanya untuk keadaan yang sungguh sedang berjalan, misalnya langkah pesanan yang sedang dikerjakan:
+     periodenya panjang dan kurvanya mengayun pelan supaya tidak menarik mata terus-menerus. */
+  --gerak-ulang: 1800ms;
+  --kurva-ayun: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
 :root,
@@ -1433,6 +1437,77 @@ dialog[open][data-tutup]::backdrop {
   from {
     opacity: 0;
     transform: translateY(100%);
+  }
+}
+
+/* Ruas bilah langkah pesanan (src/components/Langkah.tsx). Isi ruas terisi dari kiri saat langkahnya tercapai, dan
+   ruas langkah berikutnya dilewati kilau pelan selama pesanan berjalan, seperti pelacak pesanan Gojek, supaya terlihat
+   ada yang sedang dikerjakan (butir 24, Usulan, perlu persetujuan). Kilau berhenti saat pesanan selesai. */
+.ruas {
+  --ruas-isi: var(--c-ok);
+  --ruas-jalur: var(--c-surface-2);
+  position: relative;
+  display: block;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--ruas-jalur);
+}
+
+.ruas::before,
+.ruas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.ruas::before {
+  background: var(--ruas-isi);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--gerak-lambat) var(--kurva-pudar);
+}
+
+.ruas[data-keadaan='selesai']::before {
+  transform: none;
+}
+
+.ruas::after {
+  right: auto;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, var(--ruas-isi), transparent);
+  opacity: 0;
+}
+
+.ruas[data-keadaan='berjalan']::after {
+  opacity: 1;
+  animation: ruas-jalan var(--gerak-ulang) var(--kurva-ayun) infinite;
+}
+
+/* Di atas warna merek, hijau memakai versi terang dan jalurnya putih tipis supaya tetap terlihat. */
+.on-brand .ruas {
+  --ruas-isi: #5fd69a;
+  --ruas-jalur: rgb(255 255 255 / 0.16);
+}
+
+@keyframes ruas-jalan {
+  from {
+    transform: translateX(-100%);
+  }
+  75%,
+  to {
+    transform: translateX(170%);
+  }
+}
+
+/* Kurangi gerak: kilau diganti isi diam sepertiga ruas, jadi langkah yang berjalan tetap terbaca. */
+@media (prefers-reduced-motion: reduce) {
+  .ruas[data-keadaan='berjalan']::after {
+    width: 35%;
+    background: var(--ruas-isi);
+    opacity: 0.55;
+    animation: none !important;
   }
 }
 

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
+import { BilahLangkah } from '@/components/Langkah'
 import { useLayoutEffect, useMemo, useState } from 'react'
 import { EmptyState, FoodPhoto, Select, StatusText, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
@@ -234,6 +235,8 @@ function Home() {
 }
 
 
+const LANGKAH = ['diterima', 'disiapkan', 'siap'] as const
+
 // Pesanan yang masih berjalan tampil paling atas, seperti beranda Gojek, supaya kode ambil langsung terlihat saat
 // aplikasi dibuka lagi. Kalau tidak ada yang berjalan, pesanan terakhir yang selesai bisa dipesan lagi.
 function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant[]; today: string }) {
@@ -259,6 +262,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
           {active.slice(0, 2).map((o) => {
             const tenant = tenantOf(o)
             const unpaid = o.status === 'menunggu_bayar'
+            const langkah = LANGKAH.indexOf(o.status as (typeof LANGKAH)[number])
             return (
               <li key={o.id}>
                 <Link
@@ -282,6 +286,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                       <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
                       <span className="tabular text-sm text-muted">{orderNo(o.number)}</span>
                     </span>
+                    {langkah >= 0 && <BilahLangkah langkah={langkah} className="mt-2.5" />}
                   </span>
                   <Icon name="kanan" size={20} className="shrink-0 text-muted" />
                 </Link>

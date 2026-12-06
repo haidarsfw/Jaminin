@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { keadaanRuas, Ruas } from '@/components/Langkah'
 import { KodeBesar } from '@/components/KodeBesar'
 import { SlotPicker, useSlots } from '@/components/SlotPicker'
 import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
@@ -572,13 +573,15 @@ function Timeline({ order: o }: { order: Order }) {
     { label: 'Diambil', at: o.completedAt },
   ]
   if (!o.paidAt || o.status === 'dibatalkan') return null
+  // Langkah terakhir yang sudah tercapai. Ruas sesudahnya diberi kilau selama pesanan belum diambil.
+  const langkah = steps.findLastIndex((s) => s.at)
   return (
     <Card>
       <h2 className="sr-only">Tahap pesanan</h2>
       <ol className="grid grid-cols-4 gap-1.5">
-        {steps.map((s) => (
+        {steps.map((s, i) => (
           <li key={s.label} className="flex min-w-0 flex-col">
-            <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-(--gerak-sedang) ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
+            <Ruas keadaan={keadaanRuas(i, langkah, o.status !== 'selesai')} />
             <span className={`mt-2 block text-xs leading-tight ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
             <span className="tabular mt-auto block pt-0.5 text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
           </li>

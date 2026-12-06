@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { BilahLangkah } from '@/components/Langkah'
 import { ButtonLink, EmptyState, PageHeader, StatusText, useNow, FoodPhoto } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE } from '@/demo/rules'
@@ -98,16 +99,17 @@ function OrdersPage() {
 
 // Langkah pesanan yang sudah dibayar, sama dengan bilah langkah di halaman detail pesanan.
 const STEPS = ['diterima', 'disiapkan', 'siap'] as const
-const STEP_LABEL = ['Diterima', 'Disiapkan', 'Siap diambil', 'Diambil']
 
 function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant; today: string }) {
   const unpaid = o.status === 'menunggu_bayar'
   const step = STEPS.indexOf(o.status as (typeof STEPS)[number])
+  // Pesanan berjalan memakai kartu warna merek seperti Setoran hari ini, supaya terpisah jelas dari riwayat yang putih
+  // (butir 21, Usulan, perlu persetujuan).
   return (
     <Link
       to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
       params={{ orderId: o.id }}
-      className="kartu block rounded-3xl bg-surface p-4 transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99]"
+      className="kartu on-brand block rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-on-brand transition-transform active:scale-[0.99]"
     >
       {/* Di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tidak terlipat (foto 30 dan 31, pilihan B). */}
       <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 min-[380px]:grid-cols-[auto_minmax(0,1fr)_auto]">
@@ -116,7 +118,7 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
           <span className="block font-semibold">
             {tenant?.name} {orderNo(o.number)}
           </span>
-          <span className="tabular block text-sm text-muted">
+          <span className="tabular block text-sm text-on-brand-muted">
             Ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
           </span>
         </span>
@@ -132,15 +134,11 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
         </span>
       </span>
       {!unpaid && step >= 0 && (
-        <span className="mt-4 block border-t border-dashed border-line-soft pt-3">
-          <span className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-            {STEP_LABEL.map((_, i) => (
-              <span key={i} className={`h-1.5 rounded-full ${i <= step ? 'bg-ok' : 'bg-line-soft'}`} />
-            ))}
-          </span>
+        <span className="mt-4 block border-t border-dashed border-white/15 pt-3">
+          <BilahLangkah langkah={step} />
           <span className="mt-2 flex items-center justify-between text-sm">
             <span className="font-semibold">{statusLabel(o)}</span>
-            <span className="text-muted">{o.status === 'siap' ? 'Tunjukkan kode ke penjual' : `Langkah ${step + 1} dari 4`}</span>
+            <span className="text-on-brand-muted">{o.status === 'siap' ? 'Tunjukkan kode ke penjual' : `Langkah ${step + 1} dari 4`}</span>
           </span>
         </span>
       )}
