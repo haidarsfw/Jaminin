@@ -51,6 +51,8 @@ function TenantPage() {
     <div className="min-w-0">
       <div className="relative -mx-4 -mt-4 md:mx-0 md:mt-0">
         <FoodPhoto src={tenant.photo} className="foto-tenant-besar h-52 w-full !rounded-none md:h-72 md:!rounded-[2rem]" />
+        <span aria-hidden="true" className="foto-kartu-tujuan pointer-events-none absolute inset-0" />
+        <span aria-hidden="true" className="foto-lapis-tujuan pointer-events-none absolute inset-0" />
         <div className="tenant-kembali absolute top-3 left-3 md:top-4 md:left-4">
           <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => void navigate({ to: '/' })} />
         </div>

@@ -399,17 +399,47 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
     const r = e.currentTarget.getBoundingClientRect()
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
   }
+  // Isi tetap ada selama jendela turun keluar, baru dilepas setelah gerak tutup selesai.
+  const [rendered, setRendered] = useState(open)
+  if (open && !rendered) setRendered(true)
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (open && !el.open) el.showModal()
-    if (!open && el.open) el.close()
+    if (open) {
+      delete el.dataset.tutup
+      if (!el.open) el.showModal()
+      return
+    }
+    if (!el.open) return
+    el.dataset.tutup = ''
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      delete el.dataset.tutup
+      el.close()
+      setRendered(false)
+    }
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === el) finish()
+    }
+    el.addEventListener('animationend', onEnd)
+    // Cadangan kalau animationend tidak datang (tab di latar, gerak dimatikan peramban).
+    const t = window.setTimeout(finish, 320)
+    return () => {
+      el.removeEventListener('animationend', onEnd)
+      window.clearTimeout(t)
+    }
   }, [open])
   return (
     <dialog
       ref={ref}
       onClose={onClose}
-      onCancel={onClose}
+      onCancel={(e) => {
+        // Esc tidak langsung menutup: jendela turun dulu lewat jalur tutup yang sama.
+        e.preventDefault()
+        onClose()
+      }}
       onPointerDown={(e) => {
         pressedOutside.current = outside(e)
       }}
@@ -424,7 +454,7 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
           : 'safe-bottom mx-0 mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[2rem] bg-surface p-0 text-ink shadow-float sm:m-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[min(32rem,calc(100vw-2rem))] lg:w-[min(38rem,calc(100vw-4rem))] sm:rounded-[2rem]'
       }
     >
-      {open && (
+      {rendered && (
         <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6'}>
           {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
           <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
