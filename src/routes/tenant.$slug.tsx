@@ -273,6 +273,9 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
   const jumlah = Math.min(quantity, Math.max(1, sisa))
   const groupRefs = useRef<Record<string, HTMLFieldSetElement | null>>({})
   const photoRef = useRef<HTMLDivElement>(null)
+  // Setelah Tambah, lembar turun keluar dulu sambil fotonya terbang, baru dilepas oleh induk.
+  const [open, setOpen] = useState(true)
+  const menambah = useRef(false)
 
   const optionIds = Object.values(picked).flat()
   const allOptions = groups.flatMap((g) => g.options)
@@ -289,6 +292,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
   }
 
   async function add() {
+    if (menambah.current) return
     const missing = groups.find((g) => (picked[g.id]?.length ?? 0) < g.minSelect)
     if (missing) {
       setError(`Pilih ${missing.name.toLowerCase()} dulu.`)
@@ -298,7 +302,11 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
       el?.querySelector('input')?.focus({ preventScroll: true })
       return
     }
-    if (!(await confirmSwitch(tenant))) return
+    menambah.current = true
+    if (!(await confirmSwitch(tenant))) {
+      menambah.current = false
+      return
+    }
     addToCart(
       { id: tenant.id, slug: tenant.slug, name: tenant.name },
       {
@@ -313,11 +321,11 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
     )
     bunyi.tambah()
     terbangKeKeranjang(photoRef.current)
-    onClose()
+    setOpen(false)
   }
 
   return (
-    <Dialog open onClose={onClose} title={item.name}>
+    <Dialog open={open} onClose={onClose} onExited={onClose} title={item.name}>
       <div className="space-y-4">
         <div ref={photoRef}>
           <FoodPhoto src={item.photo} className="aspect-[4/3] max-h-64 w-full !rounded-3xl" iconSize={48} />

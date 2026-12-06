@@ -32,7 +32,7 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 |----|-----------|--------|---------|
 | 28 | Masih banyak masalah yang sudah disebut sebelumnya tetap terjadi. | Dikerjakan | Butir 1 sampai 27 diperiksa ulang satu per satu. |
 | 29 | Foto lama sekali dimuat. | Dikerjakan, tunggu dicek di iPhone | Foto tidak lagi menunggu terlihat dulu (lazy dibuang). Semua 29 foto diminta di latar setelah aplikasi tampil, jadi halaman tenant dan rincian menu mengambilnya dari cache. |
-| 30 | Membuka dan menutup rincian menu makanan masih bermasalah dan canggung. | Belum | |
+| 30 | Membuka dan menutup rincian menu makanan masih bermasalah dan canggung. | Dikerjakan, tunggu dicek di iPhone | Penyebab: setelah "Tambah ke keranjang" lembar langsung hilang tanpa gerak. Kini lembar turun keluar sambil foto terbang ke keranjang di atasnya. Usulan, perlu persetujuan: semua lembar bawah di HP bisa ditarik ke bawah untuk menutup seperti di iOS (tarik pendek kembali ke tempat, tarik jauh atau lempar cepat menutup, latar ikut memudar), dan batang gulir Windows tidak lagi hilang-muncul saat lembar terbuka. |
 | 31 | Menu bawah terlalu tinggi saat dibuka sebagai PWA. | Dikerjakan, tunggu dicek di iPhone | Pilihan Haidar B: menu turun dari 42 px ke 22 px dari tepi bawah di PWA iPhone, tepat di atas garis beranda. Bilah keranjang ikut turun sama jauhnya. Diterapkan juga ke bilah Bayar di checkout (dari 46 px ke 22 px di bawah tombol). |
 | 32 | Bilah keranjang tidak boleh tampil di semua halaman, hanya di halaman yang relevan. Contoh: bilah menutupi tombol Pesan lagi dan Laporkan masalah di rincian pesanan. | Dikerjakan, tunggu foto disetujui | Haidar menyerahkan pilihan, "mungkin Beranda juga". Bilah tampil di Beranda dan halaman tenant saja. Tanpa ikon keranjang di kepala tab lain (pilihan Haidar A). |
 | 33 | Masih sangat banyak animasi yang rusak, kaku, berkedip, atau berkilat. Animasi harus jauh lebih halus, cair, dan rapi. | Belum | Lanjutan butir 2, 4, dan 9. |
@@ -62,7 +62,7 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 |----|-----------|--------|---------|
 | 18 | Tidak ada kedip dan animasi rusak di seluruh aplikasi. | Dikerjakan | Sama dengan butir 2 sampai 4. |
 | 19 | Animasi ada di hampir semua bagian yang memerlukannya, tanpa berlebihan. | Belum | |
-| 20 | Membuka dan menutup menu (lembar, dialog, menu akun) beranimasi. | Belum | |
+| 20 | Membuka dan menutup menu (lembar, dialog, menu akun) beranimasi. | Dikerjakan | Semua lembar dan dialog kini masuk dan keluar dengan gerak, termasuk saat ditutup oleh aplikasi (misalnya setelah Tambah). Menu akun diperiksa terpisah. |
 | 21 | Kartu bernuansa warna merek seperti "Setoran hari ini" dipakai lebih banyak. | Belum | |
 | 22 | Tampilan tidak datar dan membosankan: kedalaman dan detail jauh lebih banyak, termasuk latar. | Belum | |
 | 23 | Layar konfirmasi saat berhasil (layar gagal sudah ada). | Belum | |

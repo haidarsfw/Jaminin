@@ -148,6 +148,8 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--c-line) transparent;
+  /* Batang gulir Windows tidak hilang-muncul saat lembar terbuka, jadi isi halaman tidak bergeser ke samping. */
+  scrollbar-gutter: stable;
   /* Geser ke segala arah tetap bisa; cubit dan ketuk dua kali untuk zoom tidak (permintaan Haidar). */
   touch-action: pan-x pan-y;
 }
@@ -904,6 +906,12 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 dialog::backdrop {
   background: rgb(10 14 20 / 0.5);
+  /* --tarik diisi saat lembar ditarik ke bawah, jadi latar ikut memudar mengikuti jari. */
+  opacity: calc(1 - var(--tarik, 0));
+}
+
+dialog:not([data-menarik])::backdrop {
+  transition: opacity var(--gerak-cepat) var(--kurva-pegas);
 }
 
 /* Jendela muncul dari bawah di HP (lembar bawah) dan memudar naik sedikit di layar lebar. */
@@ -927,15 +935,19 @@ dialog[open][data-tutup] {
   animation: lembar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
 }
 
-@media (min-width: 640px) {
-  dialog[open][data-tutup] {
-    animation-name: dialog-keluar;
-    animation-duration: var(--gerak-kilat);
-  }
-}
-
 dialog[open][data-tutup]::backdrop {
   animation: latar-keluar var(--gerak-cepat) var(--kurva-pudar) both;
+}
+
+@media (min-width: 640px) {
+  dialog[open][data-tutup],
+  dialog[open][data-tutup]::backdrop {
+    animation-duration: var(--gerak-kilat);
+  }
+
+  dialog[open][data-tutup] {
+    animation-name: dialog-keluar;
+  }
 }
 
 @keyframes lembar-keluar {

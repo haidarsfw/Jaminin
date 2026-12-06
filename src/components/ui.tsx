@@ -1,7 +1,8 @@
 import { Link, useRouter, type LinkProps } from '@tanstack/react-router'
 import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { pasangTarikTutup } from '@/lib/tarik'
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
 // Komponen dasar gaya superapp Jaminin (Gojek dan Apple sebagai acuan Haidar): tombol dan chip bulat penuh, kartu 24 px
@@ -403,7 +404,8 @@ export function Stepper({
 }
 
 // full: layar penuh di HP dan panel tinggi di iPad atau laptop, untuk isi dengan bagian bawah tetap seperti jendela chat.
-export function Dialog({ open, onClose, title, subtitle, full, children }: { open: boolean; onClose: () => void; title: string; subtitle?: string; full?: boolean; children: ReactNode }) {
+// onExited: dipanggil setelah gerak tutup selesai saat induk sendiri yang mengubah open menjadi false.
+export function Dialog({ open, onClose, onExited, title, subtitle, full, children }: { open: boolean; onClose: () => void; onExited?: () => void; title: string; subtitle?: string; full?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   // Klik di latar gelap di luar kotak menutup jendela. Tekanan harus mulai dan selesai di luar kotak,
@@ -434,14 +436,17 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       delete el.dataset.tutup
       closing.current = false
       el.close()
+      // Sisa posisi tarikan dilepas setelah jendela tertutup, jadi gerak keluar mulai dari posisi jari terakhir.
+      el.style.removeProperty('transform')
+      el.style.removeProperty('--tarik')
       then()
     }
     const onEnd = (e: AnimationEvent) => {
       if (e.target === el) finish()
     }
     el.addEventListener('animationend', onEnd)
-    // Cadangan kalau animationend tidak datang (tab di latar, gerak dimatikan peramban).
-    const t = window.setTimeout(finish, 320)
+    // Cadangan kalau animationend tidak datang (tab di latar). Dibuat longgar supaya gerak yang diperlambat tidak terpotong.
+    const t = window.setTimeout(finish, 1000)
     return finish
   }
 
@@ -454,6 +459,14 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
     })
   }
 
+  const tutupDariTarikan = useEffectEvent(() => requestClose())
+  useEffect(() => {
+    const el = ref.current
+    if (!el || full) return
+    const tarik = pasangTarikTutup(el, tutupDariTarikan)
+    return tarik.copot
+  }, [full])
+
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -461,7 +474,13 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       if (!el.open) el.showModal()
       return
     }
-    if (el.open) animateOut(el, () => setRendered(false))
+    if (el.open)
+      animateOut(el, () => {
+        setRendered(false)
+        onExited?.()
+      })
+    // onExited sengaja tidak menjadi pemicu: cukup yang terbaru saat gerak tutup selesai.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
   return (
     <dialog

@@ -51,7 +51,10 @@ export function terbangKeKeranjang(dari: Element | null) {
       // Lapisan luar bergerak mendatar, lapisan dalam bergerak tegak dengan kurva berbeda, jadi jalurnya melengkung.
       const luar = document.createElement('div')
       luar.setAttribute('aria-hidden', 'true')
-      luar.style.cssText = `position:fixed;left:${x0}px;top:${y0}px;width:${ukuran}px;height:${ukuran}px;z-index:60;pointer-events:none;will-change:transform`
+      // Popover masuk lapisan teratas, jadi foto tetap terlihat di atas lembar rincian menu yang sedang turun keluar.
+      const atas = 'showPopover' in luar
+      if (atas) luar.popover = 'manual'
+      luar.style.cssText = `position:fixed;inset:auto;left:${x0}px;top:${y0}px;width:${ukuran}px;height:${ukuran}px;margin:0;padding:0;border:0;background:transparent;overflow:visible;z-index:60;pointer-events:none;will-change:transform`
       const dalam = document.createElement('div')
       dalam.style.cssText = 'width:100%;height:100%;will-change:transform'
       const salin = document.createElement('img')
@@ -61,6 +64,7 @@ export function terbangKeKeranjang(dari: Element | null) {
       dalam.append(salin)
       luar.append(dalam)
       document.body.append(luar)
+      if (atas) luar.showPopover()
 
       // Durasi mengikuti token lambat. Dua kurva berbeda untuk sumbu mendatar dan tegak sengaja dipertahankan, karena
       // perbedaan itulah yang membuat jalurnya melengkung seperti dilempar.
