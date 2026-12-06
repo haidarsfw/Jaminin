@@ -357,6 +357,7 @@ function Checkout() {
                   >
                     <FoodPhoto
                       src={tenant.items.find((i) => i.id === l.menuItemId)?.photo}
+                      kecil
                       className="size-14 shrink-0"
                     />
                     <div className="min-w-0 flex-1">

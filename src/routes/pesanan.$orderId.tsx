@@ -603,7 +603,7 @@ function BerhasilBayar({ total, metode, tenant }: { total: number; metode: strin
       <svg aria-hidden="true" viewBox="0 0 64 64" className="berhasil-ikon mx-auto size-18 text-ok" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="32" cy="32" r="27" className="fill-ok-soft stroke-none" />
         <circle cx="32" cy="32" r="27" pathLength="1" className="garis-gambar" style={{ ['--lama' as string]: 'var(--gerak-lambat)' }} />
-        <path d="M20.5 33.5l7.5 7.5 15.5-17" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '300ms' }} />
+        <path d="M20.5 33.5l7.5 7.5 15.5-17" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: 'var(--gerak-sedang)' }} />
       </svg>
       <h2 className="mt-3 font-display text-2xl leading-tight font-bold">Pembayaran berhasil</h2>
       <p className="tabular mt-1 font-semibold">

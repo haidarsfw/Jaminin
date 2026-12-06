@@ -312,13 +312,31 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
 // supaya kartu tidak bergeser saat foto ditambahkan. Gambar hanya hiasan karena namanya sudah tertulis di sebelahnya.
-export function FoodPhoto({ src, className = '', iconSize = 28, slug }: { src?: string | null; className?: string; iconSize?: number; slug?: string }) {
+// kecil: berkas 320 px di /foto/kecil untuk thumbnail sampai 80 px yang tidak ikut animasi foto berpindah atau lembar
+// rincian menu (keduanya memakai berkas 640 px yang sama supaya langsung tampil). utama: foto besar di layar pertama
+// didahulukan. Foto tidak dimuat malas, supaya tidak muncul belakangan saat digulir (permintaan 29).
+export function FoodPhoto({
+  src,
+  className = '',
+  iconSize = 28,
+  slug,
+  kecil = false,
+  utama = false,
+}: {
+  src?: string | null
+  className?: string
+  iconSize?: number
+  slug?: string
+  kecil?: boolean
+  utama?: boolean
+}) {
   if (src)
     return (
       <img
-        src={src}
+        src={kecil && src.startsWith('/foto/') ? src.replace('/foto/', '/foto/kecil/') : src}
         data-foto-slug={slug}
         alt=""
+        fetchPriority={utama ? 'high' : undefined}
         className={`shrink-0 rounded-xl bg-surface-2 object-cover outline-1 -outline-offset-1 outline-line-soft ${className}`}
       />
     )

@@ -828,14 +828,14 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 @media (prefers-reduced-motion: no-preference) {
   /* Mulai setelah centang Pembayaran berhasil hampir selesai tergambar. */
   .karcis-cetak {
-    animation: karcis-celah var(--gerak-lambat) linear 420ms backwards;
+    animation: karcis-celah var(--gerak-lambat) linear var(--gerak-lambat) backwards;
   }
   .karcis-cetak > .tiket {
-    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) 420ms backwards;
+    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) var(--gerak-lambat) backwards;
   }
   /* Lingkaran centang meloncat kecil saat centang selesai. */
   .berhasil-ikon {
-    animation: berhasil-loncat var(--gerak-sedang) var(--kurva-pegas) 460ms;
+    animation: berhasil-loncat var(--gerak-sedang) var(--kurva-pegas) calc(var(--gerak-lambat) + var(--gerak-kilat) / 2);
   }
 }
 

@@ -74,7 +74,7 @@ function OrdersPage() {
                   params={{ orderId: o.id }}
                   className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2 active:bg-surface-2"
                 >
-                  <FoodPhoto src={tenantOf(o)?.photo} className="size-12" />
+                  <FoodPhoto src={tenantOf(o)?.photo} kecil className="size-12" />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">
                       {tenantOf(o)?.name} {orderNo(o.number)}
@@ -111,7 +111,7 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
     >
       {/* Di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tidak terlipat (foto 30 dan 31, pilihan B). */}
       <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 min-[380px]:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <FoodPhoto src={tenant?.photo} className="row-span-2 size-14 self-start min-[380px]:row-span-1 min-[380px]:self-center" />
+        <FoodPhoto src={tenant?.photo} kecil className="row-span-2 size-14 self-start min-[380px]:row-span-1 min-[380px]:self-center" />
         <span className="min-w-0">
           <span className="block font-semibold">
             {tenant?.name} {orderNo(o.number)}

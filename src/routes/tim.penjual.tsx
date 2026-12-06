@@ -41,7 +41,7 @@ function SellersPage() {
             {pending.map((t) => (
               <Card key={t.id} className="space-y-4">
                 <div className="flex items-center gap-4">
-                  <FoodPhoto src={t.photo} className="size-16 md:size-20" />
+                  <FoodPhoto src={t.photo} kecil className="size-16 md:size-20" />
                   <div className="min-w-0">
                     <p className="font-display text-xl leading-tight font-bold">{t.name}</p>
                     <p className="text-muted">{t.description}</p>
@@ -95,7 +95,7 @@ function SellersPage() {
         <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
           {others.map((t) => (
             <li key={t.id} className="kartu flex items-center gap-3 rounded-3xl bg-surface p-3 pr-4">
-              <FoodPhoto src={t.photo} className={`size-16 ${t.status === 'disetujui' ? '' : 'grayscale'}`} />
+              <FoodPhoto src={t.photo} kecil className={`size-16 ${t.status === 'disetujui' ? '' : 'grayscale'}`} />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{t.name}</span>
                 <span className="block text-sm text-muted">{t.rejectReason ? `Alasan: ${t.rejectReason}` : t.kiosk}</span>

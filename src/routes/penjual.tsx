@@ -55,7 +55,7 @@ function StoreHeader() {
     <section aria-label="Toko" className="kartu rounded-3xl bg-surface p-3 pr-4">
       {/* Saat ruang sempit atau status tutup memanjang, tombol status turun ke baris kedua supaya nama toko tidak terlipat per kata. */}
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
-        <FoodPhoto src={tenant.photo} className="size-14 shrink-0 rounded-2xl" />
+        <FoodPhoto src={tenant.photo} kecil className="size-14 shrink-0 rounded-2xl" />
         {/* Pilihan tenant asli dibuat tembus pandang di atas nama, supaya ketukan membuka pilihan bawaan HP. */}
         <label className="relative min-w-0 flex-[1_1_8.75rem] rounded-xl has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
           <span className="line-clamp-2 font-display text-xl leading-tight font-bold md:text-2xl">

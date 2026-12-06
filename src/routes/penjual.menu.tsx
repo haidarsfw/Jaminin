@@ -39,7 +39,7 @@ function MenuPage() {
                     aria-label={`Ubah ${item.name}`}
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left transition-colors hover:bg-surface-2"
                   >
-                    <FoodPhoto src={item.photo} className={`size-16 ${item.available ? '' : 'grayscale'}`} iconSize={22} />
+                    <FoodPhoto src={item.photo} kecil className={`size-16 ${item.available ? '' : 'grayscale'}`} iconSize={22} />
                     <span className="min-w-0 flex-1 py-1">
                       <span className="block font-semibold">{item.name}</span>
                       <span className="tabular block text-sm text-muted">
