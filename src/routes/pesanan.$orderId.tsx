@@ -14,6 +14,7 @@ import { karcisBaru, lupakanKarcis } from '@/lib/arah'
 import { errorCode, errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { orderNo, rupiah } from '@/lib/format'
+import { methodName, methodOf } from '@/lib/metode'
 import { statusLabel, statusTone } from '@/lib/status'
 
 export const Route = createFileRoute('/pesanan/$orderId')({
@@ -210,7 +211,7 @@ function OrderPage() {
           {o.note && <Row label="Catatan">{o.note}</Row>}
           {!active && tenant && <Row label="Tempat ambil">{tenant.kiosk}</Row>}
           <Row label="Dipesan">{`${dayLabel(wibDate(o.createdAt), today)}, ${clockFromMs(o.createdAt)}`}</Row>
-          {o.paidAt && <Row label="Bayar dengan">QRIS (simulasi)</Row>}
+          {o.paidAt && <Row label="Bayar dengan">{methodName(methodOf(o))} (simulasi)</Row>}
         </dl>
         <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
           <Row label="Subtotal">{rupiah(o.subtotal)}</Row>

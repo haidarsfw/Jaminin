@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
 import { useState, type ReactNode } from 'react'
-import { Button, Choice, confirmDialog, Dialog, Field, Input, Notice, PageHeader, Segmented } from '@/components/ui'
+import { Button, Choice, confirmDialog, Dialog, Field, Input, Notice, PageHeader, Segmented, Toggle } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { enableNotifications, notificationPermission } from '@/lib/notify'
 import { ACCOUNTS } from '@/lib/roles'
+import { setBunyi, useBunyi } from '@/lib/sound'
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
 
 export const Route = createFileRoute('/akun')({
@@ -21,6 +22,7 @@ function AccountPage() {
   const navigate = useNavigate()
   const [theme, setTheme] = useState<ThemePref>(getThemePref())
   const [resetDone, setResetDone] = useState(false)
+  const bunyiNyala = useBunyi()
   const account = ACCOUNTS.find((a) => a.id === state.accountId)!
   const buyer = state.accountId === 'pembeli'
   const name = buyer ? state.profile.name : account.name
@@ -46,7 +48,14 @@ function AccountPage() {
       </div>
       <div className="min-w-0 space-y-6">
 
-      <Group title="Tampilan">
+      <Group title="Tampilan dan suara" footer="Bunyi pendek saat menambah menu, membayar, pesanan siap, dan pesanan baru di penjual. Di iPhone, bunyi mengikuti tombol senyap.">
+        <li className="flex min-h-14 items-center gap-3 px-4 py-2">
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+            <Icon name="bunyi" size={20} />
+          </span>
+          <span className="min-w-0 flex-1">Efek suara</span>
+          <Toggle checked={bunyiNyala} onChange={setBunyi} label="Efek suara" />
+        </li>
         <li className="px-4 py-3">
           <Segmented
             label="Tema"

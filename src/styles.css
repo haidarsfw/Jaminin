@@ -1006,3 +1006,21 @@ dialog[open][data-tutup]::backdrop {
     opacity: 0;
   }
 }
+
+/* Ikon hasil (silang gagal, centang berhasil) yang tergambar: setiap garis memakai pathLength="1" dan jeda lewat --tunda. */
+.garis-gambar {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .garis-gambar {
+    stroke-dashoffset: 1;
+    animation: garis-tergambar 260ms cubic-bezier(0.2, 0, 0, 1) var(--tunda, 0ms) forwards;
+  }
+}
+
+@keyframes garis-tergambar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}

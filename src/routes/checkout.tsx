@@ -24,7 +24,9 @@ import {
 import { demo, getState, useDemo } from "@/demo/store";
 import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
 import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
-import type { Order } from "@/demo/types";
+import type { Order, PayMethod } from "@/demo/types";
+import { PilihMetode } from "@/features/metode-bayar";
+import { QRIS } from "@/lib/metode";
 import {
   cartMaxPrep,
   cartSubtotal,
@@ -67,6 +69,7 @@ function Checkout() {
   const [dining, setDining] = useState<Order["dining"]>("bungkus");
   const [cutlery, setCutlery] = useState(false);
   const [note, setNote] = useState("");
+  const [method, setMethod] = useState<PayMethod>(() => state.profile.method ?? QRIS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -145,6 +148,9 @@ function Checkout() {
   const soldOut = cart.lines.filter(
     (l) => !tenant.items.find((i) => i.id === l.menuItemId)?.available,
   );
+  // Kartu yang baru dihapus dari lembar metode tidak bisa dipakai lagi, jadi kembali ke QRIS.
+  const metode =
+    method.kind === "card" && !(state.profile.cards ?? []).some((c) => c.id === method.cardId) ? QRIS : method;
   const subtotal = cartSubtotal(cart);
   const total = subtotal + SERVICE_FEE;
   const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused;
@@ -273,6 +279,7 @@ function Checkout() {
         dining,
         cutlery,
         note,
+        method: metode,
       });
       clearCart();
       forgetSlot();
@@ -516,11 +523,10 @@ function Checkout() {
                   <AngkaGulir teks={rupiah(total)} nilai={total} />
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted">Bayar dengan</dt>
-                <dd>QRIS (simulasi)</dd>
-              </div>
             </dl>
+            <div className="hidden md:block">
+              <PilihMetode value={metode} onPick={setMethod} />
+            </div>
             {error && !nameMissing && (
               <Notice tone="error" className="max-md:hidden">
                 {error}
@@ -551,7 +557,7 @@ function Checkout() {
       {/* Ruang setinggi tombol bayar yang menempel, supaya isi terakhir tidak tertutup di HP. */}
       <div
         aria-hidden="true"
-        className={`${error && !nameMissing ? "h-[calc(11rem+env(safe-area-inset-bottom))]" : "h-[calc(6.5rem+env(safe-area-inset-bottom))]"} md:hidden`}
+        className={`${error && !nameMissing ? "h-[calc(14rem+env(safe-area-inset-bottom))]" : "h-[calc(9.5rem+env(safe-area-inset-bottom))]"} md:hidden`}
       />
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
         {/* Di HP ringkasan ada jauh di bawah, jadi galat bayar tampil di sini, dekat tombol yang baru diketuk. */}
@@ -561,7 +567,10 @@ function Checkout() {
             {error}
           </p>
         )}
-        <div className="mx-auto flex max-w-lg items-center gap-3 pb-3">
+        <div className="mx-auto max-w-lg border-b border-line-soft pb-2">
+          <PilihMetode compact value={metode} onPick={setMethod} />
+        </div>
+        <div className="mx-auto flex max-w-lg items-center gap-3 pt-2.5 pb-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">
               {slot ? (

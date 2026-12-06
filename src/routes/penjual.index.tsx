@@ -12,6 +12,7 @@ import { useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
 import { orderNo } from '@/lib/format'
 import { statusLabel } from '@/lib/status'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/penjual/')({
   component: Board,
@@ -438,6 +439,7 @@ function SerahKode({ tenantId, onSelesai }: { tenantId: string; onSelesai: () =>
     setError(null)
     try {
       demo.handover(found.id, code)
+      bunyi.serah()
       setDone(found)
     } catch (err) {
       setError(errorMessage(err))
@@ -515,6 +517,7 @@ function HandoverDialog({ order: o, onClose }: { order: Order; onClose: () => vo
     setError(null)
     try {
       demo.handover(o.id, code)
+      bunyi.serah()
       setDone(true)
     } catch (err) {
       setError(errorMessage(err))

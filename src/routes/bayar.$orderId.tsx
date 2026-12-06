@@ -1,21 +1,25 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Icon } from '@/components/icons'
+import { Icon, type IconName } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, ButtonLink, Card, confirmDialog, EmptyState, Notice, PageHeader, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
+import { PilihMetode } from '@/features/metode-bayar'
 import { RetryOrderButton } from '@/features/retry'
 import { tandaiKarcis } from '@/lib/arah'
-import { errorMessage } from '@/lib/errors'
+import { errorCode, errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
+import { bunyi } from '@/lib/sound'
+import { BANK_NAMES, groupDigits, methodOf, vaNumber, WALLET_NAMES } from '@/lib/metode'
+import type { CardBrand, PayMethod, Wallet } from '@/demo/types'
 
 export const Route = createFileRoute('/bayar/$orderId')({
   component: PayPage,
 })
 
-// Halaman bayar simulasi: QR dan kode bayar seperti QRIS, hitung mundur 5 menit, dan tombol Bayar sekarang
-// yang menggantikan aplikasi bank selama demo di satu perangkat.
+// Halaman bayar simulasi: hitung mundur 5 menit, cara bayar sesuai metode (QR, persetujuan dompet, nomor virtual
+// account, kartu, PayLater), dan satu tombol yang menggantikan aplikasi bank selama demo di satu perangkat.
 function PayPage() {
   const { orderId } = Route.useParams()
   const navigate = useNavigate()
@@ -24,6 +28,12 @@ function PayPage() {
   const [error, setError] = useState<string | null>(null)
   // Selama pindah ke halaman pesanan, layar bayar tetap tampil supaya transisi tidak memotret layar "Pembayaran diterima".
   const [pergi, setPergi] = useState(false)
+  // Alasan pembayaran gagal (ditolak di dompet atau kartu ditolak). Pesanan tetap menunggu bayar.
+  const [gagal, setGagal] = useState<string | null>(null)
+  const [tahap, setTahap] = useState<'awal' | 'setuju'>('awal')
+  const [sibuk, setSibuk] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
   if (!o) return <EmptyState title="Pesanan tidak ditemukan" />
   const tenant = state.tenants.find((t) => t.id === o.tenantId)
@@ -57,81 +67,294 @@ function PayPage() {
   }
 
   const urgent = secondsLeft <= 60
+  const method = methodOf(o)
+  const order = o
+
+  function lunas() {
+    setError(null)
+    setPergi(true)
+    try {
+      demo.pay(order.id)
+      bunyi.berhasil()
+      tandaiKarcis(order.id)
+      void navigate({ to: '/pesanan/$orderId', params: { orderId: order.id }, replace: true })
+    } catch (e) {
+      setPergi(false)
+      if (errorCode(e) === 'card_declined') gagalkan('Bank menolak kartu ini (simulasi).')
+      else setError(errorMessage(e))
+    }
+  }
+
+  function gagalkan(alasan: string) {
+    bunyi.gagal()
+    setGagal(alasan)
+  }
+
+  function ganti(m: PayMethod) {
+    setError(null)
+    setGagal(null)
+    setTahap('awal')
+    demo.setPayMethod(order.id, m)
+  }
+
+  // Metode selain QRIS diberi jeda singkat seperti menunggu jawaban penyedia, supaya terasa diproses.
+  function proses(then: () => void) {
+    setSibuk(true)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      setSibuk(false)
+      then()
+    }, 700)
+  }
+
+  const label = gagal
+    ? 'Coba lagi'
+    : method.kind === 'qris'
+      ? `Bayar sekarang ${rupiah(o.total)}`
+      : method.kind === 'wallet'
+        ? tahap === 'setuju'
+          ? `Setujui ${rupiah(o.total)}`
+          : `Buka ${WALLET_NAMES[method.wallet]}`
+        : method.kind === 'va'
+          ? 'Saya sudah transfer'
+          : method.kind === 'card'
+            ? `Bayar ${rupiah(o.total)}`
+            : `Setujui PayLater ${rupiah(o.total)}`
+
+  function utama() {
+    if (gagal) {
+      setGagal(null)
+      setTahap('awal')
+      return
+    }
+    if (method.kind === 'qris' || method.kind === 'va') return lunas()
+    if (method.kind === 'wallet' && tahap === 'awal') return proses(() => setTahap('setuju'))
+    proses(lunas)
+  }
+
   return (
     <div className="mx-auto max-w-md space-y-4 md:max-w-4xl">
       <PageHeader title="Bayar pesanan" description={`${tenant?.name} · ambil ${dayLabel(o.pickupDate, wibDate(now)).toLowerCase()} ${clockLabel(o.pickupMinutes)}`} back={{ to: '/pesanan', label: 'Semua pesanan' }} />
-      {/* HP: status, lalu QR, lalu tombol. iPad dan laptop: QR di kiri, status dan tombol di kanan. */}
+      {/* HP: status, lalu cara bayar, lalu tombol. iPad dan laptop: cara bayar di kiri, status dan tombol di kanan. */}
       <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-6 md:space-y-0">
-      <Card className="space-y-5 md:col-start-2 md:row-start-1">
-        <div className="space-y-2" role="timer" aria-live="off" aria-label={`Sisa waktu bayar ${mmss(secondsLeft)}`}>
-          <div className="flex items-end justify-between gap-3">
-            <span>
-              <span className="block text-sm text-muted">Sisa waktu bayar</span>{' '}
-              <span className={`tabular text-[2rem] leading-tight font-extrabold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
-            </span>
-            <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">QRIS simulasi</span>
+        <Card className="space-y-5 md:col-start-2 md:row-start-1">
+          <div className="space-y-2" role="timer" aria-live="off" aria-label={`Sisa waktu bayar ${mmss(secondsLeft)}`}>
+            <div className="flex items-end justify-between gap-3">
+              <span>
+                <span className="block text-sm text-muted">Sisa waktu bayar</span>{' '}
+                <span className={`tabular text-[2rem] leading-tight font-extrabold ${urgent ? 'text-danger' : ''}`}>{mmss(secondsLeft)}</span>
+              </span>
+              <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">Simulasi</span>
+            </div>
+            <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-2">
+              <div
+                className={`h-full w-full origin-left rounded-full transition-transform duration-1000 ease-linear ${urgent ? 'bg-danger' : 'bg-kuning'}`}
+                style={{ transform: `scaleX(${secondsLeft / 300})` }}
+              />
+            </div>
           </div>
-          <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-2">
-            <div
-              className={`h-full w-full origin-left rounded-full transition-transform duration-1000 ease-linear ${urgent ? 'bg-danger' : 'bg-kuning'}`}
-              style={{ transform: `scaleX(${secondsLeft / 300})` }}
-            />
+          <div className="border-t border-dashed border-line-soft pt-5 text-center md:text-left">
+            <p className="text-sm text-muted">Total bayar</p>
+            <p className="tabular mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[-0.02em]">{rupiah(o.total)}</p>
           </div>
+        </Card>
+        <Card className="md:col-start-1 md:row-span-2 md:row-start-1">
+          {gagal ? (
+            <Gagal alasan={gagal} />
+          ) : method.kind === 'qris' ? (
+            <PanelQris kode={o.paymentCode} />
+          ) : method.kind === 'wallet' ? (
+            <PanelDompet nama={WALLET_NAMES[method.wallet]} tahap={tahap} tenant={tenant?.name ?? ''} total={o.total} />
+          ) : method.kind === 'va' ? (
+            <PanelVa bank={BANK_NAMES[method.bank]} nomor={vaNumber(o.paymentCode, method.bank)} />
+          ) : method.kind === 'card' ? (
+            <PanelKartu brand={method.brand} last4={method.last4} />
+          ) : (
+            <PanelPaylater total={o.total} now={now} />
+          )}
+        </Card>
+        <div className="space-y-4 md:col-start-2 md:row-start-2">
+          <PilihMetode value={method} onPick={ganti} />
+          <Button variant="primary" full large icon={<Icon name={gagal ? 'ulang' : 'bayar'} />} busy={sibuk} busyText={method.kind === 'wallet' && tahap === 'awal' ? `Membuka ${WALLET_NAMES[method.wallet as Wallet]}...` : 'Memproses...'} onClick={utama}>
+            {label}
+          </Button>
+          {method.kind === 'wallet' && tahap === 'setuju' && !gagal && (
+            <Button full disabled={sibuk} onClick={() => gagalkan(`Pembayaran ditolak di ${WALLET_NAMES[method.wallet]} (simulasi).`)}>
+              Tolak
+            </Button>
+          )}
+          {error && <Notice tone="error">{error}</Notice>}
+          <Button
+            variant="danger"
+            full
+            onClick={async () => {
+              if (!(await confirmDialog('Batalkan pesanan ini? Belum ada uang yang dibayar.'))) return
+              setError(null)
+              try {
+                demo.cancel(o.id)
+              } catch (e) {
+                setError(errorMessage(e))
+              }
+            }}
+          >
+            Batalkan pesanan
+          </Button>
         </div>
-        <div className="border-t border-dashed border-line-soft pt-5 text-center md:text-left">
-          <p className="text-sm text-muted">Total bayar</p>
-          <p className="tabular mt-1 text-[2.5rem] leading-tight font-extrabold tracking-[-0.02em]">{rupiah(o.total)}</p>
-        </div>
-      </Card>
-      <Card className="space-y-4 text-center md:col-start-1 md:row-span-2 md:row-start-1">
-        <div className="mx-auto w-fit rounded-3xl border border-line-soft bg-white p-4">
-          <QRCodeSVG value={`JMNPAY:${o.paymentCode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${o.paymentCode}`} className="lg:size-64" />
-        </div>
-        <p className="text-sm text-muted">QR simulasi, bukan QRIS sungguhan.</p>
-        <div className="rounded-2xl bg-surface-2 p-3">
-          <p className="text-sm text-muted">Kode bayar</p>
-          <p className="tabular text-[2rem] font-extrabold tracking-[0.18em]">{o.paymentCode}</p>
-        </div>
-      </Card>
-      <div className="space-y-4 md:col-start-2 md:row-start-2">
-      <Button
-        variant="primary"
-        full
-        large
-        icon={<Icon name="bayar" />}
-        onClick={() => {
-          setError(null)
-          setPergi(true)
-          try {
-            demo.pay(o.id)
-            tandaiKarcis(o.id)
-            void navigate({ to: '/pesanan/$orderId', params: { orderId: o.id }, replace: true })
-          } catch (e) {
-            setPergi(false)
-            setError(errorMessage(e))
-          }
-        }}
-      >
-        Bayar sekarang {rupiah(o.total)}
-      </Button>
-      {error && <Notice tone="error">{error}</Notice>}
-      <Button
-        variant="danger"
-        full
-        onClick={async () => {
-          if (!(await confirmDialog('Batalkan pesanan ini? Belum ada uang yang dibayar.'))) return
-          setError(null)
-          try {
-            demo.cancel(o.id)
-          } catch (e) {
-            setError(errorMessage(e))
-          }
-        }}
-      >
-        Batalkan pesanan
-      </Button>
       </div>
+    </div>
+  )
+}
+
+function PanelQris({ kode }: { kode: string }) {
+  return (
+    <div className="space-y-4 text-center">
+      <div className="mx-auto w-fit rounded-3xl border border-line-soft bg-white p-4">
+        <QRCodeSVG value={`JMNPAY:${kode}`} size={200} level="M" aria-label={`QR simulasi untuk kode bayar ${kode}`} className="lg:size-64" />
       </div>
+      <p className="text-sm text-muted">QR simulasi, bukan QRIS sungguhan.</p>
+      <div className="rounded-2xl bg-surface-2 p-3">
+        <p className="text-sm text-muted">Kode bayar</p>
+        <p className="tabular text-[2rem] font-extrabold tracking-[0.18em]">{kode}</p>
+      </div>
+    </div>
+  )
+}
+
+function KepalaPanel({ icon, judul, isi }: { icon: IconName; judul: string; isi: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span aria-hidden="true" className="jam-lembut flex size-12 shrink-0 items-center justify-center rounded-2xl">
+        <Icon name={icon} size={26} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-lg leading-tight font-bold">{judul}</span>
+        <span className="block text-sm text-muted">{isi}</span>
+      </span>
+    </div>
+  )
+}
+
+function PanelDompet({ nama, tahap, tenant, total }: { nama: string; tahap: 'awal' | 'setuju'; tenant: string; total: number }) {
+  if (tahap === 'awal')
+    return (
+      <div className="space-y-4">
+        <KepalaPanel icon="setoran" judul={nama} isi="Dompet digital" />
+        <p className="text-muted">Di aplikasi asli, kamu akan diarahkan ke {nama} untuk menyetujui pembayaran. Di demo ini, persetujuannya muncul di sini.</p>
+      </div>
+    )
+  return (
+    <div className="space-y-4">
+      <KepalaPanel icon="setoran" judul={`${nama} (simulasi)`} isi="Menunggu persetujuanmu" />
+      <dl className="space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="shrink-0 text-muted">Bayar ke</dt>
+          <dd className="text-right font-semibold">Jaminin · {tenant}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3">
+          <dt className="text-muted">Jumlah</dt>
+          <dd className="tabular text-xl font-extrabold">{rupiah(total)}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function PanelVa({ bank, nomor }: { bank: string; nomor: string }) {
+  const [tersalin, setTersalin] = useState(false)
+  useEffect(() => {
+    if (!tersalin) return
+    const t = window.setTimeout(() => setTersalin(false), 1500)
+    return () => window.clearTimeout(t)
+  }, [tersalin])
+  return (
+    <div className="space-y-4">
+      <KepalaPanel icon="bank" judul={`Virtual account ${bank}`} isi="Transfer tepat sesuai total" />
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4">
+        <span className="min-w-0">
+          <span className="block text-sm text-muted">Nomor virtual account</span>
+          <span className="tabular block text-xl font-extrabold tracking-wide">{groupDigits(nomor)}</span>
+        </span>
+        <Button
+          small
+          onClick={() => {
+            void navigator.clipboard?.writeText(nomor).catch(() => {})
+            setTersalin(true)
+          }}
+        >
+          {tersalin ? 'Tersalin' : 'Salin'}
+        </Button>
+      </div>
+      <details className="group rounded-2xl bg-surface-2">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-semibold">
+          Cara bayar lewat m-banking
+          <Icon name="bawah" size={20} className="transition-transform group-open:rotate-180" />
+        </summary>
+        <ol className="list-decimal space-y-1 pr-4 pb-4 pl-9 text-sm text-muted">
+          <li>Buka aplikasi m-banking {bank}.</li>
+          <li>Pilih Transfer, lalu Virtual Account.</li>
+          <li>Tempel nomor di atas dan cek nama tenant.</li>
+          <li>Masukkan PIN untuk menyelesaikan.</li>
+        </ol>
+      </details>
+      <details className="group rounded-2xl bg-surface-2">
+        <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-semibold">
+          Cara bayar lewat ATM
+          <Icon name="bawah" size={20} className="transition-transform group-open:rotate-180" />
+        </summary>
+        <ol className="list-decimal space-y-1 pr-4 pb-4 pl-9 text-sm text-muted">
+          <li>Masukkan kartu dan PIN di ATM {bank}.</li>
+          <li>Pilih Transfer, lalu Virtual Account.</li>
+          <li>Masukkan nomor di atas, lalu konfirmasi.</li>
+        </ol>
+      </details>
+    </div>
+  )
+}
+
+function PanelKartu({ brand, last4 }: { brand: CardBrand; last4: string }) {
+  return (
+    <div className="space-y-4">
+      <div className="relative mx-auto aspect-[1.586] w-full max-w-[17rem] overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand">
+        <span className="block text-lg font-bold">{brand}</span>
+        <span className="tabular absolute bottom-5 left-5 text-xl font-bold tracking-[0.18em]">•••• {last4}</span>
+      </div>
+      <p className="text-muted">Kartu tersimpan. Di aplikasi asli, bank bisa meminta kode OTP sebelum pembayaran selesai.</p>
+    </div>
+  )
+}
+
+function PanelPaylater({ total, now }: { total: number; now: number }) {
+  const [y, m] = wibDate(now).split('-').map(Number)
+  const tempo = new Date(Date.UTC(m === 12 ? y + 1 : y, m % 12, 1))
+  const tanggal = tempo.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return (
+    <div className="space-y-4">
+      <KepalaPanel icon="kalender" judul="PayLater" isi="Bayar bulan depan" />
+      <dl className="space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Tagihan</dt>
+          <dd className="tabular font-semibold">{rupiah(total)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Jatuh tempo</dt>
+          <dd className="font-semibold">{tanggal}</dd>
+        </div>
+      </dl>
+      <p className="text-sm text-muted">Simulasi: tidak ada tagihan sungguhan.</p>
+    </div>
+  )
+}
+
+function Gagal({ alasan }: { alasan: string }) {
+  return (
+    <div role="alert" className="space-y-3 py-2 text-center">
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="mx-auto size-20 text-danger" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
+        <circle cx="32" cy="32" r="26" pathLength="1" className="garis-gambar opacity-30" />
+        <path d="M23 23l18 18" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '180ms' }} />
+        <path d="M41 23 23 41" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '320ms' }} />
+      </svg>
+      <h2 className="text-xl font-bold">Pembayaran belum masuk</h2>
+      <p className="text-muted">{alasan} Tidak ada uang yang terpotong. Coba lagi atau ganti metode.</p>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import type { DemoState, Notice, Role } from '@/demo/types'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
 import { showSystemNotice } from '@/lib/notify'
+import { bunyi } from '@/lib/sound'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar } from './Glass'
@@ -505,6 +506,7 @@ function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notic
     for (const n of notices) seen.current.add(n.id)
     if (!fresh) return
     // Jaminin sedang di latar: kabar tampil sebagai notifikasi perangkat kalau pembeli sudah menyalakan kabar.
+    if (fresh.kind === 'siap_diambil' && document.visibilityState === 'visible') bunyi.siap()
     if (document.visibilityState === 'hidden') void showSystemNotice(fresh)
     // Kabar tentang halaman atau pesanan yang sedang dibuka sudah terlihat di halaman itu sendiri.
     else if (fresh.url.split('?')[0] !== pathname && !(fresh.orderId && pathname.includes(fresh.orderId))) setToast(fresh)

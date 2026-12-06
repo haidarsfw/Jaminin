@@ -8,6 +8,7 @@ import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
 import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
+import { bunyi } from '@/lib/sound'
 import { baruDitambah, tandaiTambah, terbangKeKeranjang } from '@/lib/terbang'
 import { rupiah } from '@/lib/format'
 
@@ -179,6 +180,7 @@ async function quickAdd(tenant: Tenant, item: MenuItem, from: Element | null) {
   if (!(await confirmSwitch(tenant))) return
   tandaiTambah(lineKey(item.id, []))
   addToCart({ id: tenant.id, slug: tenant.slug, name: tenant.name }, { menuItemId: item.id, name: item.name, unitPrice: item.price, prepMinutes: item.prepMinutes, optionIds: [], optionLabels: [], quantity: 1 })
+  bunyi.tambah()
   terbangKeKeranjang(from)
 }
 
@@ -227,6 +229,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
         quantity,
       },
     )
+    bunyi.tambah()
     terbangKeKeranjang(photoRef.current)
     onClose()
   }
