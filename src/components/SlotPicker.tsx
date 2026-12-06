@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useDemo } from '@/demo/store'
 import { slotsFor, type Slot } from '@/demo/rules'
 import { addDays, clockLabel, wibDate } from '@/demo/time'
@@ -15,6 +15,7 @@ export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] 
 // Jam ambil dipilih dua langkah: jam dulu, lalu menit tiap 5 menit dengan sisa kuotanya. Daftar ratusan jam dalam
 // satu menu tarik-turun sulit dipakai di HP (temuan Baymard untuk situs pesan antar), jadi tiap langkah cukup
 // beberapa tombol. Jam penuh tetap terlihat dan bisa diketuk; induknya lalu menawarkan jam berikutnya.
+// Menit tampil satu deret geser, bukan kisi 3 x 4, supaya pemilih tidak memenuhi layar (permintaan 11).
 export function SlotPicker({
   tenant,
   maxPrep,
@@ -45,6 +46,17 @@ export function SlotPicker({
   const hour = hourPick?.date === date && hourPick.value === value && hours.includes(hourPick.hour) ? hourPick.hour : selectedHour
   const inHour = visible.filter((s) => Math.floor(s.minutes / 60) === hour)
   const paused = visible.length > 0 && visible.every((s) => s.status === 'tutup')
+  const adaJam = open.length > 0
+  const hourRow = useRef<HTMLDivElement>(null)
+  const minuteRow = useRef<HTMLDivElement>(null)
+  // Saat jam atau hari berganti, deret digeser supaya pilihan yang aktif terlihat tanpa pembeli harus mencarinya.
+  // Hanya geser mendatar; scrollIntoView ikut menggulir halaman.
+  useLayoutEffect(() => {
+    tengahkan(hourRow.current, '[aria-pressed="true"]')
+    tengahkan(minuteRow.current, '[aria-checked="true"]', '[data-ada]')
+  }, [hour, date, adaJam])
+  // Menit yang diketuk di tepi deret (tertutup pudar) digeser masuk secukupnya, tidak ke tengah.
+  useLayoutEffect(() => tampakkan(minuteRow.current, '[aria-checked="true"]'), [value])
 
   return (
     <div className="min-w-0 space-y-3">
@@ -62,11 +74,11 @@ export function SlotPicker({
       />
       {paused ? (
         <Notice tone="warn">{tenant.name} sedang tutup sementara dan belum menerima pesanan baru.</Notice>
-      ) : open.length === 0 ? (
+      ) : !adaJam ? (
         <Notice tone="warn">Tidak ada jam ambil yang tersisa {date === today ? 'hari ini. Coba pilih besok.' : 'besok.'}</Notice>
       ) : (
         <>
-          <div role="group" aria-label="Jam" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div ref={hourRow} role="group" aria-label="Jam" className="geser-baris no-scrollbar relative -mx-1 flex snap-none gap-2 overflow-x-auto px-1">
             {hours.map((h) => {
               const anyOpen = visible.some((s) => Math.floor(s.minutes / 60) === h && s.status === 'tersedia')
               return (
@@ -88,7 +100,7 @@ export function SlotPicker({
               )
             })}
           </div>
-          <div role="radiogroup" aria-label={`Jam ambil pukul ${String(hour).padStart(2, '0')}`} className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <div ref={minuteRow} role="radiogroup" aria-label={`Jam ambil pukul ${String(hour).padStart(2, '0')}`} className="geser-baris no-scrollbar relative -mx-1 flex snap-none gap-2 overflow-x-auto px-1">
             {inHour.map((s) => {
               const current = exclude?.date === date && exclude.minutes === s.minutes
               const selected = value === s.minutes
@@ -101,11 +113,12 @@ export function SlotPicker({
                   aria-checked={selected}
                   aria-label={`${clockLabel(s.minutes)}, ${current ? 'jam sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}`}
                   disabled={current}
+                  data-ada={!full && !current ? '' : undefined}
                   onClick={() => {
                     if (!selected) bunyi.pilih()
                     onChange(s.minutes)
                   }}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-2xl px-1 py-1 transition active:scale-[0.97] disabled:cursor-not-allowed ${
+                  className={`flex min-h-14 w-18 shrink-0 flex-col items-center justify-center rounded-2xl px-1 py-1 transition active:scale-[0.97] disabled:cursor-not-allowed ${
                     selected ? 'bg-accent text-on-accent' : full || current ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
                   }`}
                 >
@@ -119,4 +132,25 @@ export function SlotPicker({
       )}
     </div>
   )
+}
+
+// Menggeser deret mendatar supaya tombol terpilih (atau tombol pertama yang masih bisa dipilih) ada di tengah.
+function tengahkan(deret: HTMLElement | null, pilihan: string, cadangan?: string) {
+  if (!deret) return
+  const el = deret.querySelector<HTMLElement>(pilihan) ?? (cadangan ? deret.querySelector<HTMLElement>(cadangan) : null)
+  deret.scrollLeft = el ? Math.max(0, el.offsetLeft - (deret.clientWidth - el.offsetWidth) / 2) : 0
+}
+
+// Selebar tepi pudar .geser-baris (2,5rem), ditambah sedikit ruang.
+const TEPI = 48
+
+function tampakkan(deret: HTMLElement | null, pilihan: string) {
+  const el = deret?.querySelector<HTMLElement>(pilihan)
+  if (!deret || !el) return
+  const kiri = el.offsetLeft - TEPI
+  const kanan = el.offsetLeft + el.offsetWidth + TEPI - deret.clientWidth
+  const tujuan = kiri < deret.scrollLeft ? kiri : kanan > deret.scrollLeft ? kanan : null
+  if (tujuan === null) return
+  const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  deret.scrollTo({ left: Math.max(0, tujuan), behavior: halus ? 'smooth' : 'instant' })
 }
