@@ -39,6 +39,7 @@ import {
 } from "@/lib/cart";
 import { errorCode, errorMessage } from "@/lib/errors";
 import { rupiah } from "@/lib/format";
+import { bunyi } from "@/lib/sound";
 
 export const Route = createFileRoute("/checkout")({
   component: Checkout,
@@ -287,6 +288,7 @@ function Checkout() {
       });
       clearCart();
       forgetSlot();
+      bunyi.kirim();
       void navigate({ to: "/bayar/$orderId", params: { orderId } });
     } catch (e) {
       setError(errorMessage(e));
@@ -378,7 +380,10 @@ function Checkout() {
                         small
                         variant="danger"
                         icon={<Icon name="hapus" />}
-                        onClick={() => setQuantity(l.key, 0)}
+                        onClick={() => {
+                          setQuantity(l.key, 0);
+                          bunyi.hapus();
+                        }}
                       >
                         Hapus
                       </Button>
@@ -393,7 +398,7 @@ function Checkout() {
                               "Hapus menu terakhir? Keranjang akan kosong.",
                             ))
                           )
-                            return;
+                            return false;
                           setQuantity(l.key, q);
                         }}
                         max={MAX_QUANTITY - porsiMenu(cart, l.menuItemId, l.key)}

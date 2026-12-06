@@ -3,6 +3,7 @@ import { Link, useRouter, type LinkProps } from '@tanstack/react-router'
 import { SegmentedControl, Switch as SakelarKaca } from 'glisse'
 import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
+import { bunyi } from '@/lib/sound'
 import { pasangTarikTutup } from '@/lib/tarik'
 import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
@@ -260,12 +261,21 @@ export function Choice({
         value={value}
         checked={checked}
         disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
+        onChange={(e) => {
+          onChange(e.target.checked)
+          bunyi.pilih()
+        }}
         className="size-5 accent-[var(--c-accent)]"
       />
       <span className="flex-1">{children}</span>
     </label>
   )
+}
+
+// Bunyi diputar setelah perubahan, jadi menyalakan Efek suara di Akun langsung terdengar sebagai tandanya.
+function ubahSakelar(onChange: (on: boolean) => void, on: boolean) {
+  onChange(on)
+  bunyi.sakelar(on)
 }
 
 // Sakelar kaca (glisse, seperti iOS 26) untuk pilihan ya atau tidak, sama dengan menu bawah yang juga kaca. Barisnya
@@ -289,7 +299,7 @@ export function Switch({ checked, onChange, judul, keterangan, disabled, ikon }:
           </span>
         )}
       </span>
-      <SakelarKaca checked={checked} disabled={disabled} onCheckedChange={onChange} aria-labelledby={`${id}-j`} aria-describedby={keterangan ? `${id}-k` : undefined} />
+      <SakelarKaca checked={checked} disabled={disabled} onCheckedChange={(on) => ubahSakelar(onChange, on)} aria-labelledby={`${id}-j`} aria-describedby={keterangan ? `${id}-k` : undefined} />
     </label>
   )
 }
@@ -297,7 +307,7 @@ export function Switch({ checked, onChange, judul, keterangan, disabled, ikon }:
 // Sakelar kaca tanpa teks di sampingnya (teksnya lewat label aksesibel), untuk baris yang punya isi sendiri.
 // Bidang sentuhnya 76 x 44 px.
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
-  return <SakelarKaca checked={checked} onCheckedChange={onChange} aria-label={label} className="mx-2" />
+  return <SakelarKaca checked={checked} onCheckedChange={(on) => ubahSakelar(onChange, on)} aria-label={label} className="mx-2" />
 }
 
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
@@ -372,7 +382,7 @@ export function Stepper({
   className = '',
 }: {
   value: number
-  onChange: (v: number) => void
+  onChange: (v: number) => void | boolean | Promise<void | boolean>
   min?: number
   max?: number
   step?: number
@@ -383,19 +393,28 @@ export function Stepper({
   masuk?: boolean
   className?: string
 }) {
+  // onChange boleh mengembalikan false (atau janji false) kalau perubahan dibatalkan, misalnya lewat konfirmasi.
+  function ubahJumlah(v: number) {
+    void Promise.resolve(onChange(v)).then((jadi) => {
+      if (jadi === false) return
+      if (v > value) bunyi.tambah()
+      else if (v === 0) bunyi.hapus()
+      else bunyi.kurang()
+    })
+  }
   const shell = compact ? 'bg-accent text-on-accent shadow-raised' : 'border border-line-soft bg-surface-2 text-ink'
   // compact: 120 x 44 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
   const btn = `flex size-11 items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
     <div className={`inline-flex items-center rounded-full ${compact ? 'w-30 justify-between' : 'p-0.5'} ${masuk ? 'stepper-masuk' : ''} ${shell} ${className}`} role="group" aria-label={label}>
-      <button type="button" className={btn} aria-label="Kurangi" onClick={() => onChange(Math.max(min, value - step))} disabled={value <= min}>
+      <button type="button" className={btn} aria-label="Kurangi" onClick={() => ubahJumlah(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
       <span className={`tabular text-center font-bold whitespace-nowrap ${unit ? 'min-w-20 px-2' : 'min-w-7'}`} aria-live="polite">
         <AngkaGulir teks={String(value)} nilai={value} />
         {unit ? ` ${unit}` : ''}
       </span>
-      <button type="button" className={btn} aria-label="Tambah" onClick={() => onChange(Math.min(max, value + step))} disabled={value >= max}>
+      <button type="button" className={btn} aria-label="Tambah" onClick={() => ubahJumlah(Math.min(max, value + step))} disabled={value >= max}>
         <Icon name="tambah" size={18} />
       </button>
     </div>
@@ -584,7 +603,10 @@ export function Tabs<T extends string>({ value, onChange, items, label, besar = 
           type="button"
           role="tab"
           aria-selected={value === item.value}
-          onClick={() => onChange(item.value)}
+          onClick={() => {
+            if (item.value !== value) bunyi.pilih()
+            onChange(item.value)
+          }}
           className={`shrink-0 rounded-full font-semibold transition-colors ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? 'bg-accent text-on-accent shadow-button' : 'text-muted hover:text-ink'}`}
         >
           {item.label}
@@ -604,7 +626,15 @@ export function Segmented<T extends string>({ label, value, onChange, items }: {
         {label}
       </p>
       <div className="segmen" style={{ '--n': items.length } as CSSProperties}>
-        <SegmentedControl aria-labelledby={id} items={items} value={value} onValueChange={(v) => onChange(v as T)} />
+        <SegmentedControl
+          aria-labelledby={id}
+          items={items}
+          value={value}
+          onValueChange={(v) => {
+            onChange(v as T)
+            bunyi.pilih()
+          }}
+        />
       </div>
     </div>
   )

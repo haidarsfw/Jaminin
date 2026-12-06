@@ -9,6 +9,7 @@ import type { Order, Report, ReportStatus } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel } from '@/lib/status'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/tim/laporan')({
   component: ReportsPage,
@@ -59,6 +60,7 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
     setError(null)
     try {
       demo.updateReport(r.id, { reply, status })
+      bunyi.kirim()
       setReply('')
     } catch (err) {
       setError(errorMessage(err))
@@ -139,6 +141,7 @@ function RefundForm({ order: o, onDone }: { order: Order; onDone: () => void }) 
         setError(null)
         try {
           demo.manualRefund(o.id, Number(amount.replace(/\D/g, '')), reason)
+          bunyi.kirim()
           onDone()
         } catch (err) {
           setError(errorMessage(err))

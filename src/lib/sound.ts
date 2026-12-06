@@ -67,73 +67,266 @@ function getar(pola: number[]): void {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate(pola)
 }
 
-function nada(frek: number, mulai: number, lama: number, kuat = 0.12, jenis: OscillatorType = 'sine'): void {
-  if (!audio || audio.state !== 'running') return
-  const t = audio.currentTime + mulai
-  const osc = audio.createOscillator()
-  const g = audio.createGain()
-  osc.type = jenis
-  osc.frequency.setValueAtTime(frek, t)
-  g.gain.setValueAtTime(0.0001, t)
-  g.gain.linearRampToValueAtTime(kuat, t + 0.008)
-  g.gain.exponentialRampToValueAtTime(0.0001, t + lama)
-  osc.connect(g).connect(audio.destination)
-  osc.start(t)
-  osc.stop(t + lama + 0.02)
+type Ctx = BaseAudioContext
+type Keluar = AudioNode
+
+// Semua bunyi lewat satu pembatas, supaya bunyi yang bertumpuk tidak pecah di pengeras suara HP.
+let bus: AudioNode | null = null
+function keluaran(): { ctx: AudioContext; out: AudioNode; t: number } | null {
+  if (!audio || audio.state !== 'running') return null
+  if (!bus) {
+    const komp = audio.createDynamicsCompressor()
+    komp.threshold.value = -8
+    komp.knee.value = 4
+    komp.ratio.value = 12
+    komp.attack.value = 0.002
+    komp.release.value = 0.1
+    const g = audio.createGain()
+    g.gain.value = 0.9
+    komp.connect(g).connect(audio.destination)
+    bus = komp
+  }
+  return { ctx: audio, out: bus, t: audio.currentTime + 0.005 }
 }
 
-// Ketukan Tambah beruntun dalam satu detik naik sedikit nadanya, supaya terasa hidup tanpa menambah jenis bunyi.
+let derau: AudioBuffer | null = null
+function bufDerau(ctx: Ctx): AudioBuffer {
+  if (derau && derau.sampleRate === ctx.sampleRate) return derau
+  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.6), ctx.sampleRate)
+  const d = b.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+  derau = b
+  return b
+}
+
+function parsial(ctx: Ctx, out: Keluar, frek: number, t: number, kuat: number, lama: number, serang = 0.003): void {
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.frequency.setValueAtTime(frek, t)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(kuat, t + serang)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + lama)
+  o.connect(g).connect(out)
+  o.start(t)
+  o.stop(t + lama + 0.05)
+}
+
+function desis(ctx: Ctx, out: Keluar, t: number, lama: number, kuat: number, dari: number, ke: number, q = 1.2, tipe: BiquadFilterType = 'bandpass'): void {
+  const s = ctx.createBufferSource()
+  s.buffer = bufDerau(ctx)
+  const f = ctx.createBiquadFilter()
+  f.type = tipe
+  f.Q.value = q
+  f.frequency.setValueAtTime(dari, t)
+  f.frequency.exponentialRampToValueAtTime(ke, t + lama)
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(kuat, t + Math.min(0.04, lama * 0.4))
+  g.gain.exponentialRampToValueAtTime(0.0001, t + lama)
+  s.connect(f).connect(g).connect(out)
+  s.start(t)
+  s.stop(t + lama + 0.05)
+}
+
+// Tiga warna bunyi Jaminin: kayu marimba (meja kantin), detak jam (jam ambil), dan bel loket (pesanan siap).
+// Marimba: nada dasar, parsial keempat yang khas bilah kayu, dan ketukan pemukul yang sangat pendek.
+function kayu(ctx: Ctx, out: Keluar, frek: number, t: number, kuat = 0.2, lama = 0.45): void {
+  const l = Math.min(lama, 260 / frek + 0.12)
+  parsial(ctx, out, frek, t, kuat, l)
+  parsial(ctx, out, frek * 3.93, t, kuat * 0.28, l * 0.3)
+  parsial(ctx, out, frek * 9.2, t, kuat * 0.08, l * 0.12)
+  desis(ctx, out, t, 0.012, kuat * 0.25, 3000, 2500, 0.8)
+}
+
+function detak(ctx: Ctx, out: Keluar, frek: number, t: number, kuat = 0.1): void {
+  parsial(ctx, out, frek, t, kuat, 0.045, 0.001)
+  parsial(ctx, out, frek * 2.57, t, kuat * 0.5, 0.03, 0.001)
+  desis(ctx, out, t, 0.008, kuat * 0.6, 6000, 5000, 0.7, 'highpass')
+}
+
+// Parsial tak selaras seperti bel meja; dua nada dasar yang sedikit berbeda membuatnya berdengung.
+function bel(ctx: Ctx, out: Keluar, frek: number, t: number, kuat = 0.14, lama = 1.4): void {
+  parsial(ctx, out, frek, t, kuat, lama, 0.002)
+  parsial(ctx, out, frek * 1.004, t, kuat * 0.6, lama, 0.002)
+  parsial(ctx, out, frek * 2.76, t, kuat * 0.4, lama * 0.55, 0.002)
+  parsial(ctx, out, frek * 5.4, t, kuat * 0.22, lama * 0.3, 0.002)
+  parsial(ctx, out, frek * 8.93, t, kuat * 0.1, lama * 0.18, 0.002)
+  desis(ctx, out, t, 0.01, kuat * 0.5, 7000, 6000, 0.7, 'highpass')
+}
+
+function gelembung(ctx: Ctx, out: Keluar, dari: number, ke: number, t: number, kuat = 0.08, lama = 0.09): void {
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.frequency.setValueAtTime(dari, t)
+  o.frequency.exponentialRampToValueAtTime(ke, t + lama * 0.6)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(kuat, t + 0.005)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + lama)
+  o.connect(g).connect(out)
+  o.start(t)
+  o.stop(t + lama + 0.05)
+}
+
+// Dentum rendah pendek seperti stempel lunas di atas kertas.
+function cap(ctx: Ctx, out: Keluar, t: number, kuat = 0.35): void {
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.frequency.setValueAtTime(170, t)
+  o.frequency.exponentialRampToValueAtTime(60, t + 0.12)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(kuat, t + 0.004)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+  o.connect(g).connect(out)
+  o.start(t)
+  o.stop(t + 0.2)
+  desis(ctx, out, t, 0.06, kuat * 0.35, 1200, 500, 0.9, 'lowpass')
+}
+
+// Tangga nada pentatonik untuk Tambah beruntun, jadi ketukan cepat terdengar seperti melodi, bukan bunyi yang sama.
+const PENTA = [659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98]
+
+type Resep = (ctx: Ctx, out: Keluar, t: number) => void
+export const RESEP = {
+  tambah: (naik: number): Resep => (ctx, out, t) => {
+    const f = PENTA[Math.min(naik, PENTA.length - 1)]
+    gelembung(ctx, out, f * 0.5, f * 1.02, t, 0.07, 0.07)
+    kayu(ctx, out, f, t + 0.012, 0.2)
+  },
+  kurang: ((ctx, out, t) => {
+    gelembung(ctx, out, 900, 420, t, 0.085, 0.08)
+    kayu(ctx, out, 587.33, t + 0.01, 0.2, 0.3)
+  }) as Resep,
+  hapus: ((ctx, out, t) => {
+    kayu(ctx, out, 659.25, t, 0.15, 0.25)
+    kayu(ctx, out, 493.88, t + 0.08, 0.14, 0.3)
+    desis(ctx, out, t, 0.2, 0.09, 2500, 500)
+  }) as Resep,
+  // Detak jam bergantian tinggi dan rendah, seperti tik-tok.
+  pilih: (tik: boolean): Resep => (ctx, out, t) => detak(ctx, out, tik ? 2093 : 1661, t, 0.11),
+  sakelar: (nyala: boolean): Resep => (ctx, out, t) => {
+    detak(ctx, out, nyala ? 1500 : 2200, t, nyala ? 0.1 : 0.15)
+    detak(ctx, out, nyala ? 2200 : 1500, t + 0.045, nyala ? 0.1 : 0.15)
+    if (nyala) kayu(ctx, out, 1046.5, t + 0.05, 0.07, 0.25)
+  },
+  kirim: ((ctx, out, t) => {
+    desis(ctx, out, t, 0.24, 0.16, 500, 3200, 1.4)
+    kayu(ctx, out, 1046.5, t + 0.13, 0.13, 0.35)
+  }) as Resep,
+  berhasil: ((ctx, out, t) => {
+    kayu(ctx, out, 1046.5, t, 0.17)
+    kayu(ctx, out, 1318.51, t + 0.075, 0.17)
+    kayu(ctx, out, 1567.98, t + 0.15, 0.17)
+    kayu(ctx, out, 523.25, t + 0.23, 0.12, 0.6)
+    bel(ctx, out, 2093, t + 0.23, 0.07, 1.1)
+  }) as Resep,
+  gagal: ((ctx, out, t) => {
+    kayu(ctx, out, 392, t, 0.25, 0.2)
+    kayu(ctx, out, 311.13, t + 0.13, 0.25, 0.28)
+    desis(ctx, out, t, 0.08, 0.03, 400, 300, 0.8, 'lowpass')
+  }) as Resep,
+  siap: ((ctx, out, t) => {
+    bel(ctx, out, 1760, t, 0.15, 1.3)
+    bel(ctx, out, 1760, t + 0.3, 0.12, 1.5)
+  }) as Resep,
+  tandaiSiap: ((ctx, out, t) => bel(ctx, out, 1760, t, 0.15, 1.3)) as Resep,
+  masak: ((ctx, out, t) => {
+    detak(ctx, out, 1250, t, 0.12)
+    detak(ctx, out, 1250, t + 0.07, 0.1)
+    kayu(ctx, out, 783.99, t + 0.14, 0.14, 0.35)
+  }) as Resep,
+  serah: ((ctx, out, t) => {
+    cap(ctx, out, t, 0.42)
+    kayu(ctx, out, 1046.5, t + 0.05, 0.16, 0.4)
+    kayu(ctx, out, 1567.98, t + 0.11, 0.14, 0.5)
+  }) as Resep,
+  batal: ((ctx, out, t) => {
+    desis(ctx, out, t, 0.26, 0.16, 2600, 400)
+    kayu(ctx, out, 523.25, t + 0.02, 0.18, 0.25)
+    kayu(ctx, out, 392, t + 0.12, 0.18, 0.35)
+  }) as Resep,
+  kabar: ((ctx, out, t) => {
+    kayu(ctx, out, 1318.51, t, 0.11, 0.3)
+    kayu(ctx, out, 1760, t + 0.07, 0.09, 0.4)
+  }) as Resep,
+  // Seperti memutar kenop jam: empat detak yang makin cepat, lalu satu nada kayu.
+  segar: ((ctx, out, t) => {
+    ;[0, 0.05, 0.09, 0.12].forEach((d, i) => detak(ctx, out, 1800 + i * 120, t + d, 0.06))
+    kayu(ctx, out, 1567.98, t + 0.2, 0.1, 0.45)
+  }) as Resep,
+  ambang: ((ctx, out, t) => detak(ctx, out, 2400, t, 0.06)) as Resep,
+  kodeBuka: ((ctx, out, t) => {
+    desis(ctx, out, t, 0.26, 0.2, 400, 2600, 1.1)
+    kayu(ctx, out, 1567.98, t + 0.16, 0.09, 0.4)
+  }) as Resep,
+  kodeTutup: ((ctx, out, t) => desis(ctx, out, t, 0.2, 0.3, 2600, 500, 1.1)) as Resep,
+  tokoTutup: ((ctx, out, t) => {
+    kayu(ctx, out, 783.99, t, 0.14)
+    kayu(ctx, out, 523.25, t + 0.11, 0.14)
+  }) as Resep,
+  tokoBuka: ((ctx, out, t) => {
+    kayu(ctx, out, 523.25, t, 0.14)
+    kayu(ctx, out, 783.99, t + 0.11, 0.14)
+  }) as Resep,
+  // "Ja-mi-nin": tiga ketukan naik dengan oktaf bawah, nada terakhir disertai bel. Paling nyaring, karena kantin ramai.
+  pesananBaru: ((ctx, out, t) => {
+    for (const [f, d] of [
+      [783.99, 0],
+      [1046.5, 0.17],
+      [1318.51, 0.34],
+    ]) {
+      kayu(ctx, out, f, t + d, 0.5, 0.5)
+      kayu(ctx, out, f / 2, t + d, 0.24, 0.5)
+    }
+    bel(ctx, out, 2637, t + 0.34, 0.13, 1)
+  }) as Resep,
+}
+
+function main(resep: Resep, pola?: number[]): void {
+  if (!nyala) return
+  const k = keluaran()
+  if (k) resep(k.ctx, k.out, k.t)
+  if (pola) getar(pola)
+}
+
+// Ketukan Tambah beruntun dalam satu detik naik satu langkah tangga nada.
 let tambahTerakhir = 0
 let tambahNaik = 0
+let tik = false
 
 export const bunyi = {
   tambah(): void {
-    if (!nyala) return
     const now = performance.now()
-    tambahNaik = now - tambahTerakhir < 1000 ? Math.min(tambahNaik + 1, 6) : 0
+    tambahNaik = now - tambahTerakhir < 1000 ? Math.min(tambahNaik + 1, PENTA.length - 1) : 0
     tambahTerakhir = now
-    nada(740 * (1 + tambahNaik * 0.04), 0, 0.09, 0.08)
-    getar([12])
+    main(RESEP.tambah(tambahNaik), [12])
   },
-  berhasil(): void {
-    if (!nyala) return
-    nada(1047, 0, 0.18)
-    nada(1568, 0.12, 0.3)
-    getar([15, 60, 25])
+  kurang: () => main(RESEP.kurang, [8]),
+  hapus: () => main(RESEP.hapus, [10, 40, 10]),
+  pilih(): void {
+    tik = !tik
+    main(RESEP.pilih(tik), [6])
   },
-  gagal(): void {
-    if (!nyala) return
-    nada(440, 0, 0.16, 0.1, 'triangle')
-    nada(330, 0.12, 0.22, 0.1, 'triangle')
-    getar([40, 60, 40])
-  },
+  sakelar: (on: boolean) => main(RESEP.sakelar(on), [8]),
+  kirim: () => main(RESEP.kirim, [12]),
+  berhasil: () => main(RESEP.berhasil, [15, 60, 25]),
+  gagal: () => main(RESEP.gagal, [40, 60, 40]),
   // Pembeli: pesanan siap diambil.
-  siap(): void {
-    if (!nyala) return
-    nada(784, 0, 0.16)
-    nada(988, 0.13, 0.16)
-    nada(1319, 0.26, 0.32)
-    getar([20, 70, 20, 70, 30])
-  },
-  // Tarik untuk menyegarkan: dua detak jam pelan, seperti jarum yang diputar.
-  segar(): void {
-    if (!nyala) return
-    nada(1320, 0, 0.05, 0.05, 'triangle')
-    nada(990, 0.09, 0.07, 0.05, 'triangle')
-    getar([10])
-  },
-  // Penjual: pesanan diserahkan.
-  serah(): void {
-    if (!nyala) return
-    nada(1175, 0, 0.22, 0.1)
-    getar([15])
-  },
+  siap: () => main(RESEP.siap, [20, 70, 20, 70, 30]),
+  kabar: () => main(RESEP.kabar, [12, 50, 12]),
+  batal: () => main(RESEP.batal, [30]),
+  segar: () => main(RESEP.segar, [10]),
+  ambang: () => main(RESEP.ambang, [8]),
+  kodeBuka: () => main(RESEP.kodeBuka),
+  kodeTutup: () => main(RESEP.kodeTutup),
+  // Penjual.
+  masak: () => main(RESEP.masak, [12]),
+  tandaiSiap: () => main(RESEP.tandaiSiap, [20]),
+  serah: () => main(RESEP.serah, [25]),
+  tokoTutup: () => main(RESEP.tokoTutup, [15]),
+  tokoBuka: () => main(RESEP.tokoBuka, [15]),
 }
 
 // Dering pesanan baru di halaman penjual, diulang oleh OrderAlarm sampai penjual menekan Lihat.
 export function beep(): void {
-  if (!nyala) return
-  getar([180, 80, 180])
-  nada(880, 0, 0.2, 0.4)
-  nada(1175, 0.25, 0.2, 0.4)
+  main(RESEP.pesananBaru, [180, 80, 180])
 }

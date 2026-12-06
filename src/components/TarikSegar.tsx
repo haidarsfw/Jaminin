@@ -102,7 +102,7 @@ export function TarikSegar({ aktif, menyambung }: { aktif: boolean; menyambung: 
       jarak = redam(Math.max(0, e.touches[0].clientY - y0))
       if (!lewat && jarak >= AMBANG) {
         lewat = true
-        if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8)
+        bunyi.ambang()
       } else if (lewat && jarak < AMBANG) lewat = false
       gambar(jarak)
     }

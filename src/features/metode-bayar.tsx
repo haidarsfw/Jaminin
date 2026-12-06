@@ -5,6 +5,7 @@ import { demo, useDemo } from '@/demo/store'
 import type { CardBrand, PayMethod } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { BANK_NAMES, BANKS, cardBrand, checkCard, formatCardNumber, formatExpiry, HINT_DOMPET, HINT_VA, methodHint, methodName, sameMethod, WALLET_NAMES, WALLETS, type CardCheck } from '@/lib/metode'
+import { bunyi } from '@/lib/sound'
 
 // Pilih metode bayar simulasi (Baymard: dikelompokkan, yang paling umum di atas dan terpilih bawaan).
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
@@ -142,7 +143,10 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
                 { kind: 'card', cardId: c.id, brand: c.brand, last4: c.last4 },
                 <button
                   type="button"
-                  onClick={() => demo.removeCard(c.id)}
+                  onClick={() => {
+                    demo.removeCard(c.id)
+                    bunyi.hapus()
+                  }}
                   aria-label={`Hapus ${c.brand} •••• ${c.last4}`}
                   className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line-soft hover:text-danger"
                 >
@@ -196,7 +200,16 @@ function MetodeRow({ name, method, checked, onPick, extra }: { name: string; met
       <label
         className={`flex min-h-15 min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 pl-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent ${extra ? 'pr-2' : 'pr-4'}`}
       >
-        <input type="radio" name={name} checked={checked} onChange={() => onPick(method)} className="peer sr-only" />
+        <input
+          type="radio"
+          name={name}
+          checked={checked}
+          onChange={() => {
+            bunyi.pilih()
+            onPick(method)
+          }}
+          className="peer sr-only"
+        />
         <LogoMetode kunci={logoKey(method)} rata />
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold ${method.kind === 'card' ? 'tabular' : ''}`}>{nama}</span>
@@ -230,6 +243,7 @@ function TambahKartu({ onBatal, onSimpan }: { onBatal: () => void; onSimpan: (m:
     if (check.number || check.expiry || check.cvc || !brand) return
     try {
       const card = demo.addCard(brand, number.replace(/\D/g, '').slice(-4))
+      bunyi.kirim()
       onSimpan({ kind: 'card', cardId: card.id, brand: card.brand, last4: card.last4 })
     } catch (e) {
       setError(errorMessage(e))

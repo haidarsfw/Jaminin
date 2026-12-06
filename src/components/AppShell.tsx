@@ -3,7 +3,7 @@ import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, typ
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
-import type { DemoState, Notice, Role } from '@/demo/types'
+import type { DemoState, Notice, NoticeKind, Role } from '@/demo/types'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
 import { detik, GERAK, KELUAR, pegas } from '@/lib/gerak'
@@ -546,6 +546,9 @@ function AccountSwitch({ current, unread, wide = false, ciut = false }: { curren
   )
 }
 
+// Kabar ini sudah berbunyi dari tindakan pemakainya sendiri (bayar, batal) atau dari dering pesanan baru penjual.
+const TANPA_KABAR = new Set<NoticeKind>(['pesanan_diterima', 'uang_kembali', 'pesanan_baru'])
+
 // Notifikasi baru untuk akun yang sedang dipakai tampil sebentar di atas. Notifikasi yang sudah ada saat halaman
 // dibuka tidak ditampilkan lagi, dan halaman tujuan yang sedang terbuka tidak perlu ditutupi toast.
 function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notice[]; withHeader: boolean }) {
@@ -563,7 +566,10 @@ function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notic
     for (const n of notices) seen.current.add(n.id)
     if (!fresh) return
     // Jaminin sedang di latar: kabar tampil sebagai notifikasi perangkat kalau pembeli sudah menyalakan kabar.
-    if (fresh.kind === 'siap_diambil' && document.visibilityState === 'visible') bunyi.siap()
+    if (document.visibilityState === 'visible') {
+      if (fresh.kind === 'siap_diambil') bunyi.siap()
+      else if (!TANPA_KABAR.has(fresh.kind)) bunyi.kabar()
+    }
     if (document.visibilityState === 'hidden') void showSystemNotice(fresh)
     // Kabar tentang halaman atau pesanan yang sedang dibuka sudah terlihat di halaman itu sendiri.
     else if (fresh.url.split('?')[0] !== pathname && !(fresh.orderId && pathname.includes(fresh.orderId))) setToast(fresh)

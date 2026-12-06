@@ -193,6 +193,7 @@ function PayPage() {
               setError(null)
               try {
                 demo.cancel(o.id)
+                bunyi.batal()
               } catch (e) {
                 setError(errorMessage(e))
               }

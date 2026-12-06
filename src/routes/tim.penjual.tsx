@@ -7,6 +7,7 @@ import { wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/tim/penjual')({
   component: SellersPage,
@@ -67,6 +68,7 @@ function SellersPage() {
                       // Tim lain bisa saja sudah memutuskan pendaftaran ini di tab lain.
                       try {
                         demo.reviewTenant(t.id, true)
+                        bunyi.serah()
                         setFailed(null)
                         setMessage(`${t.name} disetujui dan sudah tampil di beranda pembeli.`)
                       } catch (e) {
@@ -136,6 +138,7 @@ function RejectDialog({ tenant, onClose, onDone }: { tenant: Tenant; onClose: ()
           onClick={() => {
             try {
               demo.reviewTenant(tenant.id, false, reason)
+              bunyi.batal()
               onDone()
             } catch (e) {
               setError(errorMessage(e))

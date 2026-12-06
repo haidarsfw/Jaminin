@@ -6,6 +6,7 @@ import { demo, useDemo } from '@/demo/store'
 import { clockFromMs } from '@/demo/time'
 import { OrderAlarm, selectTenant, useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/penjual')({
   validateSearch: (search: Record<string, unknown>): { tenant?: string } => (typeof search.tenant === 'string' ? { tenant: search.tenant } : {}),
@@ -39,10 +40,11 @@ function StoreHeader() {
   const approved = state.tenants.filter((t) => t.status === 'disetujui')
   if (!tenant) return null
 
-  function act(run: () => void) {
+  function act(run: () => void, suara?: () => void) {
     setError(null)
     try {
       run()
+      suara?.()
     } catch (e) {
       setError(errorMessage(e))
     }
@@ -79,7 +81,7 @@ function StoreHeader() {
           role="switch"
           aria-checked={buka}
           aria-label="Terima pesanan baru"
-          onClick={() => (buka ? setPausing(true) : act(() => demo.setPaused(tenant.id, false)))}
+          onClick={() => (buka ? setPausing(true) : act(() => demo.setPaused(tenant.id, false), bunyi.tokoBuka))}
           className={`ml-auto flex min-h-13 shrink-0 items-center gap-2 rounded-full px-4 text-base font-bold transition-transform active:scale-[0.97] ${buka ? 'bg-ok-soft text-ok' : 'bg-warn-bg text-warn-ink'}`}
         >
           <span aria-hidden="true" className="size-2.5 rounded-full bg-current" />
@@ -105,7 +107,7 @@ function StoreHeader() {
               key={label}
               full
               onClick={() => {
-                act(() => demo.setPaused(tenant.id, true, minutes))
+                act(() => demo.setPaused(tenant.id, true, minutes), bunyi.tokoTutup)
                 setPausing(false)
               }}
             >

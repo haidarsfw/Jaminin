@@ -11,6 +11,7 @@ import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -385,7 +386,10 @@ function TimeChip({ active, onClick, children }: { active: boolean; onClick: () 
     <button
       type="button"
       aria-pressed={active}
-      onClick={onClick}
+      onClick={() => {
+        if (!active) bunyi.pilih()
+        onClick()
+      }}
       className={`tabular min-h-12 shrink-0 snap-start rounded-full px-5 text-sm md:px-4 font-semibold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
     >
       {children}

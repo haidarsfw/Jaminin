@@ -4,6 +4,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type RefObject } from 'react'
 import { Icon } from './icons'
 import { GERAK, kubik, KURVA_PEGAS, PUDAR } from '@/lib/gerak'
+import { bunyi } from '@/lib/sound'
 import { pasangTarikTutup } from '@/lib/tarik'
 
 type Props = {
@@ -87,6 +88,7 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
     if (menutup.current || !el || !kartu || !qr || !tombol) return
     menutup.current = true
     el.dataset.tutup = ''
+    bunyi.kodeTutup()
     // Kalau ditutup saat masih membesar, gerak kembali dimulai dari bentuk yang sedang tampil.
     const gaya = getComputedStyle(kartu)
     const kini = { transform: gaya.transform, clipPath: gaya.clipPath === 'none' ? UTUH : gaya.clipPath }

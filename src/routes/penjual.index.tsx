@@ -56,10 +56,11 @@ function Board() {
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const isToday = day === today
 
-  function act(run: () => void) {
+  function act(run: () => void, suara?: () => void) {
     setError(null)
     try {
       run()
+      suara?.()
     } catch (e) {
       setError(errorMessage(e))
     }
@@ -129,7 +130,7 @@ function Board() {
                   if (list.length < 2) return null
                   const mulai = list.some((o) => o.status === 'diterima')
                   return (
-                    <Button small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, mulai ? 'disiapkan' : 'siap'))}>
+                    <Button small onClick={() => act(() => demo.setSlot(tenant.id, day, minutes, mulai ? 'disiapkan' : 'siap'), mulai ? bunyi.masak : bunyi.tandaiSiap)}>
                       {mulai ? 'Mulai semua' : 'Siap semua'}
                     </Button>
                   )
@@ -207,7 +208,7 @@ function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; s
   )
 }
 
-type KartuProps = { today: boolean; now: number; onAct: (run: () => void) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
+type KartuProps = { today: boolean; now: number; onAct: (run: () => void, suara?: () => void) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
 
 function KolomPesanan({
   judul,
@@ -316,12 +317,12 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
         </p>
       )}
       {next === 'mulai' && (
-        <Button variant="primary" full large icon={<Icon name="masak" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'))}>
+        <Button variant="primary" full large icon={<Icon name="masak" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'disiapkan'), bunyi.masak)}>
           Mulai siapkan
         </Button>
       )}
       {next === 'siap' && (
-        <Button variant="primary" full large icon={<Icon name="selesai" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>
+        <Button variant="primary" full large icon={<Icon name="selesai" />} className="min-h-16 text-xl font-bold" onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>
           Tandai siap
         </Button>
       )}
@@ -345,7 +346,7 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
 }
 
 // Semua yang tidak perlu terlihat setiap saat: data pengambilan, tanda menu habis, dan langkah selain langkah berikutnya.
-function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boolean; onAct: (run: () => void) => void; onSerah: () => void }) {
+function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boolean; onAct: (run: () => void, suara?: () => void) => void; onSerah: () => void }) {
   const aktif = o.status === 'diterima' || o.status === 'disiapkan'
   const rows: [string, string][] = [
     ['Jam ambil', clockLabel(o.pickupMinutes)],
@@ -381,7 +382,7 @@ function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boo
                   variant="danger"
                   onClick={async () => {
                     if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
-                      onAct(() => demo.markLineSoldOut(o.id, l.itemId))
+                      onAct(() => demo.markLineSoldOut(o.id, l.itemId), bunyi.hapus)
                   }}
                 >
                   Habis
@@ -394,7 +395,7 @@ function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boo
       {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 font-semibold text-warn-ink">Catatan: {o.note}</p>}
       {today && aktif && !o.soldOut && (
         <div className="baris-tombol">
-          {o.status === 'diterima' && <Button onClick={() => onAct(() => demo.setStatus(o.id, 'siap'))}>Langsung tandai siap</Button>}
+          {o.status === 'diterima' && <Button onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>Langsung tandai siap</Button>}
           <Button onClick={onSerah}>Langsung serahkan</Button>
         </div>
       )}

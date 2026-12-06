@@ -17,6 +17,7 @@ import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/l
 import { orderNo, rupiah } from '@/lib/format'
 import { methodName, methodOf } from '@/lib/metode'
 import { statusLabel, statusTone } from '@/lib/status'
+import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/pesanan/$orderId')({
   component: OrderPage,
@@ -48,17 +49,18 @@ function OrderPage() {
   const finished = o.status === 'selesai' || o.status === 'dibatalkan'
   const today = wibDate(now)
 
-  function act(run: () => void) {
+  function act(run: () => void, suara?: () => void) {
     setError(null)
     try {
       run()
+      suara?.()
     } catch (e) {
       setError(errorMessage(e))
     }
   }
 
   async function cancel(message: string) {
-    if (await confirmDialog(message)) act(() => demo.cancel(o!.id))
+    if (await confirmDialog(message)) act(() => demo.cancel(o!.id), bunyi.batal)
   }
 
   // Bagikan kode ambil untuk teman yang mengambilkan (PRD B11). Tanpa menu bagikan, teksnya disalin.
@@ -150,7 +152,10 @@ function OrderPage() {
                 </span>
               </div>
             </div>
-            <button type="button" onClick={() => setBesar(true)} aria-label="Perbesar kode ambil untuk ditunjukkan ke penjual" className="tiket-tombol absolute inset-0 rounded-3xl" />
+            <button type="button" onClick={() => {
+                bunyi.kodeBuka()
+                setBesar(true)
+              }} aria-label="Perbesar kode ambil untuk ditunjukkan ke penjual" className="tiket-tombol absolute inset-0 rounded-3xl" />
           </div>
         </div>
         {besar && tenant && (
@@ -265,7 +270,7 @@ function OrderPage() {
             variant={o.status === 'siap' ? 'primary' : 'secondary'}
             full
             onClick={async () => {
-              if (await confirmDialog('Pesanan sudah kamu terima dari penjual?')) act(() => demo.confirmReceived(o.id))
+              if (await confirmDialog('Pesanan sudah kamu terima dari penjual?')) act(() => demo.confirmReceived(o.id), bunyi.serah)
             }}
           >
             Sudah saya terima
@@ -451,6 +456,7 @@ function ReportDialog({ order: o, onClose }: { order: Order; onClose: () => void
             setError(null)
             try {
               demo.createReport(o.id, category, story)
+              bunyi.kirim()
               setSent(true)
             } catch (err) {
               setError(errorMessage(err))
