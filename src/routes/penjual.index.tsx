@@ -92,23 +92,23 @@ function Board() {
         />
       </header>
 
-      <div role="group" aria-label="Status pesanan" className="grid grid-cols-3 gap-2.5 @[52rem]:hidden">
+      <div role="group" aria-label="Status pesanan" className="grid grid-cols-3 gap-2.5 @max-[22rem]:gap-2 @[52rem]:hidden">
         {tabs.map((t) => (
           <button
             key={t.value}
             type="button"
             aria-pressed={kolom === t.value}
             onClick={() => setKolom(t.value)}
-            className={`kartu flex min-h-28 flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.97] ${
+            className={`kartu flex min-h-28 flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.97] @max-[22rem]:px-3 ${
               kolom === t.value ? 'bg-brand bg-(image:--brand-shade) text-on-brand outline-2 -outline-offset-2 outline-kuning' : 'bg-surface text-ink'
             }`}
           >
-            <span className={`text-base leading-tight font-semibold ${kolom === t.value ? 'text-on-brand-muted' : 'text-muted'}`}>{t.label}</span>
+            <span className={`text-base leading-tight font-semibold @max-[22rem]:text-sm ${kolom === t.value ? 'text-on-brand-muted' : 'text-muted'}`}>{t.label}</span>
             <span className="tabular mt-2 font-display text-[2.75rem] leading-none font-extrabold">{t.count}</span>
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2.5 @[52rem]:hidden">
+      <div className="grid grid-cols-2 gap-2.5 @max-[22rem]:gap-2 @[52rem]:hidden">
         <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
         <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
       </div>
@@ -191,10 +191,10 @@ function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; s
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface-2 px-4 py-3 text-left text-base leading-tight font-bold transition-transform active:scale-[0.97]"
+      className="flex min-h-16 items-center gap-3 rounded-3xl bg-surface-2 px-4 py-3 text-left text-base leading-tight font-bold transition-transform active:scale-[0.97] @max-[22rem]:gap-2.5 @max-[22rem]:px-3 @max-[22rem]:text-[0.9375rem]"
     >
       {icon && (
-        <span aria-hidden="true" className="jam-lembut flex size-10 shrink-0 items-center justify-center rounded-xl">
+        <span aria-hidden="true" className="jam-lembut flex size-10 shrink-0 items-center justify-center rounded-xl @max-[22rem]:size-8">
           <Icon name={icon} size={22} />
         </span>
       )}
