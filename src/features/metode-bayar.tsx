@@ -10,9 +10,23 @@ import { BANK_NAMES, BANKS, cardBrand, checkCard, formatCardNumber, formatExpiry
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
 
 // Logo resmi di public/logo-bayar: Wikimedia Commons (domain publik atau CC0) dan pedoman merek ShopeePay.
-// Angkanya rasio lebar banding tinggi setelah ruang kosong dipotong.
-const RASIO = { qris: 2.63, gopay: 4.63, ovo: 3.21, dana: 3.5, shopeepay: 2.45, bca: 3.19, mandiri: 3.43, bni: 3.45, bri: 4.25, visa: 3.09, mastercard: 1.62, jcb: 1.3, amex: 1 }
-type LogoKey = keyof typeof RASIO
+// r: rasio lebar banding tinggi setelah ruang kosong dipotong. tinta: bagian kotak logo yang berwarna, diukur dari berkasnya.
+const LOGO = {
+  qris: { r: 2.63, tinta: 0.43 },
+  gopay: { r: 4.63, tinta: 0.38 },
+  ovo: { r: 3.21, tinta: 0.38 },
+  dana: { r: 3.5, tinta: 0.35 },
+  shopeepay: { r: 2.45, tinta: 0.35 },
+  bca: { r: 3.19, tinta: 0.45 },
+  mandiri: { r: 3.43, tinta: 0.29 },
+  bni: { r: 3.45, tinta: 0.47 },
+  bri: { r: 4.25, tinta: 0.33 },
+  visa: { r: 3.09, tinta: 0.48 },
+  mastercard: { r: 1.62, tinta: 0.8 },
+  jcb: { r: 1.3, tinta: 0.55 },
+  amex: { r: 1, tinta: 0.96 },
+}
+type LogoKey = keyof typeof LOGO
 const CARD_BRANDS: CardBrand[] = ['Visa', 'Mastercard', 'JCB', 'Amex']
 
 export function logoKey(m: PayMethod): LogoKey | null {
@@ -37,12 +51,13 @@ export function brandKey(b: CardBrand): LogoKey {
 // Logo yang bagian gelapnya tidak terbaca di latar gelap punya versi putih ({kunci}-gelap.svg).
 const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa'])
 
-// Kotak tempat logo dimuat: logo dibesarkan sampai menyentuh lebar atau tinggi kotak, jadi semua logo sama besar.
+// Ukuran optik: luas logo dikali akar kepadatan tintanya dibuat sama (luas), lalu dibatasi kotak w x h.
+// Dengan begitu logo yang lebar atau padat seperti OVO dan BCA tidak terasa lebih besar dari GoPay atau DANA.
 const UKURAN = {
-  xs: { w: 40, h: 14, ikon: 14 },
-  sm: { w: 52, h: 20, ikon: 20 },
-  md: { w: 64, h: 24, ikon: 24 },
-  lg: { w: 92, h: 34, ikon: 28 },
+  xs: { w: 40, h: 14, luas: 290, ikon: 14 },
+  sm: { w: 52, h: 20, luas: 333, ikon: 18 },
+  md: { w: 64, h: 24, luas: 480, ikon: 22 },
+  lg: { w: 92, h: 34, luas: 960, ikon: 28 },
 }
 
 // putih: selalu versi putih, untuk latar yang gelap di kedua tema seperti kartu bernuansa merek.
@@ -57,8 +72,8 @@ export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata =
         <Icon name="kalender" size={u.ikon} />
       </span>
     )
-  const r = RASIO[kunci]
-  const w = Math.min(u.w, u.h * r)
+  const { r, tinta } = LOGO[kunci]
+  const w = Math.min(u.w, u.h * r, Math.sqrt((u.luas * r) / Math.sqrt(tinta)))
   const gelap = PUNYA_GELAP.has(kunci)
   const img = (src: string, className?: string) => (
     <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={className} decoding="async" draggable={false} />
@@ -136,8 +151,10 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
               ),
             )}
             <button type="button" onClick={() => setView('kartu')} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-line-soft/60">
-              <span aria-hidden="true" className="flex h-10 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line text-muted">
-                <Icon name="tambah" size={20} />
+              <span aria-hidden="true" className="flex w-16 shrink-0 justify-center">
+                <span className="flex h-8 w-12 items-center justify-center rounded-lg border-2 border-dashed border-line text-muted">
+                  <Icon name="tambah" size={18} />
+                </span>
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Tambah kartu</span>
