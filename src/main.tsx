@@ -9,6 +9,7 @@ import { demo } from './demo/store'
 import { hangatkanFoto } from './lib/foto'
 import { pantauRiwayat } from './lib/kembali'
 import { pantauMasukan } from './lib/masukan'
+import { pasangPindahTab } from './lib/pindahTab'
 import { pulihkanPosisi, simpanPosisi } from './lib/posisi'
 import { kunciGestur } from './lib/sentuh'
 import { daftarPembaruan } from './lib/pembaruan'
@@ -39,6 +40,7 @@ declare module '@tanstack/react-router' {
 }
 
 pantauRiwayat(router.history)
+pasangPindahTab(router)
 
 daftarPembaruan()
 

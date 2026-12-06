@@ -1,18 +1,19 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
-import { kedalaman } from '@/lib/arah'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
-import { detik, GERAK, KELUAR, kubik, pegas, PUDAR } from '@/lib/gerak'
+import { detik, GERAK, KELUAR, pegas } from '@/lib/gerak'
 import { showSystemNotice } from '@/lib/notify'
+import { ketukTabAktif } from '@/lib/pindahTab'
 import { bunyi } from '@/lib/sound'
 import { ACCOUNTS, homeOf } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar, KacaLatar } from './Glass'
+import { TarikSegar } from './TarikSegar'
 import { Icon, type IconName } from './icons'
 import { AngkaGulir, ConfirmHost, Dialog } from './ui'
 
@@ -98,7 +99,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Menu bawah HP mengecil jadi pil ikon saat digulir ke bawah (iOS 26). Ketukan pada pil membukanya lagi.
   const [scrolledDown, openMenu] = useScrolledDown(pathname)
   const small = topLevel && scrolledDown
-  const isiRef = useMasukTab(path)
   const akarRef = useRef<HTMLDivElement>(null)
   // Lebar kedua angka total dipakai CSS: yang besar untuk ruang teks bilah penuh, yang kecil untuk lebar pil keranjang.
   const ukurTotalPenuh = useUkurLebar(akarRef, '--total-penuh')
@@ -164,8 +164,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </>
           )}
           {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
+          <TarikSegar aktif={chrome && topLevel} menyambung={path === '/'} />
 
-          <main ref={isiRef} id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
+          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
             {children}
           </main>
 
@@ -321,6 +322,7 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
                 <Link
                   to={item.to}
                   activeOptions={{ exact: true }}
+                  onClick={(e) => ketukTabAktif(e, item.to)}
                   aria-current={on ? 'page' : undefined}
                   aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
                   title={lebar ? undefined : item.label}
@@ -418,22 +420,6 @@ function useSideCollapsed(): [boolean, (v: boolean) => void] {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   return [ciut, set]
-}
-
-// Pindah antartab tanpa View Transition (src/lib/arah.ts): isi tab baru memudar masuk sendiri, sementara menu bawah
-// tetap hidup sehingga pil aktifnya meluncur mulus. Hanya opasitas, supaya bilah yang menempel di dalam isi tidak
-// ikut bergeser.
-function useMasukTab(path: string) {
-  const ref = useRef<HTMLElement>(null)
-  const lalu = useRef(path)
-  useLayoutEffect(() => {
-    const dari = lalu.current
-    lalu.current = path
-    if (dari === path || kedalaman(dari) !== 0 || kedalaman(path) !== 0) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: GERAK.cepat, easing: kubik(PUDAR) })
-  }, [path])
-  return ref
 }
 
 // Arah gulir: true setelah menggulir ke bawah melewati kepala, false saat menggulir ke atas atau di dekat puncak.

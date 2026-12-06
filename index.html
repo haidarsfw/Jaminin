@@ -7,7 +7,9 @@
     <meta name="theme-color" content="#27323f" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1a2531" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Bukan black-translucent: dengan itu iOS 26 selalu memburamkan tepi atas aplikasi layar utama. Warna status bar
+         diambil dari #tepi-atas (lihat di bawah). Perubahan tag ini baru berlaku setelah ikon dipasang ulang. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Jaminin" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -92,9 +94,15 @@
       html[data-theme='dark'] #layar-awal { background: #1a2531; }
       #layar-awal.pergi { opacity: 0; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) { #layar-awal { transition: none; } }
+      /* Pita tak terlihat di tepi atas: iOS membaca warnanya untuk status bar sehingga tidak memakai buram tepi.
+         Lebih dari 10 px supaya warna dibaca dari CSS, lebar penuh, tetap, dan teratas; background-clip: text membuatnya
+         tidak melukis apa pun. */
+      #tepi-atas { position: fixed; top: 0; left: 0; right: 0; height: 11px; z-index: 2147483647; pointer-events: none; background-color: #27323f; -webkit-background-clip: text; background-clip: text; }
+      html[data-theme='dark'] #tepi-atas { background-color: #1a2531; }
     </style>
   </head>
   <body>
+    <div id="tepi-atas" aria-hidden="true"></div>
     <div id="layar-awal" aria-hidden="true">
       <svg width="72" height="72" viewBox="0 0 56 56">
         <circle cx="28" cy="28" r="26" fill="#ffef4d" />

@@ -1465,3 +1465,22 @@ dialog[open][data-tutup]::backdrop {
     stroke-dashoffset: 0;
   }
 }
+
+/* Logo tarik untuk menyegarkan (src/components/TarikSegar.tsx): sendok berputar di poros piring saat data dibaca ulang. */
+.segar-sendok {
+  transform-box: view-box;
+  transform-origin: 28px 30px;
+}
+
+.segar-putar .segar-sendok {
+  animation: segar-putar 0.7s linear infinite;
+}
+
+@keyframes segar-putar {
+  from {
+    transform: rotate(300deg);
+  }
+  to {
+    transform: rotate(660deg);
+  }
+}

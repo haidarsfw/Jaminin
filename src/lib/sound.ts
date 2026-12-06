@@ -115,6 +115,13 @@ export const bunyi = {
     nada(1319, 0.26, 0.32)
     getar([20, 70, 20, 70, 30])
   },
+  // Tarik untuk menyegarkan: dua detak jam pelan, seperti jarum yang diputar.
+  segar(): void {
+    if (!nyala) return
+    nada(1320, 0, 0.05, 0.05, 'triangle')
+    nada(990, 0.09, 0.07, 0.05, 'triangle')
+    getar([10])
+  },
   // Penjual: pesanan diserahkan.
   serah(): void {
     if (!nyala) return

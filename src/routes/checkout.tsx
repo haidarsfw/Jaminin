@@ -59,11 +59,14 @@ function Checkout() {
   const tenant = state.tenants.find((t) => t.id === cart?.tenantId);
 
   const recalled = recalledSlot();
-  const [date, setDate] = useState(() =>
-    recalled && (recalled.date === today || recalled.date === addDays(today, 1))
-      ? recalled.date
-      : today,
-  );
+  // Tanpa jam pilihan dari beranda: hari ini kalau masih ada jam yang bisa dipilih, kalau sudah habis langsung besok.
+  const [date, setDate] = useState(() => {
+    if (recalled && (recalled.date === today || recalled.date === addDays(today, 1))) return recalled.date;
+    const toko = state.tenants.find((t) => t.id === cart?.tenantId);
+    if (!toko) return today;
+    const adaHariIni = slotsFor(toko, state.orders, today, cartMaxPrep(cart), now).some((s) => s.status === "tersedia");
+    return adaHariIni ? today : addDays(today, 1);
+  });
   const [picked, setPicked] = useState<number | null>(null);
   const [offer, setOffer] = useState<Geser | null>(null);
   const [pickupName, setPickupName] = useState(state.profile.name);
