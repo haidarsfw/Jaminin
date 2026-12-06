@@ -77,7 +77,7 @@ npm run dev          # http://localhost:5173
 npm run typecheck
 npm run lint
 npm test             # uji unit
-npm run test:e2e     # uji ujung ke ujung, HP, iPad, laptop
+npm run test:e2e     # uji ujung ke ujung, HP, iPad, laptop, di Chrome dan Safari
 npm run build && npx vite preview
 ```
 
@@ -92,6 +92,7 @@ Di container cloud Claude, jalankan uji ujung ke ujung dengan `PLAYWRIGHT_CHROMI
 
 ## 8. Posisi kerja terakhir
 
+- 7 Desember 2026 (lanjutan kerja mandiri, semua masih "Usulan, perlu persetujuan" di `docs/usulan/daftar-permintaan-desember.md`): pengingat per pesanan di kartu jam ambil (butir 15, `setOrderReminder` di mesin), pemilih jam ambil dengan menit satu deret geser (butir 11), kartu Sedang berjalan bernuansa merek di halaman Pesanan (butir 21), bilah langkah bersama dengan kilau pada langkah yang sedang berjalan (butir 24, `src/components/Langkah.tsx`), lonceng penjual yang berayun bersama bunyinya, dan latar lembar yang memudar sejalan dengan turunnya lembar saat ditutup. Uji ujung ke ujung kini juga berjalan di Safari (`hp-safari`, `ipad-safari`, `laptop-safari`): 76 lulus, 8 dilewati. WebKit 26 mogok kalau `document.getAnimations()` dipanggil sesaat setelah pindah halaman, jadi uji membaca animasi dari `document.body`. WebKit di container tidak menggambar `backdrop-filter` walau mendukungnya, jadi kaca yang tidak buram di foto WebKit bukan galat aplikasi; buram kaca hanya bisa dicek di Safari sungguhan.
 - 6 sampai 7 Desember 2026 (malam, dikerjakan mandiri saat Haidar tidur, semua keputusan kecil ditandai "Usulan, perlu persetujuan" di `docs/usulan/daftar-permintaan-desember.md`): lembar rincian menu kini turun keluar setelah Tambah sementara foto terbang di atasnya, semua lembar bawah bisa ditarik ke bawah untuk menutup (`src/lib/tarik.ts`), pindah tab tanpa layar kosong dengan posisi gulir per tab (`src/lib/pindahTab.ts`), buram tepi atas iOS 26 dihilangkan lewat status bar `default` dan pita tak terlihat `#tepi-atas` di `index.html` (ikon layar utama harus dipasang ulang), tarik untuk menyegarkan dengan logo jam (`src/components/TarikSegar.tsx`), dan kode ambil yang bisa diperbesar untuk ditunjukkan ke penjual (`src/components/KodeBesar.tsx`). Semua masih menunggu dicek Haidar di iPhone.
 - 6 Desember 2026: bilah keranjang laptop di tengah (pilihan B), jam ambil gaya kuning lembut (`jam-lembut`), papan penjual "sekali lihat" (tab status besar, kartu besar, satu tombol utama, lembar Rincian), dan metode bayar simulasi (QRIS bawaan, dompet digital, virtual account, kartu, PayLater) beserta layar gagal "Pembayaran belum masuk". Keputusannya dicatat di `docs/usulan/perombakan-desember.md`. Berikutnya sesuai permintaan Haidar: efek suara (bawaan nyala, bisa dimatikan di Akun), layar berhasil, gerak hidup (buka-tutup menu, bilah progres, kartu yang bernapas), perbaikan kedip, dan latar yang tidak datar. Masing-masing ditunjukkan ke Haidar dengan foto atau video sebelum dianggap selesai.
 - Selesai: mesin aturan, audit sistem dan alur, perombakan tampilan semua halaman pembeli, penjual, dan tim (disetujui Haidar lewat foto), pemeriksa tata letak otomatis, audit detektor impeccable di semua halaman.
