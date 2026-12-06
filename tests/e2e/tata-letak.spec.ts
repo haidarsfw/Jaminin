@@ -7,6 +7,18 @@ import { periksaDasar, periksaTataLetak, type Temuan } from './periksa-tata-leta
 // menimpa, huruf minimal 12 px, target sentuh minimal 24 px, dan isi terakhir tidak tertutup bilah melayang.
 async function kunjungi(page: Page, hasil: Record<string, Temuan[]>, nama: string) {
   await page.waitForTimeout(500)
+  // Gerak yang masih berjalan (misalnya denyut lencana keranjang) ditunggu selesai, supaya yang diukur posisi akhirnya.
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.timeline === document.timeline && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((r) => setTimeout(r, 2000)),
+    ]),
+  )
   const temuan = [...(await periksaTataLetak(page)), ...(await periksaDasar(page))]
   if (temuan.length) hasil[nama] = temuan
   await page.evaluate(() => window.scrollTo(0, 0))
