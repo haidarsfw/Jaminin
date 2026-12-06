@@ -59,8 +59,12 @@ function StoreHeader() {
         {/* Pilihan tenant asli dibuat tembus pandang di atas nama, supaya ketukan membuka pilihan bawaan HP. */}
         <label className="relative min-w-0 flex-[1_1_8.75rem] rounded-xl has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
           <span className="line-clamp-2 font-display text-xl leading-tight font-bold md:text-2xl">
-            {tenant.name}
-            <Icon name="bawah" size={20} className="ml-1 inline-block align-[-0.15em] text-muted" />
+            {/* Kata terakhir menempel ke panah supaya panah tidak turun sendirian ke baris baru. */}
+            {tenant.name.split(' ').slice(0, -1).join(' ')}{' '}
+            <span className="whitespace-nowrap">
+              {tenant.name.split(' ').at(-1)}
+              <Icon name="bawah" size={20} className="ml-1 inline-block align-[-0.15em] text-muted" />
+            </span>
           </span>
           <span className="block text-[0.9375rem] text-muted">{tenant.kiosk.replace(/^Kantin BINUS @Bekasi, k/, 'K')}</span>
           <select

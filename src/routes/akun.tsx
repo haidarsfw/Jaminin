@@ -49,14 +49,17 @@ function AccountPage() {
       </div>
       <div className="min-w-0 space-y-6">
 
-      <Group title="Tampilan dan suara" footer="Bunyi pendek saat menambah menu, membayar, pesanan siap, dan pesanan baru di penjual. Di iPhone, bunyi mengikuti tombol senyap.">
+      <Group title="Suara" footer={buyer ? 'Bunyi pendek saat memilih, menambah menu, membayar, dan saat pesanan siap diambil. Di iPhone, bunyi ikut sakelar senyap di samping HP.' : 'Bunyi saat ada pesanan baru, saat menandai siap, dan saat serah terima. Di iPhone, bunyi ikut sakelar senyap di samping HP.'}>
         <li className="flex min-h-14 items-center gap-3 px-4 py-2">
           <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
-            <Icon name="bunyi" size={20} />
+            <Icon name="suara" size={20} />
           </span>
           <span className="min-w-0 flex-1">Efek suara</span>
           <Toggle checked={bunyiNyala} onChange={setBunyi} label="Efek suara" />
         </li>
+      </Group>
+
+      <Group title="Tampilan">
         <li className="px-4 py-3">
           <Segmented
             label="Tema"
@@ -161,7 +164,7 @@ function PickupSettings() {
 
   return (
     <>
-      <Group title="Pengambilan" footer={saved ? 'Nama tersimpan. Checkout berikutnya memakai nama ini.' : 'Nama ini yang dilihat penjual saat kamu mengambil pesanan.'}>
+      <Group title="Pengambilan" footer={saved ? 'Nama tersimpan. Checkout berikutnya memakai nama ini.' : 'Nama pengambil dilihat penjual saat kamu mengambil pesanan. Pengingat muncul sebelum jam ambilmu.'}>
         <Row
           icon="pembeli"
           label="Nama pengambil"
@@ -236,9 +239,11 @@ function AlertsGroup() {
           ? 'Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.'
           : 'Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.'
 
+  const adaPasang = installed || !!installPrompt || apple || versiBaru
+
   return (
     <>
-      <Group title="Kabar dan pemasangan" footer={footer}>
+      <Group title={adaPasang ? 'Kabar dan pemasangan' : 'Kabar'} footer={footer}>
         <Row icon="bunyi" label="Kabar pesanan" value={alertValue} onClick={permission === 'default' ? () => void enableNotifications().then(setPermission) : undefined} />
         {installed ? (
           <Row icon="unduh" label="Pasang di layar utama" value="Terpasang" />

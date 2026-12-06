@@ -221,8 +221,8 @@ export function payOrder(s: DemoState, orderId: string, now: number): Order {
   o.paidTotal = o.total
   o.pickupCode = uniqueCode(s, 4, (x) => (x.pickupDate === o.pickupDate && x.tenantId === o.tenantId ? x.pickupCode : undefined))
   const tenant = tenantOf(s, o.tenantId)
-  notifyBuyer(s, now, o, 'pesanan_diterima', `Pesanan ${orderNo(o.number)} diterima`, `${tenant.name} akan menyiapkannya untuk ${pickupLabel(o, now)}.`)
-  notifySeller(s, now, o, 'pesanan_baru', `Pesanan baru ${orderNo(o.number)}`, `${tenant.name}, ambil ${pickupLabel(o, now)}, atas nama ${o.pickupName}.`)
+  notifyBuyer(s, now, o, 'pesanan_diterima', `Pesanan ${orderNo(o.number)} diterima`, `Ambil di ${tenant.name} ${pickupLabel(o, now)} dengan kode ${o.pickupCode}.`)
+  notifySeller(s, now, o, 'pesanan_baru', `Pesanan baru ${orderNo(o.number)}`, `${tenant.name}: diambil ${pickupLabel(o, now)} atas nama ${o.pickupName}.`)
   return o
 }
 
@@ -243,7 +243,7 @@ export function cancelOrder(s: DemoState, orderId: string, now: number): Order {
   o.refunded += refund
   const tenant = tenantOf(s, o.tenantId)
   notifyBuyer(s, now, o, 'uang_kembali', `Uang kembali ${rupiah(refund)}`, `Pesanan ${orderNo(o.number)} di ${tenant.name} dibatalkan. Uang kembali penuh.`)
-  notifySeller(s, now, o, 'pesanan_dibatalkan', `Pesanan ${orderNo(o.number)} dibatalkan`, `${o.pickupName} membatalkan pesanan ${pickupLabel(o, now)}.`)
+  notifySeller(s, now, o, 'pesanan_dibatalkan', `Pesanan ${orderNo(o.number)} dibatalkan`, `${o.pickupName} membatalkan pesanan yang diambil ${pickupLabel(o, now)}.`)
   return o
 }
 
@@ -481,7 +481,7 @@ function applyLineChange(s: DemoState, o: Order, itemId: string, replacementId: 
     return refund + rest
   }
   const what = replacementId ? `mengganti ${name} dengan ${replacementName}` : `menghapus ${name}`
-  if (auto) notifyBuyer(s, now, o, 'menu_habis_otomatis', `${name} dihapus dari pesanan`, `Tidak ada pilihan sampai batas waktu, jadi ${name} dihapus. Uang kembali ${rupiah(refund)}.`)
+  if (auto) notifyBuyer(s, now, o, 'menu_habis_otomatis', `${name} dihapus dari pesanan`, `Kamu belum memilih pengganti sampai batas waktu, jadi ${name} dihapus. Uang kembali ${rupiah(refund)}.`)
   else if (refund > 0) notifyBuyer(s, now, o, 'uang_kembali', `Uang kembali ${rupiah(refund)}`, `Pesanan ${orderNo(o.number)}: kamu ${what}.`)
   notifySeller(s, now, o, 'pilihan_menu_habis', `Pesanan ${orderNo(o.number)}: menu habis`, auto ? `${name} dihapus otomatis karena pembeli tidak memilih.` : `${o.pickupName} ${what}.`)
   return refund

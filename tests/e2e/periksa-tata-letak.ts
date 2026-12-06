@@ -118,6 +118,29 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
         const h = Math.min(a.r.bottom, c.r.bottom) - Math.max(a.r.top, c.r.top)
         if (w > 2 && h > 2) out.push({ jenis: 'tumpang tindih', teks: `${label(a.el)} / ${label(c.el)}`, detail: `${Math.round(w)}x${Math.round(h)}` })
       }
+    // Teks yang mepet ke tombol di sebelahnya (bukan teks di dalam tombol itu): minimal 8 px ke samping dan 6 px ke atas
+    // atau bawah, supaya teks tidak terbaca sebagai bagian tombol dan jari tidak mengenai yang salah.
+    const tombol = [...document.querySelectorAll('button, a[href], [role=switch], [role=button], select, input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea')].filter((el) => {
+      if (!vis(el) || el.closest('.sr-only') || (modal && !modal.contains(el))) return false
+      if (el.getAttribute('role') === 'switch') return true
+      const st = getComputedStyle(el)
+      const bg = st.backgroundColor !== 'rgba(0, 0, 0, 0)' && st.backgroundColor !== 'transparent'
+      return bg || parseFloat(st.borderTopWidth) > 0
+    })
+    const kendali = 'button, a[href], [role=switch], [role=button], [role=tab], [role=radio], label, select, input, textarea'
+    for (const t of flat) {
+      if (t.el.closest(kendali) || t.r.width === 0) continue
+      for (const k of tombol) {
+        if (k.contains(t.el) || t.el.contains(k) || inFloating(k)) continue
+        const kr = k.getBoundingClientRect()
+        const tumpangV = Math.min(t.r.bottom, kr.bottom) - Math.max(t.r.top, kr.top)
+        const tumpangH = Math.min(t.r.right, kr.right) - Math.max(t.r.left, kr.left)
+        const jarakH = Math.max(kr.left - t.r.right, t.r.left - kr.right)
+        const jarakV = Math.max(kr.top - t.r.bottom, t.r.top - kr.bottom)
+        if (tumpangV > 4 && jarakH > -2 && jarakH < 8) out.push({ jenis: 'mepet tombol', teks: `${label(t.el)} / ${label(k) || k.getAttribute('aria-label') || k.tagName}`, detail: `samping ${Math.round(jarakH)} px` })
+        else if (tumpangH > 4 && jarakV > -2 && jarakV < 6) out.push({ jenis: 'mepet tombol', teks: `${label(t.el)} / ${label(k) || k.getAttribute('aria-label') || k.tagName}`, detail: `atas-bawah ${Math.round(jarakV)} px` })
+      }
+    }
     // Simetri: bidang lebar di dalam isi halaman yang menempel ke satu tepi layar harus menempel juga ke tepi lainnya.
     const lebar = document.documentElement.clientWidth
     document.querySelectorAll('main *').forEach((el) => {

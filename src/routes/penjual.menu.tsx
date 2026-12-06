@@ -20,7 +20,7 @@ function MenuPage() {
   const habis = tenant.items.filter((i) => !i.available).length
   return (
     <div className="space-y-6">
-      <PageHeader title="Menu dan pesanan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, dan menu yang habis.`} />
+      <PageHeader title="Menu dan pengaturan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, dan menu yang habis.`} />
       <Settings tenant={tenant} />
       {tenant.categories.map((category) => {
         const items = tenant.items.filter((i) => i.categoryId === category.id)
@@ -106,7 +106,7 @@ function Settings({ tenant }: { tenant: Tenant }) {
         <Card className="flex flex-col gap-4">
           <div>
             <p className="font-semibold">Kuota per jam ambil</p>
-            <p className="text-sm text-muted">Pesanan paling banyak untuk satu jam ambil 5 menit, berapa pun isinya.</p>
+            <p className="text-sm text-muted">Jumlah pesanan paling banyak di tiap jam ambil (tiap 5 menit), berapa pun isi pesanannya.</p>
           </div>
           <div className="mt-auto">
             <Stepper value={tenant.quota} min={1} max={10} onChange={(q) => demo.updateTenantSettings(tenant.id, { quota: q })} label="Kuota per jam ambil" />
@@ -115,7 +115,7 @@ function Settings({ tenant }: { tenant: Tenant }) {
         <Card className="flex flex-col gap-4">
           <div>
             <p className="font-semibold">Batas waktu pesan</p>
-            <p className="text-sm text-muted">Pesanan paling lambat masuk {tenant.cutoffMinutes} menit sebelum mulai disiapkan. Ikut menentukan jam ambil tercepat.</p>
+            <p className="text-sm text-muted">Pesanan paling lambat masuk {tenant.cutoffMinutes} menit sebelum mulai disiapkan. Makin lama, makin jauh jam ambil tercepat pembeli.</p>
           </div>
           <div className="mt-auto">
             <Stepper value={tenant.cutoffMinutes} min={0} max={30} step={5} unit="menit" onChange={(m) => demo.updateTenantSettings(tenant.id, { cutoffMinutes: m })} label="Batas waktu pesan" />

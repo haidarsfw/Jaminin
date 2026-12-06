@@ -193,6 +193,13 @@ const ICONS = {
       <path d="M9.5 4.5v15" />
     </>
   ),
+  // Pengeras suara, untuk Efek suara; lonceng berdering tetap untuk kabar pesanan.
+  suara: (f) => (
+    <>
+      <path d="M4 9.4h3.4L12 5.6v12.8l-4.6-3.8H4z" fill={f} />
+      <path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.4 6.6a7.6 7.6 0 0 1 0 10.8" />
+    </>
+  ),
   bunyi: (f) => (
     <>
       <path d="M6.2 16V11a5.8 5.8 0 0 1 11.6 0v5l1.4 1.6H4.8z" fill={f} />

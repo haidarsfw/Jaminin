@@ -8,7 +8,7 @@ import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice,
 import { demo, useDemo } from '@/demo/store'
 import { replacementsFor } from '@/demo/engine'
 import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
-import { clockFromMs, clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
+import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
 import type { Order, ReportCategory } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { karcisBaru, lupakanKarcis } from '@/lib/arah'
@@ -177,7 +177,7 @@ function OrderPage() {
             </div>
             {beforePickup && o.pickupDate === today && (
               <p className="tabular rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold" role="timer">
-                {mmss((atPickup - now) / 1000)} lagi
+                {sisaWaktu((atPickup - now) / 1000)}
               </p>
             )}
           </div>
@@ -282,6 +282,11 @@ function OrderPage() {
           </Button>
         )}
       </div>
+      {o.status === 'diterima' && beforePickup && (
+        <p className="text-sm text-muted">
+          Sebelum penjual mulai menyiapkan, pesanan bisa dibatalkan dengan uang kembali penuh{o.rescheduledFrom ? '' : ' atau digeser sekali ke jam lain'}.
+        </p>
+      )}
       <Reports order={o} />
       {finished ? (
         <div className="baris-tombol">
@@ -300,11 +305,6 @@ function OrderPage() {
         )
       )}
       {reporting && <ReportDialog order={o} onClose={() => setReporting(false)} />}
-      {o.status === 'diterima' && beforePickup && (
-        <p className="text-sm text-muted">
-          Sampai penjual mulai menyiapkan, pesanan bisa dibatalkan dengan uang kembali penuh{o.rescheduledFrom ? '' : ' atau digeser sekali ke jam lain'}.
-        </p>
-      )}
       </div>
       </div>
       {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}

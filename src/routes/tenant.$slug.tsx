@@ -110,7 +110,7 @@ function TenantPage() {
                         <span className={`order-1 min-w-0 flex-1 py-1 @lg:order-2 @lg:px-4 @lg:pt-3 @lg:pb-17 ${item.available ? '' : 'opacity-60'}`}>
                           <span className="block font-semibold text-balance">{item.name}</span>
                           <span className="mt-0.5 block text-sm text-muted">
-                            {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Bisa diatur' : null].filter(Boolean).join(' · ')}
+                            {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Ada pilihan' : null].filter(Boolean).join(' · ')}
                           </span>
                           <span className="tabular mt-2 block font-bold @lg:text-lg @lg:font-extrabold">{rupiah(item.price)}</span>
                           {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}

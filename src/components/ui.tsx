@@ -190,7 +190,7 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       <label htmlFor={id} className="block text-sm font-semibold">
         {label}
         {optional && <span className="font-normal text-muted"> ({'opsional'})</span>}

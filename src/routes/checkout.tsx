@@ -540,8 +540,8 @@ function Checkout() {
               </Button>
             </div>
             <p className="text-xs text-muted">
-              Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan kuota
-              jamnya dilepas.
+              Bayar dalam 5 menit. Kalau lewat, pesanan batal otomatis dan jam
+              ambilnya bisa dipilih orang lain.
             </p>
           </Card>
         </aside>
@@ -564,22 +564,16 @@ function Checkout() {
           <PilihMetode compact value={metode} onPick={setMethod} />
         </div>
         <div className="mx-auto flex max-w-lg items-center gap-3 pt-2.5 pb-3">
+          {/* Jumlah bayar sudah tertulis di tombol, jadi sisi kiri menampilkan jam ambil yang dipilih. */}
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">
-              {slot ? (
-                <>
-                  Ambil {dayLabel(date, today).toLowerCase()}{" "}
-                  <span className="tabular">
-                    <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
-                  </span>
-                </>
-              ) : (
-                "Belum ada jam"
-              )}
+              {slot ? `Ambil ${dayLabel(date, today).toLowerCase()}` : "Belum ada jam ambil"}
             </p>
-            <p className="tabular text-xl leading-tight font-extrabold">
-              <AngkaGulir teks={rupiah(total)} nilai={total} />
-            </p>
+            {slot && (
+              <p className="tabular font-display text-2xl leading-tight font-bold">
+                <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
+              </p>
+            )}
           </div>
           <Button
             variant="primary"

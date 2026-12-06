@@ -92,7 +92,7 @@ function Home() {
               </TimeChip>
             ))}
           </div>
-          <p className="text-xs text-muted">Tombol jam mengikuti jeda kuliah. Jam pastinya tiap 5 menit dipilih saat checkout.</p>
+          <p className="text-xs text-muted">Pilihan jam ini mengikuti jeda kuliah. Menit pastinya kamu pilih saat checkout.</p>
         </section>
   )
 

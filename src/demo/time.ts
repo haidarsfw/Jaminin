@@ -70,6 +70,16 @@ export function longDateLabel(date: string): string {
   return `${DAYS[weekday]}, ${d} ${MONTHS[m - 1]} ${y}`
 }
 
+// Hitung mundur dalam kata, supaya tidak terbaca sebagai jam (20:48 mirip pukul 20.48).
+export function sisaWaktu(totalSeconds: number): string {
+  const s = Math.max(0, Math.ceil(totalSeconds))
+  if (s < 60) return `${s} detik lagi`
+  const menit = Math.ceil(s / 60)
+  if (menit < 60) return `${menit} menit lagi`
+  const jam = Math.floor(menit / 60)
+  return menit % 60 ? `${jam} jam ${menit % 60} menit lagi` : `${jam} jam lagi`
+}
+
 export function mmss(totalSeconds: number): string {
   const s = Math.max(0, Math.ceil(totalSeconds))
   return `${Math.floor(s / 60)}:${pad(s % 60)}`
