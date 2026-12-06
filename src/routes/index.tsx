@@ -181,8 +181,9 @@ function Home() {
           <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
-                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
-                  <FoodPhoto src={tenant.photo} slug={tenant.slug} className="aspect-[4/3] w-full !rounded-none" />
+                <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu isolate flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
+                  {/* Sudut atas foto dibulatkan sendiri: Safari tidak selalu memotong isi kartu yang bergerak di dalam deret gulir. */}
+                  <FoodPhoto src={tenant.photo} slug={tenant.slug} className="aspect-[4/3] w-full !rounded-b-none !rounded-t-[calc(1.5rem-1px)]" />
                   <span className="block p-3">
                     <span className="block font-semibold text-balance">{tenant.name}</span>
                     <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-semibold text-ok">
@@ -342,11 +343,11 @@ function QuickCard({
   const body = (
     <>
       {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
-      {photo && <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 size-full object-cover" />}
+      {photo && <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 size-full rounded-[inherit] object-cover" />}
       {/* Gradasi dan teks satu lapisan, supaya saat pindah ke halaman tenant keduanya bergerak bersama di atas foto. */}
-      <span className="foto-lapis absolute inset-0 isolate flex flex-col justify-between p-4 md:p-5">
+      <span className="foto-lapis absolute inset-0 isolate flex flex-col justify-between rounded-[inherit] p-4 md:p-5">
         {photo ? (
-          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-[inherit] bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
         ) : (
           <Icon name="jam" size={140} className="absolute -top-8 -right-6 -z-10 text-white/[0.06]" />
         )}

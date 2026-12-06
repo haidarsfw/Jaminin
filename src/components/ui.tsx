@@ -478,7 +478,7 @@ export function Dialog({ open, onClose, title, subtitle, full, children }: { ope
       {rendered && (
         <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6'}>
           {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
-          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
+          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 rounded-t-[2rem] bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
             <div className="min-w-0">
               <h2 id={titleId} className="text-lg font-bold">
                 {title}

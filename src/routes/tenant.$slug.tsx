@@ -124,7 +124,7 @@ function TenantPage() {
                         </span>
                         {/* Ruang 22 px di bawah foto untuk separuh tombol Tambah (44 px), supaya tombolnya tetap di dalam kartu. */}
                         <span className="order-2 shrink-0 pb-5.5 @lg:order-1 @lg:pb-0">
-                          <FoodPhoto src={item.photo} className={`size-30 @lg:aspect-[4/3] @lg:h-auto @lg:w-full @lg:!rounded-none ${item.available ? '' : 'grayscale'}`} />
+                          <FoodPhoto src={item.photo} className={`size-30 @lg:aspect-[4/3] @lg:h-auto @lg:w-full @lg:!rounded-b-none @lg:!rounded-t-[calc(1.5rem-1px)] ${item.available ? '' : 'grayscale'}`} />
                         </span>
                       </button>
                       {item.available && (
@@ -279,7 +279,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
           <span className="font-semibold">Jumlah</span>
           <Stepper value={quantity} onChange={setQuantity} min={1} label="Jumlah" />
         </div>
-        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-2 bg-surface px-5 pt-3 pb-5 shadow-[0_-1px_0_var(--c-line-soft)]">
+        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-2 bg-surface px-5 sm:rounded-b-[2rem] pt-3 pb-5 shadow-[0_-1px_0_var(--c-line-soft)]">
           {error && <Notice tone="error">{error}</Notice>}
           <Button icon={<Icon name="tambah" />} variant="primary" full large onClick={() => void add()}>
             Tambah ke keranjang, {rupiah(unitPrice * quantity)}

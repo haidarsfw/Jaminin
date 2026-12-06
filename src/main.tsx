@@ -6,11 +6,13 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { demo } from './demo/store'
+import { pantauMasukan } from './lib/masukan'
 import { daftarPembaruan } from './lib/pembaruan'
 import { initTheme } from './lib/theme'
 import { routeTree } from './routeTree.gen'
 
 initTheme()
+pantauMasukan()
 
 // Tautan langsung ke akun demo, misalnya /?akun=penjual saat presentasi memakai dua perangkat.
 const akun = new URLSearchParams(window.location.search).get('akun')

@@ -199,6 +199,14 @@ dd {
   outline-color: var(--c-kuning);
 }
 
+/* Saat memakai sentuhan atau tetikus (src/lib/masukan.ts), garis fokus tidak tampil, termasuk milik glisse dan
+   sakelar. Kotak isian tetap menandai fokus lewat warna tepinya sendiri. */
+html[data-masukan='tunjuk'] :focus-visible,
+html[data-masukan='tunjuk'] label:has(> input:focus-visible),
+html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb {
+  outline: none !important;
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }
