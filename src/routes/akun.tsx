@@ -30,7 +30,7 @@ function AccountPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6 lg:max-w-5xl">
-      <PageHeader title="Akun" />
+      <PageHeader pita title="Akun" />
       {/* Laptop: profil dan pengaturan pengambilan di kiri, tampilan dan demo di kanan. */}
       <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
       <div className="min-w-0 space-y-6">

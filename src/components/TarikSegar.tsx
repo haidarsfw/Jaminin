@@ -14,7 +14,8 @@ const KELILING = 2 * Math.PI * 19
 // Tarikan jari makin berat makin jauh, seperti pantulan karet iOS.
 const redam = (d: number) => 150 * (1 - Math.exp(-d / 240))
 
-export function TarikSegar({ aktif, menyambung }: { aktif: boolean; menyambung: boolean }) {
+// Semua halaman tab di HP berkepala biru di atas, jadi pita tarikan menyambung tanpa sudut bawah.
+export function TarikSegar({ aktif }: { aktif: boolean }) {
   const pitaRef = useRef<HTMLDivElement>(null)
   const logoRef = useRef<HTMLDivElement>(null)
   const sendokRef = useRef<SVGGElement>(null)
@@ -149,7 +150,7 @@ export function TarikSegar({ aktif, menyambung }: { aktif: boolean; menyambung: 
       <div
         ref={pitaRef}
         style={{ height: TINGGI_PITA, transform: `translateY(-${TINGGI_PITA}px)` }}
-        className={`absolute inset-x-0 top-0 bg-brand ${menyambung ? '' : 'rounded-b-[2rem]'}`}
+        className="absolute inset-x-0 top-0 bg-brand"
       />
       <div ref={logoRef} style={{ opacity: 0 }} className="absolute top-0 left-1/2 -ml-[18px] size-9">
         <svg viewBox="0 0 56 56" className="size-9">

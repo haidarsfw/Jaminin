@@ -26,7 +26,7 @@ function ReportsPage() {
   const list = [...state.reports].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.createdAt - a.createdAt)
   return (
     <div>
-      <PageHeader title="Laporan" description="Laporan masalah dari pembeli. Balasan tim terlihat di halaman pesanan pembeli." />
+      <PageHeader pita title="Laporan" description="Laporan masalah dari pembeli. Balasan tim terlihat di halaman pesanan pembeli." />
       {list.length > 0 && (
         <p className="mb-4 text-sm text-muted">
           {list.filter((r) => r.status === 'baru').length} baru · {list.filter((r) => r.status === 'diproses').length} diproses · {list.filter((r) => r.status === 'selesai').length} selesai

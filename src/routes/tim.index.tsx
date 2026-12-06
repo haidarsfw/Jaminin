@@ -49,7 +49,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
+      <PageHeader pita title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
 
       {(newReports > 0 || pending.length > 0) && (
         <div className="grid gap-3 md:grid-cols-2 md:gap-4">

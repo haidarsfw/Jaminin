@@ -27,7 +27,7 @@ function SellersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
+      <PageHeader pita title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
       {message && <Notice tone="success">{message}</Notice>}
       {failed && <Notice tone="error">{failed}</Notice>}
       <section aria-labelledby="judul-menunggu">

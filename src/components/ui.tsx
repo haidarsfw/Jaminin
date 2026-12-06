@@ -75,16 +75,19 @@ export function PageHeader({
   title,
   description,
   back,
+  pita,
 }: {
   title: string
   description?: ReactNode
+  // Pita biru yang menyambung bilah atas HP, hanya untuk halaman tab (styles.css, .pita-kepala).
+  pita?: boolean
   // phoneOnly: tombol kembali hanya di HP, karena di iPad dan laptop menu samping sudah menunjukkan jalan pulang.
   back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string; phoneOnly?: boolean }
 }) {
   const router = useRouter()
   const mundur = useMundur()
   return (
-    <header className="mb-4 flex items-start gap-2">
+    <header className={`mb-4 flex items-start gap-2 ${pita ? 'pita-kepala max-md:mb-6 max-md:text-on-brand' : ''}`}>
       {back && (
         <Link
           to={back.to}
@@ -100,7 +103,7 @@ export function PageHeader({
       )}
       <div className="min-w-0 flex-1 pt-1.5">
         <h1 className="text-2xl leading-tight font-bold">{title}</h1>
-        {description && <div className="mt-1 text-sm text-muted">{description}</div>}
+        {description && <div className={`mt-1 text-sm text-muted ${pita ? 'max-md:text-on-brand-muted' : ''}`}>{description}</div>}
       </div>
     </header>
   )

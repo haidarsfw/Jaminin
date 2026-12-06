@@ -23,7 +23,7 @@ function OrdersPage() {
   if (mine.length === 0) {
     return (
       <>
-        <PageHeader title="Pesanan" />
+        <PageHeader pita title="Pesanan" />
         <EmptyState
           title="Belum ada pesanan"
           body="Pesanan yang kamu buat akan muncul di sini, lengkap dengan kode ambilnya."
@@ -41,7 +41,7 @@ function OrdersPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 lg:max-w-5xl">
-      <PageHeader title="Pesanan" />
+      <PageHeader pita title="Pesanan" />
       {/* Laptop: pesanan berjalan di kiri, riwayat di kanan. */}
       <div className={`space-y-6 ${active.length > 0 ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0' : ''}`}>
       {active.length > 0 && (

@@ -52,7 +52,9 @@ function StoreHeader() {
   }
 
   const buka = !tenant.paused
+  // Di HP kartu toko duduk di pita biru yang menyambung bilah atas (butir 22, Usulan, perlu persetujuan).
   return (
+    <div className="pita-kepala">
     <section aria-label="Toko" className="kartu rounded-3xl bg-surface p-3 pr-4">
       {/* Saat ruang sempit atau status tutup memanjang, tombol status turun ke baris kedua supaya nama toko tidak terlipat per kata. */}
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-3">
@@ -125,5 +127,6 @@ function StoreHeader() {
         </div>
       </Dialog>
     </section>
+    </div>
   )
 }

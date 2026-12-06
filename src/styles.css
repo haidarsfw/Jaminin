@@ -1599,6 +1599,21 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Pita biru kepala halaman tab di HP (butir 22, Usulan, perlu persetujuan): menyambung bilah atas seperti kepala
+   Beranda, jadi setiap halaman tab punya kepala berlapis di atas kanvas. Di iPad dan laptop tidak ada bilah atas, jadi
+   judulnya tetap di kanvas. Warna teks tidak diatur di sini karena pita penjual memuat kartu toko putih. */
+@media (width < 48rem) {
+  .pita-kepala {
+    margin-inline: -1rem;
+    margin-top: -1rem;
+    padding: 0.75rem 1rem 1.5rem;
+    border-radius: 0 0 2rem 2rem;
+    background-color: var(--c-brand);
+    background-image: var(--brand-shade-sambung);
+    box-shadow: var(--shadow-sambung);
+  }
+}
+
 /* Kode ambil yang diperbesar (src/components/KodeBesar.tsx): kartunya digerakkan lewat Web Animations dari tiket,
    jadi gerak bawaan jendela dimatikan dan hanya latarnya yang memudar. */
 dialog.kode-besar[open],
