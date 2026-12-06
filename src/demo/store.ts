@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import * as engine from './engine'
 import { freshState, rolloverState, STATE_VERSION } from './seed'
 import { wibDate } from './time'
-import type { DemoState, ReportCategory, ReportStatus, Role } from './types'
+import type { CardBrand, DemoState, PayMethod, ReportCategory, ReportStatus, Role } from './types'
 
 const KEY = 'jaminin:demo'
 const listeners = new Set<() => void>()
@@ -110,6 +110,9 @@ export const demo = {
   logout: () => run((s) => void (s.accountId = null)),
   createOrder: (input: engine.NewOrderInput) => run((s, now) => engine.createOrder(s, input, now).id),
   pay: (orderId: string) => run((s, now) => engine.payOrder(s, orderId, now).id),
+  setPayMethod: (orderId: string, method: PayMethod) => run((s, now) => void engine.setPayMethod(s, orderId, method, now)),
+  addCard: (brand: CardBrand, last4: string) => run((s) => engine.addCard(s, brand, last4)),
+  removeCard: (cardId: string) => run((s) => engine.removeCard(s, cardId)),
   cancel: (orderId: string) => run((s, now) => engine.cancelOrder(s, orderId, now).status),
   confirmReceived: (orderId: string) => run((s, now) => void engine.confirmReceived(s, orderId, now)),
   setStatus: (orderId: string, status: 'disiapkan' | 'siap') => run((s, now) => void engine.sellerSetStatus(s, orderId, status, now)),

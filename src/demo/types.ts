@@ -68,6 +68,19 @@ export type OrderLine = {
   options: { id: string; group: string; name: string; priceDelta: number }[]
 }
 
+// Metode bayar simulasi (pilihan Haidar, 6 Desember 2026). QRIS bawaan. Kartu hanya disimpan merek dan 4 digit
+// terakhirnya, tidak pernah nomor lengkap atau CVV.
+export type Wallet = 'gopay' | 'ovo' | 'dana' | 'shopeepay'
+export type VaBank = 'bca' | 'mandiri' | 'bni' | 'bri'
+export type CardBrand = 'Visa' | 'Mastercard' | 'JCB' | 'Amex'
+export type SavedCard = { id: string; brand: CardBrand; last4: string }
+export type PayMethod =
+  | { kind: 'qris' }
+  | { kind: 'wallet'; wallet: Wallet }
+  | { kind: 'va'; bank: VaBank }
+  | { kind: 'card'; cardId: string; brand: CardBrand; last4: string }
+  | { kind: 'paylater' }
+
 export type Order = {
   id: string
   tenantId: string
@@ -87,6 +100,8 @@ export type Order = {
   status: OrderStatus
   endReason?: EndReason
   paymentCode: string
+  // Kosong pada pesanan lama dan pesanan contoh, artinya QRIS.
+  method?: PayMethod
   createdAt: number
   payDeadline: number
   paidAt?: number
@@ -172,7 +187,8 @@ export type DemoState = {
   // Nomor urut terakhir per tenant per tanggal ambil, kunci "tenantId|YYYY-MM-DD".
   counters: Record<string, number>
   seq: number
-  // Profil akun Pembeli: nama pengambil bawaan di checkout dan menit pengingat sebelum jam ambil.
-  profile: { name: string; reminderMinutes: 5 | 10 | 15 }
+  // Profil akun Pembeli: nama pengambil bawaan di checkout, menit pengingat sebelum jam ambil, metode bayar
+  // terakhir yang dipilih, dan kartu tersimpan. Dua yang terakhir opsional supaya data lama tetap terbaca.
+  profile: { name: string; reminderMinutes: 5 | 10 | 15; method?: PayMethod; cards?: SavedCard[] }
   reports: Report[]
 }

@@ -36,6 +36,10 @@ const MESSAGES: Record<string, string> = {
   story_too_long: 'Cerita maksimal 500 karakter.',
   report_not_found: 'Laporan tidak ditemukan.',
   invalid_price: 'Harga harus Rp1.000 sampai Rp500.000, kelipatan Rp500.',
+  invalid_method: 'Metode bayar itu tidak tersedia. Pilih metode lain.',
+  invalid_card: 'Data kartu tidak valid. Periksa lagi.',
+  card_limit: 'Kartu tersimpan paling banyak 5. Hapus salah satu dulu.',
+  card_declined: 'Kartu ditolak bank (simulasi). Tidak ada uang yang terpotong. Coba kartu lain atau ganti metode.',
   invalid_amount: 'Jumlah uang kembali harus antara Rp1 dan sisa yang sudah dibayar.',
 }
 

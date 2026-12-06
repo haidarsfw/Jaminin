@@ -18,7 +18,7 @@ import {
   normalizeCode,
 } from './rules'
 import { clockFromMs, clockLabel, dayLabel, MINUTE, wibDate } from './time'
-import type { DemoState, Notice, NoticeKind, Order, OrderLine, Report, ReportCategory, ReportStatus, Role } from './types'
+import type { CardBrand, DemoState, Notice, NoticeKind, Order, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID')
 const orderNo = (n?: number) => (n ? `#${String(n).padStart(3, '0')}` : '')
@@ -68,6 +68,7 @@ export type NewOrderInput = {
   dining: Order['dining']
   cutlery: boolean
   note: string
+  method?: PayMethod
 }
 
 // Membuat pesanan yang menunggu bayar. Harga dihitung ulang dari menu, jam ambil dicek ulang terhadap rumus
@@ -82,6 +83,7 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
   if (!name) throw new DemoError('pickup_name_required')
   const note = input.note.trim()
   if (note.length > NOTE_LIMIT) throw new DemoError('note_too_long')
+  const method = checkMethod(s, input.method ?? { kind: 'qris' })
 
   const lines: OrderLine[] = input.lines.map((l) => {
     const item = tenant.items.find((i) => i.id === l.itemId)
@@ -114,12 +116,69 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
     total: subtotal + SERVICE_FEE,
     status: 'menunggu_bayar',
     paymentCode: uniqueCode(s, 6, (o) => o.paymentCode),
+    method,
     createdAt: now,
     payDeadline: now + PAYMENT_WINDOW_MINUTES * MINUTE,
     refunded: 0,
   }
   s.orders.push(order)
+  s.profile.method = method
   return order
+}
+
+const WALLETS: readonly Wallet[] = ['gopay', 'ovo', 'dana', 'shopeepay']
+const BANKS: readonly VaBank[] = ['bca', 'mandiri', 'bni', 'bri']
+const BRANDS: readonly CardBrand[] = ['Visa', 'Mastercard', 'JCB', 'Amex']
+const CARD_LIMIT = 5
+
+// Metode bayar dicek ulang dari data, termasuk kartu yang harus masih tersimpan, lalu disalin ulang supaya
+// tidak ada isian lain yang ikut tersimpan.
+function checkMethod(s: DemoState, m: PayMethod): PayMethod {
+  switch (m.kind) {
+    case 'qris':
+    case 'paylater':
+      return { kind: m.kind }
+    case 'wallet':
+      if (!WALLETS.includes(m.wallet)) throw new DemoError('invalid_method')
+      return { kind: 'wallet', wallet: m.wallet }
+    case 'va':
+      if (!BANKS.includes(m.bank)) throw new DemoError('invalid_method')
+      return { kind: 'va', bank: m.bank }
+    case 'card': {
+      const card = (s.profile.cards ?? []).find((c) => c.id === m.cardId)
+      if (!card) throw new DemoError('invalid_method')
+      return { kind: 'card', cardId: card.id, brand: card.brand, last4: card.last4 }
+    }
+    default:
+      throw new DemoError('invalid_method')
+  }
+}
+
+// Ganti metode selagi pesanan menunggu bayar, misalnya setelah pembayaran ditolak.
+export function setPayMethod(s: DemoState, orderId: string, method: PayMethod, now: number): Order {
+  const o = orderOf(s, orderId)
+  if (o.status !== 'menunggu_bayar' || now > o.payDeadline) throw new DemoError('order_not_payable')
+  o.method = checkMethod(s, method)
+  s.profile.method = o.method
+  return o
+}
+
+// Simpan kartu simulasi. Yang masuk ke mesin hanya merek dan 4 digit terakhir; nomor lengkap, masa berlaku,
+// dan CVV berhenti di formulir.
+export function addCard(s: DemoState, brand: CardBrand, last4: string): SavedCard {
+  if (!BRANDS.includes(brand) || !/^\d{4}$/.test(last4)) throw new DemoError('invalid_card')
+  const cards = (s.profile.cards ??= [])
+  const same = cards.find((c) => c.brand === brand && c.last4 === last4)
+  if (same) return same
+  if (cards.length >= CARD_LIMIT) throw new DemoError('card_limit')
+  const card: SavedCard = { id: nextId(s, 'k'), brand, last4 }
+  cards.push(card)
+  return card
+}
+
+export function removeCard(s: DemoState, cardId: string): void {
+  s.profile.cards = (s.profile.cards ?? []).filter((c) => c.id !== cardId)
+  if (s.profile.method?.kind === 'card' && s.profile.method.cardId === cardId) s.profile.method = { kind: 'qris' }
 }
 
 function uniqueCode(s: DemoState, length: number, pick: (o: Order) => string | undefined): string {
@@ -148,6 +207,8 @@ export function payOrder(s: DemoState, orderId: string, now: number): Order {
     expire(s, o, now, 'waktu_habis')
     throw new DemoError('payment_expired')
   }
+  // Kartu uji berakhiran 0002 selalu ditolak, untuk memperagakan layar gagal (sama seperti kartu uji Stripe).
+  if (o.method?.kind === 'card' && o.method.last4 === '0002') throw new DemoError('card_declined')
   const key = `${o.tenantId}|${o.pickupDate}`
   s.counters[key] = (s.counters[key] ?? 0) + 1
   o.number = s.counters[key]
