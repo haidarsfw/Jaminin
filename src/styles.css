@@ -316,6 +316,140 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   }
 }
 
+/* Bilah keranjang saat menu mengecil (pilihan Haidar, foto 58, "kaca berbingkai"): keranjang menyusut jadi pil biru
+   (kuning di tema gelap) berbingkai kaca 4 px, sejajar di samping pil menu, seperti pil pilihan di dalam menu.
+   Pil menu = 3 tab + 8 px; pil keranjang = sisi kiri 4 + angka + celah 8 + total + sisi kanan, ditambah bingkai 4 px
+   di kiri dan kanan. Kelompok keduanya selalu di tengah layar. Hanya di HP; iPad dan laptop tanpa menu bawah. */
+.bilah-menu,
+.bilah-keranjang {
+  --tab-kecil: 52px;
+  --angka-kecil: 36px;
+  --kanan-kecil: 14px;
+  --pil-menu: calc(3 * var(--tab-kecil) + 8px);
+  --keranjang-dalam: calc(var(--total-keranjang, 86px) + 12px + var(--angka-kecil) + var(--kanan-kecil));
+  --keranjang-luar: calc(var(--keranjang-dalam) + 8px);
+}
+
+/* HP 320 px: kedua pil dirapatkan supaya muat dengan tepi 8 px. */
+@media (width < 22.5rem) {
+  .bilah-menu,
+  .bilah-keranjang {
+    --tab-kecil: 46px;
+    --angka-kecil: 32px;
+    --kanan-kecil: 10px;
+  }
+
+  .bilah-menu[data-berdampingan] .lg-tab-bar[data-icons] {
+    --lg-tab-width: var(--tab-kecil);
+  }
+}
+
+@media (width < 48rem) {
+  .bilah-menu > div {
+    transition: transform 300ms var(--ease-out);
+  }
+
+  .bilah-menu[data-berdampingan] > div {
+    transform: translateX(calc((8px + var(--keranjang-luar)) / -2));
+  }
+
+  .bilah-keranjang > a {
+    margin-left: calc((100% - min(100%, 36rem)) / 2);
+    transition:
+      width 300ms var(--ease-out),
+      margin-left 300ms var(--ease-out),
+      min-height 300ms var(--ease-out),
+      padding 300ms var(--ease-out),
+      column-gap 300ms var(--ease-out),
+      box-shadow 300ms var(--ease-out),
+      scale 150ms var(--ease-out);
+  }
+
+  .bilah-keranjang .keranjang-kiri {
+    transition: column-gap 300ms var(--ease-out);
+  }
+
+  .bilah-keranjang .keranjang-teks {
+    max-width: 100%;
+    max-height: 6rem;
+    transition:
+      max-width 300ms var(--ease-out),
+      max-height 300ms var(--ease-out),
+      opacity 180ms ease 120ms;
+  }
+
+  .bilah-keranjang [data-keranjang-tujuan] {
+    transition:
+      width 300ms var(--ease-out),
+      height 300ms var(--ease-out);
+  }
+
+  .bilah-keranjang.keranjang-kecil > a {
+    width: var(--keranjang-dalam);
+    min-height: 44px;
+    margin-left: calc(50% - (var(--pil-menu) + 8px + var(--keranjang-luar)) / 2 + var(--pil-menu) + 12px);
+    padding: 4px var(--kanan-kecil) 4px 4px;
+    column-gap: 8px;
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.5),
+      0 0 0 4.5px rgb(39 50 63 / 0.1),
+      0 2px 6px 4px rgb(10 14 20 / 0.12);
+  }
+
+  [data-theme='dark'] .bilah-keranjang.keranjang-kecil > a {
+    box-shadow:
+      0 0 0 4px rgb(26 33 43 / 0.58),
+      0 0 0 4.5px rgb(255 255 255 / 0.12),
+      0 2px 6px 4px rgb(0 0 0 / 0.3);
+  }
+
+  .bilah-keranjang.keranjang-kecil .keranjang-kiri {
+    column-gap: 0;
+  }
+
+  .bilah-keranjang.keranjang-kecil .keranjang-teks {
+    max-width: 0;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      max-width 300ms var(--ease-out),
+      max-height 300ms var(--ease-out),
+      opacity 120ms ease;
+  }
+
+  .bilah-keranjang.keranjang-kecil [data-keranjang-tujuan] {
+    width: var(--angka-kecil);
+    height: var(--angka-kecil);
+  }
+}
+
+@media (width < 48rem) and (prefers-reduced-transparency: reduce) {
+  .bilah-keranjang.keranjang-kecil > a {
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.97),
+      0 0 0 4.5px rgb(39 50 63 / 0.1),
+      0 2px 6px 4px rgb(10 14 20 / 0.12);
+  }
+
+  [data-theme='dark'] .bilah-keranjang.keranjang-kecil > a {
+    box-shadow:
+      0 0 0 4px rgb(26 33 43 / 0.97),
+      0 0 0 4.5px rgb(255 255 255 / 0.12),
+      0 2px 6px 4px rgb(0 0 0 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bilah-menu > div,
+  .bilah-keranjang > a,
+  .bilah-keranjang .keranjang-kiri,
+  .bilah-keranjang .keranjang-teks,
+  .bilah-keranjang [data-keranjang-tujuan] {
+    transition: none;
+  }
+}
+
 [data-theme='dark'] .kaca {
   --lg-glass: rgb(26 33 43 / 0.58);
   --lg-glass-active: rgb(26 33 43 / 0.68);

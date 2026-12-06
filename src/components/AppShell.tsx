@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
@@ -95,6 +95,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [scrolledDown, openMenu] = useScrolledDown(pathname)
   const small = topLevel && scrolledDown
   const isiRef = useMasukTab(path)
+  const akarRef = useRef<HTMLDivElement>(null)
+  // Lebar angka total keranjang menentukan lebar pil keranjang di samping menu yang mengecil (CSS --total-keranjang).
+  const ukurTotal = useCallback((el: HTMLSpanElement | null) => {
+    if (!el) return
+    const ro = new ResizeObserver(() => akarRef.current?.style.setProperty('--total-keranjang', `${el.offsetWidth}px`))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
   // Bilah keranjang melayang di semua ukuran layar. Di iPad dan laptop letaknya di tengah area isi, bukan di menu
   // samping (keputusan Haidar, 6 Desember 2026).
   const showCartBar =
@@ -111,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
         {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
-        <div className={`min-h-dvh transition-[padding] duration-300 ease-(--ease-out) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
+        <div ref={akarRef} className={`min-h-dvh transition-[padding] duration-300 ease-(--ease-out) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -166,11 +174,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <BilahGerak
                 key="bilah-keranjang"
                 className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
-                  small ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                  small ? 'keranjang-kecil bottom-[calc(0.75rem+env(safe-area-inset-bottom))]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
                 <Link to="/checkout" className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-3 rounded-full bg-accent py-2 pr-6 pl-3 text-on-accent shadow-float transition-transform active:scale-[0.99]">
-                  <span className="flex min-w-0 items-center gap-3 font-semibold">
+                  <span className="keranjang-kiri flex min-w-0 items-center gap-3 font-semibold">
                     <span
                       data-keranjang-tujuan
                       className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning dark:bg-on-accent dark:text-accent"
@@ -178,7 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     >
                       <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
                     </span>
-                    <span className="min-w-0 leading-tight">
+                    <span className="keranjang-teks min-w-0 leading-tight">
                       <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
                       <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
                         Lihat keranjang
@@ -186,7 +194,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
                     </span>
                   </span>
-                  <span className="tabular shrink-0 text-lg font-extrabold">
+                  <span ref={ukurTotal} className="tabular shrink-0 text-lg font-extrabold">
                     <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
                   </span>
                 </Link>
@@ -194,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
           </AnimatePresence>
 
-          {chrome && topLevel && <BottomNav role={role} section={section} small={small} onExpand={openMenu} />}
+          {chrome && topLevel && <BottomNav role={role} section={section} small={small} berdampingan={small && showCartBar} onExpand={openMenu} />}
           <ConfirmHost />
         </div>
       </LazyMotion>
@@ -220,12 +228,13 @@ function NavBadge({ count, ring }: { count: number; ring: string }) {
 
 const SPRING = { type: 'spring' as const, stiffness: 520, damping: 40, mass: 0.8 }
 
-function BottomNav({ role, section, small, onExpand }: { role: Role; section: string | null; small: boolean; onExpand: () => void }) {
+function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Role; section: string | null; small: boolean; berdampingan: boolean; onExpand: () => void }) {
   const tabs = tabsOf(role)
   // Satu bilah kaca yang sama mengecil jadi pil ikon di tengah (pilihan Haidar, foto 55); ukurannya dianimasikan CSS.
-  // Tab tetap bisa diketuk saat kecil, dan ketukan apa pun membukanya lagi.
+  // Tab tetap bisa diketuk saat kecil, dan ketukan apa pun membukanya lagi. Kalau ada keranjang, pil bergeser ke kiri
+  // memberi tempat pil keranjang di sampingnya (pilihan Haidar, foto 58).
   return (
-    <div data-kecil={small || undefined} className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
+    <div data-kecil={small || undefined} data-berdampingan={berdampingan || undefined} className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
       <div className="pointer-events-auto" onClickCapture={small ? onExpand : undefined}>
         <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
       </div>
