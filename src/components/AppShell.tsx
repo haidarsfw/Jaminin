@@ -1,9 +1,10 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
 import type { DemoState, Notice, Role } from '@/demo/types'
+import { kedalaman } from '@/lib/arah'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
 import { showSystemNotice } from '@/lib/notify'
@@ -90,9 +91,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const rail = chrome && !focusFlow
   const section = role ? sectionOf(role, path) : null
   const [ciut, setCiut] = useSideCollapsed()
-  // Menu bawah HP mengecil saat digulir ke bawah (iOS 26). Ketukan pada lingkaran kaca membukanya lagi.
+  // Menu bawah HP mengecil jadi pil ikon saat digulir ke bawah (iOS 26). Ketukan pada pil membukanya lagi.
   const [scrolledDown, openMenu] = useScrolledDown(pathname)
   const small = topLevel && scrolledDown
+  const isiRef = useMasukTab(path)
   // Bilah keranjang melayang di semua ukuran layar. Di iPad dan laptop letaknya di tengah area isi, bukan di menu
   // samping (keputusan Haidar, 6 Desember 2026).
   const showCartBar =
@@ -155,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
           {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
 
-          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
+          <main ref={isiRef} id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
             {children}
           </main>
 
@@ -163,8 +165,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
-                  small ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[5.25rem]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
+                  small ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
                 <Link to="/checkout" className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-3 rounded-full bg-accent py-2 pr-6 pl-3 text-on-accent shadow-float transition-transform active:scale-[0.99]">
@@ -179,9 +181,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <span className="min-w-0 leading-tight">
                       <span className="sr-only">Keranjang ({cartCount(cart)}) · </span>
                       <span aria-hidden="true" className="block text-base font-bold whitespace-nowrap">
-                        {small ? 'Keranjang' : 'Lihat keranjang'}
+                        Lihat keranjang
                       </span>
-                      {!small && <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>}
+                      <span className="block text-sm text-pretty opacity-85">Ambil di {cart.tenantName}</span>
                     </span>
                   </span>
                   <span className="tabular shrink-0 text-lg font-extrabold">
@@ -220,40 +222,13 @@ const SPRING = { type: 'spring' as const, stiffness: 520, damping: 40, mass: 0.8
 
 function BottomNav({ role, section, small, onExpand }: { role: Role; section: string | null; small: boolean; onExpand: () => void }) {
   const tabs = tabsOf(role)
-  const active = tabs.find((i) => i.to === section) ?? tabs[0]
+  // Satu bilah kaca yang sama mengecil jadi pil ikon di tengah (pilihan Haidar, foto 55); ukurannya dianimasikan CSS.
+  // Tab tetap bisa diketuk saat kecil, dan ketukan apa pun membukanya lagi.
   return (
-    <div className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
-      <AnimatePresence>
-        {small && (
-          <m.div
-            key="menu-kecil"
-            initial={{ opacity: 0, scale: 0.4, x: 56 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            exit={{ opacity: 0, scale: 0.4, x: 56 }}
-            transition={SPRING}
-            className="pointer-events-auto absolute bottom-0 left-3 origin-left"
-          >
-            <button
-              type="button"
-              onClick={onExpand}
-              aria-label={`Buka menu, sedang di ${active.label}`}
-              className="menu-mini flex size-16 items-center justify-center rounded-full text-ink transition-transform active:scale-95"
-            >
-              <Icon name={active.icon} size={26} active />
-            </button>
-          </m.div>
-        )}
-      </AnimatePresence>
-      {/* Saat mengecil, menu penuh tidak bisa dijangkau papan ketik atau pembaca layar (inert). */}
-      <m.div
-        className="pointer-events-auto relative origin-bottom-left"
-        animate={small ? { scale: 0.3, opacity: 0, x: -120 } : { scale: 1, opacity: 1, x: 0 }}
-        transition={SPRING}
-        inert={small}
-        style={{ pointerEvents: small ? 'none' : 'auto' }}
-      >
+    <div data-kecil={small || undefined} className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden">
+      <div className="pointer-events-auto" onClickCapture={small ? onExpand : undefined}>
         <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
-      </m.div>
+      </div>
     </div>
   )
 }
@@ -389,6 +364,22 @@ function useSideCollapsed(): [boolean, (v: boolean) => void] {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   return [ciut, set]
+}
+
+// Pindah antartab tanpa View Transition (src/lib/arah.ts): isi tab baru memudar masuk sendiri, sementara menu bawah
+// tetap hidup sehingga pil aktifnya meluncur mulus. Hanya opasitas, supaya bilah yang menempel di dalam isi tidak
+// ikut bergeser.
+function useMasukTab(path: string) {
+  const ref = useRef<HTMLElement>(null)
+  const lalu = useRef(path)
+  useLayoutEffect(() => {
+    const dari = lalu.current
+    lalu.current = path
+    if (dari === path || kedalaman(dari) !== 0 || kedalaman(path) !== 0) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+  }, [path])
+  return ref
 }
 
 // Arah gulir: true setelah menggulir ke bawah melewati kepala, false saat menggulir ke atas atau di dekat puncak.

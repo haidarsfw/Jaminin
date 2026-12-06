@@ -34,6 +34,15 @@ declare module '@tanstack/react-router' {
 
 daftarPembaruan()
 
+// Semua halaman dimuat di latar setelah aplikasi tampil, supaya ketukan pertama ke halaman mana pun tidak menunggu
+// potongan kodenya diunduh dan dibaca dulu.
+const muatSemuaHalaman = () => {
+  for (const route of Object.values(router.routesById)) if (route) Promise.resolve(router.loadRouteChunk(route)).catch(() => {})
+}
+// Safari belum punya requestIdleCallback.
+if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(muatSemuaHalaman, { timeout: 2000 })
+else setTimeout(muatSemuaHalaman, 1200)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RouterProvider router={router} />

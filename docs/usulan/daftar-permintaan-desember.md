@@ -11,8 +11,8 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 1 | Logo OVO, BCA, dan bank lain terasa terlalu besar. | Selesai | Ukuran optik, disetujui di Foto 53. |
 | 2 | Animasi masih berantakan dan banyak yang kaku. | Dikerjakan | Audit semua animasi di setiap halaman, HP dulu. |
 | 3 | Ada jeda sepersekian detik sebelum animasi atau pindah halaman. | Dikerjakan | Diukur di build produksi dengan CPU diperlambat. |
-| 4 | Animasi menu bawah patah saat bergerak, tidak mulus. | Dikerjakan | Pil aktif menu bawah tertutup potret View Transition saat pindah tab. |
-| 5 | Animasi menu bawah mengecil canggung, kaku, bermasalah, tidak cocok. | Menunggu jawaban | Tiga pilihan akan ditunjukkan dengan video. |
+| 4 | Animasi menu bawah patah saat bergerak, tidak mulus. | Dikerjakan | Penyebab: pil aktif menu bawah tertutup potret View Transition saat pindah tab. Pindah antartab kini tanpa View Transition; isi halaman memudar 180 ms dan semua halaman dimuat di latar sejak awal. |
+| 5 | Animasi menu bawah mengecil canggung, kaku, bermasalah, tidak cocok. | Dikerjakan | Pilihan Haidar (Foto 54 dan 55): bilah yang sama menyusut jadi pil kecil di tengah berisi semua ikon tanpa tulisan, tetap bisa diketuk. Menunggu persetujuan Video 56. |
 | 6 | Design system tidak konsisten: kartu "Siap paling cepat" masih bersudut kotak saat digulir, padahal yang lain membulat. Periksa juga yang lain. | Dikerjakan | Penyebab: bug Safari, sudut induk tidak memotong anak yang bergerak di dalam wadah gulir. |
 | 7 | Masuk dan keluar halaman harus cepat, ringan, dan jelas. | Dikerjakan | |
 | 8 | Tombol tidak boleh memunculkan garis tepi (outline) saat diklik atau disentuh, di PC maupun HP. | Dikerjakan | Garis hanya untuk papan ketik. |

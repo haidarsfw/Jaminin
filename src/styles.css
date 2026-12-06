@@ -268,6 +268,54 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   font-size: 12.5px;
 }
 
+/* Menu bawah yang mengecil saat digulir (pilihan Haidar, foto 55): bilah yang sama menyusut jadi pil ikon di tengah.
+   Lebar dan tinggi tab didaftarkan sebagai panjang supaya bisa dianimasikan; lensa, pil pilihan, dan sudut bilah
+   mengikuti karena semuanya dihitung dari dua variabel ini. Label memudar lebih dulu saat mengecil dan muncul
+   belakangan saat membesar, jadi tidak pernah terlihat terjepit. */
+@property --lg-tab-width {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --lg-tab-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.bilah-menu .lg-tab-bar[data-icons] {
+  transition:
+    --lg-tab-width 300ms var(--ease-out),
+    --lg-tab-height 300ms var(--ease-out);
+}
+
+.bilah-menu[data-kecil] .lg-tab-bar[data-icons] {
+  --lg-tab-width: 52px;
+  --lg-tab-height: 44px;
+}
+
+.bilah-menu .lg-tab-label {
+  transition:
+    opacity 180ms ease 120ms,
+    margin-top 300ms var(--ease-out);
+}
+
+.bilah-menu[data-kecil] .lg-tab-label {
+  margin-top: calc(-1lh - 1px);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    margin-top 300ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bilah-menu .lg-tab-bar[data-icons],
+  .bilah-menu .lg-tab-label {
+    transition: none;
+  }
+}
+
 [data-theme='dark'] .kaca {
   --lg-glass: rgb(26 33 43 / 0.58);
   --lg-glass-active: rgb(26 33 43 / 0.68);
@@ -311,46 +359,15 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px -16px rgb(10 14 20 / 0.5);
 }
 
-/* Menu HP yang mengecil saat digulir (iOS 26): lingkaran kaca setinggi bilah keranjang. */
-.menu-mini {
-  background: rgb(255 255 255 / 0.62);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 28px -10px rgb(10 14 20 / 0.35);
-}
-
-[data-theme='dark'] .menu-mini {
-  background: rgb(26 33 43 / 0.62);
-  border-color: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 10px 28px -10px rgb(0 0 0 / 0.6);
-}
-
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .samping-kaca {
     background: #27323f;
-  }
-
-  .menu-mini {
-    background: rgb(255 255 255 / 0.97);
-  }
-
-  [data-theme='dark'] .menu-mini {
-    background: rgb(26 33 43 / 0.97);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .samping-kaca {
     background: #27323f;
-  }
-
-  .menu-mini {
-    background: rgb(255 255 255 / 0.97);
-  }
-
-  [data-theme='dark'] .menu-mini {
-    background: rgb(26 33 43 / 0.97);
   }
 }
 

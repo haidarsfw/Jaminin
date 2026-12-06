@@ -9,6 +9,8 @@ function tandai(jenis: 'tunjuk' | 'ketik') {
 
 export function pantauMasukan(): void {
   tandai('tunjuk')
+  // Safari iPhone hanya menerapkan :active (efek tekan kartu dan tombol) kalau ada pendengar touchstart.
+  document.addEventListener('touchstart', () => {}, { passive: true })
   window.addEventListener('pointerdown', () => tandai('tunjuk'), { capture: true, passive: true })
   window.addEventListener(
     'keydown',

@@ -16,6 +16,9 @@ export function jenisTransisi(info: { fromLocation?: { pathname: string }; toLoc
   if (!info.pathChanged || !info.fromLocation) return false
   const dari = kedalaman(info.fromLocation.pathname)
   const ke = kedalaman(info.toLocation.pathname)
+  // Antartab tidak memakai View Transition: potret halaman menutupi menu bawah, sehingga pil aktifnya tidak bisa
+  // meluncur dan kacanya kehilangan buram. Isi tab baru cukup memudar masuk (AppShell).
+  if (dari === 0 && ke === 0) return false
   const arah = ke > dari ? 'maju' : ke < dari ? 'mundur' : 'ganti'
   const pasangan = [info.fromLocation.pathname, info.toLocation.pathname]
   const foto = pasangan.includes('/') && pasangan.some((p) => p.startsWith('/tenant/'))
