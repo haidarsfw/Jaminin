@@ -397,6 +397,35 @@ describe('kabar antarperan', () => {
     engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 15))
     expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(1)
   })
+
+  it('pengingat per pesanan menggantikan pilihan di Akun, dan 0 mematikannya', () => {
+    const s = state()
+    const a = order(s, 11 * 60 + 30)
+    engine.payOrder(s, a.id, NOW)
+    engine.setOrderReminder(s, a.id, 15, NOW)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 15))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(1)
+
+    const b = order(s, 11 * 60 + 40)
+    engine.payOrder(s, b.id, NOW)
+    engine.setOrderReminder(s, b.id, 0, NOW)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 38))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil' && n.orderId === b.id)).toHaveLength(0)
+  })
+
+  it('pengingat per pesanan: waktu yang sudah lewat ditolak, yang masih nanti bisa diingatkan lagi', () => {
+    const s = state()
+    engine.setProfile(s, { reminderMinutes: 15 })
+    const a = order(s, 11 * 60 + 30)
+    engine.payOrder(s, a.id, NOW)
+    const t = wibToMs('2026-12-01', 11 * 60 + 20)
+    engine.tick(s, t)
+    expect(() => engine.setOrderReminder(s, a.id, 15, t)).toThrow('reminder_passed')
+    engine.setOrderReminder(s, a.id, 5, t)
+    engine.tick(s, wibToMs('2026-12-01', 11 * 60 + 25))
+    expect(s.notices.filter((n) => n.kind === 'pengingat_jam_ambil')).toHaveLength(2)
+    expect(() => engine.setOrderReminder(s, a.id, 5, wibToMs('2026-12-01', 11 * 60 + 30))).toThrow('invalid_transition')
+  })
 })
 
 describe('foto contoh', () => {

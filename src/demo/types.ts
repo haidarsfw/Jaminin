@@ -114,6 +114,8 @@ export type Order = {
   cancelledAt?: number
   refunded: number
   reminded?: boolean
+  // Pengingat khusus pesanan ini, diatur dari halaman pesanan. Kosong artinya mengikuti Akun, 0 artinya tidak diingatkan.
+  reminderMinutes?: 0 | 5 | 10 | 15
   notReadyNotified?: boolean
   // Jam ambil sebelum digeser. Pembeli boleh menggeser sekali, sebelum pesanan disiapkan (PRD 9).
   rescheduledFrom?: { date: string; minutes: number }

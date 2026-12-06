@@ -118,6 +118,7 @@ export const demo = {
   setStatus: (orderId: string, status: 'disiapkan' | 'siap') => run((s, now) => void engine.sellerSetStatus(s, orderId, status, now)),
   setSlot: (tenantId: string, date: string, minutes: number, status: 'disiapkan' | 'siap') => run((s, now) => engine.sellerSetSlot(s, tenantId, date, minutes, status, now)),
   reschedule: (orderId: string, date: string, minutes: number) => run((s, now) => void engine.rescheduleOrder(s, orderId, date, minutes, now)),
+  setOrderReminder: (orderId: string, minutes: 0 | 5 | 10 | 15) => run((s, now) => void engine.setOrderReminder(s, orderId, minutes, now)),
   setPaused: (tenantId: string, paused: boolean, minutes: number | null = null) => run((s, now) => engine.setPaused(s, tenantId, paused, minutes, now)),
   updateItem: (itemId: string, change: { price?: number; prepMinutes?: number }) => run((s) => engine.updateItem(s, itemId, change)),
   updateTenantSettings: (tenantId: string, settings: { quota?: number; cutoffMinutes?: number }) => run((s) => engine.updateTenantSettings(s, tenantId, settings)),

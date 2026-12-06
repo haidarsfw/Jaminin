@@ -341,6 +341,23 @@ export function setProfile(s: DemoState, profile: Partial<DemoState['profile']>)
   }
 }
 
+// Menit pengingat yang berlaku untuk satu pesanan: pilihan di halaman pesanan, atau bawaan dari Akun.
+export function reminderOf(s: DemoState, o: Order): number {
+  return o.reminderMinutes ?? s.profile.reminderMinutes
+}
+
+// Pengingat per pesanan (permintaan 15). Waktu pengingat yang sudah lewat ditolak, supaya kabar tidak langsung muncul.
+export function setOrderReminder(s: DemoState, orderId: string, minutes: 0 | 5 | 10 | 15, now: number): Order {
+  const o = orderOf(s, orderId)
+  if (o.buyer !== 'pembeli') throw new DemoError('order_not_found')
+  if (!PAID_ACTIVE.has(o.status) || now >= pickupMs(o)) throw new DemoError('invalid_transition')
+  if (![0, 5, 10, 15].includes(minutes)) throw new DemoError('invalid_setting')
+  if (minutes > 0 && now >= pickupMs(o) - minutes * MINUTE) throw new DemoError('reminder_passed')
+  o.reminderMinutes = minutes
+  o.reminded = false
+  return o
+}
+
 function requirePickupDay(o: Order, now: number): void {
   if (o.pickupDate !== wibDate(now)) throw new DemoError('not_pickup_day')
 }
@@ -581,7 +598,7 @@ export function tick(s: DemoState, now: number): boolean {
     if (o.status === 'menunggu_bayar' && now > o.payDeadline) {
       expire(s, o, now, 'waktu_habis')
       changed = true
-    } else if (PAID_ACTIVE.has(o.status) && !o.reminded && o.pickupDate === wibDate(now) && now >= pickupMs(o) - s.profile.reminderMinutes * MINUTE && now < pickupMs(o)) {
+    } else if (PAID_ACTIVE.has(o.status) && !o.reminded && reminderOf(s, o) > 0 && o.pickupDate === wibDate(now) && now >= pickupMs(o) - reminderOf(s, o) * MINUTE && now < pickupMs(o)) {
       o.reminded = true
       const t = tenantOf(s, o.tenantId)
       const body = o.status === 'siap' ? `Pesananmu sudah siap di ${t.name}. Tunjukkan kode ${o.pickupCode}.` : `Ambil di ${t.name} pukul ${clockLabel(o.pickupMinutes)}. Kode ambilmu ${o.pickupCode}.`

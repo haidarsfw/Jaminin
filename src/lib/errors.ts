@@ -29,6 +29,7 @@ const MESSAGES: Record<string, string> = {
   cannot_reschedule: 'Jam ambil hanya bisa digeser sekali, sebelum penjual mulai menyiapkan.',
   same_slot: 'Itu jam ambil yang sekarang. Pilih jam lain.',
   invalid_setting: 'Nilai itu di luar batas yang diizinkan.',
+  reminder_passed: 'Waktu pengingat itu sudah lewat. Pilih yang lebih dekat ke jam ambil.',
   waiting_buyer_choice: 'Ada menu habis yang masih menunggu pilihan pembeli. Tunggu pilihannya dulu.',
   nothing_to_resolve: 'Menu ini sudah diselesaikan.',
   invalid_replacement: 'Menu pengganti harus tersedia dan harganya sama atau lebih murah.',
