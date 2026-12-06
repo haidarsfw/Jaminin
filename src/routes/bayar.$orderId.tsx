@@ -1,18 +1,18 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Icon, type IconName } from '@/components/icons'
+import { Icon } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, ButtonLink, Card, confirmDialog, EmptyState, Notice, PageHeader, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
-import { PilihMetode } from '@/features/metode-bayar'
+import { brandKey, LogoMetode, logoKey, PilihMetode } from '@/features/metode-bayar'
 import { RetryOrderButton } from '@/features/retry'
 import { tandaiKarcis } from '@/lib/arah'
 import { errorCode, errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
 import { bunyi } from '@/lib/sound'
 import { BANK_NAMES, groupDigits, methodOf, vaNumber, WALLET_NAMES } from '@/lib/metode'
-import type { CardBrand, PayMethod, Wallet } from '@/demo/types'
+import type { CardBrand, PayMethod, VaBank, Wallet } from '@/demo/types'
 
 export const Route = createFileRoute('/bayar/$orderId')({
   component: PayPage,
@@ -164,9 +164,9 @@ function PayPage() {
           ) : method.kind === 'qris' ? (
             <PanelQris kode={o.paymentCode} />
           ) : method.kind === 'wallet' ? (
-            <PanelDompet nama={WALLET_NAMES[method.wallet]} tahap={tahap} tenant={tenant?.name ?? ''} total={o.total} />
+            <PanelDompet wallet={method.wallet} tahap={tahap} tenant={tenant?.name ?? ''} total={o.total} />
           ) : method.kind === 'va' ? (
-            <PanelVa bank={BANK_NAMES[method.bank]} nomor={vaNumber(o.paymentCode, method.bank)} />
+            <PanelVa bank={method.bank} nomor={vaNumber(o.paymentCode, method.bank)} />
           ) : method.kind === 'card' ? (
             <PanelKartu brand={method.brand} last4={method.last4} />
           ) : (
@@ -220,12 +220,10 @@ function PanelQris({ kode }: { kode: string }) {
   )
 }
 
-function KepalaPanel({ icon, judul, isi }: { icon: IconName; judul: string; isi: string }) {
+function KepalaPanel({ method, judul, isi }: { method: PayMethod; judul: string; isi: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="jam-lembut flex size-12 shrink-0 items-center justify-center rounded-2xl">
-        <Icon name={icon} size={26} />
-      </span>
+      <LogoMetode kunci={logoKey(method)} size="lg" />
       <span className="min-w-0">
         <span className="block text-lg leading-tight font-bold">{judul}</span>
         <span className="block text-sm text-muted">{isi}</span>
@@ -234,17 +232,18 @@ function KepalaPanel({ icon, judul, isi }: { icon: IconName; judul: string; isi:
   )
 }
 
-function PanelDompet({ nama, tahap, tenant, total }: { nama: string; tahap: 'awal' | 'setuju'; tenant: string; total: number }) {
+function PanelDompet({ wallet, tahap, tenant, total }: { wallet: Wallet; tahap: 'awal' | 'setuju'; tenant: string; total: number }) {
+  const nama = WALLET_NAMES[wallet]
   if (tahap === 'awal')
     return (
       <div className="space-y-4">
-        <KepalaPanel icon="setoran" judul={nama} isi="Dompet digital" />
+        <KepalaPanel method={{ kind: 'wallet', wallet }} judul={nama} isi="Dompet digital" />
         <p className="text-muted">Di aplikasi asli, kamu akan diarahkan ke {nama} untuk menyetujui pembayaran. Di demo ini, persetujuannya muncul di sini.</p>
       </div>
     )
   return (
     <div className="space-y-4">
-      <KepalaPanel icon="setoran" judul={`${nama} (simulasi)`} isi="Menunggu persetujuanmu" />
+      <KepalaPanel method={{ kind: 'wallet', wallet }} judul={`${nama} (simulasi)`} isi="Menunggu persetujuanmu" />
       <dl className="space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="shrink-0 text-muted">Bayar ke</dt>
@@ -259,7 +258,8 @@ function PanelDompet({ nama, tahap, tenant, total }: { nama: string; tahap: 'awa
   )
 }
 
-function PanelVa({ bank, nomor }: { bank: string; nomor: string }) {
+function PanelVa({ bank: kode, nomor }: { bank: VaBank; nomor: string }) {
+  const bank = BANK_NAMES[kode]
   const [tersalin, setTersalin] = useState(false)
   useEffect(() => {
     if (!tersalin) return
@@ -268,7 +268,7 @@ function PanelVa({ bank, nomor }: { bank: string; nomor: string }) {
   }, [tersalin])
   return (
     <div className="space-y-4">
-      <KepalaPanel icon="bank" judul={`Virtual account ${bank}`} isi="Transfer tepat sesuai total" />
+      <KepalaPanel method={{ kind: 'va', bank: kode }} judul={`Virtual account ${bank}`} isi="Transfer tepat sesuai total" />
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4">
         <span className="min-w-0">
           <span className="block text-sm text-muted">Nomor virtual account</span>
@@ -315,7 +315,7 @@ function PanelKartu({ brand, last4 }: { brand: CardBrand; last4: string }) {
   return (
     <div className="space-y-4">
       <div className="relative mx-auto aspect-[1.586] w-full max-w-[17rem] overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand">
-        <span className="block text-lg font-bold">{brand}</span>
+        <LogoMetode kunci={brandKey(brand)} alt={brand} />
         <span className="tabular absolute bottom-5 left-5 text-xl font-bold tracking-[0.18em]">•••• {last4}</span>
       </div>
       <p className="text-muted">Kartu tersimpan. Di aplikasi asli, bank bisa meminta kode OTP sebelum pembayaran selesai.</p>
@@ -329,7 +329,7 @@ function PanelPaylater({ total, now }: { total: number; now: number }) {
   const tanggal = tempo.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
     <div className="space-y-4">
-      <KepalaPanel icon="kalender" judul="PayLater" isi="Bayar bulan depan" />
+      <KepalaPanel method={{ kind: 'paylater' }} judul="PayLater" isi="Bayar bulan depan" />
       <dl className="space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-muted">Tagihan</dt>

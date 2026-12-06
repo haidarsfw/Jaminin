@@ -1,7 +1,6 @@
 import type { CardBrand, Order, PayMethod, VaBank, Wallet } from '../demo/types'
 
-// Nama dan keterangan metode bayar simulasi. Nama layanan hanya ditulis sebagai teks dengan ikon generik
-// Jaminin, tanpa logo resmi, supaya tidak terkesan bermitra.
+// Nama dan keterangan metode bayar simulasi. Logonya ada di src/features/metode-bayar.tsx.
 
 export const WALLET_NAMES: Record<Wallet, string> = { gopay: 'GoPay', ovo: 'OVO', dana: 'DANA', shopeepay: 'ShopeePay' }
 export const BANK_NAMES: Record<VaBank, string> = { bca: 'BCA', mandiri: 'Mandiri', bni: 'BNI', bri: 'BRI' }
@@ -35,14 +34,15 @@ export function methodShort(m: PayMethod): string {
   return methodName(m)
 }
 
+// \u2060 (word joiner) menahan "m-banking" supaya tidak patah di tanda hubung saat baris sempit.
 export function methodHint(m: PayMethod): string {
   switch (m.kind) {
     case 'qris':
-      return 'Pindai dengan dompet digital atau m-banking apa pun'
+      return 'Pindai dengan dompet digital atau m-\u2060banking apa pun'
     case 'wallet':
       return 'Setujui di aplikasinya'
     case 'va':
-      return 'Transfer lewat ATM atau m-banking'
+      return 'Lewat ATM atau m-\u2060banking'
     case 'card':
       return 'Kartu tersimpan'
     default:
