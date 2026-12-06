@@ -5,8 +5,8 @@ import { jenisTransisi } from '@/lib/arah'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import { demo } from './demo/store'
+import { daftarPembaruan } from './lib/pembaruan'
 import { initTheme } from './lib/theme'
 import { routeTree } from './routeTree.gen'
 
@@ -30,7 +30,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-registerSW({ immediate: true })
+daftarPembaruan()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

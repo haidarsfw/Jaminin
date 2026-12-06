@@ -7,6 +7,7 @@ import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { enableNotifications, notificationPermission } from '@/lib/notify'
+import { pasangVersiBaru, useVersiBaru } from '@/lib/pembaruan'
 import { ACCOUNTS } from '@/lib/roles'
 import { setBunyi, useBunyi } from '@/lib/sound'
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
@@ -221,6 +222,7 @@ function AlertsGroup() {
   const installPrompt = useInstallPrompt()
   const installed = isInstalled()
   const apple = isAppleMobile()
+  const versiBaru = useVersiBaru()
 
   const alertValue = permission === 'granted' ? 'Nyala' : permission === 'denied' ? 'Diblokir' : permission === 'tidak_didukung' ? 'Tidak didukung' : 'Mati'
   const footer =
@@ -245,6 +247,7 @@ function AlertsGroup() {
         ) : apple ? (
           <Row icon="unduh" label="Pasang di layar utama" onClick={() => setAppleHelp(true)} />
         ) : null}
+        {versiBaru && <Row icon="unduh" label="Pasang versi baru" value="Tersedia" onClick={pasangVersiBaru} />}
       </Group>
       <Dialog open={appleHelp} onClose={() => setAppleHelp(false)} title="Pasang di layar utama">
         <p>

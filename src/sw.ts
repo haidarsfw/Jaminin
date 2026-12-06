@@ -10,7 +10,11 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
-self.skipWaiting()
+// Versi baru menunggu sampai semua jendela Jaminin ditutup, jadi aplikasi tidak pernah memuat ulang sendiri saat
+// sedang dipakai atau saat kembali dari aplikasi lain. Tombol Pasang versi baru di Akun mengirim SKIP_WAITING.
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting()
+})
 clientsClaim()
 
 // Mengetuk kabar membuka halaman tujuannya di jendela Jaminin yang sudah ada, atau jendela baru.
