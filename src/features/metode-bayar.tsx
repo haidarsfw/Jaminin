@@ -4,7 +4,7 @@ import { Button, Dialog, Field, Input, Notice } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import type { CardBrand, PayMethod } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
-import { BANK_NAMES, BANKS, cardBrand, checkCard, formatCardNumber, formatExpiry, methodHint, methodName, sameMethod, WALLET_NAMES, WALLETS, type CardCheck } from '@/lib/metode'
+import { cardBrand, checkCard, formatCardNumber, formatExpiry, HINT_DOMPET, HINT_VA, methodHint, methodName, sameMethod, WALLETS, BANKS, type CardCheck } from '@/lib/metode'
 
 // Pilih metode bayar simulasi (Baymard: dikelompokkan, yang paling umum di atas dan terpilih bawaan).
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
@@ -34,28 +34,44 @@ export function brandKey(b: CardBrand): LogoKey {
   return b.toLowerCase() as LogoKey
 }
 
+// Logo yang bagian gelapnya tidak terbaca di latar gelap punya versi putih ({kunci}-gelap.svg).
+const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa'])
+
 const UKURAN = {
-  xs: { kotak: 'h-6 w-9 rounded-md', luas: 150, maxW: 30, maxH: 16, ikon: 14 },
-  sm: { kotak: 'h-9 w-12 rounded-lg', luas: 300, maxW: 40, maxH: 22, ikon: 20 },
-  md: { kotak: 'h-10 w-14 rounded-xl', luas: 420, maxW: 46, maxH: 26, ikon: 22 },
-  lg: { kotak: 'h-12 w-16 rounded-2xl', luas: 560, maxW: 54, maxH: 32, ikon: 26 },
+  xs: { luas: 200, maxW: 36, maxH: 15, ikon: 14 },
+  sm: { luas: 620, maxW: 60, maxH: 22, ikon: 20 },
+  md: { luas: 1000, maxW: 76, maxH: 30, ikon: 24 },
+  lg: { luas: 1500, maxW: 100, maxH: 40, ikon: 28 },
 }
 
-// Ubin logo selalu putih di kedua tema karena warna logo merek dibuat untuk latar terang.
 // Lebar logo diatur dari luas tampaknya, jadi GoPay yang memanjang tidak terlihat lebih berat dari Amex yang persegi.
-export function LogoMetode({ kunci, size = 'md', alt = '' }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string }) {
+// putih: selalu versi putih, untuk latar yang gelap di kedua tema seperti kartu bernuansa merek.
+// rata: lebar tetap 80px supaya teks sesudahnya sejajar antarbaris, seperti daftar kartu tersimpan.
+export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata = false }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string; putih?: boolean; rata?: boolean }) {
   const u = UKURAN[size]
+  const slot = rata ? 'w-20' : ''
   if (!kunci)
     return (
-      <span aria-hidden="true" className={`flex shrink-0 items-center justify-center bg-surface text-ink ring-1 ring-line-soft ring-inset ${u.kotak}`}>
+      <span aria-hidden="true" className={`flex shrink-0 items-center text-ink ${slot}`}>
         <Icon name="kalender" size={u.ikon} />
       </span>
     )
   const r = RASIO[kunci]
   const w = Math.min(Math.sqrt(u.luas * r), u.maxW, u.maxH * r)
+  const gelap = PUNYA_GELAP.has(kunci)
+  const img = (src: string, className?: string) => (
+    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={className} decoding="async" draggable={false} />
+  )
   return (
-    <span aria-hidden={alt ? undefined : true} className={`flex shrink-0 items-center justify-center bg-white ring-1 ring-black/8 ring-inset dark:ring-0 ${u.kotak}`}>
-      <img src={`/logo-bayar/${kunci}.svg`} alt={alt} width={Math.round(w)} height={Math.round(w / r)} decoding="async" draggable={false} />
+    <span aria-hidden={alt ? undefined : true} className={`flex shrink-0 items-center ${slot}`}>
+      {gelap && putih ? (
+        img(`/logo-bayar/${kunci}-gelap.svg`)
+      ) : (
+        <>
+          {img(`/logo-bayar/${kunci}.svg`, gelap ? 'dark:hidden' : undefined)}
+          {gelap && img(`/logo-bayar/${kunci}-gelap.svg`, 'hidden dark:block')}
+        </>
+      )}
     </span>
   )
 }
@@ -99,11 +115,11 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
           }}
         />
       ) : (
-        <div role="radiogroup" aria-label="Metode pembayaran" className="space-y-5 pt-1">
+        <div role="radiogroup" aria-label="Metode pembayaran" className="space-y-6 pt-1">
           {error && <Notice tone="error">{error}</Notice>}
           <Kelompok judul="Disarankan">{row({ kind: 'qris' })}</Kelompok>
-          <Kelompok judul="Dompet digital">{WALLETS.map((w) => row({ kind: 'wallet', wallet: w }))}</Kelompok>
-          <Kelompok judul="Virtual account">{BANKS.map((b) => row({ kind: 'va', bank: b }))}</Kelompok>
+          <Kelompok judul="Dompet digital" keterangan={HINT_DOMPET}>{WALLETS.map((w) => row({ kind: 'wallet', wallet: w }))}</Kelompok>
+          <Kelompok judul="Virtual account" keterangan={HINT_VA}>{BANKS.map((b) => row({ kind: 'va', bank: b }))}</Kelompok>
           <Kelompok judul="Kartu debit atau kredit">
             {cards.map((c) =>
               row(
@@ -112,19 +128,19 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
                   type="button"
                   onClick={() => demo.removeCard(c.id)}
                   aria-label={`Hapus ${c.brand} •••• ${c.last4}`}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line-soft hover:text-danger"
+                  className="mr-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-line-soft hover:text-danger"
                 >
                   <Icon name="hapus" size={20} />
                 </button>,
               ),
             )}
-            <button type="button" onClick={() => setView('kartu')} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-line-soft/60">
-              <span aria-hidden="true" className="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line text-muted">
+            <button type="button" onClick={() => setView('kartu')} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-line-soft/60">
+              <span aria-hidden="true" className="flex h-11 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line text-muted">
                 <Icon name="tambah" size={20} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Tambah kartu</span>
-                <span className="mt-1 flex gap-1.5">
+                <span className="mt-1.5 flex items-center gap-2.5">
                   {CARD_BRANDS.map((b) => (
                     <LogoMetode key={b} kunci={brandKey(b)} size="xs" />
                   ))}
@@ -133,32 +149,49 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
             </button>
           </Kelompok>
           <Kelompok judul="Bayar nanti">{row({ kind: 'paylater' })}</Kelompok>
-          <p className="text-sm text-muted">Demo: tidak ada uang yang ditarik dan data kartu tidak dikirim ke mana pun.</p>
         </div>
       )}
     </Dialog>
   )
 }
 
-function Kelompok({ judul, children }: { judul: string; children: ReactNode }) {
+// Keterangan yang sama untuk semua isi kelompok ditulis sekali di judul, bukan diulang di tiap baris.
+function Kelompok({ judul, keterangan, children }: { judul: string; keterangan?: string; children: ReactNode }) {
   return (
     <section aria-label={judul}>
-      <h3 className="mb-2 px-1 text-sm font-semibold text-muted">{judul}</h3>
+      <div className="mb-2.5 px-1">
+        <h3 className="font-semibold">{judul}</h3>
+        {keterangan && <p className="text-sm text-muted">{keterangan}</p>}
+      </div>
       <div className="divide-y divide-line-soft overflow-hidden rounded-3xl bg-surface-2">{children}</div>
     </section>
   )
 }
 
+// Nama merek tidak ditulis ulang di sebelah logonya; pembaca layar tetap mendengar nama lengkap lewat teks tersembunyi.
+// Padding kiri dan kanan sama (16px) supaya titik pilihan tidak mepet ke tepi.
 function MetodeRow({ name, method, checked, onPick, extra }: { name: string; method: PayMethod; checked: boolean; onPick: (m: PayMethod) => void; extra?: ReactNode }) {
-  const label = method.kind === 'va' ? BANK_NAMES[method.bank] : method.kind === 'wallet' ? WALLET_NAMES[method.wallet] : methodName(method)
+  const teks =
+    method.kind === 'qris' ? (
+      <span className="block text-sm text-muted">{methodHint(method)}</span>
+    ) : method.kind === 'card' ? (
+      <span className="tabular block font-semibold tracking-wide">•••• {method.last4}</span>
+    ) : method.kind === 'paylater' ? (
+      <>
+        <span className="block font-semibold">PayLater</span>
+        <span className="block text-sm text-muted">{methodHint(method)}</span>
+      </>
+    ) : null
   return (
-    <div className={`flex items-center gap-1 pr-2 transition-colors ${checked ? 'bg-[color-mix(in_srgb,var(--c-kuning)_16%,transparent)] dark:bg-[color-mix(in_srgb,var(--c-kuning)_10%,transparent)]' : ''}`}>
-      <label className="flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2.5 pl-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent">
+    <div className={`flex items-center transition-colors ${checked ? 'bg-[color-mix(in_srgb,var(--c-kuning)_16%,transparent)] dark:bg-[color-mix(in_srgb,var(--c-kuning)_10%,transparent)]' : ''}`}>
+      <label
+        className={`flex min-h-15 min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 pl-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent ${extra ? 'pr-2' : 'pr-4'}`}
+      >
         <input type="radio" name={name} checked={checked} onChange={() => onPick(method)} className="peer sr-only" />
-        <LogoMetode kunci={logoKey(method)} />
+        <LogoMetode kunci={logoKey(method)} rata={method.kind === 'card'} />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{label}</span>
-          <span className="block text-sm text-muted">{methodHint(method)}</span>
+          {method.kind !== 'paylater' && <span className="sr-only">{methodName(method)}</span>}
+          {teks && <span aria-hidden={method.kind === 'card' ? true : undefined}>{teks}</span>}
         </span>
         <span
           aria-hidden="true"
@@ -272,22 +305,27 @@ function TambahKartu({ onBatal, onSimpan }: { onBatal: () => void; onSimpan: (m:
   )
 }
 
-// Baris "Bayar dengan" di checkout dan halaman bayar: logo, nama metode, lalu Ganti yang membuka lembar pilihan.
+// Baris "Bayar dengan" di checkout dan halaman bayar: logo metode, lalu Ganti yang membuka lembar pilihan.
 // compact untuk bilah bayar di HP: satu baris tanpa keterangan.
 export function PilihMetode({ value, onPick, compact = false }: { value: PayMethod; onPick: (m: PayMethod) => void; compact?: boolean }) {
   const [open, setOpen] = useState(false)
+  // Nama yang sudah tertulis di logo tidak diulang; yang ditulis hanya keterangan yang tidak ada di logo.
+  const detail = value.kind === 'va' ? 'Virtual account' : value.kind === 'card' ? `•••• ${value.last4}` : value.kind === 'paylater' ? 'PayLater' : null
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Ganti metode bayar, sekarang ${methodName(value)}`}
-        className={`flex w-full items-center gap-3 text-left transition-transform active:scale-[0.98] ${compact ? 'min-h-11 rounded-2xl' : 'min-h-16 rounded-3xl bg-surface-2 p-3 pr-4'}`}
+        className={`flex w-full items-center gap-3 text-left transition-transform active:scale-[0.98] ${compact ? 'min-h-11 rounded-2xl' : 'min-h-16 rounded-3xl bg-surface-2 px-4 py-3'}`}
       >
-        <LogoMetode kunci={logoKey(value)} size={compact ? 'sm' : 'md'} />
         <span className="min-w-0 flex-1">
           {!compact && <span className="block text-sm text-muted">Bayar dengan</span>}
-          <span className="block truncate font-semibold">{compact ? `Bayar dengan ${methodName(value)}` : methodName(value)}</span>
+          <span className={`flex min-w-0 items-center gap-2 ${compact ? '' : 'mt-1'}`}>
+            {compact && <span className="shrink-0 font-semibold">Bayar dengan</span>}
+            <LogoMetode kunci={logoKey(value)} size={compact ? 'sm' : 'md'} />
+            {detail && <span className="truncate font-semibold">{detail}</span>}
+          </span>
         </span>
         <span className="flex shrink-0 items-center gap-0.5 text-sm font-bold text-accent">
           Ganti

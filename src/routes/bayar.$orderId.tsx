@@ -222,12 +222,12 @@ function PanelQris({ kode }: { kode: string }) {
 
 function KepalaPanel({ method, judul, isi }: { method: PayMethod; judul: string; isi: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="space-y-3">
       <LogoMetode kunci={logoKey(method)} size="lg" />
-      <span className="min-w-0">
-        <span className="block text-lg leading-tight font-bold">{judul}</span>
-        <span className="block text-sm text-muted">{isi}</span>
-      </span>
+      <div>
+        <p className="text-lg leading-tight font-bold">{judul}</p>
+        <p className="text-sm text-muted">{isi}</p>
+      </div>
     </div>
   )
 }
@@ -237,13 +237,13 @@ function PanelDompet({ wallet, tahap, tenant, total }: { wallet: Wallet; tahap: 
   if (tahap === 'awal')
     return (
       <div className="space-y-4">
-        <KepalaPanel method={{ kind: 'wallet', wallet }} judul={nama} isi="Dompet digital" />
+        <KepalaPanel method={{ kind: 'wallet', wallet }} judul="Dompet digital" isi="Setujui pembayaran di aplikasinya" />
         <p className="text-muted">Di aplikasi asli, kamu akan diarahkan ke {nama} untuk menyetujui pembayaran. Di demo ini, persetujuannya muncul di sini.</p>
       </div>
     )
   return (
     <div className="space-y-4">
-      <KepalaPanel method={{ kind: 'wallet', wallet }} judul={`${nama} (simulasi)`} isi="Menunggu persetujuanmu" />
+      <KepalaPanel method={{ kind: 'wallet', wallet }} judul="Menunggu persetujuanmu" isi="Persetujuan simulasi" />
       <dl className="space-y-1.5 rounded-2xl bg-surface-2 p-4 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="shrink-0 text-muted">Bayar ke</dt>
@@ -268,7 +268,7 @@ function PanelVa({ bank: kode, nomor }: { bank: VaBank; nomor: string }) {
   }, [tersalin])
   return (
     <div className="space-y-4">
-      <KepalaPanel method={{ kind: 'va', bank: kode }} judul={`Virtual account ${bank}`} isi="Transfer tepat sesuai total" />
+      <KepalaPanel method={{ kind: 'va', bank: kode }} judul="Virtual account" isi="Transfer tepat sesuai total" />
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4">
         <span className="min-w-0">
           <span className="block text-sm text-muted">Nomor virtual account</span>
@@ -315,7 +315,7 @@ function PanelKartu({ brand, last4 }: { brand: CardBrand; last4: string }) {
   return (
     <div className="space-y-4">
       <div className="relative mx-auto aspect-[1.586] w-full max-w-[17rem] overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand">
-        <LogoMetode kunci={brandKey(brand)} alt={brand} />
+        <LogoMetode kunci={brandKey(brand)} alt={brand} putih />
         <span className="tabular absolute bottom-5 left-5 text-xl font-bold tracking-[0.18em]">•••• {last4}</span>
       </div>
       <p className="text-muted">Kartu tersimpan. Di aplikasi asli, bank bisa meminta kode OTP sebelum pembayaran selesai.</p>

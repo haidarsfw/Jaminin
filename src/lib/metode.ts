@@ -28,21 +28,18 @@ export function methodName(m: PayMethod): string {
   }
 }
 
-// Nama pendek untuk ruang sempit, misalnya bilah bayar di HP.
-export function methodShort(m: PayMethod): string {
-  if (m.kind === 'va') return `VA ${BANK_NAMES[m.bank]}`
-  return methodName(m)
-}
-
 // \u2060 (word joiner) menahan "m-banking" supaya tidak patah di tanda hubung saat baris sempit.
+export const HINT_DOMPET = 'Setujui di aplikasinya'
+export const HINT_VA = 'Transfer lewat ATM atau m-\u2060banking'
+
 export function methodHint(m: PayMethod): string {
   switch (m.kind) {
     case 'qris':
       return 'Pindai dengan dompet digital atau m-\u2060banking apa pun'
     case 'wallet':
-      return 'Setujui di aplikasinya'
+      return HINT_DOMPET
     case 'va':
-      return 'Lewat ATM atau m-\u2060banking'
+      return HINT_VA
     case 'card':
       return 'Kartu tersimpan'
     default:
