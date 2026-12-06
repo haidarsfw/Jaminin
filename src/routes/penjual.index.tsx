@@ -242,7 +242,7 @@ function KolomPesanan({
         </div>
       )}
       {groups.map(([minutes, list]) => {
-        const sisa = sisaWaktu(minutes, list[0], kartu.now, kartu.today, siapKolom)
+        const sisa = sisaWaktu(list[0], kartu.now, kartu.today, siapKolom)
         return (
           <section key={minutes} aria-labelledby={`jam-${judul}-${minutes}`} className="mt-5 first-of-type:mt-4">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -270,7 +270,7 @@ function KolomPesanan({
 }
 
 // Sisa waktu menuju jam ambil, berwarna peringatan di bawah 10 menit dan bahaya kalau lewat (masih perlu disiapkan).
-function sisaWaktu(minutes: number, o: Order, now: number, today: boolean, siapKolom: boolean): { label: string; tone: string } | null {
+function sisaWaktu(o: Order, now: number, today: boolean, siapKolom: boolean): { label: string; tone: string } | null {
   if (!today) return null
   const sisa = Math.ceil((pickupMs(o) - now) / 60_000)
   if (sisa <= 0) return siapKolom ? { label: 'Waktunya diambil', tone: 'text-ok' } : { label: `Lewat ${-sisa || 1} mnt`, tone: 'text-danger' }
