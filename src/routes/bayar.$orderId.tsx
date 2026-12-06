@@ -147,6 +147,7 @@ function PayPage() {
               <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-xs font-semibold">Simulasi</span>
             </div>
             <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface-2">
+              {/* Mengikuti jam: berkurang rata tiap detik, jadi sengaja di luar token gerak. */}
               <div
                 className={`h-full w-full origin-left rounded-full transition-transform duration-1000 ease-linear ${urgent ? 'bg-danger' : 'bg-kuning'}`}
                 style={{ transform: `scaleX(${secondsLeft / 300})` }}
@@ -350,8 +351,8 @@ function Gagal({ alasan }: { alasan: string }) {
     <div role="alert" className="space-y-3 py-2 text-center">
       <svg aria-hidden="true" viewBox="0 0 64 64" className="mx-auto size-20 text-danger" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
         <circle cx="32" cy="32" r="26" pathLength="1" className="garis-gambar opacity-30" />
-        <path d="M23 23l18 18" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '180ms' }} />
-        <path d="M41 23 23 41" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '320ms' }} />
+        <path d="M23 23l18 18" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: 'var(--gerak-cepat)' }} />
+        <path d="M41 23 23 41" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: 'var(--gerak-sedang)' }} />
       </svg>
       <h2 className="text-xl font-bold">Pembayaran belum masuk</h2>
       <p className="text-muted">{alasan} Tidak ada uang yang terpotong. Coba lagi atau ganti metode.</p>

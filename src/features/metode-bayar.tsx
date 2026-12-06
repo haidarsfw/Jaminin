@@ -206,7 +206,7 @@ function MetodeRow({ name, method, checked, onPick, extra }: { name: string; met
           aria-hidden="true"
           className="flex size-6 shrink-0 items-center justify-center rounded-full border-2 border-line peer-checked:border-brand dark:peer-checked:border-kuning [&>span]:scale-50 [&>span]:opacity-0 peer-checked:[&>span]:scale-100 peer-checked:[&>span]:opacity-100"
         >
-          <span className="size-3 rounded-full bg-brand transition-[scale,opacity] duration-150 dark:bg-kuning" />
+          <span className="size-3 rounded-full bg-brand transition-[scale,opacity] duration-(--gerak-kilat) dark:bg-kuning" />
         </span>
       </label>
       {extra}

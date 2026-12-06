@@ -8,6 +8,22 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* Gerak seragam (pilihan Haidar lewat Video 65, 6 Desember 2026): empat durasi dan satu pegas untuk seluruh aplikasi.
+   Yang masuk atau berpindah memakai pegas. Yang keluar layar memakai percepatan dan satu tingkat lebih cepat dari
+   masuknya. Yang hanya memudar memakai kurva pudar. Pantulan hanya untuk umpan balik tambah ke keranjang dan stepper.
+   Nilai yang sama ada di src/lib/gerak.ts untuk Motion dan Web Animations. */
+:root {
+  --gerak-kilat: 120ms;
+  --gerak-cepat: 200ms;
+  --gerak-sedang: 320ms;
+  --gerak-lambat: 420ms;
+  /* Pegas tanpa pantulan yang terlihat (rasio redaman 0,9, lewat 0,15%), dicuplik untuk CSS. */
+  --kurva-pegas: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
+  --kurva-keluar: cubic-bezier(0.4, 0, 1, 1);
+  --kurva-pudar: cubic-bezier(0.22, 1, 0.36, 1);
+  --kurva-pantul: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -115,10 +131,8 @@
   --shadow-raised: var(--shadow-raised);
   --shadow-float: var(--shadow-float);
   --shadow-button: var(--shadow-button);
-  /* Satu kurva gerak untuk semua: cepat di awal, halus di akhir, tanpa pantulan. */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --default-transition-duration: 160ms;
-  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: var(--gerak-kilat);
+  --default-transition-timing-function: var(--kurva-pudar);
   /* Satu keluarga huruf untuk logo dan isi (keputusan Haidar). Disimpan di aplikasi, jadi tetap tampil tanpa sinyal. */
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Huruf pendamping untuk teks besar (pilihan Haidar): judul halaman dan bagian, jam, kode ambil, total. */
@@ -263,9 +277,6 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   --tab-penuh: calc((min(100vw, 30rem) - 1.5rem - 8px) / 4 * (1 + 0.12 * (4 - var(--n, 4))));
   --tab-kecil: 52px;
   --pil-kecil: calc(var(--n, 4) * var(--tab-kecil) + 8px);
-  /* Pegas tanpa pantulan yang terlihat (rasio redaman 0,9, lewat 0,15%), dicuplik untuk CSS. */
-  --gerak-morf: 420ms;
-  --ease-morf: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
 }
 
 .bilah-menu .lg-tab-bar[data-icons] {
@@ -284,7 +295,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
    dihitung ulang tiap bingkai (penyebab patah-patah sebelumnya). */
 .menu-penuh {
   pointer-events: auto;
-  transition: opacity 0s var(--gerak-morf);
+  transition: opacity 0s var(--gerak-lambat);
 }
 
 .bilah-menu[data-kecil] .menu-penuh {
@@ -300,7 +311,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   inset: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s var(--gerak-morf);
+  transition: visibility 0s var(--gerak-lambat);
 }
 
 .bilah-menu[data-kecil] .pil-menu {
@@ -320,7 +331,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   backdrop-filter: blur(var(--lg-blur, 3px)) saturate(1.5);
   box-shadow: 0 1px 3px var(--lg-drop);
   contain: size layout;
-  transition: inset var(--gerak-morf) var(--ease-morf);
+  transition: inset var(--gerak-lambat) var(--kurva-pegas);
 }
 
 .bilah-menu[data-kecil] .pil-latar {
@@ -340,23 +351,23 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 .pil-rim-penuh {
   inset: 0;
-  transition: opacity 160ms ease calc(var(--gerak-morf) - 160ms);
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar) calc(var(--gerak-lambat) - var(--gerak-kilat));
 }
 
 .pil-rim-kecil {
   inset: 12px calc((100% - var(--pil-kecil)) / 2) 0;
   opacity: 0;
-  transition: opacity 100ms ease;
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar);
 }
 
 .bilah-menu[data-kecil] .pil-rim-penuh {
   opacity: 0;
-  transition: opacity 100ms ease;
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar);
 }
 
 .bilah-menu[data-kecil] .pil-rim-kecil {
   opacity: 1;
-  transition: opacity 160ms ease calc(var(--gerak-morf) - 160ms);
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar) calc(var(--gerak-lambat) - var(--gerak-kilat));
 }
 
 .pil-tab {
@@ -373,7 +384,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   color: var(--lg-foreground);
   font-size: 10px;
   font-weight: 500;
-  transition: translate var(--gerak-morf) var(--ease-morf);
+  transition: translate var(--gerak-lambat) var(--kurva-pegas);
 }
 
 .pil-tab[data-pilih] {
@@ -386,12 +397,12 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 }
 
 .pil-tab .lg-tab-label {
-  transition: opacity 160ms ease 160ms;
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar) var(--gerak-cepat);
 }
 
 .bilah-menu[data-kecil] .pil-tab .lg-tab-label {
   opacity: 0;
-  transition: opacity 100ms ease;
+  transition: opacity var(--gerak-kilat) var(--kurva-pudar);
 }
 
 .pil-sorot {
@@ -404,8 +415,8 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   background: var(--lg-selection);
   contain: size layout;
   transition-property: top, left, width, height;
-  transition-duration: var(--gerak-morf);
-  transition-timing-function: var(--ease-morf);
+  transition-duration: var(--gerak-lambat);
+  transition-timing-function: var(--kurva-pegas);
 }
 
 .bilah-menu[data-kecil] .pil-sorot {
@@ -562,7 +573,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 @media (width < 48rem) {
   .bilah-menu > div {
-    transition: translate var(--gerak-morf) var(--ease-morf);
+    transition: translate var(--gerak-lambat) var(--kurva-pegas);
   }
 
   .bilah-menu[data-berdampingan] > div {
@@ -571,19 +582,17 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
   .bilah-keranjang {
     --jeda-morf: 150ms;
-    --gerak-morf: 420ms;
-    --ease-morf: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
   }
 
   /* Membesar: pil naik dulu ke atas menu, lalu melebar ke kiri. Menyusut: kebalikannya, bilah merapat ke kanan di
      atas menu, lalu turun ke samping menu. Dengan begitu bilah tidak pernah menyeberangi pil menu. */
   .bilah-keranjang .keranjang-latar {
     transition:
-      translate var(--gerak-morf) var(--ease-morf),
-      top var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      right var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      bottom var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      left var(--gerak-morf) var(--ease-morf) var(--jeda-morf);
+      translate var(--gerak-lambat) var(--kurva-pegas),
+      top var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      right var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      bottom var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      left var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf);
   }
 
   /* Kedua angka total bertumpuk di ukuran yang sama selama berganti. Yang akan tampil muncul dulu, baru yang lama
@@ -591,27 +600,27 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   .bilah-keranjang .keranjang-angka,
   .bilah-keranjang .keranjang-total {
     transition:
-      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      opacity 120ms ease;
+      translate var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      scale var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      opacity var(--gerak-kilat) var(--kurva-pudar);
   }
 
   .bilah-keranjang .total-kecil {
     scale: 1.125;
     transition:
-      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      opacity 100ms ease 120ms;
+      translate var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      scale var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf),
+      opacity var(--gerak-kilat) var(--kurva-pudar) var(--gerak-kilat);
   }
 
   .bilah-keranjang .keranjang-teks {
-    transition: opacity 180ms ease calc(var(--gerak-morf) - 120ms);
+    transition: opacity var(--gerak-cepat) var(--kurva-pudar) calc(var(--gerak-lambat) - var(--gerak-kilat));
   }
 
   .bilah-keranjang .keranjang-rim {
     inset: calc(100% - 52px) calc(50% - (var(--pil-menu) + 8px + var(--pil-keranjang)) / 2) 0 calc(50% + (var(--pil-menu) + 8px - var(--pil-keranjang)) / 2);
     translate: 0 80px;
-    transition: opacity 100ms ease;
+    transition: opacity var(--gerak-kilat) var(--kurva-pudar);
   }
 
   .keranjang-kecil .keranjang-tautan {
@@ -624,19 +633,19 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     translate: 0 80px;
     pointer-events: auto;
     transition:
-      top var(--gerak-morf) var(--ease-morf),
-      right var(--gerak-morf) var(--ease-morf),
-      bottom var(--gerak-morf) var(--ease-morf),
-      left var(--gerak-morf) var(--ease-morf),
-      translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf);
+      top var(--gerak-lambat) var(--kurva-pegas),
+      right var(--gerak-lambat) var(--kurva-pegas),
+      bottom var(--gerak-lambat) var(--kurva-pegas),
+      left var(--gerak-lambat) var(--kurva-pegas),
+      translate var(--gerak-lambat) var(--kurva-pegas) var(--jeda-morf);
   }
 
   .keranjang-kecil .keranjang-angka {
     translate: calc(var(--kiri-kecil) - 12px) -50%;
     scale: calc(var(--angka-kecil) / 40px);
     transition:
-      translate var(--gerak-morf) var(--ease-morf),
-      scale var(--gerak-morf) var(--ease-morf);
+      translate var(--gerak-lambat) var(--kurva-pegas),
+      scale var(--gerak-lambat) var(--kurva-pegas);
   }
 
   .keranjang-kecil .keranjang-total {
@@ -647,28 +656,28 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     opacity: 0;
     scale: 0.889;
     transition:
-      translate var(--gerak-morf) var(--ease-morf),
-      scale var(--gerak-morf) var(--ease-morf),
-      opacity 100ms ease calc(var(--jeda-morf) + 120ms);
+      translate var(--gerak-lambat) var(--kurva-pegas),
+      scale var(--gerak-lambat) var(--kurva-pegas),
+      opacity var(--gerak-kilat) var(--kurva-pudar) calc(var(--jeda-morf) + var(--gerak-kilat));
   }
 
   .keranjang-kecil .total-kecil {
     opacity: 1;
     scale: 1;
     transition:
-      translate var(--gerak-morf) var(--ease-morf),
-      scale var(--gerak-morf) var(--ease-morf),
-      opacity 120ms ease var(--jeda-morf);
+      translate var(--gerak-lambat) var(--kurva-pegas),
+      scale var(--gerak-lambat) var(--kurva-pegas),
+      opacity var(--gerak-kilat) var(--kurva-pudar) var(--jeda-morf);
   }
 
   .keranjang-kecil .keranjang-teks {
     opacity: 0;
-    transition: opacity 100ms ease;
+    transition: opacity var(--gerak-kilat) var(--kurva-pudar);
   }
 
   .keranjang-kecil .keranjang-rim {
     opacity: 1;
-    transition: opacity 160ms ease calc(var(--gerak-morf) + var(--jeda-morf) - 160ms);
+    transition: opacity var(--gerak-kilat) var(--kurva-pudar) calc(var(--gerak-lambat) + var(--jeda-morf) - var(--gerak-kilat));
   }
 }
 
@@ -791,10 +800,10 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 /* Setelah bayar, karcis keluar dari celah di tepi atasnya seperti dicetak. Celah hanya ada selama animasi. */
 @media (prefers-reduced-motion: no-preference) {
   .karcis-cetak {
-    animation: karcis-celah 600ms linear 120ms backwards;
+    animation: karcis-celah var(--gerak-lambat) linear var(--gerak-kilat) backwards;
   }
   .karcis-cetak > .tiket {
-    animation: karcis-keluar 600ms var(--vt-ubah) 120ms backwards;
+    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) var(--gerak-kilat) backwards;
   }
 }
 
@@ -823,14 +832,14 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   }
   .angka-baru {
     display: inline-block;
-    animation: 280ms var(--vt-masuk) 40ms both angka-masuk-bawah;
+    animation: var(--gerak-sedang) var(--kurva-pegas) 40ms both angka-masuk-bawah;
   }
   .angka-lama {
     display: block;
     position: absolute;
     inset: 0;
     user-select: none;
-    animation: 180ms var(--vt-keluar) both angka-keluar-atas;
+    animation: var(--gerak-cepat) var(--kurva-keluar) both angka-keluar-atas;
   }
   .turun > .angka-baru {
     animation-name: angka-masuk-atas;
@@ -874,34 +883,34 @@ dialog::backdrop {
 
 /* Jendela muncul dari bawah di HP (lembar bawah) dan memudar naik sedikit di layar lebar. */
 dialog[open] {
-  animation: lembar-masuk 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: lembar-masuk var(--gerak-sedang) var(--kurva-pegas);
 }
 
 @media (min-width: 640px) {
   dialog[open] {
     animation-name: dialog-masuk;
-    animation-duration: 200ms;
+    animation-duration: var(--gerak-cepat);
   }
 }
 
 dialog[open]::backdrop {
-  animation: latar-masuk 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: latar-masuk var(--gerak-cepat) var(--kurva-pudar);
 }
 
-/* Tutup: lebih cepat dari buka (220 ms di HP, 160 ms di layar lebar), dengan percepatan supaya terasa dilepas. */
+/* Tutup: satu tingkat lebih cepat dari buka (200 ms di HP, 120 ms di layar lebar), dengan percepatan supaya terasa dilepas. */
 dialog[open][data-tutup] {
-  animation: lembar-keluar 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: lembar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
 }
 
 @media (min-width: 640px) {
   dialog[open][data-tutup] {
     animation-name: dialog-keluar;
-    animation-duration: 160ms;
+    animation-duration: var(--gerak-kilat);
   }
 }
 
 dialog[open][data-tutup]::backdrop {
-  animation: latar-keluar 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: latar-keluar var(--gerak-cepat) var(--kurva-pudar) both;
 }
 
 @keyframes lembar-keluar {
@@ -983,11 +992,11 @@ dialog[open][data-tutup]::backdrop {
 
 /* Stepper menggantikan tombol Tambah: isinya muncul dari tengah dengan pantulan kecil, ikon menyusul. */
 .stepper-masuk {
-  animation: stepper-muncul 320ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation: stepper-muncul var(--gerak-sedang) var(--kurva-pantul) both;
 }
 
 .stepper-masuk > * {
-  animation: pudar-masuk 200ms 80ms both;
+  animation: pudar-masuk var(--gerak-cepat) var(--kurva-pudar) 80ms both;
 }
 
 @keyframes stepper-muncul {
@@ -1041,22 +1050,16 @@ dialog[open][data-tutup]::backdrop {
 /* Pindah halaman tanpa celah: halaman yang pergi tetap pekat di bawah selama halaman baru masuk (saat mundur
    kebalikannya, halaman lama di atas), jadi latar kosong tidak pernah terlihat di tengah perpindahan. Bagian yang
    sama di kedua halaman, seperti kepala biru antartab, tampak diam dengan sendirinya. */
-:root {
-  --vt-keluar: cubic-bezier(0, 0, 0.2, 1);
-  --vt-masuk: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --vt-ubah: cubic-bezier(0.2, 0, 0, 1);
-  --vt-dorong: cubic-bezier(0.32, 0.72, 0, 1);
-}
 
 /* Bawaan, juga untuk browser yang belum mengenal jenis transisi dan untuk pindah antartab: pudar lewat. Halaman lama
-   hilang dulu dalam 90 ms, baru halaman baru muncul sambil naik sedikit, jadi dua halaman tidak pernah tampak setengah
-   tembus bersamaan dan teksnya tidak bertumpuk. */
+   hampir habis dalam 60 ms pertama, baru halaman baru muncul sambil naik sedikit, jadi dua halaman tidak pernah tampak
+   setengah tembus bersamaan dan teksnya tidak bertumpuk. */
 ::view-transition-old(root) {
-  animation: 90ms var(--vt-keluar) both halaman-keluar;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
 ::view-transition-new(root) {
-  animation: 210ms var(--vt-masuk) 60ms both tembus-masuk;
+  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both tembus-masuk;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-old(root) {
@@ -1067,32 +1070,32 @@ dialog[open][data-tutup]::backdrop {
    halaman atas ke kanan sampai halaman di bawahnya terlihat penuh. Keduanya pekat, jadi tidak ada teks bertumpuk. */
 @media (max-width: 47.99rem) {
   :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-old(root) {
-    animation: 340ms var(--vt-dorong) both dorong-keluar;
+    animation: var(--gerak-sedang) var(--kurva-pegas) both dorong-keluar;
   }
 
   :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-new(root) {
-    animation: 340ms var(--vt-dorong) both dorong-masuk;
+    animation: var(--gerak-sedang) var(--kurva-pegas) both dorong-masuk;
     box-shadow: -0.5rem 0 2rem rgb(10 14 20 / 0.18);
   }
 
   :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-old(root) {
-    animation: 320ms var(--vt-dorong) both tarik-keluar;
+    animation: var(--gerak-sedang) var(--kurva-pegas) both tarik-keluar;
     box-shadow: -0.5rem 0 2rem rgb(10 14 20 / 0.18);
   }
 
   :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-new(root) {
-    animation: 320ms var(--vt-dorong) both tarik-masuk;
+    animation: var(--gerak-sedang) var(--kurva-pegas) both tarik-masuk;
   }
 }
 
 /* Layar lebar: halaman baru memudar masuk sambil bergeser sedikit; saat mundur halaman atas memudar ke kanan. */
 @media (min-width: 48rem) {
   :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-new(root) {
-    animation: 260ms var(--vt-masuk) both geser-masuk-kanan;
+    animation: var(--gerak-sedang) var(--kurva-pegas) both geser-masuk-kanan;
   }
 
   :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-old(root) {
-    animation: 200ms var(--vt-keluar) both geser-keluar-kanan;
+    animation: var(--gerak-cepat) var(--kurva-keluar) both geser-keluar-kanan;
   }
 }
 
@@ -1100,12 +1103,12 @@ dialog[open][data-tutup]::backdrop {
    hilang. */
 ::view-transition-old(app-tabbar):only-child,
 ::view-transition-old(app-keranjang):only-child {
-  animation: 160ms var(--vt-keluar) both bilah-turun;
+  animation: var(--gerak-cepat) var(--kurva-keluar) both bilah-turun;
 }
 
 ::view-transition-new(app-tabbar):only-child,
 ::view-transition-new(app-keranjang):only-child {
-  animation: 260ms var(--vt-masuk) 40ms both bilah-naik;
+  animation: var(--gerak-sedang) var(--kurva-pegas) 40ms both bilah-naik;
 }
 
 /* Foto tenant yang diketuk membesar menjadi foto halaman tenant, dan mengecil kembali ke kartunya saat mundur.
@@ -1153,8 +1156,8 @@ dialog[open][data-tutup]::backdrop {
 ::view-transition-group(foto-tenant),
 ::view-transition-group(foto-lapis),
 ::view-transition-group(foto-kartu) {
-  animation-duration: 330ms;
-  animation-timing-function: var(--vt-ubah);
+  animation-duration: var(--gerak-sedang);
+  animation-timing-function: var(--kurva-pegas);
 }
 
 /* Urutan lapisan ditetapkan sendiri, karena urutan bawaan menaruh kotak kartu di atas fotonya: kotak, foto, teks
@@ -1198,11 +1201,11 @@ dialog[open][data-tutup]::backdrop {
 }
 
 :root:active-view-transition-type(maju)::view-transition-image-pair(foto-tenant) {
-  animation: 330ms var(--vt-ubah) both foto-sudut-membesar;
+  animation: var(--gerak-sedang) var(--kurva-pegas) both foto-sudut-membesar;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-image-pair(foto-tenant) {
-  animation: 330ms var(--vt-ubah) both foto-sudut-mengecil;
+  animation: var(--gerak-sedang) var(--kurva-pegas) both foto-sudut-mengecil;
 }
 
 @keyframes foto-sudut-membesar {
@@ -1229,56 +1232,56 @@ dialog[open][data-tutup]::backdrop {
 }
 
 :root:active-view-transition-type(maju)::view-transition-new(foto-tenant) {
-  animation: 120ms var(--vt-masuk) both pudar-masuk;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both pudar-masuk;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-new(foto-tenant) {
-  animation: 120ms var(--vt-masuk) 200ms both pudar-masuk;
+  animation: var(--gerak-kilat) var(--kurva-pudar) calc(var(--gerak-sedang) - var(--gerak-kilat)) both pudar-masuk;
 }
 
-/* Kotak dan teks kartu cepat bergerak bersama fotonya. Maju: teks kartu memudar di 100 ms pertama sambil membesar.
+/* Kotak dan teks kartu cepat bergerak bersama fotonya. Maju: teks kartu memudar di 120 ms pertama sambil membesar.
    Mundur: teks kartu mulai tampak saat foto masih mengecil dan utuh tepat saat foto mendarat, jadi tidak ada teks yang
    muncul tiba-tiba sesudahnya. */
 ::view-transition-old(foto-lapis),
 ::view-transition-old(foto-kartu) {
-  animation: 100ms var(--vt-keluar) both halaman-keluar;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
 ::view-transition-new(foto-lapis),
 ::view-transition-new(foto-kartu) {
-  animation: 200ms var(--vt-ubah) 110ms both pudar-masuk;
+  animation: var(--gerak-cepat) var(--kurva-pudar) calc(var(--gerak-sedang) - var(--gerak-cepat)) both pudar-masuk;
 }
 
 /* Saat foto berpindah, halaman tidak ikut bergeser ke samping supaya hanya ada satu arah gerak. Halaman lama hilang
    lebih dulu dan halaman baru menyusul, jadi isi dua halaman tidak pernah bertumpuk setengah tembus. */
 :root:active-view-transition-type(maju):active-view-transition-type(foto)::view-transition-old(root) {
-  animation: 130ms var(--vt-keluar) both halaman-keluar;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
 :root:active-view-transition-type(maju):active-view-transition-type(foto)::view-transition-new(root) {
-  animation: 220ms var(--vt-masuk) 100ms both isi-naik;
+  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-sedang) - var(--gerak-cepat)) both isi-naik;
 }
 
 :root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-old(root) {
-  animation: 120ms var(--vt-keluar) both halaman-keluar;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
 /* Kartu info tenant naik setelah foto hampir sampai di atas, tidak mendahuluinya. */
 :root:active-view-transition-type(maju)::view-transition-new(tenant-info) {
-  animation: 240ms var(--vt-masuk) 160ms both kartu-naik;
+  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-sedang) - var(--gerak-cepat)) both kartu-naik;
 }
 
 :root:active-view-transition-type(maju)::view-transition-new(tenant-kembali) {
-  animation: 200ms var(--vt-masuk) 120ms both pudar-masuk;
+  animation: var(--gerak-cepat) var(--kurva-pudar) calc(var(--gerak-sedang) - var(--gerak-cepat)) both pudar-masuk;
 }
 
-/* Saat mundur kartu info hilang dalam 80 ms, sebelum foto yang mulai mengecil sempat lewat di baliknya. */
+/* Saat mundur kartu info hampir habis dalam 60 ms pertama, sebelum foto yang mulai mengecil sempat lewat di baliknya. */
 :root:active-view-transition-type(mundur)::view-transition-old(tenant-info) {
-  animation: 80ms var(--vt-keluar) both kartu-turun;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both kartu-turun;
 }
 
 :root:active-view-transition-type(mundur)::view-transition-old(tenant-kembali) {
-  animation: 80ms var(--vt-keluar) both halaman-keluar;
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
 @keyframes dorong-masuk {
@@ -1398,7 +1401,7 @@ dialog[open][data-tutup]::backdrop {
   }
 
   ::view-transition-new(*) {
-    animation: 120ms ease both pudar-masuk !important;
+    animation: var(--gerak-kilat) var(--kurva-pudar) both pudar-masuk !important;
   }
 }
 
@@ -1416,7 +1419,7 @@ dialog[open][data-tutup]::backdrop {
 @media (prefers-reduced-motion: no-preference) {
   .garis-gambar {
     stroke-dashoffset: 1;
-    animation: garis-tergambar 260ms cubic-bezier(0.2, 0, 0, 1) var(--tunda, 0ms) forwards;
+    animation: garis-tergambar var(--gerak-cepat) var(--kurva-pudar) var(--tunda, 0ms) forwards;
   }
 }
 

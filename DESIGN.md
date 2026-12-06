@@ -237,13 +237,14 @@ Bentuk bersih dan membulat: semakin interaktif dan kecil, semakin bulat. Tombol,
 
 Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu arah gerak, dan tidak ada yang muncul tiba-tiba di akhir.
 
-- **Kurva:** keluar `cubic-bezier(0, 0, 0.2, 1)`, masuk `cubic-bezier(0.05, 0.7, 0.1, 1)`, berubah di tempat `cubic-bezier(0.2, 0, 0, 1)`, dan dorong halaman `cubic-bezier(0.32, 0.72, 0, 1)` (token `--vt-*` di `src/styles.css`).
-- **Pindah halaman:** View Transitions. Halaman yang pergi tetap pekat di bawah selama halaman baru masuk, jadi latar kosong tidak pernah terlihat. Antartab pudar silang 160 ms. Di HP maju mendorong halaman baru dari kanan dalam 340 ms dan mundur menariknya ke kanan dalam 320 ms, dengan kepala biru dan menu bawah ikut halamannya. Di layar lebar halaman baru memudar sambil bergeser 1.75rem. Arahnya ditentukan `src/lib/arah.ts` dari kedalaman alamat.
-- **Foto tenant:** foto kartu yang diketuk membesar menjadi foto halaman tenant dalam 330 ms dan mengecil kembali saat mundur. Di kartu "Paling cepat diambil", kotak, gradasi, dan teks ikut diberi nama, jadi memudar saat foto mulai bergerak dan muncul tepat saat foto mendarat.
+- **Token (pilihan Haidar lewat Video 65):** empat durasi, `--gerak-kilat` 120 ms, `--gerak-cepat` 200 ms, `--gerak-sedang` 320 ms, dan `--gerak-lambat` 420 ms, dengan empat kurva. `--kurva-pegas` (pegas tanpa pantulan yang terlihat, sama dengan menu bawah) untuk yang masuk atau berpindah, `--kurva-keluar` `cubic-bezier(0.4, 0, 1, 1)` untuk yang keluar layar, `--kurva-pudar` `cubic-bezier(0.22, 1, 0.36, 1)` untuk yang hanya memudar dan untuk efek tekan, dan `--kurva-pantul` `cubic-bezier(0.34, 1.56, 0.64, 1)` hanya untuk denyut keranjang dan stepper. Nilai yang sama ada di `src/lib/gerak.ts` untuk Motion dan Web Animations, dan uji `tests/unit/gerak.test.ts` menolak durasi atau kurva lepas di CSS.
+- **Pengecualian yang disengaja:** jeda kecil antarbagian (40, 80, dan 150 ms jeda morf), bilah hitung mundur bayar yang mengikuti jam (1 detik, linear), tepi deret geser yang mengikuti posisi geser, dan dua kurva lintasan foto yang terbang ke keranjang (durasinya tetap token lambat).
+- **Pindah halaman:** View Transitions. Halaman yang pergi tetap pekat di bawah selama halaman baru masuk, jadi latar kosong tidak pernah terlihat. Antartab pudar silang: halaman lama 120 ms, halaman baru 200 ms setelah jeda 60 ms. Di HP maju mendorong halaman baru dari kanan dan mundur menariknya ke kanan, keduanya 320 ms dengan pegas, dengan kepala biru dan menu bawah ikut halamannya. Di layar lebar halaman baru memudar sambil bergeser 1.75rem. Arahnya ditentukan `src/lib/arah.ts` dari kedalaman alamat.
+- **Foto tenant:** foto kartu yang diketuk membesar menjadi foto halaman tenant dalam 320 ms dan mengecil kembali saat mundur. Semua bagian yang menyusul diatur selesai tepat saat foto mendarat. Di kartu "Paling cepat diambil", kotak, gradasi, dan teks ikut diberi nama, jadi memudar saat foto mulai bergerak dan muncul tepat saat foto mendarat.
 - **Angka:** angka yang berubah bergulir seperti odometer (`AngkaGulir`), hanya digit yang berubah.
 - **Karcis:** kode ambil keluar seperti dicetak, sekali saja setelah tombol Bayar sekarang.
-- **Lembar dan jendela:** lembar bawah naik dalam 320 ms di HP, jendela memudar naik dalam 200 ms di layar lebar.
-- **Kurangi gerak:** semua gerak di atas mati, dan pindah halaman cukup pudar silang 120 ms tanpa celah.
+- **Lembar dan jendela:** lembar bawah naik dalam 320 ms di HP dan turun dalam 200 ms. Jendela di layar lebar memudar naik dalam 200 ms dan hilang dalam 120 ms.
+- **Kurangi gerak:** semua gerak di atas mati, dan pindah halaman cukup pudar silang 120 ms (token kilat) tanpa celah.
 
 ### Named Rules
 **Aturan Tanpa Celah.** Menimpa animasi View Transition ikut membuang campuran `plus-lighter` bawaannya, sehingga dua lapisan yang sama-sama setengah tembus memperlihatkan latar kosong. Satu lapisan harus tetap pekat selama lapisan lain bergerak.
@@ -257,7 +258,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 - **Primary:** biru tinta dengan teks putih di tema terang, kuning tiket dengan teks arang di tema gelap; bayangan tombol.
 - **Kuning:** untuk aksi paling penting di atas kartu terang yang berkaitan dengan jam atau kode.
 - **Secondary:** permukaan 2 dengan garis tipis. **Danger:** merah lembut dengan teks merah. **Quiet:** tanpa latar, garis bawah saat diarahkan.
-- **Interaksi:** menyusut ke 97% saat ditekan, terang 10% saat diarahkan, transisi 160 ms dengan kurva `cubic-bezier(0.22, 1, 0.36, 1)`. Tombol nonaktif 60% tanpa efek tekan.
+- **Interaksi:** menyusut ke 97% saat ditekan, terang 10% saat diarahkan, transisi 120 ms (token kilat) dengan kurva pudar. Tombol nonaktif 60% tanpa efek tekan.
 
 ### Chips dan Tabs
 - **Tabs:** wadah bulat permukaan 2; tab aktif biru tinta (kuning di tema gelap) dengan bayangan tombol; tab lain abu teks. Tinggi 2.75rem.

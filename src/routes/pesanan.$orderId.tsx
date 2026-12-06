@@ -549,7 +549,7 @@ function Timeline({ order: o }: { order: Order }) {
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((s) => (
           <li key={s.label} className="min-w-0">
-            <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-500 ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
+            <span aria-hidden="true" className={`block h-1.5 rounded-full transition-colors duration-(--gerak-sedang) ${s.at ? 'bg-ok' : 'bg-surface-2'}`} />
             <span className={`mt-2 block truncate text-xs ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
             <span className="tabular block text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
           </li>

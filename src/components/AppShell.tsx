@@ -7,6 +7,7 @@ import type { DemoState, Notice, Role } from '@/demo/types'
 import { kedalaman } from '@/lib/arah'
 import { cartCount, cartSubtotal, useCart } from '@/lib/cart'
 import { rupiah } from '@/lib/format'
+import { detik, GERAK, KELUAR, kubik, pegas, PUDAR } from '@/lib/gerak'
 import { showSystemNotice } from '@/lib/notify'
 import { bunyi } from '@/lib/sound'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
@@ -14,9 +15,6 @@ import { Logo, LogoMark } from './Brand'
 import { GlassTabBar, KacaLatar } from './Glass'
 import { Icon, type IconName } from './icons'
 import { AngkaGulir, ConfirmHost, Dialog } from './ui'
-
-// Satu kurva gerak untuk seluruh aplikasi (sama dengan --ease-out di CSS): cepat di awal, halus di akhir, tanpa pantulan.
-const EASE = [0.22, 1, 0.36, 1] as const
 
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default)
 
@@ -121,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
         {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
-        <div ref={akarRef} className={`min-h-dvh transition-[padding] duration-300 ease-(--ease-out) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
+        <div ref={akarRef} className={`min-h-dvh transition-[padding] duration-(--gerak-sedang) ease-(--kurva-pegas) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -175,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
                   topLevel ? `bottom-[calc(5.5rem+env(safe-area-inset-bottom))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
@@ -232,14 +230,12 @@ function NavBadge({ count, ring }: { count: number; ring: string }) {
       key={count}
       initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
-      transition={{ duration: 0.2, ease: EASE }}
+      transition={{ duration: detik(GERAK.cepat), ease: pegas }}
       aria-hidden="true"
       className={`absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-danger ring-2 ${ring}`}
     />
   )
 }
-
-const SPRING = { type: 'spring' as const, stiffness: 520, damping: 40, mass: 0.8 }
 
 function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Role; section: string | null; small: boolean; berdampingan: boolean; onExpand: () => void }) {
   const tabs = tabsOf(role)
@@ -296,7 +292,7 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
   const lebar = !ciut
   return (
     <aside
-      className={`on-brand samping-kaca fixed top-3 bottom-3 left-3 z-30 hidden flex-col overflow-hidden rounded-[1.75rem] text-on-brand transition-[width] duration-300 ease-(--ease-out) md:flex ${lebar ? 'w-24 lg:w-64' : 'w-24'}`}
+      className={`on-brand samping-kaca fixed top-3 bottom-3 left-3 z-30 hidden flex-col overflow-hidden rounded-[1.75rem] text-on-brand transition-[width] duration-(--gerak-sedang) ease-(--kurva-pegas) md:flex ${lebar ? 'w-24 lg:w-64' : 'w-24'}`}
     >
       <div className={`flex h-20 shrink-0 items-center px-3 ${lebar ? 'justify-center lg:justify-between lg:pl-5' : 'justify-center'}`}>
         <Link to={homeOf(role)} className="flex min-h-11 min-w-11 items-center justify-center" aria-label="jaminin, ke halaman utama">
@@ -376,8 +372,8 @@ function BilahGerak({ className, children }: { className: string; children: Reac
       // Naik pekat dari bawah (dari balik menu bawah), tidak memudar, supaya tidak pernah tembus menimpa isi halaman.
       initial={dariRute ? false : { y: '150%' }}
       animate={{ y: 0 }}
-      exit={lepas ? { opacity: 0, transition: { duration: 0 } } : { y: '150%', transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }}
-      transition={SPRING}
+      exit={lepas ? { opacity: 0, transition: { duration: 0 } } : { y: '150%', transition: { duration: detik(GERAK.cepat), ease: KELUAR } }}
+      transition={{ duration: detik(GERAK.sedang), ease: pegas }}
       className={lepas ? `invisible ${className.replace('bilah-keranjang', '')}` : className}
     >
       {children}
@@ -435,7 +431,7 @@ function useMasukTab(path: string) {
     lalu.current = path
     if (dari === path || kedalaman(dari) !== 0 || kedalaman(path) !== 0) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+    ref.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: GERAK.cepat, easing: kubik(PUDAR) })
   }, [path])
   return ref
 }
@@ -601,8 +597,8 @@ function NoticeToast({ role, notices, withHeader }: { role: Role; notices: Notic
             key={toast.id}
             initial={{ opacity: 0, y: -12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
-            transition={{ duration: 0.32, ease: EASE }}
+            exit={{ opacity: 0, y: -8, transition: { duration: detik(GERAK.cepat), ease: KELUAR } }}
+            transition={{ duration: detik(GERAK.sedang), ease: pegas }}
             className="pointer-events-auto flex w-full max-w-sm items-start gap-3 kartu rounded-3xl bg-surface p-3.5 shadow-float"
           >
             <Icon name="notifikasi" size={22} active className="mt-0.5" />

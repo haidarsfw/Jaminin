@@ -1,5 +1,7 @@
 // Umpan balik tambah ke keranjang: foto menu terbang melengkung ke lencana jumlah keranjang, lalu lencananya berdenyut
 // saat foto mendarat. Hanya transform dan opacity yang digerakkan, jadi ringan di HP murah.
+import { GERAK, kubik, PANTUL } from './gerak'
+
 const TUJUAN = '[data-keranjang-tujuan]'
 
 let terakhir: { key: string; at: number } | null = null
@@ -22,8 +24,8 @@ export function denyutKeranjang() {
   const el = tujuanTampak()
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], {
-    duration: 360,
-    easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    duration: GERAK.sedang,
+    easing: kubik(PANTUL),
   })
 }
 
@@ -60,7 +62,9 @@ export function terbangKeKeranjang(dari: Element | null) {
       luar.append(dalam)
       document.body.append(luar)
 
-      const lama = 520
+      // Durasi mengikuti token lambat. Dua kurva berbeda untuk sumbu mendatar dan tegak sengaja dipertahankan, karena
+      // perbedaan itulah yang membuat jalurnya melengkung seperti dilempar.
+      const lama = GERAK.lambat
       luar.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: lama, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'forwards' })
       dalam.animate(
         [
