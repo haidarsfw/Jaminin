@@ -16,7 +16,7 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 6 | Design system tidak konsisten: kartu "Siap paling cepat" masih bersudut kotak saat digulir, padahal yang lain membulat. Periksa juga yang lain. | Dikerjakan | Penyebab: bug Safari, sudut induk tidak memotong anak yang bergerak di dalam wadah gulir. |
 | 7 | Masuk dan keluar halaman harus cepat, ringan, dan jelas. | Dikerjakan | |
 | 8 | Tombol tidak boleh memunculkan garis tepi (outline) saat diklik atau disentuh, di PC maupun HP. | Dikerjakan | Garis hanya untuk papan ketik. |
-| 9 | Kecepatan, kelancaran, dan kebersihan animasi harus seragam. | Dikerjakan | Haidar memilih A lewat Video 65: empat durasi (120, 200, 320, 420 ms) dan satu pegas yang sama dengan menu bawah, menggantikan lebih dari 20 durasi dan 14 kurva. Sudah diterapkan di CSS, Motion, dan Web Animations (`src/styles.css`, `src/lib/gerak.ts`). Menunggu persetujuan lewat video aplikasi asli. |
+| 9 | Kecepatan, kelancaran, dan kebersihan animasi harus seragam. | Dikerjakan | Haidar memilih A lewat Video 65: empat durasi (120, 200, 320, 420 ms) dan satu pegas yang sama dengan menu bawah. Sudah diterapkan di CSS, Motion, dan Web Animations (`src/styles.css`, `src/lib/gerak.ts`). Video 66 belum disetujui: Haidar menilai animasi masih harus jauh lebih halus (butir 33). |
 | 10 | Dari layar utama iPhone, kembali ke Jaminin setelah pindah aplikasi selalu memuat ulang (halaman sama, berkedip). | Dikerjakan | Versi baru kini terpasang saat aplikasi dibuka ulang (keputusan Haidar). Tema dipasang sebelum halaman tampil supaya tidak berkedip. Pemakaian memori juga dikurangi. |
 | 11 | Pilihan dan tampilan yang terlalu ramai dan tidak praktis, misalnya pemilih jam yang menampilkan grid 3 x 4 penuh. Periksa juga yang lain. | Menunggu jawaban | Beberapa pola pemilih jam akan ditunjukkan. |
 | 12 | Design system tidak konsisten: sebagian sudah kaca (liquid glass), sebagian masih datar dan membosankan, misalnya kartu "Minta alat makan" dan sakelarnya. | Menunggu jawaban | Usulan dengan foto. |
@@ -25,6 +25,36 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 15 | Tombol pengingat di halaman pesanan untuk mengingatkan mengambil pesanan beberapa menit sebelum jam ambil. | Menunggu jawaban | Batasan iPhone: aplikasi web tidak bisa menjadwalkan notifikasi tanpa server. Pilihan akan ditanyakan. |
 | 16 | Pikirkan semuanya, riset mendalam, dan tanyakan semuanya. | Dikerjakan | |
 | 17 | Selalu tanya ulang, periksa ulang, dan konfirmasi ulang. | Berlaku terus | |
+
+## Permintaan 6 Desember malam (setelah Video 66)
+
+| No | Permintaan | Status | Catatan |
+|----|-----------|--------|---------|
+| 28 | Masih banyak masalah yang sudah disebut sebelumnya tetap terjadi. | Dikerjakan | Butir 1 sampai 27 diperiksa ulang satu per satu. |
+| 29 | Foto lama sekali dimuat. | Belum | |
+| 30 | Membuka dan menutup rincian menu makanan masih bermasalah dan canggung. | Belum | |
+| 31 | Menu bawah terlalu tinggi saat dibuka sebagai PWA. | Belum | |
+| 32 | Bilah keranjang tidak boleh tampil di semua halaman, hanya di halaman yang relevan. Contoh: bilah menutupi tombol Pesan lagi dan Laporkan masalah di rincian pesanan. | Belum | |
+| 33 | Masih sangat banyak animasi yang rusak, kaku, berkedip, atau berkilat. Animasi harus jauh lebih halus, cair, dan rapi. | Belum | Lanjutan butir 2, 4, dan 9. |
+| 34 | Mengetuk filter kategori di halaman tenant (misalnya Kopi, Minuman lain, Roti) tidak boleh mengembalikan posisi gulir. | Belum | |
+| 35 | Pindah tab lewat menu bawah sangat canggung dan tidak mulus. | Belum | |
+| 36 | Efek suara sedikit, pasaran, dan tidak cocok. Harus jauh lebih banyak, unik, dan relevan. | Belum | Lanjutan butir 14. |
+| 37 | Kepala halaman terasa buram saat diam. Buram hanya saat sedang menggulir. | Belum | |
+| 38 | Batas menu per pesanan hanya 10. | Belum | |
+| 39 | Sakelar, slider, dan kontrol sejenis diganti. Kalau belum tahapnya, dikerjakan nanti dan tidak dilupakan. | Belum | Lanjutan butir 12. |
+| 40 | Kinerja: aplikasi belum terasa cepat dimuat. | Belum | |
+| 41 | Pindah ke aplikasi lain lalu kembali ke PWA masih memuat ulang dengan layar hitam. Layar tidak perlu hitam, bisa menyatu dengan kepala halaman. | Belum | Lanjutan butir 10. |
+| 42 | Tarik ke bawah untuk menyegarkan, dengan logo Jaminin yang beranimasi. Latarnya menyatu dengan kepala halaman, bukan hitam. | Belum | |
+| 43 | Tidak bisa klik kanan dan memilih teks, terutama di HP. | Belum | |
+| 44 | Menggulir sampai paling bawah tidak boleh memunculkan keranjang dan membesarkan menu. | Belum | |
+| 45 | Kembali dari halaman tenant (misalnya Bakso Malang) harus kembali ke posisi gulir terakhir, bukan ke atas. | Belum | Berlaku untuk semua halaman yang dibuka lalu ditinggalkan dengan kembali. |
+| 46 | Tidak bisa diperbesar (zoom). Menahan foto di iPhone tidak boleh memunculkan menu gambar. | Belum | |
+| 47 | Kode QR di halaman pesanan bisa diketuk dan membesar menjadi tampilan penuh dengan animasi (misalnya keluar dari tiket), berisi teks jelas untuk ditunjukkan ke kasir, dengan kode dan QR besar sekaligus. | Belum | |
+| 48 | Masih banyak teks yang mepet tombol, tidak sesuai, kepanjangan, atau tidak jelas maksudnya. | Belum | Periksa semua halaman. |
+| 49 | Riset dan periksa semuanya di Chrome dan Safari, di iPhone, iPad, laptop, MacBook, Windows, dan Android. | Berlaku terus | |
+| 50 | Arahan berlaku di semua tempat yang terkena masalah yang sama, tanpa menunggu disebut satu per satu. | Berlaku terus | |
+| 51 | Arahan tidak perlu diulang dua kali. | Berlaku terus | |
+| 52 | Fokus pada kualitas semua arahan, bukan tenggat. Presentasi demo terakhir Selasa, 8 Desember 2026, pukul 11.00. | Berlaku terus | |
 
 ## Permintaan besar sebelumnya yang belum selesai
 
