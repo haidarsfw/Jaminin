@@ -31,24 +31,24 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | No | Permintaan | Status | Catatan |
 |----|-----------|--------|---------|
 | 28 | Masih banyak masalah yang sudah disebut sebelumnya tetap terjadi. | Dikerjakan | Butir 1 sampai 27 diperiksa ulang satu per satu. |
-| 29 | Foto lama sekali dimuat. | Belum | |
+| 29 | Foto lama sekali dimuat. | Dikerjakan, tunggu dicek di iPhone | Foto tidak lagi menunggu terlihat dulu (lazy dibuang). Semua 29 foto diminta di latar setelah aplikasi tampil, jadi halaman tenant dan rincian menu mengambilnya dari cache. |
 | 30 | Membuka dan menutup rincian menu makanan masih bermasalah dan canggung. | Belum | |
-| 31 | Menu bawah terlalu tinggi saat dibuka sebagai PWA. | Belum | |
-| 32 | Bilah keranjang tidak boleh tampil di semua halaman, hanya di halaman yang relevan. Contoh: bilah menutupi tombol Pesan lagi dan Laporkan masalah di rincian pesanan. | Belum | |
+| 31 | Menu bawah terlalu tinggi saat dibuka sebagai PWA. | Dikerjakan, tunggu dicek di iPhone | Pilihan Haidar B: menu turun dari 42 px ke 22 px dari tepi bawah di PWA iPhone, tepat di atas garis beranda. Bilah keranjang ikut turun sama jauhnya. Diterapkan juga ke bilah Bayar di checkout (dari 46 px ke 22 px di bawah tombol). |
+| 32 | Bilah keranjang tidak boleh tampil di semua halaman, hanya di halaman yang relevan. Contoh: bilah menutupi tombol Pesan lagi dan Laporkan masalah di rincian pesanan. | Dikerjakan, tunggu foto disetujui | Haidar menyerahkan pilihan, "mungkin Beranda juga". Bilah tampil di Beranda dan halaman tenant saja. Tanpa ikon keranjang di kepala tab lain (pilihan Haidar A). |
 | 33 | Masih sangat banyak animasi yang rusak, kaku, berkedip, atau berkilat. Animasi harus jauh lebih halus, cair, dan rapi. | Belum | Lanjutan butir 2, 4, dan 9. |
-| 34 | Mengetuk filter kategori di halaman tenant (misalnya Kopi, Minuman lain, Roti) tidak boleh mengembalikan posisi gulir. | Belum | |
+| 34 | Mengetuk filter kategori di halaman tenant (misalnya Kopi, Minuman lain, Roti) tidak boleh mengembalikan posisi gulir. | Dikerjakan, tunggu video disetujui | Penyebab: chip berupa tautan #, melompat seketika dan menambah riwayat (tombol kembali tersangkut). Kini tombol yang menggulir halus, tidak menambah riwayat, dan chip aktif mengikuti bagian yang sedang terlihat. |
 | 35 | Pindah tab lewat menu bawah sangat canggung dan tidak mulus. | Belum | |
 | 36 | Efek suara sedikit, pasaran, dan tidak cocok. Harus jauh lebih banyak, unik, dan relevan. | Belum | Lanjutan butir 14. |
 | 37 | Kepala halaman terasa buram saat diam. Buram hanya saat sedang menggulir. | Belum | |
-| 38 | Batas menu per pesanan hanya 10. | Belum | |
+| 38 | Batas menu per pesanan hanya 10. | Dikerjakan, tunggu dicek | Pilihan Haidar: 10 porsi per menu, semua pilihan menu itu dijumlah. Berlaku di daftar menu, rincian menu, checkout, Pesan lagi (dipangkas), dan mesin pesanan. Stepper berhenti di 10 dengan teks Maksimal 10 porsi. |
 | 39 | Sakelar, slider, dan kontrol sejenis diganti. Kalau belum tahapnya, dikerjakan nanti dan tidak dilupakan. | Belum | Lanjutan butir 12. |
 | 40 | Kinerja: aplikasi belum terasa cepat dimuat. | Belum | |
-| 41 | Pindah ke aplikasi lain lalu kembali ke PWA masih memuat ulang dengan layar hitam. Layar tidak perlu hitam, bisa menyatu dengan kepala halaman. | Belum | Lanjutan butir 10. |
+| 41 | Pindah ke aplikasi lain lalu kembali ke PWA masih memuat ulang dengan layar hitam. Layar tidak perlu hitam, bisa menyatu dengan kepala halaman. | Dikerjakan, tunggu dicek di iPhone | Layar hitam berasal dari latar mode gelap (#07090d) saat memuat. Kini ada gambar pembuka iPhone dan iPad (62 ukuran, terang dan gelap) dan layar awal yang sama: biru tua kepala halaman dengan logo. Posisi gulir disimpan saat ditinggal dan dipulihkan setelah dimuat ulang (30 menit). iOS tetap bisa menutup PWA saat memori penuh; itu di luar kendali aplikasi. |
 | 42 | Tarik ke bawah untuk menyegarkan, dengan logo Jaminin yang beranimasi. Latarnya menyatu dengan kepala halaman, bukan hitam. | Belum | |
-| 43 | Tidak bisa klik kanan dan memilih teks, terutama di HP. | Belum | |
-| 44 | Menggulir sampai paling bawah tidak boleh memunculkan keranjang dan membesarkan menu. | Belum | |
-| 45 | Kembali dari halaman tenant (misalnya Bakso Malang) harus kembali ke posisi gulir terakhir, bukan ke atas. | Belum | Berlaku untuk semua halaman yang dibuka lalu ditinggalkan dengan kembali. |
-| 46 | Tidak bisa diperbesar (zoom). Menahan foto di iPhone tidak boleh memunculkan menu gambar. | Belum | |
+| 43 | Tidak bisa klik kanan dan memilih teks, terutama di HP. | Dikerjakan, tunggu dicek di iPhone | Berlaku di HP, iPad, dan laptop. Kolom isian (catatan, kotak cari) tetap bisa dipilih dan ditempel. |
+| 44 | Menggulir sampai paling bawah tidak boleh memunculkan keranjang dan membesarkan menu. | Dikerjakan, tunggu dicek di iPhone | Penyebab: pantulan karet iOS di dasar halaman terbaca sebagai gulir ke atas. Kini posisi gulir dibatasi ke rentang sah. |
+| 45 | Kembali dari halaman tenant (misalnya Bakso Malang) harus kembali ke posisi gulir terakhir, bukan ke atas. | Dikerjakan, tunggu video disetujui | Penyebab: tombol kembali membuka halaman baru, bukan mundur. Kini semua tombol kembali (tenant, checkout, bayar, rincian pesanan, notifikasi) mundur lewat riwayat kalau halaman sebelumnya memang tujuannya. Diuji di Chromium dan WebKit: 979 px kembali ke 979 px. |
+| 46 | Tidak bisa diperbesar (zoom). Menahan foto di iPhone tidak boleh memunculkan menu gambar. | Dikerjakan, tunggu dicek di iPhone | Cubit dan ketuk dua kali diblokir di HP, iPad, dan trackpad laptop. Menahan foto atau tautan tidak memunculkan menu. Usulan, perlu persetujuan: zoom lewat papan ketik laptop (Ctrl atau Cmd +) dibiarkan. |
 | 47 | Kode QR di halaman pesanan bisa diketuk dan membesar menjadi tampilan penuh dengan animasi (misalnya keluar dari tiket), berisi teks jelas untuk ditunjukkan ke kasir, dengan kode dan QR besar sekaligus. | Belum | |
 | 48 | Masih banyak teks yang mepet tombol, tidak sesuai, kepanjangan, atau tidak jelas maksudnya. | Belum | Periksa semua halaman. |
 | 49 | Riset dan periksa semuanya di Chrome dan Safari, di iPhone, iPad, laptop, MacBook, Windows, dan Android. | Berlaku terus | |

@@ -22,7 +22,7 @@ import {
   useNow,
 } from "@/components/ui";
 import { demo, getState, useDemo } from "@/demo/store";
-import { nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
+import { MAX_QUANTITY, nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
 import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
 import type { Order, PayMethod } from "@/demo/types";
 import { PilihMetode } from "@/features/metode-bayar";
@@ -32,6 +32,7 @@ import {
   cartSubtotal,
   clearCart,
   forgetSlot,
+  porsiMenu,
   recalledSlot,
   setQuantity,
   useCart,
@@ -392,6 +393,7 @@ function Checkout() {
                             return;
                           setQuantity(l.key, q);
                         }}
+                        max={MAX_QUANTITY - porsiMenu(cart, l.menuItemId, l.key)}
                         label={`Jumlah ${l.name}`}
                       />
                     )}
@@ -559,7 +561,7 @@ function Checkout() {
         aria-hidden="true"
         className={`${error && !nameMissing ? "h-[calc(14rem+env(safe-area-inset-bottom))]" : "h-[calc(9.5rem+env(safe-area-inset-bottom))]"} md:hidden`}
       />
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-surface px-4 pt-3 pb-[calc(var(--dasar-bilah)-0.75rem)] shadow-[0_-1px_0_var(--c-line-soft),0_-8px_24px_-12px_rgb(26_33_43/0.18)] md:hidden">
         {/* Di HP ringkasan ada jauh di bawah, jadi galat bayar tampil di sini, dekat tombol yang baru diketuk. */}
         {error && !nameMissing && (
           <p role="alert" className="mx-auto mb-2 flex max-w-lg items-start gap-2 text-sm font-semibold text-danger">

@@ -1,4 +1,5 @@
 import { Link, useRouter, type LinkProps } from '@tanstack/react-router'
+import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
@@ -362,7 +363,7 @@ export function Stepper({
   value,
   onChange,
   min = 0,
-  max = 20,
+  max = MAX_QUANTITY,
   step = 1,
   unit,
   label,

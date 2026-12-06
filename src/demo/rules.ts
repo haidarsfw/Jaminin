@@ -5,7 +5,8 @@ import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
 export const SERVICE_FEE = 1000
 export const SELLER_FEE = 1000
 export const PAYMENT_WINDOW_MINUTES = 5
-export const MAX_QUANTITY = 20
+// Porsi paling banyak untuk tiap menu dalam satu pesanan, semua pilihan dijumlah (keputusan Haidar, 6 Desember malam).
+export const MAX_QUANTITY = 10
 export const NOTE_LIMIT = 200
 
 // Pesanan yang memakai kuota jam ambil. Pesanan kedaluwarsa dan batal melepas kuotanya.

@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   note_too_long: 'Catatan maksimal 200 karakter.',
   item_unavailable: 'Ada menu yang sudah tidak dijual.',
   item_sold_out: 'Ada menu yang habis. Hapus dari keranjang dulu.',
-  invalid_quantity: 'Jumlah menu harus 1 sampai 20.',
+  invalid_quantity: 'Paling banyak 10 porsi untuk tiap menu.',
   invalid_option: 'Pilihan menu tidak sesuai.',
   invalid_option_count: 'Lengkapi pilihan menu dulu.',
   slot_required: 'Pilih jam ambil dulu.',

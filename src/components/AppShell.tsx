@@ -103,8 +103,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Lebar kedua angka total dipakai CSS: yang besar untuk ruang teks bilah penuh, yang kecil untuk lebar pil keranjang.
   const ukurTotalPenuh = useUkurLebar(akarRef, '--total-penuh')
   const ukurTotalKecil = useUkurLebar(akarRef, '--total-kecil')
-  // Bilah keranjang hanya di Beranda dan halaman tenant, tempat orang memilih menu (keputusan Haidar, 6 Desember
-  // malam). Di iPad dan laptop letaknya di tengah area isi. Tab lain membuka keranjang lewat ikon di kepala.
+  // Bilah keranjang hanya di Beranda dan halaman tenant, tempat orang memilih menu, tanpa ikon keranjang di kepala
+  // tab lain (keputusan Haidar, 6 Desember malam). Di iPad dan laptop letaknya di tengah area isi.
   const tempatBelanja = path === '/' || path.startsWith('/tenant/')
   const showCartBar = role === 'pembeli' && !!cart && tempatBelanja
   // Apakah bilah keranjang terakhir muncul atau pergi karena pindah halaman (bukan karena isi keranjang berubah).
@@ -132,20 +132,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Logo size={28} />
                   </Link>
                   <div className="ml-auto flex items-center">
-                    {role === 'pembeli' && cart && !showCartBar && (
-                      <Link
-                        to="/checkout"
-                        aria-label={`Keranjang, ${cartCount(cart)} menu dari ${cart.tenantName}`}
-                        className="flex size-11 items-center justify-center rounded-full text-on-brand transition-colors hover:bg-white/10 active:bg-white/15"
-                      >
-                        <span className="relative">
-                          <Icon name="keranjang" size={24} />
-                          <span aria-hidden="true" className="tabular absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-kuning px-1 text-[0.6875rem] leading-none font-bold text-on-kuning ring-2 ring-brand">
-                            {cartCount(cart)}
-                          </span>
-                        </span>
-                      </Link>
-                    )}
                     <Link
                       to="/notifikasi"
                       aria-label={unread[role] > 0 ? `Notifikasi, ${unread[role]} belum dibaca` : 'Notifikasi'}
@@ -188,7 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <BilahGerak
                 key="bilah-keranjang"
                 className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
-                  topLevel ? `bottom-[calc(5.5rem+env(safe-area-inset-bottom))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                  topLevel ? `bottom-[calc(5rem+var(--dasar-menu))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-(--dasar-bilah)'
                 }`}
               >
                 <Link
@@ -262,7 +248,7 @@ function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Rol
     <div
       data-kecil={small || undefined}
       data-berdampingan={berdampingan || undefined}
-      className="bilah-menu safe-bottom pointer-events-none fixed inset-x-0 bottom-2 z-30 flex justify-center px-3 md:hidden"
+      className="bilah-menu pointer-events-none fixed inset-x-0 bottom-(--dasar-menu) z-30 flex justify-center px-3 md:hidden"
       style={{ '--n': tabs.length, '--pilih': pilih } as CSSProperties}
     >
       <div className="relative">

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { MAX_QUANTITY } from '@/demo/rules'
 import type { Order, Tenant } from '@/demo/types'
 
 // Satu keranjang aktif untuk satu tenant. Disimpan di perangkat supaya tidak hilang saat halaman dimuat ulang.
@@ -74,6 +75,11 @@ export function lineKey(menuItemId: string, optionIds: string[]): string {
   return [menuItemId, ...[...optionIds].sort()].join('|')
 }
 
+// Porsi menu ini di keranjang, semua pilihan dijumlah, kecuali baris yang sedang diubah.
+export function porsiMenu(cart: Cart | null, menuItemId: string, kecualiKey?: string): number {
+  return (cart?.lines ?? []).reduce((n, l) => (l.menuItemId === menuItemId && l.key !== kecualiKey ? n + l.quantity : n), 0)
+}
+
 export function addToCart(tenant: { id: string; slug: string; name: string }, line: Omit<CartLine, 'key'>): void {
   const current = read()
   const base: Cart =
@@ -82,9 +88,10 @@ export function addToCart(tenant: { id: string; slug: string; name: string }, li
       : { tenantId: tenant.id, tenantSlug: tenant.slug, tenantName: tenant.name, lines: [] }
   const key = lineKey(line.menuItemId, line.optionIds)
   const existing = base.lines.find((l) => l.key === key)
-  const lines = existing
-    ? base.lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(20, l.quantity + line.quantity) } : l))
-    : [...base.lines, { ...line, key }]
+  const sisa = MAX_QUANTITY - porsiMenu(base, line.menuItemId, key)
+  const quantity = Math.min(sisa, (existing?.quantity ?? 0) + line.quantity)
+  if (quantity <= 0) return
+  const lines = existing ? base.lines.map((l) => (l.key === key ? { ...l, quantity } : l)) : [...base.lines, { ...line, key, quantity }]
   write({ ...base, lines })
 }
 
@@ -92,7 +99,7 @@ export function setQuantity(key: string, quantity: number): void {
   const current = read()
   if (!current) return
   const lines = current.lines
-    .map((l) => (l.key === key ? { ...l, quantity: Math.max(0, Math.min(20, quantity)) } : l))
+    .map((l) => (l.key === key ? { ...l, quantity: Math.max(0, Math.min(MAX_QUANTITY - porsiMenu(current, l.menuItemId, key), quantity)) } : l))
     .filter((l) => l.quantity > 0)
   write({ ...current, lines })
 }
@@ -102,25 +109,27 @@ export function clearCart(): void {
 }
 
 // Mengembalikan isi pesanan yang gugur ke keranjang, supaya pembeli cukup memilih jam lagi (PRD 6.4 butir 4).
+// Pesanan lama bisa berisi lebih dari batas porsi sekarang; kelebihannya dipangkas supaya keranjang tetap sah.
 export function restoreCart(order: Order, tenant: Tenant): void {
-  write({
-    tenantId: tenant.id,
-    tenantSlug: tenant.slug,
-    tenantName: tenant.name,
-    lines: order.lines.map((l) => {
-      const optionIds = l.options.map((o) => o.id)
-      return {
-        key: lineKey(l.itemId, optionIds),
-        menuItemId: l.itemId,
-        name: l.name,
-        unitPrice: l.unitPrice,
-        prepMinutes: tenant.items.find((i) => i.id === l.itemId)?.prepMinutes ?? l.prepMinutes,
-        optionIds,
-        optionLabels: l.options.map((o) => o.name),
-        quantity: l.quantity,
-      }
-    }),
-  })
+  const terpakai = new Map<string, number>()
+  const lines: CartLine[] = []
+  for (const l of order.lines) {
+    const quantity = Math.min(l.quantity, MAX_QUANTITY - (terpakai.get(l.itemId) ?? 0))
+    if (quantity <= 0) continue
+    terpakai.set(l.itemId, (terpakai.get(l.itemId) ?? 0) + quantity)
+    const optionIds = l.options.map((o) => o.id)
+    lines.push({
+      key: lineKey(l.itemId, optionIds),
+      menuItemId: l.itemId,
+      name: l.name,
+      unitPrice: l.unitPrice,
+      prepMinutes: tenant.items.find((i) => i.id === l.itemId)?.prepMinutes ?? l.prepMinutes,
+      optionIds,
+      optionLabels: l.options.map((o) => o.name),
+      quantity,
+    })
+  }
+  write({ tenantId: tenant.id, tenantSlug: tenant.slug, tenantName: tenant.name, lines })
 }
 
 export function cartSubtotal(cart: Cart | null): number {

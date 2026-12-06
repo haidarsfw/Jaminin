@@ -239,6 +239,13 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   outline: none !important;
 }
 
+/* Jarak dari tepi bawah layar untuk menu bawah (8 px) dan bilah lain (12 px). Di PWA iPhone keduanya 22 px: tepat di
+   atas garis beranda tanpa menyentuhnya, seperti menu kaca iOS 26 (pilihan Haidar B, 6 Desember malam). */
+:root {
+  --dasar-menu: max(0.5rem, calc(env(safe-area-inset-bottom) - 12px));
+  --dasar-bilah: max(0.75rem, calc(env(safe-area-inset-bottom) - 12px));
+}
+
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
 }

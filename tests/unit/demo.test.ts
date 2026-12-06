@@ -130,6 +130,27 @@ describe('membuat pesanan', () => {
   })
 })
 
+describe('batas porsi', () => {
+  it('menolak lebih dari 10 porsi untuk satu menu, semua pilihan dijumlah', () => {
+    const s = state()
+    const level2 = 'rustic-grill-bbq--nasi-ayam-katsu--g0o2'
+    const pesan = (a: number, b: number) =>
+      engine.createOrder(
+        s,
+        { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: a }, { itemId: katsu, optionIds: [level2], quantity: b }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+        NOW,
+      )
+    let err: unknown
+    try {
+      pesan(6, 5)
+    } catch (e) {
+      err = e
+    }
+    expect(code(err)).toBe('invalid_quantity')
+    expect(pesan(6, 4).lines.reduce((n, l) => n + l.quantity, 0)).toBe(10)
+  })
+})
+
 describe('bayar', () => {
   it('memberi nomor urut per tenant per tanggal ambil dan kode ambil 4 karakter', () => {
     const s = state()

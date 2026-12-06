@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { useMundur } from '@/lib/kembali'
-import { fastestPrep, firstAvailable } from '@/demo/rules'
+import { fastestPrep, firstAvailable, MAX_QUANTITY } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
-import { addToCart, getCart, lineKey, setQuantity, useCart } from '@/lib/cart'
+import { addToCart, getCart, lineKey, porsiMenu, setQuantity, useCart } from '@/lib/cart'
 import { bunyi } from '@/lib/sound'
 import { baruDitambah, tandaiTambah, terbangKeKeranjang } from '@/lib/terbang'
 import { rupiah } from '@/lib/format'
@@ -98,7 +98,7 @@ function TenantPage() {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0
                   const line = simple ? cart?.lines.find((l) => l.key === lineKey(item.id, [])) : undefined
-                  const inCart = cart?.tenantId === tenant.id ? cart.lines.filter((l) => l.menuItemId === item.id).reduce((n, l) => n + l.quantity, 0) : 0
+                  const inCart = cart?.tenantId === tenant.id ? porsiMenu(cart, item.id) : 0
                   return (
                     <li key={item.id} className="relative">
                       <button
@@ -114,7 +114,11 @@ function TenantPage() {
                           </span>
                           <span className="tabular mt-2 block font-bold @lg:text-lg @lg:font-extrabold">{rupiah(item.price)}</span>
                           {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
-                          {inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-ok">{inCart} di keranjang</span>}
+                          {inCart >= MAX_QUANTITY ? (
+                            <span className="mt-1 block text-sm font-semibold text-muted">Maksimal {MAX_QUANTITY} porsi</span>
+                          ) : (
+                            inCart > 0 && !simple && <span className="mt-1 block text-sm font-semibold text-ok">{inCart} di keranjang</span>
+                          )}
                         </span>
                         {/* Ruang 22 px di bawah foto untuk separuh tombol Tambah (44 px), supaya tombolnya tetap di dalam kartu. */}
                         <span className="order-2 shrink-0 pb-5.5 @lg:order-1 @lg:pb-0">
@@ -262,6 +266,11 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
   const [picked, setPicked] = useState<Record<string, string[]>>(() => Object.fromEntries(groups.map((g) => [g.id, []])))
   const [quantity, setQuantity] = useState(1)
   const [error, setError] = useState<string | null>(null)
+  const cart = useCart()
+  // Porsi menu ini yang sudah di keranjang tenant yang sama; keranjang tenant lain akan diganti, jadi tidak dihitung.
+  const diKeranjang = cart?.tenantId === tenant.id ? porsiMenu(cart, item.id) : 0
+  const sisa = MAX_QUANTITY - diKeranjang
+  const jumlah = Math.min(quantity, Math.max(1, sisa))
   const groupRefs = useRef<Record<string, HTMLFieldSetElement | null>>({})
   const photoRef = useRef<HTMLDivElement>(null)
 
@@ -299,7 +308,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
         prepMinutes: item.prepMinutes,
         optionIds,
         optionLabels: optionIds.map((id) => allOptions.find((o) => o.id === id)?.name ?? ''),
-        quantity,
+        quantity: jumlah,
       },
     )
     bunyi.tambah()
@@ -350,12 +359,17 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
         ))}
         <div className="flex items-center justify-between">
           <span className="font-semibold">Jumlah</span>
-          <Stepper value={quantity} onChange={setQuantity} min={1} label="Jumlah" />
+          <Stepper value={jumlah} onChange={setQuantity} min={1} max={Math.max(1, sisa)} label="Jumlah" />
         </div>
+        {jumlah >= sisa && (
+          <p className="-mt-2 text-right text-sm text-muted">
+            {sisa <= 0 ? `Sudah ${MAX_QUANTITY} porsi di keranjang, batas tiap menu.` : `Paling banyak ${MAX_QUANTITY} porsi tiap menu${diKeranjang > 0 ? `, ${diKeranjang} sudah di keranjang` : ''}.`}
+          </p>
+        )}
         <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-2 bg-surface px-5 sm:rounded-b-[2rem] pt-3 pb-5 shadow-[0_-1px_0_var(--c-line-soft)]">
           {error && <Notice tone="error">{error}</Notice>}
-          <Button icon={<Icon name="tambah" />} variant="primary" full large onClick={() => void add()}>
-            Tambah ke keranjang, {rupiah(unitPrice * quantity)}
+          <Button icon={<Icon name="tambah" />} variant="primary" full large disabled={sisa <= 0} onClick={() => void add()}>
+            Tambah ke keranjang, {rupiah(unitPrice * jumlah)}
           </Button>
         </div>
       </div>

@@ -5,6 +5,7 @@ import {
   canBuyerReschedule,
   DemoError,
   linesSubtotal,
+  MAX_QUANTITY,
   NOTE_LIMIT,
   PAID_ACTIVE,
   paidAmount,
@@ -91,6 +92,9 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
     if (!item.available) throw new DemoError('item_sold_out')
     return priceLine(item, l.optionIds, l.quantity)
   })
+  const porsi = new Map<string, number>()
+  for (const l of lines) porsi.set(l.itemId, (porsi.get(l.itemId) ?? 0) + l.quantity)
+  if ([...porsi.values()].some((n) => n > MAX_QUANTITY)) throw new DemoError('invalid_quantity')
   const maxPrep = Math.max(0, ...lines.map((l) => l.prepMinutes))
   const slot = slotsFor(tenant, s.orders, input.pickupDate, maxPrep, now).find((x) => x.minutes === input.pickupMinutes)
   if (!slot) throw new DemoError('slot_closed')
