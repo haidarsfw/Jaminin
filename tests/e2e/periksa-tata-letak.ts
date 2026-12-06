@@ -135,10 +135,16 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
       if (!vis(el) || el.closest('.sr-only')) return
       const r = el.getBoundingClientRect()
       // Masukan tersembunyi di dalam label (sakelar, pilihan) memakai ukuran labelnya.
-      const target = el.tagName === 'INPUT' && el.closest('label') ? el.closest('label')!.getBoundingClientRect() : r
+      let target: { width: number; height: number } = el.tagName === 'INPUT' && el.closest('label') ? el.closest('label')!.getBoundingClientRect() : r
+      // Sakelar kaca glisse memperluas area ketuknya dengan ::before yang melewati tepi tombol.
+      const luar = getComputedStyle(el, '::before')
+      if (luar.content !== 'none' && luar.position === 'absolute') {
+        const px = (v: string) => Math.min(0, parseFloat(v) || 0)
+        target = { width: Math.max(r.width, r.width - px(luar.left) - px(luar.right)), height: Math.max(r.height, r.height - px(luar.top) - px(luar.bottom)) }
+      }
       // 44 px seperti Apple HIG dan WCAG 2.2 AAA. Tautan di dalam kalimat dikecualikan, sesuai WCAG.
       if (el.tagName === 'A' && el.closest('p') && !el.closest('p')!.isSameNode(el)) return
-      if (target.width < 44 || target.height < 44) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
+      if (target.width < 44 || target.height < 44) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') ? label(document.getElementById(el.getAttribute('aria-labelledby')!)!) : '') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
     })
     return out
   })
