@@ -528,7 +528,8 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
   /* Membesar: pil naik dulu ke atas menu, lalu melebar ke kiri dan berganti warna selagi masih kecil. Menyusut:
      kebalikannya, bilah merapat ke kanan di atas menu, lalu turun ke samping menu. Dengan begitu bilah tidak pernah
-     menyeberangi pil menu, dan peralihan warna biru tua ke kaca terjadi saat bentuknya sudah kecil. */
+     menyeberangi pil menu, dan peralihan warna biru tua ke kaca terjadi saat bentuknya sudah kecil. Blur hanya menyala selagi bilah kecil,
+     karena memburamkan bilah selebar layar di setiap bingkai mahal. */
   .bilah-keranjang .keranjang-latar {
     transition:
       translate var(--gerak-morf) var(--ease-morf),
@@ -536,10 +537,10 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
       right var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       bottom var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       left var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      background-color 200ms ease,
-      box-shadow 200ms ease,
-      -webkit-backdrop-filter 0s calc(var(--gerak-morf) + var(--jeda-morf)),
-      backdrop-filter 0s calc(var(--gerak-morf) + var(--jeda-morf));
+      background-color var(--jeda-morf) ease,
+      box-shadow var(--jeda-morf) ease,
+      -webkit-backdrop-filter 0s var(--jeda-morf),
+      backdrop-filter 0s var(--jeda-morf);
   }
 
   .bilah-keranjang .keranjang-angka,
@@ -590,7 +591,9 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
       left var(--gerak-morf) var(--ease-morf),
       translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       background-color 220ms ease var(--jeda-morf),
-      box-shadow 220ms ease var(--jeda-morf);
+      box-shadow 220ms ease var(--jeda-morf),
+      -webkit-backdrop-filter 0s var(--jeda-morf),
+      backdrop-filter 0s var(--jeda-morf);
   }
 
   .keranjang-kecil .keranjang-angka {

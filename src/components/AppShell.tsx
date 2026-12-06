@@ -254,13 +254,18 @@ function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Rol
     >
       <div className="relative">
         <div className="menu-penuh" onFocusCapture={small ? onExpand : undefined}>
-          <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
+          <MenuGlisse tabs={tabs} section={section} />
         </div>
         <PilMenu tabs={tabs} pilih={pilih} onExpand={onExpand} />
       </div>
     </div>
   )
 }
+
+// Dibungkus memo supaya bilah glisse tidak mengukur ulang dirinya setiap kali menu mengecil atau membesar.
+const MenuGlisse = memo(function MenuGlisse({ tabs, section }: { tabs: NavItem[]; section: string | null }) {
+  return <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
+})
 
 // Tiruan menu bawah yang tampil selama mengecil dan saat kecil, digambar persis seperti bilah glisse supaya pergantian
 // keduanya tidak terlihat. Pembaca layar tetap memakai tautan asli di bilah glisse.
