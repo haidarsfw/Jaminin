@@ -11,7 +11,7 @@ import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar } from './Glass'
 import { Icon, type IconName } from './icons'
-import { AngkaGulir, ConfirmHost, Dialog, useWide } from './ui'
+import { AngkaGulir, ConfirmHost, Dialog } from './ui'
 
 // Satu kurva gerak untuk seluruh aplikasi (sama dengan --ease-out di CSS): cepat di awal, halus di akhir, tanpa pantulan.
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -88,14 +88,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const focusFlow = path === '/checkout' || path.startsWith('/bayar')
   const rail = chrome && !focusFlow
   const section = role ? sectionOf(role, path) : null
-  const wide = useWide()
   const [ciut, setCiut] = useSideCollapsed()
   // Menu bawah HP mengecil saat digulir ke bawah (iOS 26). Ketukan pada lingkaran kaca membukanya lagi.
   const [scrolledDown, openMenu] = useScrolledDown(pathname)
   const small = topLevel && scrolledDown
-  // Di layar lebar keranjang ada di menu samping (keputusan Haidar), jadi bilah melayang hanya untuk HP dan iPad tegak.
+  // Bilah keranjang melayang di semua ukuran layar. Di iPad dan laptop letaknya di tengah area isi, bukan di menu
+  // samping (keputusan Haidar, 6 Desember 2026).
   const showCartBar =
-    role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar') && !(wide && rail)
+    role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar')
   // Apakah bilah keranjang terakhir muncul atau pergi karena pindah halaman (bukan karena isi keranjang berubah).
   const [jejakBilah, setJejakBilah] = useState({ path: pathname, tampil: showCartBar, dariRute: false })
   let bilahDariRute = jejakBilah.dariRute
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
           {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
 
-          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} md:pb-24 ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
+          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
             {children}
           </main>
 
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 ${rail ? 'md:left-[6.25rem]' : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-20 px-4 transition-[bottom,padding] duration-300 ease-(--ease-out) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
                   small ? 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] pl-[5.25rem]' : topLevel ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))]'
                 }`}
               >
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span className="flex min-w-0 items-center gap-3 font-semibold">
                     <span
                       data-keranjang-tujuan
-                      className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning"
+                      className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-kuning text-base font-bold text-on-kuning dark:bg-on-accent dark:text-accent"
                       aria-hidden="true"
                     >
                       <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
@@ -309,7 +309,6 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
           })}
         </ul>
       </nav>
-      {role === 'pembeli' && <SideCart lebar={lebar} />}
       <div className="p-2.5 pb-4">
         <AccountSwitch current={role} unread={unread} wide ciut={!lebar} />
       </div>
@@ -349,35 +348,6 @@ function BilahGerak({ className, children }: { className: string; children: Reac
     >
       {children}
     </m.div>
-  )
-}
-
-// Keranjang di menu samping pada layar lebar, supaya tidak pernah menutupi isi halaman (keputusan Haidar).
-function SideCart({ lebar }: { lebar: boolean }) {
-  const cart = useCart()
-  const pathname = useHalaman()
-  if (!cart || pathname === '/checkout') return null
-  return (
-    <div className="hidden px-2.5 lg:block">
-      <Link
-        to="/checkout"
-        aria-label={`Keranjang (${cartCount(cart)}) · ${rupiah(cartSubtotal(cart))} · ambil di ${cart.tenantName}`}
-        className={`flex items-center gap-3 rounded-2xl bg-kuning text-on-kuning shadow-raised transition-transform active:scale-[0.98] ${lebar ? 'p-3' : 'justify-center p-2'}`}
-      >
-        <span data-keranjang-tujuan aria-hidden="true" className="tabular flex size-10 shrink-0 items-center justify-center rounded-full bg-on-kuning font-bold text-kuning">
-          <AngkaGulir teks={String(cartCount(cart))} nilai={cartCount(cart)} />
-        </span>
-        {lebar && (
-          <span aria-hidden="true" className="min-w-0 flex-1 leading-tight">
-            <span className="block font-bold">Lihat keranjang</span>
-            <span className="block truncate text-sm">{cart.tenantName}</span>
-            <span className="tabular block text-lg font-extrabold">
-              <AngkaGulir teks={rupiah(cartSubtotal(cart))} nilai={cartSubtotal(cart)} />
-            </span>
-          </span>
-        )}
-      </Link>
-    </div>
   )
 }
 
