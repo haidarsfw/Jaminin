@@ -65,7 +65,7 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 20 | Membuka dan menutup menu (lembar, dialog, menu akun) beranimasi. | Dikerjakan | Semua lembar dan dialog kini masuk dan keluar dengan gerak, termasuk saat ditutup oleh aplikasi (misalnya setelah Tambah). Menu akun diperiksa terpisah. |
 | 21 | Kartu bernuansa warna merek seperti "Setoran hari ini" dipakai lebih banyak. | Belum | |
 | 22 | Tampilan tidak datar dan membosankan: kedalaman dan detail jauh lebih banyak, termasuk latar. | Belum | |
-| 23 | Layar konfirmasi saat berhasil (layar gagal sudah ada). | Belum | |
+| 23 | Layar konfirmasi saat berhasil (layar gagal sudah ada). | Dikerjakan, tunggu video disetujui | Usulan, perlu persetujuan: setelah Bayar, detail pesanan dibuka dengan kartu "Pembayaran berhasil" di paling atas. Lingkaran hijau tergambar, centang menyusul dan meloncat kecil, lalu karcis kode ambil tercetak di bawahnya, semuanya sekitar 1 detik dengan bunyi berhasil. Kartu menyebut jumlah, metode bayar, dan bahwa tenant sudah menerima pesanan. Polanya mengikuti GoFood dan riset (docs/riset-superapp.md bagian 6): hasil bayar menyatu dengan detail pesanan, jadi tidak ada layar tambahan yang harus ditutup. Kartu ini hanya muncul sekali, tepat setelah bayar. Pertanyaan untuk Haidar: tetap menyatu seperti ini, atau layar penuh terpisah dengan tombol Lihat pesanan? |
 | 24 | Terasa hidup seperti Gojek: kartu yang "bernapas", progress bar beranimasi, dan sejenisnya yang relevan. | Belum | |
 | 25 | Kembali dari kartu "Paling cepat diambil" harus mulus, teks tidak muncul dengan canggung. | Belum | |
 

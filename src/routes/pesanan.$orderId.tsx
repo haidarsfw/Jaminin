@@ -128,6 +128,8 @@ function OrderPage() {
 
       {o.soldOut && <SoldOutPanel order={o} onCancel={() => void cancel('Batalkan seluruh pesanan? Uang kembali penuh termasuk biaya layanan.')} />}
 
+      {cetak && active && <BerhasilBayar total={o.total} metode={methodName(methodOf(o))} tenant={tenant?.name ?? ''} />}
+
       {active && <InstallNudge />}
 
       {active && o.pickupCode && (
@@ -590,5 +592,24 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <dt className="shrink-0 text-muted">{label}</dt>
       <dd className="min-w-0 text-right">{children}</dd>
     </div>
+  )
+}
+
+// Layar berhasil setelah bayar (permintaan 23, Usulan): menyatu di atas detail pesanan seperti GoFood, jadi tidak ada
+// layar tambahan yang harus ditutup. Lingkaran dan centang tergambar dulu, lalu karcis kode ambil tercetak di bawahnya.
+function BerhasilBayar({ total, metode, tenant }: { total: number; metode: string; tenant: string }) {
+  return (
+    <section role="status" className="kartu rounded-3xl bg-surface px-5 py-6 text-center">
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="berhasil-ikon mx-auto size-18 text-ok" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="32" cy="32" r="27" className="fill-ok-soft stroke-none" />
+        <circle cx="32" cy="32" r="27" pathLength="1" className="garis-gambar" style={{ ['--lama' as string]: 'var(--gerak-lambat)' }} />
+        <path d="M20.5 33.5l7.5 7.5 15.5-17" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: '300ms' }} />
+      </svg>
+      <h2 className="mt-3 font-display text-2xl leading-tight font-bold">Pembayaran berhasil</h2>
+      <p className="tabular mt-1 font-semibold">
+        {rupiah(total)} · {metode}
+      </p>
+      <p className="mx-auto mt-2 max-w-xs text-sm text-pretty text-muted">{tenant} sudah menerima pesananmu. Tunjukkan kode ambil di bawah saat mengambil.</p>
+    </section>
   )
 }

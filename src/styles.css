@@ -826,11 +826,22 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 /* Setelah bayar, karcis keluar dari celah di tepi atasnya seperti dicetak. Celah hanya ada selama animasi. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Mulai setelah centang Pembayaran berhasil hampir selesai tergambar. */
   .karcis-cetak {
-    animation: karcis-celah var(--gerak-lambat) linear var(--gerak-kilat) backwards;
+    animation: karcis-celah var(--gerak-lambat) linear 420ms backwards;
   }
   .karcis-cetak > .tiket {
-    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) var(--gerak-kilat) backwards;
+    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) 420ms backwards;
+  }
+  /* Lingkaran centang meloncat kecil saat centang selesai. */
+  .berhasil-ikon {
+    animation: berhasil-loncat var(--gerak-sedang) var(--kurva-pegas) 460ms;
+  }
+}
+
+@keyframes berhasil-loncat {
+  40% {
+    transform: scale(1.08);
   }
 }
 
@@ -1456,7 +1467,7 @@ dialog[open][data-tutup]::backdrop {
 @media (prefers-reduced-motion: no-preference) {
   .garis-gambar {
     stroke-dashoffset: 1;
-    animation: garis-tergambar var(--gerak-cepat) var(--kurva-pudar) var(--tunda, 0ms) forwards;
+    animation: garis-tergambar var(--lama, var(--gerak-cepat)) var(--kurva-pudar) var(--tunda, 0ms) forwards;
   }
 }
 
