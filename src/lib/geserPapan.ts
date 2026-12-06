@@ -1,22 +1,111 @@
-// Perubahan susunan kartu (pesanan penjual pindah status) lewat view transition berjenis "papan": kartu yang pergi
-// meluncur keluar dan kartu serta kepala jam lain bergeser ke tempat barunya (styles.css, bagian papan). Tanpa
-// dukungan jenis transisi atau saat Kurangi gerak menyala, susunan langsung berubah.
+// Perubahan susunan kartu (pesanan penjual pindah status, jam pilihan dan urutan di Beranda) dianimasikan dengan FLIP:
+// posisi tiap elemen ber-data-vt dicatat, susunan diubah, lalu yang tetap ada bergeser dari tempat lama ke tempat
+// barunya, yang baru memudar masuk, dan yang pergi ditiru lalu memudar keluar di tempat lamanya. Semuanya bergerak di
+// halaman itu sendiri, jadi kaca menu bawah tetap memburamkan kartu yang lewat dan kepala biru tetap di atasnya. View
+// transition tidak bisa begitu: kartunya digambar di atas semua bilah dan kaca kehilangan buramnya selama transisi.
 import { flushSync } from 'react-dom'
+import { GERAK, KELUAR, KURVA_PEGAS, PUDAR, kubik } from '@/lib/gerak'
 
-const didukung = () => typeof document.startViewTransition === 'function' && typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype
+type Catatan = { el: HTMLElement; r: DOMRect; induk: HTMLElement | null; tiruan?: HTMLElement }
 
-// naik: nama kartu yang diketuk. Lapisan transisi bawaan mengikuti urutan lama, jadi kartu yang pindah kolom akan
-// lewat di bawah kartu lain kalau tidak dinaikkan selama transisi.
-export function geserPapan(ubah: () => void, naik?: string) {
-  if (!didukung() || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const berjalan = new WeakMap<Element, Animation>()
+
+// data-vt: nama unik elemen di halaman. data-vt-ganti: isinya berganti total (bukan sekadar pindah), jadi isi lama
+// memudar keluar dan isi baru memudar masuk di tempat yang sama.
+// naik: nama kartu yang diketuk, digambar di atas kartu lain selama bergeser (misalnya saat pindah kolom).
+// saring: yang pergi memudar di tempat karena tersaring keluar, bukan meluncur ke samping seperti pindah tab.
+export function geserPapan(ubah: () => void, { naik, saring }: { naik?: string; saring?: boolean } = {}) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     ubah()
     return
   }
-  const gaya = naik ? Object.assign(document.createElement('style'), { textContent: `::view-transition-group(${naik}) { z-index: 1; }` }) : null
-  if (gaya) document.head.append(gaya)
-  const t = document.startViewTransition({ update: () => flushSync(ubah), types: ['papan'] })
-  t.finished.finally(() => gaya?.remove())
+  const lama = new Map<string, Catatan>()
+  for (const el of document.querySelectorAll<HTMLElement>('[data-vt]')) {
+    // Posisi yang tampak, termasuk geseran yang belum selesai, supaya ketukan beruntun tetap bersambung.
+    const tiruan = el.hasAttribute('data-vt-ganti') ? tiru(el) : undefined
+    lama.set(el.dataset.vt!, { el, r: el.getBoundingClientRect(), induk: el.parentElement, tiruan })
+  }
+  for (const { el } of lama.values()) berjalan.get(el)?.cancel()
+  flushSync(ubah)
+
+  const ada = new Set<string>()
+  for (const el of document.querySelectorAll<HTMLElement>('[data-vt]')) {
+    const nama = el.dataset.vt!
+    ada.add(nama)
+    const dulu = lama.get(nama)
+    if (!dulu) {
+      masuk(el)
+      continue
+    }
+    if (dulu.tiruan) {
+      keluar(dulu.tiruan, dulu, 'ganti')
+      masuk(el)
+      continue
+    }
+    const r = el.getBoundingClientRect()
+    const dx = dulu.r.left - r.left
+    const dy = dulu.r.top - r.top
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue
+    const a = el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: GERAK.sedang, easing: KURVA_PEGAS })
+    berjalan.set(el, a)
+    if (nama === naik) angkat(el, a)
+  }
+  for (const [nama, dulu] of lama) {
+    if (!ada.has(nama) && !dulu.el.isConnected) keluar(tiru(dulu.el), dulu, saring ? 'saring' : 'geser')
+  }
 }
 
-// Nama transisi harus berupa ident CSS, jadi karakter selain huruf, angka, garis bawah, dan tanda hubung diganti.
-export const namaPapan = (awalan: string, id: string | number) => `${awalan}-${String(id).replace(/[^\w-]/g, '_')}`
+// Yang baru muncul setelah yang pergi hampir habis (60 ms), jadi teks lama dan baru tidak pernah tampak bertumpuk.
+function masuk(el: HTMLElement) {
+  const a = el.animate([{ opacity: 0, transform: 'translateY(0.375rem)' }, { opacity: 1, transform: 'none' }], {
+    duration: GERAK.cepat,
+    delay: GERAK.kilat / 2,
+    easing: kubik(PUDAR),
+    fill: 'backwards',
+  })
+  berjalan.set(el, a)
+}
+
+// Tiruan diam yang tidak bisa difokus atau dibaca pembaca layar, tanpa id dan nama ganda.
+function tiru(el: HTMLElement) {
+  const t = el.cloneNode(true) as HTMLElement
+  for (const x of [t, ...t.querySelectorAll<HTMLElement>('[id], [data-vt]')]) {
+    x.removeAttribute('id')
+    x.removeAttribute('data-vt')
+  }
+  t.setAttribute('aria-hidden', 'true')
+  t.inert = true
+  return t
+}
+
+// Tiruan ditaruh sebagai anak pertama induk lamanya, jadi gaya turunan dan container query tetap sama, dan aturan jarak
+// antaranak (yang melihat anak terakhir) tidak berubah. Letaknya diukur lalu digeser tepat ke posisi lama.
+const KELUAR_JENIS = {
+  // Pindah tab: meluncur ke arah tab tujuannya.
+  geser: { ke: 'translateX(2.5rem) scale(0.97)', duration: GERAK.cepat, easing: kubik(KELUAR) },
+  // Tersaring: memudar di tempat, cepat di awal, sementara kartu lain naik mengisi tempatnya.
+  saring: { ke: 'scale(0.96)', duration: GERAK.cepat, easing: kubik(PUDAR) },
+  // Berganti isi: hampir habis dalam 60 ms pertama seperti halaman lama saat pindah halaman.
+  ganti: { ke: 'scale(0.98)', duration: GERAK.kilat, easing: kubik(PUDAR) },
+}
+
+function keluar(t: HTMLElement, { r, induk }: Catatan, jenis: keyof typeof KELUAR_JENIS) {
+  const wadah = induk?.isConnected ? induk : document.body
+  Object.assign(t.style, { position: 'absolute', top: '0px', left: '0px', width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', boxSizing: 'border-box' })
+  wadah.prepend(t)
+  const k = t.getBoundingClientRect()
+  t.style.top = `${r.top - k.top}px`
+  t.style.left = `${r.left - k.left}px`
+  const { ke, ...waktu } = KELUAR_JENIS[jenis]
+  const a = t.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: ke }], { ...waktu, fill: 'forwards' })
+  a.finished.catch(() => {}).finally(() => t.remove())
+}
+
+function angkat(el: HTMLElement, a: Animation) {
+  const semula = { zIndex: el.style.zIndex, position: el.style.position }
+  el.style.zIndex = '1'
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative'
+  a.finished.catch(() => {}).finally(() => Object.assign(el.style, semula))
+}
+
+export const namaPapan = (awalan: string, id: string | number) => `${awalan}-${id}`

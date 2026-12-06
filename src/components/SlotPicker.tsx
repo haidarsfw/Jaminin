@@ -90,7 +90,7 @@ export function SlotPicker({
                     if (h !== hour) bunyi.pilih()
                     setHourPick({ date, hour: h, value })
                   }}
-                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${
+                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${
                     h === hour ? 'bg-accent text-on-accent' : anyOpen ? 'bg-surface-2 text-ink hover:bg-line-soft' : 'bg-surface-2 text-muted line-through decoration-1'
                   }`}
                 >
@@ -118,7 +118,7 @@ export function SlotPicker({
                     if (!selected) bunyi.pilih()
                     onChange(s.minutes)
                   }}
-                  className={`flex min-h-14 w-18 shrink-0 flex-col items-center justify-center rounded-2xl px-1 py-1 transition active:scale-[0.97] disabled:cursor-not-allowed ${
+                  className={`flex min-h-14 w-18 shrink-0 flex-col items-center justify-center rounded-2xl px-1 py-1 transition-transform duration-(--gerak-kilat) active:scale-[0.97] disabled:cursor-not-allowed ${
                     selected ? 'bg-accent text-on-accent' : full || current ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
                   }`}
                 >

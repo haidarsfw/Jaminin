@@ -187,6 +187,25 @@ test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali',
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('beranda: urutan A sampai Z hanya mengubah daftar tenant, bukan kartu dan deret tercepat', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await login(page, 'Pembeli')
+  const kartu = page.getByRole('link', { name: /^Paling cepat diambil/ })
+  const deret = page.getByRole('region', { name: 'Siap paling cepat' })
+  const kartuAwal = await kartu.textContent()
+  const deretAwal = await deret.textContent()
+
+  await page.getByRole('combobox', { name: 'Urutkan' }).selectOption('abjad')
+  const semua = page.getByRole('region', { name: 'Semua tenant' })
+  await expect(semua.getByRole('listitem').first()).toContainText('Bakso Malang Mahkota')
+  const nama = await semua.getByRole('listitem').evaluateAll((li) => li.map((x) => x.querySelector('p')?.textContent ?? ''))
+  expect(nama).toEqual([...nama].sort((a, b) => a.localeCompare(b, 'id')))
+  await expect(kartu).toHaveText(kartuAwal!)
+  await expect(deret).toHaveText(deretAwal!)
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
 test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })

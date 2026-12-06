@@ -1165,48 +1165,6 @@ dialog[open][data-tutup]::backdrop {
   animation: var(--gerak-sedang) var(--kurva-pegas) 40ms both bilah-naik;
 }
 
-/* Papan penjual (src/lib/geserPapan.ts): selama transisi berjenis papan, kartu pesanan, kepala jam, dan keadaan kosong
-   diberi nama dari --vt masing-masing, jadi kartu yang tetap ada bergeser ke tempat barunya (juga pindah kolom di layar
-   lebar) dan yang pergi meluncur keluar. Sisa halaman langsung tampil dalam keadaan baru, sehingga angka tab bergulir
-   seperti biasa dan tidak ada pudar seluruh halaman. */
-:root:active-view-transition-type(papan) [data-vt] {
-  view-transition-name: var(--vt);
-}
-
-:root:active-view-transition-type(papan)::view-transition-old(root) {
-  display: none;
-}
-
-:root:active-view-transition-type(papan)::view-transition-new(root) {
-  animation: none;
-}
-
-:root:active-view-transition-type(papan)::view-transition-group(*) {
-  animation-duration: var(--gerak-sedang);
-  animation-timing-function: var(--kurva-pegas);
-}
-
-:root:active-view-transition-type(papan)::view-transition-old(*):only-child {
-  animation: var(--gerak-cepat) var(--kurva-keluar) both kartu-keluar;
-}
-
-:root:active-view-transition-type(papan)::view-transition-new(*):only-child {
-  animation: var(--gerak-cepat) var(--kurva-pudar) var(--gerak-kilat) both tembus-masuk;
-}
-
-/* Angka tab bergulir setelah kartu selesai bergeser. Kalau digit beranimasi selama transisi, Chromium bisa tetap
-   menggambar digit baru tembus pandang setelah transisi selesai sampai halaman digambar ulang. */
-:root:active-view-transition-type(papan) :is(.angka-baru, .angka-lama) {
-  animation-play-state: paused;
-}
-
-@keyframes kartu-keluar {
-  to {
-    opacity: 0;
-    transform: translateX(2.5rem) scale(0.97);
-  }
-}
-
 /* Foto tenant yang diketuk membesar menjadi foto halaman tenant, dan mengecil kembali ke kartunya saat mundur.
    Kartu info dan tombol kembali diberi nama juga supaya tetap di atas foto yang sedang membesar. Gradasi dan teks
    kartu cepat ikut diberi nama supaya tetap di atas fotonya: memudar saat foto mulai membesar, dan muncul lagi tepat

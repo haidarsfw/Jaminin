@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Icon } from "@/components/icons";
 import { useRef, useState } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { detik, GERAK, pegas, PUDAR } from "@/lib/gerak";
 import { SlotPicker, useSlots } from "@/components/SlotPicker";
 import {
   AngkaGulir,
@@ -40,6 +43,18 @@ import {
 import { errorCode, errorMessage } from "@/lib/errors";
 import { rupiah } from "@/lib/format";
 import { bunyi } from "@/lib/sound";
+
+const HAPUS_BARIS = {
+  opacity: 0,
+  height: 0,
+  paddingTop: 0,
+  paddingBottom: 0,
+  transition: {
+    duration: detik(GERAK.sedang),
+    ease: pegas,
+    opacity: { duration: detik(GERAK.kilat), ease: PUDAR },
+  },
+};
 
 export const Route = createFileRoute("/checkout")({
   component: Checkout,
@@ -348,11 +363,15 @@ function Checkout() {
               </Link>
             </div>
             <ul className="divide-y divide-line-soft">
+              {/* Menu yang dihapus memudar lalu barisnya menyusut, jadi kartu dan isi di bawahnya ikut naik
+                  perlahan, tidak melompat. */}
+              <AnimatePresence initial={false}>
               {cart.lines.map((l) => {
                 const gone = soldOut.includes(l);
                 return (
-                  <li
+                  <m.li
                     key={l.key}
+                    exit={HAPUS_BARIS}
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
                     <FoodPhoto
@@ -406,9 +425,10 @@ function Checkout() {
                         label={`Jumlah ${l.name}`}
                       />
                     )}
-                  </li>
+                  </m.li>
                 );
               })}
+              </AnimatePresence>
             </ul>
           </Card>
 

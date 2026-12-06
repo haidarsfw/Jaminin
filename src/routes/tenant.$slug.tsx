@@ -241,7 +241,7 @@ function KategoriChips({ categories }: { categories: { id: string; name: string 
             if (aktif !== c.id) bunyi.pilih()
             pilih(c.id)
           }}
-          className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${aktif === c.id ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
+          className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${aktif === c.id ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
         >
           {c.name}
         </button>

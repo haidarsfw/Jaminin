@@ -9,6 +9,7 @@ import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
 import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
+import { geserPapan, namaPapan } from '@/lib/geserPapan'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
@@ -47,17 +48,19 @@ function Home() {
     return r && !past && (r.date === today || r.date === addDays(today, 1)) ? { date: r.date, minutes: Number(r.time) } : null
   })
 
-  const tenants = useMemo(() => {
+  // Urutan tercepat dihitung terpisah dari urutan pilihan pengguna, karena kartu Paling cepat diambil dan deret Siap
+  // paling cepat selalu memakai urutan tercepat walaupun daftar tenant diurutkan menurut abjad.
+  const byFastest = useMemo(() => {
     const list = state.tenants
       .filter((t) => t.status === 'disetujui')
       .map((t) => {
         const prep = fastestPrep(t)
         return { tenant: t, earliest: prep === null ? null : firstAvailable(t, state.orders, prep, now), prep }
       })
-    if (sort === 'abjad') return list.sort((a, b) => a.tenant.name.localeCompare(b.tenant.name, 'id'))
     const key = (x: (typeof list)[number]) => (x.earliest ? `${x.earliest.date} ${String(x.earliest.minutes).padStart(4, '0')}` : '9999')
     return list.sort((a, b) => key(a).localeCompare(key(b)) || a.tenant.name.localeCompare(b.tenant.name, 'id'))
-  }, [state.tenants, state.orders, now, sort])
+  }, [state.tenants, state.orders, now])
+  const tenants = useMemo(() => (sort === 'abjad' ? [...byFastest].sort((a, b) => a.tenant.name.localeCompare(b.tenant.name, 'id')) : byFastest), [byFastest, sort])
 
   const q = norm(query.trim())
   const tenantHits = q ? tenants.filter(({ tenant }) => norm(`${tenant.name} ${tenant.description}`).includes(q)) : tenants
@@ -65,17 +68,19 @@ function Home() {
     ? tenants.flatMap(({ tenant }) => tenant.items.filter((i) => norm(i.name).includes(q)).map((item) => ({ tenant, item })))
     : []
 
+  // Ganti jam pilihan dan urutan lewat transisi papan: deret tenant tercepat memudar keluar atau masuk, dan kartu
+  // tenant bergeser ke tempat barunya, tidak melompat.
   function choose(next: Chosen | null) {
-    setChosen(next)
+    geserPapan(() => setChosen(next), { saring: true })
     if (next) rememberSlot(next.date, String(next.minutes))
     else forgetSlot()
   }
 
   const wide = useWide()
   const chips = breakChoices(now)
-  const ready = tenants.filter((t) => t.earliest && !t.tenant.paused)
+  const ready = byFastest.filter((t) => t.earliest && !t.tenant.paused)
   const fastest = ready[0]
-  const servable = chosen ? tenants.filter(({ tenant, prep }) => prep !== null && slotsFor(tenant, state.orders, chosen.date, prep, now).some((x) => x.minutes === chosen.minutes && x.status === 'tersedia')) : []
+  const servable = chosen ? byFastest.filter(({ tenant, prep }) => prep !== null && slotsFor(tenant, state.orders, chosen.date, prep, now).some((x) => x.minutes === chosen.minutes && x.status === 'tersedia')) : []
 
   const timeSection = (
       <section aria-labelledby="judul-jam" className="space-y-2">
@@ -150,14 +155,22 @@ function Home() {
           />
         </label>
         </div>
-        {quickInHead && <div className="mt-5 max-w-xl text-ink @[50rem]:mt-0 @[50rem]:max-w-none">{quick}</div>}
+        {quickInHead && (
+          <div data-vt={namaPapan('beranda', 'cepat')} data-vt-ganti className="mt-5 max-w-xl text-ink @[50rem]:mt-0 @[50rem]:max-w-none">
+            {quick}
+          </div>
+        )}
       </section>
 
       {!q && <MyOrders orders={state.orders} tenants={state.tenants} today={today} />}
 
       {timeSection}
 
-      {!q && !wide && quick}
+      {!q && !wide && quick && (
+        <div data-vt={namaPapan('beranda', 'cepat')} data-vt-ganti>
+          {quick}
+        </div>
+      )}
 
       {q && menuHits.length > 0 && (
         <section aria-labelledby="judul-menu">
@@ -176,7 +189,7 @@ function Home() {
 
       {/* Tenant tercepat sudah tampil di kartu sorot, jadi deret ini mulai dari tenant kedua (keputusan Haidar). */}
       {!q && !chosen && ready.length > 2 && (
-        <section aria-labelledby="judul-cepat">
+        <section data-vt={namaPapan('beranda', 'deret')} aria-labelledby="judul-cepat">
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
@@ -202,14 +215,21 @@ function Home() {
       )}
 
       <section aria-labelledby="judul-tenant">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div data-vt={namaPapan('beranda', 'judul-tenant')} className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 id="judul-tenant" className="text-lg font-bold">
             {q ? 'Tenant' : 'Semua tenant'}
           </h2>
           {!q && (
             <label className="flex items-center gap-2 text-sm font-semibold text-muted">
               Urutkan
-              <Select value={sort} onChange={(e) => setSort(e.target.value as 'cepat' | 'abjad')} className="w-40">
+              <Select
+                value={sort}
+                onChange={(e) => {
+                  const next = e.target.value as 'cepat' | 'abjad'
+                  geserPapan(() => setSort(next), { saring: true })
+                }}
+                className="w-40"
+              >
                 <option value="cepat">Paling cepat</option>
                 <option value="abjad">A sampai Z</option>
               </Select>
@@ -223,7 +243,7 @@ function Home() {
         ) : (
           <ul className="grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {tenantHits.map(({ tenant, earliest, prep }) => (
-              <li key={tenant.id}>
+              <li key={tenant.id} data-vt={namaPapan('tenant', tenant.id)}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
               </li>
             ))}
@@ -386,6 +406,7 @@ function QuickCard({
   )
 }
 
+// Warna chip berganti seketika. Transisi warna membuat chip lama dan baru sama-sama abu-abu tanpa teks di tengah jalan.
 function TimeChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -395,7 +416,7 @@ function TimeChip({ active, onClick, children }: { active: boolean; onClick: () 
         if (!active) bunyi.pilih()
         onClick()
       }}
-      className={`tabular min-h-12 shrink-0 snap-start rounded-full px-5 text-sm md:px-4 font-semibold transition-colors active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
+      className={`tabular min-h-12 shrink-0 snap-start rounded-full px-5 text-sm md:px-4 font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
     >
       {children}
     </button>
