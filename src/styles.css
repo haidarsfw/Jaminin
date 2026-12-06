@@ -148,6 +148,8 @@ html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--c-line) transparent;
+  /* Geser ke segala arah tetap bisa; cubit dan ketuk dua kali untuk zoom tidak (permintaan Haidar). */
+  touch-action: pan-x pan-y;
 }
 
 /* Monitor besar (keputusan Haidar 5 Desember): mulai 1600 px semua isi membesar merata, 18 px di 1600 px sampai
@@ -169,6 +171,22 @@ body {
   font-feature-settings: 'ss01' 0;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* Seperti aplikasi: teks tidak terpilih saat ditekan lama, dan iPhone tidak memunculkan menu tautan atau foto. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+img {
+  -webkit-user-drag: none;
 }
 
 ::selection {

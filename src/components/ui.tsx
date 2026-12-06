@@ -1,4 +1,5 @@
-import { Link, type LinkProps } from '@tanstack/react-router'
+import { Link, useRouter, type LinkProps } from '@tanstack/react-router'
+import { useMundur } from '@/lib/kembali'
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
@@ -75,10 +76,20 @@ export function PageHeader({
   // phoneOnly: tombol kembali hanya di HP, karena di iPad dan laptop menu samping sudah menunjukkan jalan pulang.
   back?: { to: LinkProps['to']; params?: LinkProps['params']; label: string; phoneOnly?: boolean }
 }) {
+  const router = useRouter()
+  const mundur = useMundur()
   return (
     <header className="mb-4 flex items-start gap-2">
       {back && (
-        <Link to={back.to} params={back.params} aria-label={back.label} title={back.label} className={`-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2 ${back.phoneOnly ? 'md:hidden' : ''}`}>
+        <Link
+          to={back.to}
+          params={back.params}
+          onClick={(e) => {
+            if (mundur(router.buildLocation({ to: back.to, params: back.params }).pathname)) e.preventDefault()
+          }}
+          aria-label={back.label}
+          title={back.label}
+          className={`-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-surface-2 ${back.phoneOnly ? 'md:hidden' : ''}`}>
           <Icon name="kembali" size={22} />
         </Link>
       )}
@@ -297,8 +308,6 @@ export function FoodPhoto({ src, className = '', iconSize = 28, slug }: { src?: 
         src={src}
         data-foto-slug={slug}
         alt=""
-        loading="lazy"
-        decoding="async"
         className={`shrink-0 rounded-xl bg-surface-2 object-cover outline-1 -outline-offset-1 outline-line-soft ${className}`}
       />
     )

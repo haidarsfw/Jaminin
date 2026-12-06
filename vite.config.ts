@@ -38,6 +38,8 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // Gambar pembuka hanya diambil iOS saat dipasang ke layar utama, jadi tidak perlu ikut disimpan untuk tanpa sinyal.
+        globIgnores: ['splash/**'],
       },
       devOptions: {
         enabled: false,

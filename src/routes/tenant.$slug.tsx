@@ -1,9 +1,10 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { GlassBack } from '@/components/Glass'
 import { Icon } from '@/components/icons'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
+import { useMundur } from '@/lib/kembali'
 import { fastestPrep, firstAvailable } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
@@ -28,6 +29,7 @@ function TenantPage() {
   const { slug } = Route.useParams()
   const { menu } = Route.useSearch()
   const navigate = useNavigate()
+  const mundur = useMundur()
   const state = useDemo()
   const cart = useCart()
   const now = useNow(15_000)
@@ -56,7 +58,7 @@ function TenantPage() {
         <span aria-hidden="true" className="foto-kartu-tujuan pointer-events-none absolute inset-0" />
         <span aria-hidden="true" className="foto-lapis-tujuan pointer-events-none absolute inset-0" />
         <div className="tenant-kembali absolute top-3 left-3 md:top-4 md:left-4">
-          <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => void navigate({ to: '/' })} />
+          <GlassBack label="Kembali ke beranda" icon={<Icon name="kembali" size={22} />} onClick={() => mundur('/') || void navigate({ to: '/' })} />
         </div>
       </div>
       <div className="tenant-info relative -mt-8 rounded-3xl border border-line-soft bg-surface p-5 shadow-raised md:mx-6 md:-mt-12">
@@ -78,15 +80,7 @@ function TenantPage() {
         <p className="mt-3 text-xs text-muted">Jam siap dihitung dari menu tercepat. Harga dan lama menyiapkan adalah contoh untuk demo.</p>
       </div>
 
-      {tenant.categories.length > 1 && (
-        <nav aria-label="Kategori menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
-          {tenant.categories.map((c) => (
-            <a key={c.id} href={`#kat-${c.id}`} className="kartu flex min-h-11 shrink-0 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-2">
-              {c.name}
-            </a>
-          ))}
-        </nav>
-      )}
+      {tenant.categories.length > 1 && <KategoriChips categories={tenant.categories.filter((c) => tenant.items.some((i) => i.categoryId === c.id))} />}
 
       <div className="mt-4 space-y-6">
         {tenant.categories.map((category) => {
@@ -167,6 +161,85 @@ function TenantPage() {
         />
       )}
     </div>
+  )
+}
+
+// Chip kategori menggulir halus ke bagiannya tanpa menambah riwayat, dan chip aktif mengikuti bagian yang sedang
+// terlihat, seperti GoFood. Selama gulir dari ketukan berjalan, penanda tidak ikut melompat-lompat.
+function KategoriChips({ categories }: { categories: { id: string; name: string }[] }) {
+  const [aktif, setAktif] = useState(categories[0]?.id)
+  const navRef = useRef<HTMLElement>(null)
+  // Terkunci selama gulir dari ketukan chip berjalan; lepas 150 ms setelah gulir berhenti.
+  const kunci = useRef(false)
+  const lepas = useRef(0)
+  // Daftar kategori dibuat ulang di setiap render halaman, jadi efek bergantung pada urutan id-nya saja.
+  const urutan = categories.map((c) => c.id).join('|')
+
+  useEffect(() => {
+    const ids = urutan.split('|')
+    let bingkai = 0
+    const hitung = () => {
+      bingkai = 0
+      if (kunci.current) return
+      const batas = (navRef.current?.getBoundingClientRect().bottom ?? 0) + 16
+      const diDasar = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      let pilih = ids[0]
+      for (const id of ids) {
+        const el = document.getElementById(`kat-${id}`)
+        if (el && el.getBoundingClientRect().top <= batas) pilih = id
+      }
+      if (diDasar) pilih = ids.at(-1) ?? pilih
+      setAktif(pilih)
+    }
+    const onScroll = () => {
+      if (kunci.current) {
+        clearTimeout(lepas.current)
+        lepas.current = window.setTimeout(() => (kunci.current = false), 150)
+      } else if (!bingkai) bingkai = requestAnimationFrame(hitung)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(bingkai)
+      clearTimeout(lepas.current)
+    }
+  }, [urutan])
+
+  // Chip aktif selalu terlihat di baris chip yang bisa digeser.
+  useEffect(() => {
+    const nav = navRef.current
+    const chip = nav?.querySelector<HTMLElement>(`[data-kat="${aktif}"]`)
+    if (!nav || !chip) return
+    const kiri = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2
+    nav.scrollTo({ left: Math.max(0, kiri), behavior: 'smooth' })
+  }, [aktif])
+
+  function pilih(id: string) {
+    const el = document.getElementById(`kat-${id}`)
+    if (!el) return
+    setAktif(id)
+    const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    kunci.current = true
+    clearTimeout(lepas.current)
+    lepas.current = window.setTimeout(() => (kunci.current = false), 150)
+    el.scrollIntoView({ block: 'start', behavior: halus ? 'smooth' : 'auto' })
+  }
+
+  return (
+    <nav ref={navRef} aria-label="Kategori menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
+      {categories.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          data-kat={c.id}
+          aria-pressed={aktif === c.id}
+          onClick={() => pilih(c.id)}
+          className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors active:scale-[0.97] ${aktif === c.id ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
+        >
+          {c.name}
+        </button>
+      ))}
+    </nav>
   )
 }
 

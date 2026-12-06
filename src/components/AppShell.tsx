@@ -10,7 +10,7 @@ import { rupiah } from '@/lib/format'
 import { detik, GERAK, KELUAR, kubik, pegas, PUDAR } from '@/lib/gerak'
 import { showSystemNotice } from '@/lib/notify'
 import { bunyi } from '@/lib/sound'
-import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
+import { ACCOUNTS, homeOf } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar, KacaLatar } from './Glass'
 import { Icon, type IconName } from './icons'
@@ -103,10 +103,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Lebar kedua angka total dipakai CSS: yang besar untuk ruang teks bilah penuh, yang kecil untuk lebar pil keranjang.
   const ukurTotalPenuh = useUkurLebar(akarRef, '--total-penuh')
   const ukurTotalKecil = useUkurLebar(akarRef, '--total-kecil')
-  // Bilah keranjang melayang di semua ukuran layar. Di iPad dan laptop letaknya di tengah area isi, bukan di menu
-  // samping (keputusan Haidar, 6 Desember 2026).
-  const showCartBar =
-    role === 'pembeli' && !!cart && routeRole(pathname) === 'pembeli' && !['/keranjang', '/checkout'].includes(pathname) && !pathname.startsWith('/bayar')
+  // Bilah keranjang hanya di Beranda dan halaman tenant, tempat orang memilih menu (keputusan Haidar, 6 Desember
+  // malam). Di iPad dan laptop letaknya di tengah area isi. Tab lain membuka keranjang lewat ikon di kepala.
+  const tempatBelanja = path === '/' || path.startsWith('/tenant/')
+  const showCartBar = role === 'pembeli' && !!cart && tempatBelanja
   // Apakah bilah keranjang terakhir muncul atau pergi karena pindah halaman (bukan karena isi keranjang berubah).
   const [jejakBilah, setJejakBilah] = useState({ path: pathname, tampil: showCartBar, dariRute: false })
   let bilahDariRute = jejakBilah.dariRute
@@ -132,6 +132,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <Logo size={28} />
                   </Link>
                   <div className="ml-auto flex items-center">
+                    {role === 'pembeli' && cart && !showCartBar && (
+                      <Link
+                        to="/checkout"
+                        aria-label={`Keranjang, ${cartCount(cart)} menu dari ${cart.tenantName}`}
+                        className="flex size-11 items-center justify-center rounded-full text-on-brand transition-colors hover:bg-white/10 active:bg-white/15"
+                      >
+                        <span className="relative">
+                          <Icon name="keranjang" size={24} />
+                          <span aria-hidden="true" className="tabular absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-kuning px-1 text-[0.6875rem] leading-none font-bold text-on-kuning ring-2 ring-brand">
+                            {cartCount(cart)}
+                          </span>
+                        </span>
+                      </Link>
+                    )}
                     <Link
                       to="/notifikasi"
                       aria-label={unread[role] > 0 ? `Notifikasi, ${unread[role]} belum dibaca` : 'Notifikasi'}
@@ -447,7 +461,10 @@ function useScrolledDown(pathname: string): [boolean, () => void] {
       if (ticking) return
       ticking = true
       requestAnimationFrame(() => {
-        const y = window.scrollY
+        // Dibatasi ke rentang gulir yang sah: pantulan karet iOS di dasar halaman bukan gulir ke atas, jadi menu
+        // dan keranjang tidak ikut membesar saat menyentuh dasar.
+        const maks = document.documentElement.scrollHeight - window.innerHeight
+        const y = Math.min(Math.max(window.scrollY, 0), Math.max(maks, 0))
         const dy = y - last
         const next = y < 64 ? false : dy > 6 ? true : dy < -6 ? false : null
         // Hanya ubah status kalau berbeda, supaya kerangka tidak dirender ulang di setiap frame gulir.
