@@ -4,7 +4,7 @@ import { Button, Dialog, Field, Input, Notice } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import type { CardBrand, PayMethod } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
-import { cardBrand, checkCard, formatCardNumber, formatExpiry, HINT_DOMPET, HINT_VA, methodHint, methodName, sameMethod, WALLETS, BANKS, type CardCheck } from '@/lib/metode'
+import { BANK_NAMES, BANKS, cardBrand, checkCard, formatCardNumber, formatExpiry, HINT_DOMPET, HINT_VA, methodHint, methodName, sameMethod, WALLET_NAMES, WALLETS, type CardCheck } from '@/lib/metode'
 
 // Pilih metode bayar simulasi (Baymard: dikelompokkan, yang paling umum di atas dan terpilih bawaan).
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
@@ -46,10 +46,10 @@ const UKURAN = {
 
 // Lebar logo diatur dari luas tampaknya, jadi GoPay yang memanjang tidak terlihat lebih berat dari Amex yang persegi.
 // putih: selalu versi putih, untuk latar yang gelap di kedua tema seperti kartu bernuansa merek.
-// rata: lebar tetap 80px supaya teks sesudahnya sejajar antarbaris, seperti daftar kartu tersimpan.
+// rata: lebar tetap (80px, 64px di layar sempit) supaya teks sesudahnya sejajar antarbaris; logo ikut mengecil bila perlu.
 export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata = false }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string; putih?: boolean; rata?: boolean }) {
   const u = UKURAN[size]
-  const slot = rata ? 'w-20' : ''
+  const slot = rata ? 'w-16 min-[22rem]:w-20' : ''
   if (!kunci)
     return (
       <span aria-hidden="true" className={`flex shrink-0 items-center text-ink ${slot}`}>
@@ -60,7 +60,7 @@ export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata =
   const w = Math.min(Math.sqrt(u.luas * r), u.maxW, u.maxH * r)
   const gelap = PUNYA_GELAP.has(kunci)
   const img = (src: string, className?: string) => (
-    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={className} decoding="async" draggable={false} />
+    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={`h-auto max-w-full ${className ?? ''}`} decoding="async" draggable={false} />
   )
   return (
     <span aria-hidden={alt ? undefined : true} className={`flex shrink-0 items-center ${slot}`}>
@@ -168,30 +168,21 @@ function Kelompok({ judul, keterangan, children }: { judul: string; keterangan?:
   )
 }
 
-// Nama merek tidak ditulis ulang di sebelah logonya; pembaca layar tetap mendengar nama lengkap lewat teks tersembunyi.
+// Logo di slot selebar sama supaya nama di semua baris mulai dari garis yang sama.
 // Padding kiri dan kanan sama (16px) supaya titik pilihan tidak mepet ke tepi.
 function MetodeRow({ name, method, checked, onPick, extra }: { name: string; method: PayMethod; checked: boolean; onPick: (m: PayMethod) => void; extra?: ReactNode }) {
-  const teks =
-    method.kind === 'qris' ? (
-      <span className="block text-sm text-muted">{methodHint(method)}</span>
-    ) : method.kind === 'card' ? (
-      <span className="tabular block font-semibold tracking-wide">•••• {method.last4}</span>
-    ) : method.kind === 'paylater' ? (
-      <>
-        <span className="block font-semibold">PayLater</span>
-        <span className="block text-sm text-muted">{methodHint(method)}</span>
-      </>
-    ) : null
+  const nama = method.kind === 'wallet' ? WALLET_NAMES[method.wallet] : method.kind === 'va' ? BANK_NAMES[method.bank] : methodName(method)
+  const keterangan = method.kind === 'qris' || method.kind === 'paylater' ? methodHint(method) : null
   return (
     <div className={`flex items-center transition-colors ${checked ? 'bg-[color-mix(in_srgb,var(--c-kuning)_16%,transparent)] dark:bg-[color-mix(in_srgb,var(--c-kuning)_10%,transparent)]' : ''}`}>
       <label
         className={`flex min-h-15 min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 pl-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent ${extra ? 'pr-2' : 'pr-4'}`}
       >
         <input type="radio" name={name} checked={checked} onChange={() => onPick(method)} className="peer sr-only" />
-        <LogoMetode kunci={logoKey(method)} rata={method.kind === 'card'} />
+        <LogoMetode kunci={logoKey(method)} rata />
         <span className="min-w-0 flex-1">
-          {method.kind !== 'paylater' && <span className="sr-only">{methodName(method)}</span>}
-          {teks && <span aria-hidden={method.kind === 'card' ? true : undefined}>{teks}</span>}
+          <span className={`block font-semibold ${method.kind === 'card' ? 'tabular' : ''}`}>{nama}</span>
+          {keterangan && <span className="block text-sm text-muted">{keterangan}</span>}
         </span>
         <span
           aria-hidden="true"

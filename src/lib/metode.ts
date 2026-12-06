@@ -35,7 +35,7 @@ export const HINT_VA = 'Transfer lewat ATM atau m-\u2060banking'
 export function methodHint(m: PayMethod): string {
   switch (m.kind) {
     case 'qris':
-      return 'Pindai dengan dompet digital atau m-\u2060banking apa pun'
+      return 'Pindai dari m-\u2060banking atau dompet digital'
     case 'wallet':
       return HINT_DOMPET
     case 'va':
