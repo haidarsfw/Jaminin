@@ -1400,6 +1400,11 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Kartu pesanan baru penjual (src/features/seller.tsx) naik masuk sekali saat pesanan datang. */
+.alarm-masuk {
+  animation: isi-naik var(--gerak-sedang) var(--kurva-pegas) both;
+}
+
 @keyframes isi-naik {
   from {
     opacity: 0;
