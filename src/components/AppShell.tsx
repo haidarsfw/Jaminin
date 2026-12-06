@@ -472,9 +472,18 @@ function useUkurLebar(akarRef: RefObject<HTMLDivElement | null>, nama: string) {
   return useCallback(
     (el: HTMLElement | null) => {
       if (!el) return
-      const ro = new ResizeObserver(() => akarRef.current?.style.setProperty(nama, `${el.offsetWidth}px`))
+      // Ditunda ke bingkai berikutnya: variabel ini ikut mengubah ukuran rim kaca yang juga diamati glisse, dan mengubahnya
+      // di dalam callback memicu peringatan "ResizeObserver loop" di Safari.
+      let bingkai = 0
+      const ro = new ResizeObserver(() => {
+        cancelAnimationFrame(bingkai)
+        bingkai = requestAnimationFrame(() => akarRef.current?.style.setProperty(nama, `${el.offsetWidth}px`))
+      })
       ro.observe(el)
-      return () => ro.disconnect()
+      return () => {
+        cancelAnimationFrame(bingkai)
+        ro.disconnect()
+      }
     },
     [akarRef, nama],
   )

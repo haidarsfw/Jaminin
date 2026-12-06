@@ -103,7 +103,9 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
       const min = pill ? 8 : parseFloat(bs.borderTopLeftRadius) >= 20 ? 12 : 8
       const gapL = tr.left - b.left
       const gapR = b.right - tr.right
-      if (r.width > 0 && (gapL < min - 0.5 || gapR < min - 0.5) && tr.width < b.width)
+      // Lencana jumlah (bulatan kecil berisi angka, seperti di tab iOS) memang padat, jadi tidak ikut aturan jarak tepi tombol.
+      const lencana = b.height <= 22 && /^\d{1,3}$/.test((el.textContent ?? '').trim())
+      if (!lencana && r.width > 0 && (gapL < min - 0.5 || gapR < min - 0.5) && tr.width < b.width)
         out.push({ jenis: 'mepet tepi', teks: label(el), detail: `kiri ${Math.round(gapL)} kanan ${Math.round(gapR)} (min ${min})` })
     }
     // Teks yang saling menimpa, di luar elemen melayang yang memang menutupi isi saat digulir.

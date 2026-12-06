@@ -586,12 +586,14 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
       left var(--gerak-morf) var(--ease-morf) var(--jeda-morf);
   }
 
+  /* Kedua angka total bertumpuk di ukuran yang sama selama berganti. Yang akan tampil muncul dulu, baru yang lama
+     memudar, supaya angkanya tidak pernah ikut pudar di tengah peralihan. */
   .bilah-keranjang .keranjang-angka,
   .bilah-keranjang .keranjang-total {
     transition:
       translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      opacity 160ms ease 100ms;
+      opacity 120ms ease;
   }
 
   .bilah-keranjang .total-kecil {
@@ -599,7 +601,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     transition:
       translate var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
       scale var(--gerak-morf) var(--ease-morf) var(--jeda-morf),
-      opacity 120ms ease;
+      opacity 100ms ease 120ms;
   }
 
   .bilah-keranjang .keranjang-teks {
@@ -647,7 +649,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     transition:
       translate var(--gerak-morf) var(--ease-morf),
       scale var(--gerak-morf) var(--ease-morf),
-      opacity 120ms ease var(--jeda-morf);
+      opacity 100ms ease calc(var(--jeda-morf) + 120ms);
   }
 
   .keranjang-kecil .total-kecil {
@@ -656,7 +658,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
     transition:
       translate var(--gerak-morf) var(--ease-morf),
       scale var(--gerak-morf) var(--ease-morf),
-      opacity 180ms ease calc(var(--jeda-morf) + 60ms);
+      opacity 120ms ease var(--jeda-morf);
   }
 
   .keranjang-kecil .keranjang-teks {
