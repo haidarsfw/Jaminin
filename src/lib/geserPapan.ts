@@ -97,7 +97,7 @@ const KELUAR_JENIS = {
   // Pindah tab: meluncur ke arah tab tujuannya.
   geser: { ke: 'translateX(2.5rem) scale(0.97)', duration: GERAK.cepat, easing: kubik(KELUAR) },
   // Tersaring: memudar di tempat, cepat di awal, sementara kartu lain naik mengisi tempatnya.
-  saring: { ke: 'scale(0.96)', duration: GERAK.cepat, easing: kubik(PUDAR) },
+  saring: { ke: 'scale(0.96)', duration: GERAK.kilat, easing: kubik(PUDAR) },
   // Berganti isi: hampir habis dalam 60 ms pertama seperti halaman lama saat pindah halaman.
   ganti: { ke: 'scale(0.98)', duration: GERAK.kilat, easing: kubik(PUDAR) },
 }

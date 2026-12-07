@@ -18,6 +18,17 @@ const PAGES: { path: string; akun: string }[] = [
   { path: '/tim/laporan', akun: 'tim' },
 ]
 
+// WebKit di container sesekali menolak navigasi penuh ke server dev dengan "WebKit encountered an internal error"
+// (tidak terulang dalam 100 percobaan di luar runner). Navigasi diulang sekali hanya untuk galat itu.
+async function buka(page: Page, url: string) {
+  try {
+    await page.goto(url)
+  } catch (e) {
+    if (!String(e).includes('WebKit encountered an internal error')) throw e
+    await page.goto(url)
+  }
+}
+
 async function seriousViolations(page: Page, where: string) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -45,7 +56,7 @@ for (const scheme of ['light', 'dark'] as const) {
   test(`axe WCAG AA tanpa pelanggaran serius (${scheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme })
     for (const { path, akun } of PAGES) {
-      await page.goto(akun ? `${path}?akun=${akun}` : path)
+      await buka(page, akun ? `${path}?akun=${akun}` : path)
       await expect(page.locator('main h1, main h2').first()).toBeVisible()
       await page.waitForTimeout(300)
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()

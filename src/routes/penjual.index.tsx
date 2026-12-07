@@ -89,7 +89,7 @@ function Board() {
           besar
           label="Hari ambil"
           value={day}
-          onChange={setDay}
+          onChange={(d) => geserPapan(() => setDay(d), { saring: true })}
           items={[
             { value: today, label: 'Hari ini' },
             { value: addDays(today, 1), label: 'Besok' },

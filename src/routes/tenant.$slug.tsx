@@ -215,7 +215,8 @@ function KategoriChips({ categories }: { categories: { id: string; name: string 
     const chip = nav?.querySelector<HTMLElement>(`[data-kat="${aktif}"]`)
     if (!nav || !chip) return
     const kiri = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2
-    nav.scrollTo({ left: Math.max(0, kiri), behavior: 'smooth' })
+    const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    nav.scrollTo({ left: Math.max(0, kiri), behavior: halus ? 'smooth' : 'instant' })
   }, [aktif])
 
   function pilih(id: string) {
