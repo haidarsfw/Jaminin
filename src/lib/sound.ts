@@ -254,6 +254,8 @@ export const RESEP = {
     kayu(ctx, out, 1567.98, t + 0.2, 0.1, 0.45)
   }) as Resep,
   ambang: ((ctx, out, t) => detak(ctx, out, 2400, t, 0.06)) as Resep,
+  // Detak halus tiap baris roda jam yang lewat garis tengah, seperti roda jam alarm iPhone.
+  roda: ((ctx, out, t) => detak(ctx, out, 2800, t, 0.035)) as Resep,
   kodeBuka: ((ctx, out, t) => {
     desis(ctx, out, t, 0.26, 0.2, 400, 2600, 1.1)
     kayu(ctx, out, 1567.98, t + 0.16, 0.09, 0.4)
@@ -316,6 +318,7 @@ export const bunyi = {
   batal: () => main(RESEP.batal, [30]),
   segar: () => main(RESEP.segar, [10]),
   ambang: () => main(RESEP.ambang, [8]),
+  roda: () => main(RESEP.roda),
   kodeBuka: () => main(RESEP.kodeBuka),
   kodeTutup: () => main(RESEP.kodeTutup),
   // Penjual.

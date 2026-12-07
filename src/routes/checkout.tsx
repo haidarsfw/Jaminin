@@ -185,29 +185,6 @@ function Checkout() {
           ? "Pilih jam dulu"
           : `Bayar ${rupiah(total)}`;
 
-  function choose(minutes: number) {
-    setError(null);
-    const s = slots.find((x) => x.minutes === minutes);
-    if (s && s.status !== "tersedia") {
-      const next = nextOpenSlot(slots, minutes);
-      setOffer(
-        next
-          ? { from: minutes, to: next.minutes, alasan: "penuh", pastikan: false }
-          : null,
-      );
-      if (next) setPicked(next.minutes);
-      else
-        setError(
-          open.length > 0
-            ? `Jam ${clockLabel(minutes)} penuh dan tidak ada jam sesudahnya. Pilih jam yang lebih awal.`
-            : `Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya.${date === today ? " Coba pilih besok." : ""}`,
-        );
-      return;
-    }
-    setOffer(null);
-    setPicked(minutes);
-  }
-
   async function submit() {
     if (!cart || !slot || !tenant) return;
     if (nameMissing) {
@@ -442,14 +419,13 @@ function Checkout() {
               tenant={tenant}
               maxPrep={maxPrep}
               date={date}
-              onDateChange={(d) => {
+              value={slot?.minutes ?? null}
+              onPick={(d, minutes) => {
                 setError(null);
                 setDate(d);
-                setPicked(null);
+                setPicked(minutes);
                 setOffer(null);
               }}
-              value={slot?.minutes ?? null}
-              onChange={choose}
             />
             {shownOffer && (
               <Notice tone="warn" className="mt-3">

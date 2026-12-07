@@ -1,11 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { useDemo } from '@/demo/store'
-import { slotsFor, type Slot } from '@/demo/rules'
+import { jamTerdekat, slotsFor, type Slot } from '@/demo/rules'
 import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
 import { bunyi } from '@/lib/sound'
-import { Notice, Tabs, useNow } from './ui'
-import { tampakkan } from '@/lib/tampakkan'
+import { AngkaGulir, Button, buttonClass, Dialog, Notice, Tabs, useNow } from './ui'
 
 export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] {
   const state = useDemo()
@@ -13,11 +12,100 @@ export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] 
   return slotsFor(tenant, state.orders, date, maxPrep, now)
 }
 
-// Jam ambil dipilih dua langkah: jam dulu, lalu menit tiap 5 menit dengan sisa kuotanya. Daftar ratusan jam dalam
-// satu menu tarik-turun sulit dipakai di HP (temuan Baymard untuk situs pesan antar), jadi tiap langkah cukup
-// beberapa tombol. Jam penuh tetap terlihat dan bisa diketuk; induknya lalu menawarkan jam berikutnya.
-// Menit tampil satu deret geser, bukan kisi 3 x 4, supaya pemilih tidak memenuhi layar (permintaan 11).
+// Tinggi satu baris roda. Roda menampilkan lima baris: dua di atas, baris terpilih di tengah, dua di bawah.
+const BARIS = 44
+const MENIT = Array.from({ length: 12 }, (_, i) => i * 5)
+const dua = (n: number) => String(n).padStart(2, '0')
+const gerakDikurangi = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// Jam ambil di checkout: ringkasan jam terpilih, lalu lembar berisi roda jam saat Ganti jam diketuk (pilihan Haidar,
+// 7 Desember 2026). Jam terdekat sudah terpilih sejak awal; pilihan dari roda baru berlaku setelah tombol Pakai.
 export function SlotPicker({
+  tenant,
+  maxPrep,
+  date,
+  value,
+  onPick,
+}: {
+  tenant: Tenant
+  maxPrep: number
+  date: string
+  value: number | null
+  onPick: (date: string, minutes: number) => void
+}) {
+  const now = useNow(5_000)
+  const today = wibDate(now)
+  const slot = useSlots(tenant, date, maxPrep).find((s) => s.minutes === value)
+  const [buka, setBuka] = useState(false)
+  const [draf, setDraf] = useState<{ date: string; minutes: number | null }>({ date, minutes: value })
+  const drafSlots = useSlots(tenant, draf.date, maxPrep)
+  const drafMenit = jamTerdekat(drafSlots, draf.minutes)
+  const hari = date === today ? 'Hari ini' : 'Besok'
+
+  if (tenant.paused) return <Notice tone="warn">{tenant.name} sedang tutup sementara dan belum menerima pesanan baru.</Notice>
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={value === null ? `${hari} belum ada jam ambil. Pilih jam` : `${hari} ${clockLabel(value)}, sisa kuota ${slot?.remaining ?? 0} dari ${slot?.quota ?? 0}. Ganti jam`}
+        onClick={() => {
+          setDraf({ date, minutes: value })
+          setBuka(true)
+        }}
+        className="flex w-full items-center gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-left transition-transform duration-(--gerak-kilat) ease-(--kurva-pegas) active:scale-[0.98]"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm text-muted">{hari}</span>
+          {value === null ? (
+            <span className="block py-1 text-lg font-bold">Belum ada jam ambil</span>
+          ) : (
+            <span className="tabular block font-display text-3xl leading-tight font-extrabold">
+              <AngkaGulir teks={clockLabel(value)} nilai={value + (date === today ? 0 : 1440)} />
+            </span>
+          )}
+          {slot && (
+            <span className="block text-xs font-semibold text-muted">
+              Sisa kuota {slot.remaining} dari {slot.quota}
+            </span>
+          )}
+        </span>
+        <span aria-hidden="true" className={`${buttonClass('secondary', false, true)} pointer-events-none`}>
+          {value === null ? 'Pilih jam' : 'Ganti jam'}
+        </span>
+      </button>
+      <Dialog open={buka} onClose={() => setBuka(false)} title="Pilih jam ambil">
+        <RodaJam
+          tenant={tenant}
+          maxPrep={maxPrep}
+          date={draf.date}
+          onDateChange={(d) => setDraf({ date: d, minutes: null })}
+          value={drafMenit}
+          onChange={(m) => setDraf((x) => ({ ...x, minutes: m }))}
+        />
+        <Button
+          variant="primary"
+          full
+          large
+          className="mt-5"
+          disabled={drafMenit === null}
+          onClick={() => {
+            if (drafMenit === null) return
+            onPick(draf.date, drafMenit)
+            setBuka(false)
+          }}
+        >
+          {drafMenit === null ? 'Tidak ada jam tersisa' : `Pakai ${draf.date === today ? 'jam' : 'besok'} ${clockLabel(drafMenit)}`}
+        </Button>
+      </Dialog>
+    </>
+  )
+}
+
+// Pilihan hari lalu roda jam dua kolom (jam | menit), seperti roda jam alarm iPhone. Dipakai di lembar checkout dan
+// di dialog Geser jam ambil.
+export function RodaJam({
   tenant,
   maxPrep,
   date,
@@ -38,106 +126,325 @@ export function SlotPicker({
   const now = useNow(5_000)
   const today = wibDate(now)
   const visible = useSlots(tenant, date, maxPrep).filter((s) => s.status !== 'lewat')
-  const open = visible.filter((s) => s.status === 'tersedia')
-  const hours = [...new Set(visible.map((s) => Math.floor(s.minutes / 60)))]
-  const selectedHour = value !== null ? Math.floor(value / 60) : open.length > 0 ? Math.floor(open[0].minutes / 60) : (hours[0] ?? 0)
-  // Jam yang diketuk pembeli berlaku selama pilihan jam ambil belum berubah. Kalau induknya memilih jam lain
-  // (misalnya tawaran jam berikutnya di jam sesudahnya), tampilan ikut ke jam itu.
-  const [hourPick, setHourPick] = useState<{ date: string; hour: number; value: number | null } | null>(null)
-  const hour = hourPick?.date === date && hourPick.value === value && hours.includes(hourPick.hour) ? hourPick.hour : selectedHour
-  const inHour = visible.filter((s) => Math.floor(s.minutes / 60) === hour)
+  const kecuali = exclude?.date === date ? exclude.minutes : undefined
+  const ada = visible.some((s) => s.status === 'tersedia' && s.minutes !== kecuali)
   const paused = visible.length > 0 && visible.every((s) => s.status === 'tutup')
-  const adaJam = open.length > 0
-  const hourRow = useRef<HTMLDivElement>(null)
-  const minuteRow = useRef<HTMLDivElement>(null)
-  // Saat jam atau hari berganti, deret digeser supaya pilihan yang aktif terlihat tanpa pembeli harus mencarinya.
-  // Hanya geser mendatar; scrollIntoView ikut menggulir halaman.
-  useLayoutEffect(() => {
-    tengahkan(hourRow.current, '[aria-pressed="true"]')
-    tengahkan(minuteRow.current, '[aria-checked="true"]', '[data-ada]')
-  }, [hour, date, adaJam])
-  // Menit yang diketuk di tepi deret (tertutup pudar) digeser masuk secukupnya, tidak ke tengah.
-  useLayoutEffect(() => tampakkan(minuteRow.current, '[aria-checked="true"]'), [value])
 
   return (
-    <div className="min-w-0 space-y-3">
-      <Tabs
-        label="Hari ambil"
-        value={date}
-        onChange={(d) => {
-          setHourPick(null)
-          onDateChange(d)
-        }}
-        items={[
-          { value: today, label: 'Hari ini' },
-          { value: addDays(today, 1), label: 'Besok' },
-        ]}
-      />
+    <div className="min-w-0 space-y-4">
+      <div className="flex justify-center">
+        <Tabs
+          label="Hari ambil"
+          value={date}
+          onChange={onDateChange}
+          items={[
+            { value: today, label: 'Hari ini' },
+            { value: addDays(today, 1), label: 'Besok' },
+          ]}
+        />
+      </div>
       {paused ? (
         <Notice tone="warn">{tenant.name} sedang tutup sementara dan belum menerima pesanan baru.</Notice>
-      ) : !adaJam ? (
+      ) : !ada ? (
         <Notice tone="warn">Tidak ada jam ambil yang tersisa {date === today ? 'hari ini. Coba pilih besok.' : 'besok.'}</Notice>
       ) : (
-        <>
-          <div ref={hourRow} role="group" aria-label="Jam" className="geser-baris no-scrollbar relative -mx-1 flex snap-none gap-2 overflow-x-auto px-1">
-            {hours.map((h) => {
-              const anyOpen = visible.some((s) => Math.floor(s.minutes / 60) === h && s.status === 'tersedia')
-              return (
-                <button
-                  key={h}
-                  type="button"
-                  aria-pressed={h === hour}
-                  onClick={() => {
-                    if (h !== hour) bunyi.pilih()
-                    setHourPick({ date, hour: h, value })
-                  }}
-                  className={`tabular min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${
-                    h === hour ? 'bg-accent text-on-accent' : anyOpen ? 'bg-surface-2 text-ink hover:bg-line-soft' : 'bg-surface-2 text-muted line-through decoration-1'
-                  }`}
-                >
-                  {String(h).padStart(2, '0')}.00
-                  {!anyOpen && <span className="sr-only"> (penuh)</span>}
-                </button>
-              )
-            })}
-          </div>
-          <div ref={minuteRow} role="radiogroup" aria-label={`Jam ambil pukul ${String(hour).padStart(2, '0')}`} className="geser-baris no-scrollbar relative -mx-1 flex snap-none gap-2 overflow-x-auto px-1">
-            {inHour.map((s) => {
-              const current = exclude?.date === date && exclude.minutes === s.minutes
-              const selected = value === s.minutes
-              const full = s.status !== 'tersedia'
-              return (
-                <button
-                  key={s.minutes}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={`${clockLabel(s.minutes)}, ${current ? 'jam sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}`}
-                  disabled={current}
-                  data-ada={!full && !current ? '' : undefined}
-                  onClick={() => {
-                    if (!selected) bunyi.pilih()
-                    onChange(s.minutes)
-                  }}
-                  className={`flex min-h-14 w-18 shrink-0 flex-col items-center justify-center rounded-2xl px-1 py-1 transition-transform duration-(--gerak-kilat) active:scale-[0.97] disabled:cursor-not-allowed ${
-                    selected ? 'bg-accent text-on-accent' : full || current ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
-                  }`}
-                >
-                  <span className={`tabular font-bold ${full && !selected ? 'line-through decoration-1' : ''}`}>{clockLabel(s.minutes)}</span>
-                  <span className="text-xs font-semibold">{current ? 'sekarang' : full ? 'penuh' : `sisa ${s.remaining}`}</span>
-                </button>
-              )
-            })}
-          </div>
-        </>
+        <div key={date} className="roda-muncul">
+          <Roda slots={visible} value={value} onChange={onChange} kecuali={kecuali} />
+        </div>
       )}
     </div>
   )
 }
 
-// Menggeser deret mendatar supaya tombol terpilih (atau tombol pertama yang masih bisa dipilih) ada di tengah.
-function tengahkan(deret: HTMLElement | null, pilihan: string, cadangan?: string) {
-  if (!deret) return
-  const el = deret.querySelector<HTMLElement>(pilihan) ?? (cadangan ? deret.querySelector<HTMLElement>(cadangan) : null)
-  deret.scrollLeft = el ? Math.max(0, el.offsetLeft - (deret.clientWidth - el.offsetWidth) / 2) : 0
+function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: number | null; onChange: (m: number) => void; kecuali?: number }) {
+  const id = useId()
+  const jamRef = useRef<HTMLDivElement>(null)
+  const menitRef = useRef<HTMLDivElement>(null)
+  const peta = new Map(slots.map((s) => [s.minutes, s]))
+  const bisa = (m: number) => peta.get(m)?.status === 'tersedia' && m !== kecuali
+  const daftarJam = [...new Set(slots.map((s) => Math.floor(s.minutes / 60)))]
+  const kunciJam = daftarJam.join(',')
+  const acuan = value ?? slots.find((s) => bisa(s.minutes))?.minutes ?? slots[0]?.minutes ?? 0
+  const jamAcuan = Math.floor(acuan / 60)
+  // Jam di garis tengah selagi kolom jam digulir, supaya kolom menit langsung menunjukkan kuota jam itu.
+  const [jamLive, setJamLive] = useState(jamAcuan)
+  const jam = daftarJam.includes(jamLive) ? jamLive : jamAcuan
+
+  // Menit terdekat yang bisa dipilih di jam h: menit yang sama dulu, lalu sesudahnya, lalu sebelumnya.
+  const menitDiJam = (h: number, menit: number) =>
+    [...MENIT.filter((m) => m >= menit), ...MENIT.filter((m) => m < menit).reverse()].map((m) => h * 60 + m).find(bisa)
+  // Jam terdekat yang masih punya menit kosong, sesudahnya lebih dulu.
+  const jamTerdekatDari = (i: number) => {
+    for (let d = 1; d < daftarJam.length; d++) {
+      for (const j of [i + d, i - d]) {
+        const h = daftarJam[j]
+        if (h !== undefined && MENIT.some((m) => bisa(h * 60 + m))) return j
+      }
+    }
+    return -1
+  }
+
+  function selesaiJam(i: number) {
+    const h = daftarJam[i]
+    if (h === undefined) return
+    const pilihan = menitDiJam(h, acuan % 60)
+    if (pilihan !== undefined) {
+      if (pilihan !== value) onChange(pilihan)
+      return
+    }
+    const j = jamTerdekatDari(i)
+    if (j >= 0 && jamRef.current) geserKe(jamRef.current, j)
+  }
+
+  function selesaiMenit(i: number) {
+    const mm = jam * 60 + MENIT[i]
+    if (bisa(mm)) {
+      if (mm !== value) onChange(mm)
+      return
+    }
+    // Menit penuh atau kosong: roda meluncur ke menit terdekat yang masih bisa dipilih.
+    const pilihan = menitDiJam(jam, MENIT[i])
+    if (pilihan !== undefined) {
+      if (menitRef.current) geserKe(menitRef.current, (pilihan % 60) / 5)
+      if (pilihan !== value) onChange(pilihan)
+      return
+    }
+    const j = jamTerdekatDari(daftarJam.indexOf(jam))
+    if (j >= 0 && jamRef.current) geserKe(jamRef.current, j)
+  }
+
+  // Baris yang diketuk langsung terpilih; roda meluncur ke sana tanpa menunggu gulir berhenti.
+  function ketukJam(k: number) {
+    if (jamRef.current) geserKe(jamRef.current, k)
+    selesaiJam(k)
+  }
+
+  function ketukMenit(k: number) {
+    const mm = jam * 60 + MENIT[k]
+    const pilihan = bisa(mm) ? mm : menitDiJam(jam, MENIT[k])
+    if (pilihan === undefined) return selesaiMenit(k)
+    if (menitRef.current) geserKe(menitRef.current, (pilihan % 60) / 5)
+    if (pilihan !== value) onChange(pilihan)
+  }
+
+  useKolom(jamRef, kunciJam, (i) => setJamLive(daftarJam[i] ?? jamAcuan), selesaiJam)
+  useKolom(menitRef, '', () => {}, selesaiMenit)
+
+  // Roda mengikuti jam terpilih. Pertama kali dan saat daftar jam berubah langsung ke tempatnya, sesudahnya meluncur.
+  // Lembar bisa belum tampil saat roda dipasang, jadi penempatan pertama menunggu kolomnya punya ukuran.
+  const lalu = useRef({ kunci: '', siap: false })
+  const selaraskan = useEffectEvent(() => {
+    const je = jamRef.current
+    const me = menitRef.current
+    if (!je || !me || je.clientHeight === 0) return
+    const awal = !lalu.current.siap
+    const instanJam = awal || lalu.current.kunci !== kunciJam
+    lalu.current = { kunci: kunciJam, siap: true }
+    luncurkan(je, daftarJam.indexOf(jamAcuan), instanJam)
+    luncurkan(me, (acuan % 60) / 5, awal)
+  })
+  useLayoutEffect(() => selaraskan(), [acuan, kunciJam])
+  useEffect(() => {
+    const je = jamRef.current
+    if (!je) return
+    const ro = new ResizeObserver(() => {
+      if (!lalu.current.siap) selaraskan()
+    })
+    ro.observe(je)
+    return () => ro.disconnect()
+  }, [])
+
+  const indeksJam = daftarJam.indexOf(jam)
+  const indeksMenit = jam === jamAcuan ? (acuan % 60) / 5 : -1
+
+  return (
+    <div className="relative mx-auto grid max-w-[20rem] grid-cols-[1fr_auto_1fr] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
+      <div aria-hidden="true" className="jam-lembut pointer-events-none absolute inset-x-0 top-[88px] h-11 rounded-2xl" />
+      <div
+        ref={jamRef}
+        role="listbox"
+        aria-label="Jam"
+        tabIndex={0}
+        aria-activedescendant={indeksJam >= 0 ? `${id}-j${daftarJam[indeksJam]}` : undefined}
+        onKeyDown={(e) => tombolKolom(e, daftarJam.length)}
+        data-tanpa-tarik=""
+        style={{ touchAction: 'pan-y' }}
+        className="no-scrollbar relative h-[220px] snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-[88px] -outline-offset-2"
+      >
+        {daftarJam.map((h, k) => {
+          const adaBuka = MENIT.some((m) => bisa(h * 60 + m))
+          return (
+            <div
+              key={h}
+              id={`${id}-j${h}`}
+              role="option"
+              aria-selected={h === jamAcuan}
+              aria-label={adaBuka ? dua(h) : `${dua(h)}, penuh`}
+              onClick={() => ketukJam(k)}
+              className={`tabular flex h-11 origin-right cursor-pointer snap-center items-center justify-end pr-1 font-display text-[1.75rem] leading-none font-extrabold ${
+                adaBuka ? 'text-ink' : 'text-muted line-through decoration-2'
+              }`}
+            >
+              {dua(h)}
+            </div>
+          )
+        })}
+      </div>
+      <div aria-hidden="true" className="relative flex h-[220px] items-center font-display text-[1.75rem] leading-none font-extrabold">
+        .
+      </div>
+      <div
+        ref={menitRef}
+        role="listbox"
+        aria-label="Menit"
+        tabIndex={0}
+        aria-activedescendant={indeksMenit >= 0 ? `${id}-m${MENIT[indeksMenit]}` : undefined}
+        onKeyDown={(e) => tombolKolom(e, MENIT.length)}
+        data-tanpa-tarik=""
+        style={{ touchAction: 'pan-y' }}
+        className="no-scrollbar relative h-[220px] snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-[88px] -outline-offset-2"
+      >
+        {MENIT.map((m, k) => {
+          const mm = jam * 60 + m
+          const s = peta.get(mm)
+          const keadaan = !s ? 'kosong' : mm === kecuali ? 'sekarang' : s.status === 'tersedia' ? 'ada' : 'penuh'
+          const keterangan = keadaan === 'ada' ? `sisa ${s?.remaining}` : keadaan === 'penuh' ? 'penuh' : keadaan === 'sekarang' ? 'sekarang' : ''
+          return (
+            <div
+              key={m}
+              id={`${id}-m${m}`}
+              role="option"
+              aria-selected={mm === value}
+              aria-label={`${clockLabel(mm)}, ${keadaan === 'kosong' ? 'tidak tersedia' : keadaan === 'sekarang' ? 'jam sekarang' : keterangan}`}
+              onClick={() => ketukMenit(k)}
+              className="flex h-11 origin-left cursor-pointer snap-center items-center gap-2 pl-1"
+            >
+              <span
+                className={`tabular font-display text-[1.75rem] leading-none font-extrabold ${
+                  keadaan === 'ada' ? 'text-ink' : keadaan === 'penuh' ? 'text-muted line-through decoration-2' : keadaan === 'sekarang' ? 'text-muted' : 'text-muted/50'
+                }`}
+              >
+                {dua(m)}
+              </span>
+              {keterangan && <span className="text-xs font-semibold whitespace-nowrap text-muted">{keterangan}</span>}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// Baris makin kecil dan pudar menjauhi garis tengah. Hanya posisi gulir yang dibaca, jadi aman dipanggil tiap bingkai.
+function lukisKolom(el: HTMLElement) {
+  const atas = el.scrollTop
+  const baris = el.children
+  for (let k = 0; k < baris.length; k++) {
+    const d = Math.min(Math.abs(k * BARIS - atas) / BARIS, 2.6)
+    const r = baris[k] as HTMLElement
+    r.style.opacity = String(1 - d * 0.3)
+    r.style.transform = `scale(${1 - d * 0.08})`
+  }
+}
+
+// Meluncur ke baris i. data-tuju menahan scrollend dari gulir sebelumnya supaya tidak memotong luncuran ini.
+function geserKe(el: HTMLElement, i: number) {
+  const top = i * BARIS
+  if (Math.abs(el.scrollTop - top) < 2) return
+  el.dataset.aktif = ''
+  el.dataset.tuju = String(i)
+  el.scrollTo({ top, behavior: gerakDikurangi() ? 'instant' : 'smooth' })
+}
+
+// Penempatan dari jam terpilih. Kolom yang sedang digulir pembeli dibiarkan.
+function luncurkan(el: HTMLElement, i: number, instan: boolean) {
+  if (i < 0 || el.dataset.aktif !== undefined) return
+  const top = i * BARIS
+  if (Math.abs(el.scrollTop - top) < 2) return
+  el.dataset.tuju = String(i)
+  el.scrollTo({ top, behavior: instan || gerakDikurangi() ? 'instant' : 'smooth' })
+}
+
+function tombolKolom(e: KeyboardEvent<HTMLDivElement>, jumlah: number) {
+  const i = Math.round(e.currentTarget.scrollTop / BARIS)
+  const ke = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? jumlah - 1 : null
+  if (ke === null) return
+  e.preventDefault()
+  geserKe(e.currentTarget, Math.max(0, Math.min(jumlah - 1, ke)))
+}
+
+// Satu kolom roda: melukis baris tiap bingkai, berdetak tiap baris yang lewat garis tengah selagi digulir pembeli,
+// dan memanggil onSelesai setelah gulir berhenti. Safari belum punya scrollend, jadi jeda 150 ms jadi cadangan.
+function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks: (i: number) => void, onSelesai: (i: number) => void) {
+  const indeks = useEffectEvent(onIndeks)
+  const selesai = useEffectEvent(onSelesai)
+  useLayoutEffect(() => {
+    if (ref.current) lukisKolom(ref.current)
+  }, [ref, kunci])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let bingkai = 0
+    let jeda = 0
+    let jari = false
+    const batas = (i: number) => Math.max(0, Math.min(el.children.length - 1, i))
+    let terakhir = batas(Math.round(el.scrollTop / BARIS))
+    const lukis = () => {
+      bingkai = 0
+      lukisKolom(el)
+      const i = batas(Math.round(el.scrollTop / BARIS))
+      if (i === terakhir) return
+      terakhir = i
+      if (el.dataset.aktif !== undefined) bunyi.roda()
+      indeks(i)
+    }
+    const tuntas = (dariScrollend: boolean) => {
+      window.clearTimeout(jeda)
+      if (jari) return
+      const i = batas(Math.round(el.scrollTop / BARIS))
+      if (dariScrollend && el.dataset.tuju !== undefined && Number(el.dataset.tuju) !== i) return
+      delete el.dataset.aktif
+      delete el.dataset.tuju
+      selesai(i)
+    }
+    const akhir = () => tuntas(true)
+    const tunda = () => {
+      window.clearTimeout(jeda)
+      jeda = window.setTimeout(tuntas, 150, false)
+    }
+    const gulir = () => {
+      if (!bingkai) bingkai = requestAnimationFrame(lukis)
+      tunda()
+    }
+    const sentuh = () => {
+      jari = true
+      el.dataset.aktif = ''
+      delete el.dataset.tuju
+    }
+    const lepas = () => {
+      jari = false
+      tunda()
+    }
+    const putar = () => {
+      el.dataset.aktif = ''
+      tunda()
+    }
+    lukisKolom(el)
+    el.addEventListener('scroll', gulir, { passive: true })
+    el.addEventListener('scrollend', akhir)
+    el.addEventListener('touchstart', sentuh, { passive: true })
+    el.addEventListener('touchend', lepas)
+    el.addEventListener('touchcancel', lepas)
+    el.addEventListener('wheel', putar, { passive: true })
+    return () => {
+      cancelAnimationFrame(bingkai)
+      window.clearTimeout(jeda)
+      el.removeEventListener('scroll', gulir)
+      el.removeEventListener('scrollend', akhir)
+      el.removeEventListener('touchstart', sentuh)
+      el.removeEventListener('touchend', lepas)
+      el.removeEventListener('touchcancel', lepas)
+      el.removeEventListener('wheel', putar)
+    }
+  }, [ref])
 }

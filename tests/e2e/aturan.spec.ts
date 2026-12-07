@@ -40,9 +40,14 @@ test('jam penuh: aplikasi menawarkan jam berikutnya', async ({ page }) => {
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
 
   // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35 (offset +40 dan +45 dari 10.50).
-  await page.getByRole('radio', { name: '11.30, penuh' }).click()
-  await expect(page.getByText('Jam 11.30 penuh. Jam berikutnya yang masih ada, 11.40, sudah dipilih.')).toBeVisible()
-  await expect(page.getByRole('radio', { name: '11.40, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+  await page.getByRole('button', { name: /Ganti jam$/ }).click()
+  const lembar = page.getByRole('dialog', { name: 'Pilih jam ambil' })
+  await lembar.getByRole('option', { name: '11.30, penuh' }).click()
+  // Roda tidak berhenti di jam penuh: meluncur ke jam berikutnya yang masih ada.
+  await expect(lembar.getByRole('option', { name: '11.40, sisa 3' })).toHaveAttribute('aria-selected', 'true')
+  await lembar.getByRole('button', { name: 'Pakai jam 11.40' }).click()
+  await expect(lembar).toBeHidden()
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa kuota 3 dari 3/)
   expect(errors, errors.join('\n')).toEqual([])
 })
 
@@ -59,18 +64,19 @@ test('jam ambil kemepetan selagi checkout: pilihan bergeser dan ditanya sebelum 
   await page.clock.install({ time: PAGI })
   await checkoutMamaBento(page)
   // 10.47 + 5 menit bayar + 5 menit batas pesan + 10 menit siap = 11.07, dibulatkan ke 11.10.
-  await expect(page.getByRole('radio', { name: '11.10, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+  const jam = page.getByRole('button', { name: /Ganti jam$/ })
+  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.10, sisa kuota 3 dari 3/)
 
   await page.clock.fastForward('05:00')
   await expect(page.getByText('Jam 11.10 terlalu mepet, pesananmu tidak sempat disiapkan. Jam 11.15 sudah dipilih.')).toBeVisible()
-  await expect(page.getByRole('radio', { name: '11.15, sisa 2' })).toHaveAttribute('aria-checked', 'true')
+  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.15, sisa kuota 2 dari 3/)
 
   await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
   const dialog = page.getByRole('dialog', { name: 'Pindah ke jam 11.15?' })
   await expect(dialog.getByText('Jam 11.10 terlalu mepet, pesananmu tidak sempat disiapkan.')).toBeVisible()
   await dialog.getByRole('button', { name: 'Pilih jam lain' }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByRole('radio', { name: '11.15, sisa 2' })).toBeInViewport()
+  await expect(jam).toBeInViewport()
 
   // Pembeli sudah melihat jamnya, jadi ketukan berikutnya langsung membuat pesanan.
   await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
@@ -111,8 +117,12 @@ test('jam terakhir penuh dari tab lain: pindah ke jam lebih awal yang masih ada,
   const errors = watchErrors(page)
   await page.clock.install({ time: new Date('2026-12-01T21:58:00+07:00') })
   await checkoutMamaBento(page)
-  await page.getByRole('group', { name: 'Jam' }).getByRole('button', { name: '23.00' }).click()
-  await page.getByRole('radio', { name: '23.50, sisa 3' }).click()
+  await page.getByRole('button', { name: /Ganti jam$/ }).click()
+  const lembar = page.getByRole('dialog', { name: 'Pilih jam ambil' })
+  await lembar.getByRole('listbox', { name: 'Jam' }).getByRole('option', { name: '23' }).click()
+  await lembar.getByRole('option', { name: '23.50, sisa 3' }).click()
+  await lembar.getByRole('button', { name: 'Pakai jam 23.50' }).click()
+  await expect(lembar).toBeHidden()
 
   // Tab lain di browser yang sama menghabiskan kuota 23.50 (pembeli lain membayar tiga pesanan).
   const tabLain = await page.context().newPage()
@@ -173,13 +183,13 @@ test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali',
   await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp20.000' }).click()
 
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
-  await expect(page.getByRole('radiogroup', { name: /^Jam ambil pukul/ }).getByRole('radio', { checked: true })).toHaveAccessibleName(/^11\.05, sisa \d$/)
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.05, sisa kuota \d dari \d/)
   await page.getByRole('button', { name: 'Bayar Rp21.000' }).click()
   await page.getByRole('button', { name: 'Bayar sekarang Rp21.000' }).click()
 
   await page.getByRole('button', { name: 'Geser jam ambil' }).click()
   const move = page.getByRole('dialog', { name: 'Geser jam ambil' })
-  await move.getByRole('radio', { name: '11.20, sisa 3' }).click()
+  await move.getByRole('option', { name: '11.20, sisa 3' }).click()
   await move.getByRole('button', { name: 'Geser ke 11.20' }).click()
   await expect(page.getByText('Digeser dari 11.05')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Geser jam ambil' })).toHaveCount(0)
@@ -215,15 +225,16 @@ test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', a
 
   await page.getByRole('button', { name: 'Geser jam ambil' }).click()
   const move = page.getByRole('dialog', { name: 'Geser jam ambil' })
-  // Jam yang dipilih terlewat selagi dialog terbuka: pilihan batal dan pembeli diminta memilih lagi.
-  await move.getByRole('radio', { name: /^11\.15, sisa/ }).click()
-  await page.clock.fastForward('10:00')
-  await expect(move.getByText('Jam 11.15 sudah tidak bisa dipilih. Pilih jam lain.')).toBeVisible()
-  await expect(move.getByRole('button', { name: 'Pilih jam baru' })).toBeDisabled()
-  // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35.
-  await move.getByRole('radio', { name: '11.30, penuh' }).click()
-  await expect(move.getByText('Jam 11.30 penuh. Jam berikutnya yang masih ada, 11.40, sudah dipilih.')).toBeVisible()
-  await expect(move.getByRole('radio', { name: '11.40, sisa 3' })).toHaveAttribute('aria-checked', 'true')
+  // Jam terdekat sesudah jam ambil sekarang (11.10) langsung terpilih.
+  await expect(move.getByRole('button', { name: 'Geser ke 11.15' })).toBeEnabled()
+  // Jam yang dipilih terlewat selagi dialog terbuka: jam terdekat sesudahnya dipilihkan dan diberitahukan.
+  await move.getByRole('option', { name: /^11\.25, sisa/ }).click()
+  await expect(move.getByRole('button', { name: 'Geser ke 11.25' })).toBeEnabled()
+  await page.clock.fastForward('20:00')
+  await expect(move.getByText(/^Jam 11\.25 terlalu mepet, pesananmu tidak sempat disiapkan\. Jam 11\.40 sudah dipilih\.$/)).toBeVisible()
+  // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35. Roda tidak berhenti di jam penuh.
+  await move.getByRole('option', { name: '11.35, penuh' }).click()
+  await expect(move.getByRole('option', { name: '11.40, sisa 3' })).toHaveAttribute('aria-selected', 'true')
   await move.getByRole('button', { name: 'Geser ke 11.40' }).click()
   await expect(page.getByText('Digeser dari 11.10')).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])

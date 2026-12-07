@@ -19,7 +19,7 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   await page.getByRole('link', { name: /Keranjang \(2\)/ }).click()
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
   await expect(page.getByText('Biaya layanan')).toBeVisible()
-  await expect(page.getByRole('radiogroup', { name: /^Jam ambil pukul/ }).getByRole('radio', { checked: true })).toHaveAccessibleName(/^\d\d\.\d\d, sisa \d$/)
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^(Hari ini|Besok) \d\d\.\d\d, sisa kuota \d dari \d\. Ganti jam$/)
   await page.getByText('Minta alat makan').click()
   await page.getByLabel('Nama pengambil').fill('Haidar')
   await page.getByLabel(/Catatan untuk penjual/).fill('Saus dipisah')

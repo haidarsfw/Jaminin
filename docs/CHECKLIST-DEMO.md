@@ -1,0 +1,36 @@
+# Checklist demo 8 Desember 2026
+
+Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap dicek** (sudah lolos uji otomatis, tinggal dicek Haidar di HP).
+
+## A. Perbaikan dasar (prioritas)
+
+- [ ] 1. Pindah tab Beranda, Pesanan, Akun mulus, tanpa kedip, posisi gulir tiap tab tetap. **Belum**
+- [ ] 2. Kepala halaman tidak buram saat diam. **Belum**
+- [ ] 3. Foto cepat tampil, tidak lama kosong. **Belum**
+- [ ] 4. Semua animasi halus, tidak kaku, tidak patah (lembar, rincian menu, tombol, angka). **Belum**
+- [ ] 5. Ketuk filter kategori di halaman tenant tidak memindahkan posisi layar. **Belum**
+- [ ] 6. Tombol back HP kembali tanpa memuat ulang, di posisi gulir terakhir. **Belum**
+- [ ] 7. Kembali dari aplikasi lain ke PWA tanpa memuat ulang dan tanpa layar hitam. **Belum**
+- [ ] 8. Tidak bisa zoom, pilih teks, klik kanan, atau tahan foto. **Siap dicek**
+- [ ] 9. Gulir sampai dasar halaman tidak memunculkan keranjang atau membesarkan menu. **Siap dicek**
+- [ ] 10. Deploy Vercel selalu berhasil. **Dijaga tiap push**
+
+## Alur semua peran
+
+- [ ] 11. Pembeli: tenant, menu, pilihan, keranjang, jam ambil, bayar, kode ambil, geser jam sekali, pengingat, Kalender. **Siap dicek**
+- [ ] 12. Penjual: pesanan baru berbunyi, siapkan, siap diambil, serahkan dengan kode, tutup sementara, menu habis. **Siap dicek**
+- [ ] 13. Tim: ringkasan, laporan, uang kembali. **Siap dicek**
+- [ ] 14. Pasang PWA di iPhone, iPad, Mac, Windows, dan tetap jalan sebagai web biasa. **Siap dicek**
+- [ ] 15. Teks jelas, tidak mepet, tidak terpotong di HP, iPad, laptop. **Siap dicek**
+- [ ] 16. Chrome dan Safari, tema terang dan gelap. **Siap dicek**
+
+## B. Visual (ditanya dulu dengan foto atau video)
+
+- [ ] 17. Roda jam dua kolom di lembar Ganti jam. **Sedang**
+- [ ] 18. Kotak centang untuk Minta alat makan, sakelar ringkas netral untuk sakelar biasa, kaca hanya untuk pengaturan. **Belum**
+- [ ] 19. Pertanyaan terbuka: ikon PayLater, kartu uji 0002. **Belum**
+
+## C. Tambahan (setelah A dan B)
+
+- [ ] 20. Pilihan terakhir: jam ambil, pilihan menu, catatan per tenant. **Belum**
+- [ ] 21. Lebih banyak animasi, logo layar memuat dengan jarum jam berputar. **Belum**

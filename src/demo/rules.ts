@@ -58,6 +58,16 @@ export function nextOpenSlot(slots: readonly Slot[], minutes: number): Slot | nu
   return slots.find((x) => x.status === 'tersedia' && x.minutes > minutes) ?? null
 }
 
+// Jam yang dipilihkan untuk pembeli: jam pilihannya kalau masih tersedia, lalu jam tersedia terdekat sesudahnya,
+// lalu jam tersedia terakhir sebelumnya. Tanpa pilihan, jam tersedia paling cepat. kecuali: jam yang tidak boleh
+// dipilih, yaitu jam ambil sekarang saat pesanan digeser.
+export function jamTerdekat(slots: readonly Slot[], minutes: number | null, kecuali?: number): number | null {
+  const buka = slots.filter((s) => s.status === 'tersedia' && s.minutes !== kecuali)
+  if (buka.length === 0) return null
+  if (minutes === null) return buka[0].minutes
+  return (buka.find((s) => s.minutes >= minutes) ?? buka[buka.length - 1]).minutes
+}
+
 // Jam ambil tersedia paling cepat, hari ini lalu besok.
 export function firstAvailable(tenant: Tenant, orders: readonly Order[], maxPrepMinutes: number, nowMs: number): { date: string; minutes: number } | null {
   const today = wibDate(nowMs)

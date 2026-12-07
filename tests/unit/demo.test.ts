@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as engine from '../../src/demo/engine'
-import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
+import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, jamTerdekat, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
 import { freshState, rolloverState } from '../../src/demo/seed'
 import { clockLabel, MINUTE, wibDate, wibMinutes, wibToMs } from '../../src/demo/time'
 import type { DemoState } from '../../src/demo/types'
@@ -276,6 +276,22 @@ describe('jam penuh', () => {
     const slots = slotsFor(s.tenants.find((t) => t.id === rustic)!, s.orders, '2026-12-01', 12, NOW)
     expect(slots.find((x) => x.minutes === 11 * 60 + 20)?.status).toBe('penuh')
     expect(clockLabel(nextOpenSlot(slots, 11 * 60 + 20)!.minutes)).toBe('11.25')
+  })
+
+  it('jam terdekat: pilihan sendiri, lalu sesudahnya, lalu sebelumnya, tanpa jam yang dikecualikan', () => {
+    const s = state()
+    for (let i = 0; i < 3; i++) {
+      const o = order(s, 11 * 60 + 20)
+      engine.payOrder(s, o.id, NOW)
+    }
+    const slots = slotsFor(s.tenants.find((t) => t.id === rustic)!, s.orders, '2026-12-01', 12, NOW)
+    const buka = slots.filter((x) => x.status === 'tersedia')
+    expect(jamTerdekat(slots, null)).toBe(buka[0].minutes)
+    expect(jamTerdekat(slots, 11 * 60 + 25)).toBe(11 * 60 + 25)
+    expect(jamTerdekat(slots, 11 * 60 + 20)).toBe(11 * 60 + 25)
+    expect(jamTerdekat(slots, 11 * 60 + 25, 11 * 60 + 25)).toBe(11 * 60 + 30)
+    expect(jamTerdekat(slots, 24 * 60)).toBe(buka[buka.length - 1].minutes)
+    expect(jamTerdekat([], 11 * 60)).toBeNull()
   })
 
   it('data contoh punya jam penuh di Mama Bento untuk demo', () => {

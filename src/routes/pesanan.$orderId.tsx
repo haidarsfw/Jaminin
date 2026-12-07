@@ -4,11 +4,11 @@ import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { keadaanRuas, Ruas } from '@/components/Langkah'
 import { KodeBesar } from '@/components/KodeBesar'
-import { SlotPicker, useSlots } from '@/components/SlotPicker'
+import { RodaJam, useSlots } from '@/components/SlotPicker'
 import { Button, Card, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { reminderOf, replacementsFor } from '@/demo/engine'
-import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
+import { canBuyerReschedule, jamTerdekat, paidAmount, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
 import type { Order, ReportCategory, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
@@ -497,34 +497,15 @@ function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }
   const tenant = state.tenants.find((t) => t.id === o.tenantId)!
   const [date, setDate] = useState(o.pickupDate)
   const [picked, setPicked] = useState<number | null>(null)
-  const [offer, setOffer] = useState<{ from: number; to: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const maxPrep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
   const slots = useSlots(tenant, date, maxPrep)
-  const isCurrent = (m: number) => date === o.pickupDate && m === o.pickupMinutes
-  const open = slots.filter((s) => s.status === 'tersedia' && !isCurrent(s.minutes))
-  // Jam yang dipilih bisa penuh atau terlalu dekat selagi dialog terbuka; pilihan itu tidak berlaku lagi.
-  const chosen = picked !== null && open.some((s) => s.minutes === picked) ? picked : null
-
-  // Jam penuh tetap bisa diketuk, lalu jam berikutnya yang masih ada dipilihkan, sama seperti di checkout.
-  function choose(minutes: number) {
-    setError(null)
-    const s = slots.find((x) => x.minutes === minutes)
-    if (s && s.status !== 'tersedia') {
-      const next = open.find((x) => x.minutes > minutes)
-      setOffer(next ? { from: minutes, to: next.minutes } : null)
-      setPicked(next ? next.minutes : null)
-      if (!next)
-        setError(
-          open.length > 0
-            ? `Jam ${clockLabel(minutes)} penuh dan tidak ada jam sesudahnya. Pilih jam yang lebih awal.`
-            : `Jam ${clockLabel(minutes)} penuh dan tidak ada jam lain sesudahnya.${date === wibDate(Date.now()) ? ' Coba pilih besok.' : ''}`,
-        )
-      return
-    }
-    setOffer(null)
-    setPicked(minutes)
-  }
+  const current = date === o.pickupDate ? o.pickupMinutes : undefined
+  // Jam terdekat sesudah jam ambil sekarang langsung terpilih. Kalau jam pilihan pembeli penuh atau terlewat selagi
+  // dialog terbuka, jam terdekat sesudahnya yang dipilihkan dan pergeserannya diberitahukan.
+  const chosen = jamTerdekat(slots, picked ?? current ?? null, current)
+  const lepas = picked !== null && chosen !== picked ? slots.find((s) => s.minutes === picked) : undefined
+  const today = wibDate(useNow(5_000))
 
   function save() {
     if (chosen === null) return
@@ -540,28 +521,33 @@ function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }
 
   return (
     <Dialog open onClose={onClose} title="Geser jam ambil" subtitle={`Sekarang ${clockLabel(o.pickupMinutes)}. Hanya bisa sekali.`}>
-      <div className="space-y-3">
-        <SlotPicker
+      <div className="space-y-4">
+        <RodaJam
           tenant={tenant}
           maxPrep={maxPrep}
           date={date}
           onDateChange={(d) => {
             setDate(d)
             setPicked(null)
-            setOffer(null)
             setError(null)
           }}
           value={chosen}
-          onChange={choose}
+          onChange={(m) => {
+            setError(null)
+            setPicked(m)
+          }}
           exclude={{ date: o.pickupDate, minutes: o.pickupMinutes }}
         />
-        {offer && chosen === offer.to && (
-          <Notice tone="warn">{`Jam ${clockLabel(offer.from)} penuh. Jam berikutnya yang masih ada, ${clockLabel(offer.to)}, sudah dipilih.`}</Notice>
+        {lepas && chosen !== null && (
+          <Notice tone="warn">
+            {lepas.status === 'penuh'
+              ? `Jam ${clockLabel(lepas.minutes)} baru saja penuh. Jam ${clockLabel(chosen)} sudah dipilih.`
+              : `Jam ${clockLabel(lepas.minutes)} terlalu mepet, pesananmu tidak sempat disiapkan. Jam ${clockLabel(chosen)} sudah dipilih.`}
+          </Notice>
         )}
-        {picked !== null && chosen === null && !error && <Notice tone="warn">{`Jam ${clockLabel(picked)} sudah tidak bisa dipilih. Pilih jam lain.`}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
-        <Button variant="primary" full disabled={chosen === null} onClick={save}>
-          {chosen === null ? 'Pilih jam baru' : `Geser ke ${clockLabel(chosen)}`}
+        <Button variant="primary" full large disabled={chosen === null} onClick={save}>
+          {chosen === null ? 'Tidak ada jam tersisa' : `Geser ke ${date === today ? '' : 'besok '}${clockLabel(chosen)}`}
         </Button>
       </div>
     </Dialog>

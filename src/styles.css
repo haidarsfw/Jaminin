@@ -1053,6 +1053,11 @@ dialog[open][data-tutup]::backdrop {
   animation: pudar-masuk var(--gerak-cepat) var(--kurva-pudar) 80ms both;
 }
 
+/* Roda jam ambil yang baru tampil (hari diganti) memudar masuk, tidak muncul mendadak. */
+.roda-muncul {
+  animation: pudar-masuk var(--gerak-cepat) var(--kurva-pudar) both;
+}
+
 /* Panel yang dibuka di tempat (formulir uang kembali) naik sedikit sambil memudar, tidak muncul mendadak. */
 .panel-muncul {
   animation: panel-muncul var(--gerak-cepat) var(--kurva-pegas) both;

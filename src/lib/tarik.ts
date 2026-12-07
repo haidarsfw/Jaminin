@@ -21,7 +21,9 @@ export function pasangTarikTutup(el: HTMLElement, tutup: () => void) {
   }
 
   const mulai = (e: TouchEvent) => {
-    siap = e.touches.length === 1 && !matchMedia(LEBAR).matches && !el.hasAttribute('data-tutup')
+    // Roda jam juga digulir tegak, jadi sentuhan di dalamnya tidak dianggap tarikan menutup lembar.
+    const diRoda = (e.target as Element | null)?.closest?.('[data-tanpa-tarik]')
+    siap = e.touches.length === 1 && !diRoda && !matchMedia(LEBAR).matches && !el.hasAttribute('data-tutup')
     menarik = false
     if (!siap) return
     y0 = e.touches[0].clientY
