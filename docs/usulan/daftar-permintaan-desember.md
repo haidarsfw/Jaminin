@@ -102,6 +102,7 @@ Pesan Haidar: semua arahan yang pernah disebut wajib dikerjakan semuanya, jangan
 | 85 | Pembayaran berhasil berupa layar sementara (overlay), 1,5 detik, dengan transisi yang bersih dan halus ke kode ambil. | Selesai, tunggu video disetujui | Setelah 1,5 detik layar berhasil larut sambil sedikit membesar, dan tiket tercetak di baliknya tanpa geser halaman. Ketuk untuk melewati. |
 | 86 | Menu samping laptop sedikit lebih kecil secara bawaan. | Selesai, tunggu foto disetujui | Lebar 16rem menjadi 14rem (320 px menjadi 280 px di laptop 1280 px ke atas). Daftar tenant di 1280 px kembali dua kolom dan deret Siap paling cepat empat kolom mulai 1024 px. |
 | 87 | Foto sebelum dan sesudah untuk ukuran iPad dan laptop. | Dikirim, tunggu jawaban | Foto 6a sampai 6c dan 7. |
+| 88 | Temuan saat memotret butir 83: di HP 320 px kartu tenant lain ikut setinggi kartu yang namanya dua baris, jadi ada celah kosong di bawah deskripsi. | Selesai | Tinggi kartu kini hanya disamakan di grid dua kolom ke atas. Di HP satu kolom setiap kartu setinggi isinya. Foto 8 memakai hasil perbaikan ini. |
 
 ## Aturan tetap dari arahan 28 November sampai 6 Desember
 
