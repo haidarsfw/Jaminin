@@ -10,7 +10,8 @@ import { bunyi } from '@/lib/sound'
 // Pilih metode bayar simulasi (Baymard: dikelompokkan, yang paling umum di atas dan terpilih bawaan).
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
 
-// Logo resmi di public/logo-bayar: Wikimedia Commons (domain publik atau CC0) dan pedoman merek ShopeePay.
+// Logo resmi di public/logo-bayar: Wikimedia Commons (domain publik atau CC0), pedoman merek ShopeePay (ShopeePay dan SPayLater),
+// serta situs resmi Kredivo, Akulaku, dan Atome.
 // r: rasio lebar banding tinggi setelah ruang kosong dipotong. tinta: bagian kotak logo yang berwarna, diukur dari berkasnya.
 const LOGO = {
   qris: { r: 2.63, tinta: 0.43 },
@@ -26,9 +27,16 @@ const LOGO = {
   mastercard: { r: 1.62, tinta: 0.8 },
   jcb: { r: 1.3, tinta: 0.55 },
   amex: { r: 1, tinta: 0.96 },
+  spaylater: { r: 5.14, tinta: 0.26 },
+  kredivo: { r: 3.03, tinta: 0.32 },
+  akulaku: { r: 4.62, tinta: 0.27 },
+  atome: { r: 5.29, tinta: 0.33 },
 }
 type LogoKey = keyof typeof LOGO
 const CARD_BRANDS: CardBrand[] = ['Visa', 'Mastercard', 'JCB', 'Amex']
+// Layanan PayLater yang ditampilkan di bawah nama, sebanyak merek kartu (usulan, perlu persetujuan: Atome menggantikan GoPayLater
+// karena berkas logo resmi GoPayLater tidak tersedia).
+const PAYLATER: LogoKey[] = ['spaylater', 'kredivo', 'akulaku', 'atome']
 
 export function logoKey(m: PayMethod): LogoKey | null {
   switch (m.kind) {
@@ -50,12 +58,12 @@ export function brandKey(b: CardBrand): LogoKey {
 }
 
 // Logo yang bagian gelapnya tidak terbaca di latar gelap punya versi putih ({kunci}-gelap.svg).
-const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa'])
+const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa', 'atome'])
 
 // Ukuran optik: luas logo dikali akar kepadatan tintanya dibuat sama (luas), lalu dibatasi kotak w x h.
 // Dengan begitu logo yang lebar atau padat seperti OVO dan BCA tidak terasa lebih besar dari GoPay atau DANA.
 const UKURAN = {
-  xs: { w: 40, h: 14, luas: 290, ikon: 14 },
+  xs: { w: 56, h: 14, luas: 290, ikon: 14 },
   sm: { w: 52, h: 20, luas: 333, ikon: 18 },
   md: { w: 64, h: 24, luas: 480, ikon: 22 },
   lg: { w: 92, h: 34, luas: 960, ikon: 28 },
@@ -63,7 +71,8 @@ const UKURAN = {
 
 // putih: selalu versi putih, untuk latar yang gelap di kedua tema seperti kartu bernuansa merek.
 // rata: logo ditaruh di tengah kotak selebar tetap, supaya logo sebaris rapi dan teks sesudahnya sejajar antarbaris.
-export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata = false }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string; putih?: boolean; rata?: boolean }) {
+// susut: logo boleh mengecil seimbang kalau barisnya tidak muat, misalnya empat logo PayLater di HP 360 px.
+export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata = false, susut = false }: { kunci: LogoKey | null; size?: keyof typeof UKURAN; alt?: string; putih?: boolean; rata?: boolean; susut?: boolean }) {
   const u = UKURAN[size]
   const kotak = rata ? { width: u.w, height: u.h } : undefined
   const tengah = rata ? 'justify-center' : ''
@@ -77,10 +86,10 @@ export function LogoMetode({ kunci, size = 'md', alt = '', putih = false, rata =
   const w = Math.min(u.w, u.h * r, Math.sqrt((u.luas * r) / Math.sqrt(tinta)))
   const gelap = PUNYA_GELAP.has(kunci)
   const img = (src: string, className?: string) => (
-    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={className} decoding="async" draggable={false} />
+    <img src={src} alt={alt} width={Math.round(w)} height={Math.round(w / r)} className={[susut && 'h-auto max-w-full', className].filter(Boolean).join(' ') || undefined} decoding="async" draggable={false} />
   )
   return (
-    <span aria-hidden={alt ? undefined : true} style={kotak} className={`flex shrink-0 items-center ${tengah}`}>
+    <span aria-hidden={alt ? undefined : true} style={kotak} className={`flex items-center ${susut ? 'min-w-0' : 'shrink-0'} ${tengah}`}>
       {gelap && putih ? (
         img(`/logo-bayar/${kunci}-gelap.svg`)
       ) : (
@@ -162,11 +171,7 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Tambah kartu</span>
-                <span className="mt-1.5 flex items-center gap-2">
-                  {CARD_BRANDS.map((b) => (
-                    <LogoMetode key={b} kunci={brandKey(b)} size="xs" />
-                  ))}
-                </span>
+                <LogoBaris kunci={CARD_BRANDS.map(brandKey)} />
               </span>
             </button>
           </Kelompok>
@@ -174,6 +179,16 @@ export function MetodeSheet({ open, onClose, value, onPick }: { open: boolean; o
         </div>
       )}
     </Dialog>
+  )
+}
+
+function LogoBaris({ kunci }: { kunci: LogoKey[] }) {
+  return (
+    <span className="mt-1.5 flex items-center gap-2">
+      {kunci.map((k) => (
+        <LogoMetode key={k} kunci={k} size="xs" susut />
+      ))}
+    </span>
   )
 }
 
@@ -194,7 +209,7 @@ function Kelompok({ judul, keterangan, children }: { judul: string; keterangan?:
 // Padding kiri dan kanan sama (16px) supaya titik pilihan tidak mepet ke tepi.
 function MetodeRow({ name, method, checked, onPick, extra }: { name: string; method: PayMethod; checked: boolean; onPick: (m: PayMethod) => void; extra?: ReactNode }) {
   const nama = method.kind === 'wallet' ? WALLET_NAMES[method.wallet] : method.kind === 'va' ? BANK_NAMES[method.bank] : methodName(method)
-  const keterangan = method.kind === 'qris' || method.kind === 'paylater' ? methodHint(method) : null
+  const keterangan = method.kind === 'qris' ? methodHint(method) : null
   return (
     <div className={`flex items-center transition-colors ${checked ? 'bg-[color-mix(in_srgb,var(--c-kuning)_16%,transparent)] dark:bg-[color-mix(in_srgb,var(--c-kuning)_10%,transparent)]' : ''}`}>
       <label
@@ -214,6 +229,7 @@ function MetodeRow({ name, method, checked, onPick, extra }: { name: string; met
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold ${method.kind === 'card' ? 'tabular' : ''}`}>{nama}</span>
           {keterangan && <span className="block text-sm text-muted">{keterangan}</span>}
+          {method.kind === 'paylater' && <LogoBaris kunci={PAYLATER} />}
         </span>
         <span
           aria-hidden="true"
