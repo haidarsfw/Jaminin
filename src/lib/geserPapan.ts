@@ -103,7 +103,8 @@ const KELUAR_JENIS = {
 }
 
 function keluar(t: HTMLElement, { r, leluhur }: Catatan, jenis: keyof typeof KELUAR_JENIS) {
-  const wadah = leluhur.find((x) => x.isConnected) ?? document.body
+  // Leluhur yang masih tampak: kolom yang baru disembunyikan (ganti status di HP) tidak bisa menampung tiruan.
+  const wadah = leluhur.find((x) => x.isConnected && x.getClientRects().length > 0) ?? document.body
   Object.assign(t.style, { position: 'absolute', top: '0px', left: '0px', width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', boxSizing: 'border-box' })
   wadah.prepend(t)
   const k = t.getBoundingClientRect()

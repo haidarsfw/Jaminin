@@ -103,7 +103,7 @@ function Board() {
             key={t.value}
             type="button"
             aria-pressed={kolom === t.value}
-            onClick={() => setKolom(t.value)}
+            onClick={() => geserPapan(() => setKolom(t.value), { saring: true })}
             className={`kartu flex min-h-28 flex-col justify-between rounded-3xl p-4 text-left transition-transform active:scale-[0.97] @max-[22rem]:px-3 ${
               kolom === t.value ? 'bg-brand bg-(image:--brand-shade) text-on-brand outline-2 -outline-offset-2 outline-kuning' : 'bg-surface text-ink'
             }`}
