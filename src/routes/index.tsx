@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { BilahLangkah } from '@/components/Langkah'
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { EmptyState, FoodPhoto, Select, StatusText, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
@@ -10,6 +10,7 @@ import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { geserPapan, namaPapan } from '@/lib/geserPapan'
+import { tampakkan } from '@/lib/tampakkan'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
 import { orderNo, rupiah } from '@/lib/format'
 import { statusLabel, statusTone } from '@/lib/status'
@@ -76,6 +77,14 @@ function Home() {
     else forgetSlot()
   }
 
+  // Chip jam terpilih selalu tampak utuh: digulir halus saat dipilih, langsung saat Beranda dibuka dengan jam ingatan.
+  const deretJam = useRef<HTMLDivElement>(null)
+  const sudahGulir = useRef(false)
+  useLayoutEffect(() => {
+    tampakkan(deretJam.current, '[aria-pressed="true"]', sudahGulir.current)
+    sudahGulir.current = true
+  }, [chosen])
+
   const wide = useWide()
   const chips = breakChoices(now)
   const ready = byFastest.filter((t) => t.earliest && !t.tenant.paused)
@@ -87,7 +96,7 @@ function Home() {
           <h2 id="judul-jam" className="text-sm font-semibold">
             Mau ambil kapan?
           </h2>
-          <div role="group" aria-labelledby="judul-jam" className="geser-baris no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          <div ref={deretJam} role="group" aria-labelledby="judul-jam" className="geser-baris no-scrollbar relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
             <TimeChip active={!chosen} onClick={() => choose(null)}>
               Secepatnya
             </TimeChip>

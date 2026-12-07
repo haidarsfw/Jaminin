@@ -6,7 +6,7 @@
 import { flushSync } from 'react-dom'
 import { GERAK, KELUAR, KURVA_PEGAS, PUDAR, kubik } from '@/lib/gerak'
 
-type Catatan = { el: HTMLElement; r: DOMRect; induk: HTMLElement | null; tiruan?: HTMLElement }
+type Catatan = { el: HTMLElement; r: DOMRect; leluhur: HTMLElement[]; tiruan?: HTMLElement }
 
 const berjalan = new WeakMap<Element, Animation>()
 
@@ -20,16 +20,16 @@ export function geserPapan(ubah: () => void, { naik, saring }: { naik?: string; 
     return
   }
   const lama = new Map<string, Catatan>()
-  for (const el of document.querySelectorAll<HTMLElement>('[data-vt]')) {
+  for (const el of tampil()) {
     // Posisi yang tampak, termasuk geseran yang belum selesai, supaya ketukan beruntun tetap bersambung.
     const tiruan = el.hasAttribute('data-vt-ganti') ? tiru(el) : undefined
-    lama.set(el.dataset.vt!, { el, r: el.getBoundingClientRect(), induk: el.parentElement, tiruan })
+    lama.set(el.dataset.vt!, { el, r: el.getBoundingClientRect(), leluhur: leluhurDari(el), tiruan })
   }
   for (const { el } of lama.values()) berjalan.get(el)?.cancel()
   flushSync(ubah)
 
   const ada = new Set<string>()
-  for (const el of document.querySelectorAll<HTMLElement>('[data-vt]')) {
+  for (const el of tampil()) {
     const nama = el.dataset.vt!
     ada.add(nama)
     const dulu = lama.get(nama)
@@ -51,11 +51,17 @@ export function geserPapan(ubah: () => void, { naik, saring }: { naik?: string; 
     if (nama === naik) angkat(el, a)
   }
   for (const [nama, dulu] of lama) {
-    if (!ada.has(nama) && !dulu.el.isConnected) keluar(tiru(dulu.el), dulu, saring ? 'saring' : 'geser')
+    if (!ada.has(nama) && (!dulu.el.isConnected || !dulu.el.getClientRects().length)) keluar(tiru(dulu.el), dulu, saring ? 'saring' : 'geser')
   }
 }
 
 // Yang baru muncul setelah yang pergi hampir habis (60 ms), jadi teks lama dan baru tidak pernah tampak bertumpuk.
+// Hanya yang benar-benar tampil. Kolom papan penjual yang tidak dipilih di HP tetap dirender tapi tersembunyi, dan kartu
+// yang pindah ke sana harus dianggap pergi, bukan bergeser ke kotak berukuran nol.
+function tampil() {
+  return [...document.querySelectorAll<HTMLElement>('[data-vt]')].filter((el) => el.getClientRects().length > 0)
+}
+
 function masuk(el: HTMLElement) {
   const a = el.animate([{ opacity: 0, transform: 'translateY(0.375rem)' }, { opacity: 1, transform: 'none' }], {
     duration: GERAK.cepat,
@@ -78,8 +84,15 @@ function tiru(el: HTMLElement) {
   return t
 }
 
-// Tiruan ditaruh sebagai anak pertama induk lamanya, jadi gaya turunan dan container query tetap sama, dan aturan jarak
-// antaranak (yang melihat anak terakhir) tidak berubah. Letaknya diukur lalu digeser tepat ke posisi lama.
+function leluhurDari(el: HTMLElement) {
+  const daftar: HTMLElement[] = []
+  for (let x = el.parentElement; x && x !== document.body; x = x.parentElement) daftar.push(x)
+  return daftar
+}
+
+// Tiruan ditaruh sebagai anak pertama leluhur terdekat yang masih ada (induk langsungnya sering ikut terhapus, misalnya
+// li kartu), jadi gaya turunan, container query, dan urutan lapisannya tetap sama, dan aturan jarak antaranak (yang
+// melihat anak terakhir) tidak berubah. Letaknya diukur lalu digeser tepat ke posisi lama.
 const KELUAR_JENIS = {
   // Pindah tab: meluncur ke arah tab tujuannya.
   geser: { ke: 'translateX(2.5rem) scale(0.97)', duration: GERAK.cepat, easing: kubik(KELUAR) },
@@ -89,8 +102,8 @@ const KELUAR_JENIS = {
   ganti: { ke: 'scale(0.98)', duration: GERAK.kilat, easing: kubik(PUDAR) },
 }
 
-function keluar(t: HTMLElement, { r, induk }: Catatan, jenis: keyof typeof KELUAR_JENIS) {
-  const wadah = induk?.isConnected ? induk : document.body
+function keluar(t: HTMLElement, { r, leluhur }: Catatan, jenis: keyof typeof KELUAR_JENIS) {
+  const wadah = leluhur.find((x) => x.isConnected) ?? document.body
   Object.assign(t.style, { position: 'absolute', top: '0px', left: '0px', width: `${r.width}px`, height: `${r.height}px`, margin: '0', pointerEvents: 'none', boxSizing: 'border-box' })
   wadah.prepend(t)
   const k = t.getBoundingClientRect()

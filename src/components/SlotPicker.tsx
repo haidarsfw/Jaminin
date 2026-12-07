@@ -5,6 +5,7 @@ import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
 import { bunyi } from '@/lib/sound'
 import { Notice, Tabs, useNow } from './ui'
+import { tampakkan } from '@/lib/tampakkan'
 
 export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] {
   const state = useDemo()
@@ -139,18 +140,4 @@ function tengahkan(deret: HTMLElement | null, pilihan: string, cadangan?: string
   if (!deret) return
   const el = deret.querySelector<HTMLElement>(pilihan) ?? (cadangan ? deret.querySelector<HTMLElement>(cadangan) : null)
   deret.scrollLeft = el ? Math.max(0, el.offsetLeft - (deret.clientWidth - el.offsetWidth) / 2) : 0
-}
-
-// Selebar tepi pudar .geser-baris (2,5rem), ditambah sedikit ruang.
-const TEPI = 48
-
-function tampakkan(deret: HTMLElement | null, pilihan: string) {
-  const el = deret?.querySelector<HTMLElement>(pilihan)
-  if (!deret || !el) return
-  const kiri = el.offsetLeft - TEPI
-  const kanan = el.offsetLeft + el.offsetWidth + TEPI - deret.clientWidth
-  const tujuan = kiri < deret.scrollLeft ? kiri : kanan > deret.scrollLeft ? kanan : null
-  if (tujuan === null) return
-  const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  deret.scrollTo({ left: Math.max(0, tujuan), behavior: halus ? 'smooth' : 'instant' })
 }
