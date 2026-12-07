@@ -766,19 +766,17 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 }
 
 /* Menu samping kaca yang melayang (iPad dan laptop, keputusan Haidar 4 Desember). Biru tinta tembus pandang dengan
-   sorot tipis di tepi atas; blur hanya di satu panel ini, jadi tetap ringan. */
+   sorot tipis di tepi atas. Tanpa backdrop-filter: di belakangnya hanya kanvas polos (isi tidak pernah lewat di
+   bawahnya), jadi tampilannya sama, dan Chrome di Mac tidak lagi mengedipkan blur saat pindah halaman. */
 .samping-kaca {
   background: linear-gradient(180deg, rgb(39 50 63 / 0.9), rgb(26 33 43 / 0.93));
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  backdrop-filter: blur(24px) saturate(1.4);
   border: 1px solid rgb(255 255 255 / 0.08);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 18px 40px -16px rgb(10 14 20 / 0.5);
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .samping-kaca {
-    background: #27323f;
-  }
+/* Jarak isi ke menu samping beranimasi hanya saat pengguna menciutkan atau melebarkan menu (AppShell.tsx). */
+[data-geser-samping] .geser-isi {
+  transition: padding var(--gerak-sedang) var(--kurva-pegas);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1159,15 +1157,25 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
-/* Layar lebar: halaman baru memudar masuk sambil bergeser sedikit; saat mundur halaman atas memudar ke kanan. */
+/* Layar lebar: halaman lama habis dulu seperti bawaan, lalu halaman baru memudar masuk sambil bergeser sedikit, dari
+   kanan saat maju dan dari kiri saat mundur. Dua halaman tidak pernah tampak setengah tembus bersamaan. */
 @media (min-width: 48rem) {
   :root:active-view-transition-type(maju):not(:active-view-transition-type(foto))::view-transition-new(root) {
-    animation: var(--gerak-sedang) var(--kurva-pegas) both geser-masuk-kanan;
+    animation: var(--gerak-sedang) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both geser-masuk-kanan;
   }
 
-  :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-old(root) {
-    animation: var(--gerak-cepat) var(--kurva-keluar) both geser-keluar-kanan;
+  :root:active-view-transition-type(mundur):not(:active-view-transition-type(foto))::view-transition-new(root) {
+    animation: var(--gerak-sedang) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both geser-masuk-kiri;
   }
+}
+
+/* Menu samping yang hanya ada di salah satu halaman (checkout dan bayar tanpa menu) pudar sejalan dengan halamannya. */
+::view-transition-old(app-samping):only-child {
+  animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
+}
+
+::view-transition-new(app-samping):only-child {
+  animation: var(--gerak-cepat) var(--kurva-pudar) calc(var(--gerak-kilat) / 2) both latar-masuk;
 }
 
 /* Menu bawah dan bilah keranjang yang hanya ada di salah satu halaman turun keluar atau naik masuk, tidak sekadar
@@ -1405,10 +1413,10 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
-@keyframes geser-keluar-kanan {
-  to {
+@keyframes geser-masuk-kiri {
+  from {
     opacity: 0;
-    transform: translateX(1rem);
+    transform: translateX(-1.75rem);
   }
 }
 

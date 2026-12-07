@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
         {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
-        <div ref={akarRef} className={`min-h-dvh transition-[padding] duration-(--gerak-sedang) ease-(--kurva-pegas) ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
+        <div ref={akarRef} className={`geser-isi min-h-dvh ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -383,6 +383,15 @@ function BilahGerak({ className, children }: { className: string; children: Reac
   )
 }
 
+// Jarak isi ke menu samping hanya beranimasi saat pengguna menciutkan atau melebarkan menu. Saat menu muncul karena
+// pindah halaman (dari checkout atau bayar), isi langsung di tempatnya, supaya tidak bergeser di tengah transisi.
+let geserSelesai = 0
+function tandaiGeserSamping() {
+  document.documentElement.dataset.geserSamping = ''
+  clearTimeout(geserSelesai)
+  geserSelesai = window.setTimeout(() => delete document.documentElement.dataset.geserSamping, GERAK.sedang + 100)
+}
+
 // Menu samping: ciut otomatis di bawah 1280 px, pilihan pengguna diingat. Ctrl atau Cmd + B mengganti.
 function useSideCollapsed(): [boolean, (v: boolean) => void] {
   const [ciut, setState] = useState(() => {
@@ -395,6 +404,7 @@ function useSideCollapsed(): [boolean, (v: boolean) => void] {
     return window.innerWidth < 1280
   })
   const set = (v: boolean) => {
+    tandaiGeserSamping()
     setState(v)
     try {
       localStorage.setItem('jaminin:samping', v ? 'ciut' : 'lebar')
@@ -406,6 +416,7 @@ function useSideCollapsed(): [boolean, (v: boolean) => void] {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
         e.preventDefault()
+        tandaiGeserSamping()
         setState((v) => {
           try {
             localStorage.setItem('jaminin:samping', v ? 'lebar' : 'ciut')
