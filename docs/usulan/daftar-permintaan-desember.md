@@ -81,7 +81,20 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 71 | Laporan hasil kerja tidak perlu dikirim tiap selesai; digabung dengan laporan berikutnya supaya Haidar membaca sekaligus. | Berlaku terus | Pesan 7 Desember sore: "nanti saja, dijadikan satu". |
 | 72 | Selalu bertanya lewat kotak pertanyaan pilihan, dan setiap pertanyaan tentang tampilan disertai pratinjau atau foto supaya jelas apa yang dimaksud. | Berlaku terus | Pesan 7 Desember malam: "claude ask, always" dan "please with previews, sy tidak tahu what ur referring to". |
 | 73 | Bawaan "Makan di mana?" selalu Makan di sini, bukan Bungkus, dan Makan di sini ada di urutan pertama. | Selesai | Cara makan tetap tidak diingat dari pesanan terakhir. |
-| 74 | PayLater tetap memakai ikon kalender, dengan logo layanan PayLater di bawah namanya seperti logo kartu di bawah Tambah kartu. Jumlahnya sama dengan logo kartu (empat), pilih yang terbaik. Teks Bayar bulan depan diganti deretan logo. | Dikerjakan | Dipilih empat yang paling banyak dipakai di Indonesia: SPayLater, GoPayLater, Kredivo, Akulaku. |
+| 74 | PayLater tetap memakai ikon kalender, dengan logo layanan PayLater di bawah namanya seperti logo kartu di bawah Tambah kartu. Jumlahnya sama dengan logo kartu (empat), pilih yang terbaik. Teks Bayar bulan depan diganti deretan logo. | Dikerjakan, tunggu foto disetujui | Terpasang: SPayLater (pedoman merek ShopeePay), Kredivo, Akulaku, dan Atome (situs resmi masing-masing). Usulan, perlu persetujuan: Atome menggantikan GoPayLater karena berkas logo resmi GoPayLater tidak tersedia untuk diunduh. Logo boleh menyusut seimbang supaya tidak meluap di HP 320 sampai 360 px. |
+
+## Permintaan 7 Desember sore (setelah mencoba di MacBook)
+
+Pesan Haidar: semua arahan yang pernah disebut wajib dikerjakan semuanya, jangan hanya yang terakhir disebut, dan kerjakan sesuai prioritas.
+
+| No | Permintaan | Status | Catatan |
+|----|-----------|--------|---------|
+| 75 | Kartu tenant di Beranda: deskripsi dua baris, dan semua kartu serasi dua baris. | Dikerjakan | Nama satu baris, deskripsi selalu memakai dua baris walau teksnya pendek, jadi baris Siap sejajar di semua kartu. |
+| 76 | Urutkan cukup ikon kecil di kanan judul Semua tenant, bukan kotak atau pil lebar, dan bukan di kiri. | Dikerjakan | Tombol ikon membuka menu kecil berisi Paling cepat dan A sampai Z. Menggantikan butir 70. |
+| 77 | Tiket kode ambil sudah bagus tetapi terasa kosong: teksnya sedikit dan terlalu rata kiri. | Dikerjakan | |
+| 78 | Kartu Pembayaran berhasil tidak perlu tampil di detail pesanan. Kalau perlu, tampil sebentar saja dan tidak di sana. | Dikerjakan | Menggantikan butir 23. |
+| 79 | Bilah langkah (Diterima, Disiapkan, Siap diambil, Diambil) wajib paling atas, di atas tiket. | Dikerjakan | |
+| 80 | Halaman detail pesanan yang dibatalkan atau selesai, dan Riwayat, terlalu kosong, tidak estetis, dan berat sebelah di laptop. Sudah sering disebut. | Dikerjakan | Lanjutan aturan iPad dan laptop: tidak banyak ruang kosong, kotak bersebelahan sama tinggi. Berlaku di semua halaman dengan masalah sama (butir 50). |
 
 ## Aturan tetap dari arahan 28 November sampai 6 Desember
 
