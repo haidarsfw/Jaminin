@@ -26,7 +26,8 @@ function SellersPage() {
   const todayCount = (id: string) => state.orders.filter((o) => o.tenantId === id && o.paidAt && o.pickupDate === today && o.status !== 'dibatalkan').length
 
   return (
-    <div className="space-y-6">
+    // Kolom kartu bertambah hanya kalau tiap kartu tetap selebar di HP, supaya nama dan alamat tidak terlipat di iPad tegak.
+    <div className="@container space-y-6">
       <PageHeader pita title="Penjual" description="Penjual baru tampil untuk pembeli setelah disetujui tim." />
       {message && <Notice tone="success">{message}</Notice>}
       {failed && <Notice tone="error">{failed}</Notice>}
@@ -92,7 +93,7 @@ function SellersPage() {
         <h2 id="judul-semua" className="mb-3 text-lg font-bold">
           Semua penjual
         </h2>
-        <ul className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+        <ul className="grid gap-3 @[40rem]:grid-cols-2 @[40rem]:gap-4 @[56rem]:grid-cols-3">
           {others.map((t) => (
             <li key={t.id} className="kartu flex items-center gap-3 rounded-3xl bg-surface p-3 pr-4">
               <FoodPhoto src={t.photo} kecil className={`size-16 ${t.status === 'disetujui' ? '' : 'grayscale'}`} />

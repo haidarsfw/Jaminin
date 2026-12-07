@@ -19,7 +19,8 @@ function MenuPage() {
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const habis = tenant.items.filter((i) => !i.available).length
   return (
-    <div className="space-y-6">
+    // Dua kolom kartu menu hanya kalau tiap kartu tetap lebih lebar dari di HP (iPad tegak memakai satu kolom).
+    <div className="@container space-y-6">
       <PageHeader title="Menu dan pengaturan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, dan menu yang habis.`} />
       <Settings tenant={tenant} />
       {tenant.categories.map((category) => {
@@ -30,7 +31,7 @@ function MenuPage() {
             <h2 id={`kat-${category.id}`} className="mb-3 text-lg font-bold">
               {category.name}
             </h2>
-            <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
+            <ul className="grid gap-3 @[40rem]:grid-cols-2 @[40rem]:gap-4">
               {items.map((item) => (
                 <li key={item.id} className="kartu flex items-center gap-2 rounded-3xl bg-surface p-3 pr-4">
                   <button
