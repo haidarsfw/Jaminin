@@ -15,7 +15,7 @@ import { Logo, LogoMark } from './Brand'
 import { GlassTabBar, KacaLatar } from './Glass'
 import { TarikSegar } from './TarikSegar'
 import { Icon, type IconName } from './icons'
-import { AngkaGulir, ConfirmHost, Dialog } from './ui'
+import { AngkaGulir, ConfirmHost, Dialog, useMedia } from './ui'
 
 const loadMotionFeatures = () => import('@/lib/motionFeatures').then((r) => r.default)
 
@@ -289,8 +289,11 @@ const PilMenu = memo(function PilMenu({ tabs, pilih, onExpand }: { tabs: NavItem
 })
 
 // Menu samping kaca yang melayang (iPadOS 26, macOS). Di iPad tegak selalu rel ikon; di layar lebar bisa diciutkan.
+// Rel hanya berisi ikon (permintaan Haidar); nama menu tetap dibaca pembaca layar dan muncul sebagai tooltip.
 function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread: Record<Role, number>; section: string | null; ciut: boolean; onToggle: () => void }) {
   const lebar = !ciut
+  const layarLebar = useMedia('(min-width: 64rem)')
+  const rel = ciut || !layarLebar
   return (
     <aside
       className={`on-brand samping-kaca fixed top-3 bottom-3 left-3 z-30 hidden flex-col overflow-hidden rounded-[1.75rem] text-on-brand transition-[width] duration-(--gerak-sedang) ease-(--kurva-pegas) md:flex ${lebar ? 'w-24 lg:w-64' : 'w-24'}`}
@@ -325,16 +328,16 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
                   onClick={(e) => ketukTabAktif(e, item.to)}
                   aria-current={on ? 'page' : undefined}
                   aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
-                  title={lebar ? undefined : item.label}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-xs transition-colors hover:bg-white/10 hover:text-on-brand ${
-                    lebar ? 'lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:text-sm' : ''
+                  title={rel ? item.label : undefined}
+                  className={`mx-auto flex size-14 items-center justify-center rounded-2xl transition-colors hover:bg-white/10 hover:text-on-brand ${
+                    lebar ? 'lg:mx-0 lg:w-full lg:justify-start lg:gap-3 lg:px-3 lg:text-sm' : ''
                   } ${on ? 'bg-white/14 font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]' : 'font-semibold text-on-brand-muted'}`}
                 >
                   <span className="relative">
                     <Icon name={item.icon} size={24} active={on} />
                     {item.icon === 'notifikasi' && <NavBadge count={unread[role]} ring="ring-brand" />}
                   </span>
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <span className={lebar ? 'sr-only lg:not-sr-only lg:whitespace-nowrap' : 'sr-only'}>{item.label}</span>
                 </Link>
               </li>
             )

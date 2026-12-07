@@ -73,6 +73,12 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 63 | Semua sudah jalan dan lulus pemeriksaan sebelum pukul 09.20 WIB, 8 Desember 2026. Demo pukul 11.20 WIB. | Berlaku | |
 | 64 | Temuan audit langsung diperbaiki; perubahan tampilan ditanya dulu dengan foto atau video, satu foto satu pertanyaan, teks pertanyaan pendek. Jangan menanyakan hal yang sudah dijawab. | Berlaku terus | |
 | 65 | Semua arahan sejak awal tidak boleh dilupakan atau dilewati, termasuk pesan yang dikirim sekaligus. | Berlaku terus | Semua 205 pesan dan jawaban Haidar sejak 28 November dibaca ulang 7 Desember; aturan tetapnya dirangkum di bagian berikut. |
+| 66 | Kembali dari detail pesanan dan klik Bayar sekarang tidak boleh mengedipkan blur (PWA dan web). | Selesai | Menu samping tanpa blur, isi tidak bergeser, halaman tidak tumpang tindih. Perlu dicek Haidar di Mac. |
+| 67 | Teks Siap di kartu Beranda harus di tempat yang sama di semua kartu. | Selesai | Harga di kartu menu ikut disejajarkan. |
+| 68 | Tiket kode ambil dan layar Tunjukkan ke penjual dipoles konsisten, tanpa ikon perbesar. | Selesai | Usulan karcis kertas dipilih Haidar. |
+| 69 | Menu samping yang diciutkan tidak menampilkan teks seperti Beranda. | Selesai | Usulan, perlu persetujuan: rel iPad tegak ikut ikon saja supaya sama dengan rel yang diciutkan (DESIGN.md memang menyebut rel ikon di iPad). Nama menu muncul sebagai tooltip dan tetap dibaca pembaca layar. |
+| 70 | Pilihan Urutkan di Beranda masih di luar design system (sudah pernah disebut). | Selesai | Usulan, perlu persetujuan: diganti pil meluncur yang sama dengan Hari ini dan Besok. Pilihan Status di laporan tim ikut diganti supaya tidak ada lagi kotak pilihan bawaan browser. |
+| 71 | Laporan hasil kerja tidak perlu dikirim tiap selesai; digabung dengan laporan berikutnya supaya Haidar membaca sekaligus. | Berlaku terus | Pesan 7 Desember sore: "nanti saja, dijadikan satu". |
 
 ## Aturan tetap dari arahan 28 November sampai 6 Desember
 

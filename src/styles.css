@@ -830,7 +830,8 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
    di tepi bawah. Potongan kanan sedikit lebih gelap, dan QR duduk di kotak putih yang terangkat. */
 .tiket,
 .tiket-tegak {
-  background: linear-gradient(180deg, #fff57a, var(--c-kuning) 40%, #f9e231);
+  /* Warna dasar kuning di bawah gradien, supaya latar tiket tetap terbaca sebagai kuning, bukan tembus pandang. */
+  background: linear-gradient(180deg, #fff57a, var(--c-kuning) 40%, #f9e231) var(--c-kuning);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.8),
     inset 0 -2px 0 rgb(26 33 43 / 0.08);

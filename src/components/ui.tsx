@@ -223,18 +223,6 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return <textarea {...rest} aria-invalid={invalid || undefined} className={`${controlClass} min-h-24 py-2 ${className}`} />
 }
 
-export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
-  const { invalid, className = '', ...rest } = props
-  // Panah bawaan browser menempel di tepi kotak, jadi diganti ikon sendiri yang berjarak sama dengan isi.
-  // className dipasang di pembungkus supaya batas lebar (contoh max-w-xs) ikut membatasi letak ikon.
-  return (
-    <span className={`relative block ${className}`}>
-      <select {...rest} aria-invalid={invalid || undefined} className={`${controlClass} min-h-12 appearance-none pr-10`} />
-      <Icon name="bawah" size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" />
-    </span>
-  )
-}
-
 // Daftar pilihan berkelompok seperti lembar metode bayar: satu wadah bersudut dengan garis pemisah antarbaris.
 // Menggantikan kotak terpisah berbingkai kuning dengan radio bawaan browser (keputusan Haidar, 7 Desember).
 export function ChoiceGroup({ children }: { children: ReactNode }) {
@@ -636,14 +624,29 @@ export function ConfirmHost() {
 }
 
 // Pil pilihan meluncur ke tab yang diketuk, bukan berganti warna di tempat. Posisinya diukur ulang saat ukuran berubah.
-export function Tabs<T extends string>({ value, onChange, items, label, besar = false }: { value: T; onChange: (v: T) => void; items: { value: T; label: string }[]; label: string; besar?: boolean }) {
+// Peran radio dipakai untuk pilihan yang tidak mengganti isi panel, misalnya urutan atau status laporan.
+export function Tabs<T extends string>({
+  value,
+  onChange,
+  items,
+  label,
+  besar = false,
+  peran = 'tab',
+}: {
+  value: T
+  onChange: (v: T) => void
+  items: { value: T; label: string }[]
+  label: string
+  besar?: boolean
+  peran?: 'tab' | 'radio'
+}) {
   const wadah = useRef<HTMLDivElement>(null)
   const [pil, setPil] = useState<{ x: number; w: number } | null>(null)
   useLayoutEffect(() => {
     const el = wadah.current
     if (!el) return
     const ukur = () => {
-      const b = el.querySelector<HTMLElement>('[aria-selected="true"]')
+      const b = el.querySelector<HTMLElement>('[data-pilih]')
       setPil(b ? { x: b.offsetLeft, w: b.offsetWidth } : null)
     }
     ukur()
@@ -652,7 +655,7 @@ export function Tabs<T extends string>({ value, onChange, items, label, besar = 
     return () => ro.disconnect()
   }, [value])
   return (
-    <div ref={wadah} role="tablist" aria-label={label} className="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
+    <div ref={wadah} role={peran === 'tab' ? 'tablist' : 'radiogroup'} aria-label={label} className="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
       {pil && (
         <span
           aria-hidden="true"
@@ -664,8 +667,10 @@ export function Tabs<T extends string>({ value, onChange, items, label, besar = 
         <button
           key={item.value}
           type="button"
-          role="tab"
-          aria-selected={value === item.value}
+          role={peran}
+          aria-selected={peran === 'tab' ? value === item.value : undefined}
+          aria-checked={peran === 'radio' ? value === item.value : undefined}
+          data-pilih={value === item.value || undefined}
           onClick={() => {
             if (item.value !== value) bunyi.pilih()
             onChange(item.value)

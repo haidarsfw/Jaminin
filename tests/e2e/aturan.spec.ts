@@ -206,7 +206,7 @@ test('beranda: urutan A sampai Z hanya mengubah daftar tenant, bukan kartu dan d
   const kartuAwal = await kartu.textContent()
   const deretAwal = await deret.textContent()
 
-  await page.getByRole('combobox', { name: 'Urutkan' }).selectOption('abjad')
+  await page.getByRole('radiogroup', { name: 'Urutkan' }).getByRole('radio', { name: 'A sampai Z' }).click()
   const semua = page.getByRole('region', { name: 'Semua tenant' })
   await expect(semua.getByRole('listitem').first()).toContainText('Bakso Malang Mahkota')
   const nama = await semua.getByRole('listitem').evaluateAll((li) => li.map((x) => x.querySelector('p')?.textContent ?? ''))
@@ -320,6 +320,8 @@ test('menu habis setelah dibayar, laporan, dan uang kembali manual lintas tiga a
   await switchAccount(page, 'Tim Jaminin')
   await page.getByRole('link', { name: '1 laporan baru dari pembeli' }).click()
   await page.getByLabel(/Balasan untuk pembeli/).fill('Maaf, kami kembalikan Rp2.000.')
+  await page.getByRole('radiogroup', { name: 'Status' }).getByRole('radio', { name: 'Diproses' }).click()
+  await expect(page.getByRole('radio', { name: 'Diproses' })).toBeChecked()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await page.getByRole('button', { name: 'Uang kembali' }).click()
   await page.getByLabel('Jumlah (Rp)').fill('2000')

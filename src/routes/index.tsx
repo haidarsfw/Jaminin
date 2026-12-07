@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { BilahLangkah } from '@/components/Langkah'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { EmptyState, FoodPhoto, Select, StatusText, useNow, useWide } from '@/components/ui'
+import { EmptyState, FoodPhoto, StatusText, Tabs, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
 import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
@@ -231,20 +231,24 @@ function Home() {
             {q ? 'Tenant' : 'Semua tenant'}
           </h2>
           {!q && (
-            <label className="flex items-center gap-2 text-sm font-semibold text-muted">
-              Urutkan
-              <Select
+            <div className="flex items-center gap-2">
+              {/* Di layar 320 px label ini disembunyikan supaya pil tidak terpotong; nama grup tetap terbaca. */}
+              <span aria-hidden="true" className="hidden text-sm font-semibold text-muted min-[22.5rem]:inline">
+                Urutkan
+              </span>
+              <Tabs
+                peran="radio"
+                label="Urutkan"
                 value={sort}
-                onChange={(e) => {
-                  const next = e.target.value as 'cepat' | 'abjad'
-                  geserPapan(() => setSort(next), { saring: true })
+                onChange={(next) => {
+                  if (next !== sort) geserPapan(() => setSort(next), { saring: true })
                 }}
-                className="w-40"
-              >
-                <option value="cepat">Paling cepat</option>
-                <option value="abjad">A sampai Z</option>
-              </Select>
-            </label>
+                items={[
+                  { value: 'cepat', label: 'Paling cepat' },
+                  { value: 'abjad', label: 'A sampai Z' },
+                ]}
+              />
+            </div>
           )}
         </div>
         {q && tenantHits.length === 0 && menuHits.length === 0 ? (

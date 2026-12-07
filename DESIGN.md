@@ -279,7 +279,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 - **Style:** permukaan 2, garis tipis, sudut 0.75rem, tinggi 3rem, teks 1rem.
 - **Focus:** garis berubah ke warna aksi dan latar menjadi permukaan; cincin fokus 2 px berjarak 2 px di semua kontrol.
 - **Error / Disabled:** garis merah dengan pesan teks di bawah kolom; nonaktif 60%.
-- **Select:** panah bawaan diganti ikon sendiri yang berjarak sama dengan isi.
+- **Pilihan singkat (urutan, status laporan):** pil meluncur yang sama dengan tab Hari ini dan Besok, berperan grup radio. Kotak pilihan bawaan browser tidak dipakai lagi karena tampil sebagai kolom formulir di luar design system (permintaan Haidar, 7 Desember).
 
 ### Status Pill
 - **Style:** bulat penuh, teks 0.75rem tebal 600, jarak dalam 0.25rem atas-bawah dan 0.625rem samping. Warna dari pasangan status (hijau siap, merah batal, kuning peringatan, permukaan 2 untuk info).
@@ -291,7 +291,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 
 ### Navigation
 - **Menu bawah HP:** kaca glisse selebar layar (paling lebar 30rem) dengan pil biru tinta di tab aktif, tinggi tab 56 px, ikon 26 px, label 12,5 px tebal 600 tanpa halo. Empat tab (penjual, tim) membagi rata lebar bilah. Tiga tab (pembeli) tiap tabnya 1,12 kali lebar tab empat, jadi bilah sedikit lebih sempit dari layar dan tetap di tengah (pilihan Haidar 5 Desember). Titik merah kecil menimpa ikon untuk kabar belum dibaca.
-- **Menu samping:** rel ikon di iPad, rel berlabel di laptop, menandai bagian aktif termasuk halaman dalamnya. Isi halaman berjarak 1,5rem dari tepi kanan menu samping, lebih rapat daripada jarak isi ke tepi kanan layar (2rem), supaya isi mendapat ruang lebih lebar (keputusan Haidar, foto 26).
+- **Menu samping:** rel ikon saja (tanpa teks) di iPad tegak dan saat diciutkan, menu berlabel saat dilebarkan di laptop. Nama menu di rel tetap dibaca pembaca layar dan muncul sebagai tooltip (permintaan Haidar, 7 Desember). Menu samping menandai bagian aktif termasuk halaman dalamnya. Isi halaman berjarak 1,5rem dari tepi kanan menu samping, lebih rapat daripada jarak isi ke tepi kanan layar (2rem), supaya isi mendapat ruang lebih lebar (keputusan Haidar, foto 26).
 - **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
 
 ### Tiket Kode Ambil (komponen khas)

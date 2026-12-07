@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { useState, type FormEvent } from 'react'
-import { Button, Card, EmptyState, Field, Input, Notice, PageHeader, Select, StatusText, TextArea, useNow } from '@/components/ui'
+import { Button, Card, EmptyState, Field, Input, Notice, PageHeader, StatusText, Tabs, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { paidAmount } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, wibDate } from '@/demo/time'
@@ -103,14 +103,22 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
         <Field label="Balasan untuk pembeli" optional error={error}>
           {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={reply} onChange={(e) => setReply(e.target.value.slice(0, 500))} rows={3} />}
         </Field>
-        <label className="block space-y-1">
-          <span className="block text-sm font-semibold">Status</span>
-          <Select value={status} onChange={(e) => setStatus(e.target.value as ReportStatus)}>
-            <option value="baru">Baru</option>
-            <option value="diproses">Diproses</option>
-            <option value="selesai">Selesai</option>
-          </Select>
-        </label>
+        <div className="space-y-1">
+          <p aria-hidden="true" className="text-sm font-semibold">
+            Status
+          </p>
+          <Tabs<ReportStatus>
+            peran="radio"
+            label="Status"
+            value={status}
+            onChange={setStatus}
+            items={[
+              { value: 'baru', label: 'Baru' },
+              { value: 'diproses', label: 'Diproses' },
+              { value: 'selesai', label: 'Selesai' },
+            ]}
+          />
+        </div>
         <div className="grid gap-2 @sm:grid-cols-2">
           <Button type="submit" full icon={<Icon name="laporan" />} variant="primary" disabled={!reply.trim() && status === r.status} className={refundable ? '' : '@sm:col-span-2'}>
             Simpan

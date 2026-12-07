@@ -17,6 +17,8 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 - [ ] 22. iPad dan laptop: tidak ada kedip blur saat kembali dari detail pesanan atau saat klik Bayar sekarang. **Siap dicek** (menu samping tanpa blur, isi tidak bergeser, dua halaman tidak lagi tumpang tindih)
 - [ ] 23. Baris Siap di kartu tenant dan harga di kartu menu sejajar di semua kartu. **Siap dicek**
 - [ ] 24. Tema gelap: latar halaman kembali arang (#07090d) sesuai DESIGN.md, jadi kartu terangkat dan bilah chip tenant tidak lagi berupa pita hitam. **Siap dicek**
+- [ ] 26. Menu samping yang diciutkan (dan rel iPad tegak) hanya ikon, tanpa teks. **Siap dicek**
+- [ ] 27. Pilihan Urutkan di Beranda dan Status di laporan tim memakai pil meluncur, bukan kotak pilihan bawaan browser. **Siap dicek**
 
 ## Alur semua peran
 
