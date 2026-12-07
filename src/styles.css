@@ -166,6 +166,26 @@ html {
   }
 }
 
+/* Kepala biru Beranda di iPad mendatar dan laptop tetap seukuran sebelum skala 7 Desember (pilihan Haidar): satuan
+   dasarnya 18 px, bukan ukuran huruf akar yang kini 19 sampai 20 px. Mulai 1600 px ikut membesar seperti dulu. */
+.kepala-beranda {
+  --u: 18px;
+  --spacing: calc(var(--u) * 0.25);
+  --text-sm: calc(var(--u) * 0.875);
+  --text-base: var(--u);
+  --text-lg: calc(var(--u) * 1.125);
+  --text-xl: calc(var(--u) * 1.25);
+  --text-2xl: calc(var(--u) * 1.5);
+  --container-xl: calc(var(--u) * 36);
+  --radius-3xl: calc(var(--u) * 1.5);
+}
+
+@media (min-width: 1600px) {
+  .kepala-beranda {
+    --u: clamp(18px, 0.9375vw + 3px, 39px);
+  }
+}
+
 /* Monitor besar (keputusan Haidar 5 Desember): mulai 1600 px semua isi membesar merata, 20 px di 1600 px sampai
    27 px di 2560 px, terus sebanding sampai 3840 px supaya monitor 4K tidak kembali terlihat kecil. */
 @media (min-width: 1600px) {
