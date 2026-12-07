@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buatIcs } from '@/lib/kalender'
+import { buatIcs } from '../../src/lib/kalender'
 
 const acara = {
   uid: 'pesanan-1',
