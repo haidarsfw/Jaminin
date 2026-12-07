@@ -462,11 +462,12 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   const atChosen = chosen && prep !== null ? slotsFor(tenant, state.orders, chosen.date, prep, now).find((s) => s.minutes === chosen.minutes) : undefined
   return (
     <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
-      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20" />
+      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20 max-[22.5rem]:size-16" />
       {/* Semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar, jadi sejajar di semua kartu. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        {/* Nama satu baris dan deskripsi selalu dua baris, jadi semua kartu serasi (butir 75). */}
-        <p className="truncate font-semibold">{tenant.name}</p>
+        {/* Nama satu baris dan deskripsi selalu dua baris, jadi semua kartu serasi (butir 75). Di HP 320 px nama boleh
+            turun baris supaya tidak terpotong. */}
+        <p className="truncate font-semibold max-[22.5rem]:whitespace-normal">{tenant.name}</p>
         <p className="mt-0.5 line-clamp-2 min-h-[2lh] text-sm text-muted">{tenant.description}</p>
         <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (

@@ -52,7 +52,7 @@ function Dashboard() {
       <PageHeader pita title="Ringkasan hari ini" description="Pesanan dengan jam ambil hari ini di semua tenant. Angka memuat data contoh demo, bukan data asli." />
 
       {(newReports > 0 || pending.length > 0) && (
-        <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+        <div className={`grid gap-3 md:gap-4 ${newReports > 0 && pending.length > 0 ? 'md:grid-cols-2' : ''}`}>
           {newReports > 0 && (
             <Link to="/tim/laporan" className="kartu flex min-h-16 items-center gap-3 rounded-3xl bg-kuning p-4 font-bold text-on-kuning transition-transform active:scale-[0.99]">
               <Icon name="laporan" size={24} />

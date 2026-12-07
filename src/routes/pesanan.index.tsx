@@ -116,6 +116,10 @@ function HistoryCard({ order: o, tenant }: { order: Order; tenant?: Tenant }) {
         <div className="min-w-0 flex-1">
           <Link to="/pesanan/$orderId" params={{ orderId: o.id }} className="block truncate font-semibold after:absolute after:inset-0 after:rounded-3xl">
             {tenant?.name}
+            <span className="sr-only">
+              {' '}
+              {orderNo(o.number)}, {statusLabel(o)}
+            </span>
           </Link>
           <p className="mt-0.5 line-clamp-2 text-sm text-muted">{isi}</p>
         </div>

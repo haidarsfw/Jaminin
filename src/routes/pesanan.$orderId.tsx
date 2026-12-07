@@ -118,22 +118,25 @@ function OrderPage() {
               <div className={`tiket-bayang transition-transform duration-(--gerak-kilat) has-[.tiket-tombol:active]:scale-[0.98] ${cetak ? 'karcis-cetak' : ''}`}>
                 <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
                   {/* Tiket memuat kode, jam ambil, dan nama pengambil, jadi terisi rata dari kiri ke kanan (butir 77). */}
-                  <div className="flex min-w-0 flex-col p-5">
+                  <div className="@container flex min-w-0 flex-col p-5">
                     <p className="text-sm font-semibold text-on-kuning/75">{o.status === 'siap' ? 'Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
                     <p data-testid="kode-ambil" className="tabular mt-1.5 mb-4 font-display text-[2.25rem] leading-none font-extrabold tracking-[0.1em] min-[380px]:text-[2.75rem]">
                       {o.pickupCode}
                     </p>
-                    <dl className="mt-auto grid grid-cols-2 gap-x-3 border-t border-dashed border-on-kuning/25 pt-3">
+                    {/* Tiket sempit (HP 320 px): jam ambil dan nama ditumpuk supaya tidak terpotong. */}
+                    <dl className="mt-auto grid grid-cols-1 gap-x-3 gap-y-2 border-t border-dashed border-on-kuning/25 pt-3 @[11rem]:grid-cols-2">
                       <div className="min-w-0">
                         <dt className="text-xs font-semibold text-on-kuning/70">Jam ambil</dt>
                         <dd className="tabular text-xl leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</dd>
-                        <dd className="text-xs font-semibold text-on-kuning/75" role={beforePickup && o.pickupDate === today ? 'timer' : undefined}>
-                          {beforePickup && o.pickupDate === today ? sisaWaktu((atPickup - now) / 1000) : dayLabel(o.pickupDate, today)}
+                        <dd className="text-xs font-semibold text-on-kuning/75">
+                          <span role={beforePickup && o.pickupDate === today ? 'timer' : undefined}>
+                            {beforePickup && o.pickupDate === today ? sisaWaktu((atPickup - now) / 1000) : dayLabel(o.pickupDate, today)}
+                          </span>
                         </dd>
                       </div>
                       <div className="min-w-0">
                         <dt className="text-xs font-semibold text-on-kuning/70">Atas nama</dt>
-                        <dd className="truncate text-xl leading-tight font-extrabold">{o.pickupName}</dd>
+                        <dd className="text-xl leading-tight font-extrabold break-words">{o.pickupName}</dd>
                         <dd className="tabular text-xs font-semibold text-on-kuning/75">Pesanan {orderNo(o.number)}</dd>
                       </div>
                     </dl>
@@ -173,10 +176,10 @@ function OrderPage() {
                     <FoodPhoto src={tenant.photo} kecil className="size-12" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-muted">Ambil di</p>
-                      <p className="truncate font-semibold">{tenant.name}</p>
-                      <p className="flex items-center gap-1 text-sm text-muted">
-                        <Icon name="lokasi" size={16} className="shrink-0" />
-                        <span className="truncate">{tenant.kiosk}</span>
+                      <p className="font-semibold">{tenant.name}</p>
+                      <p className="flex items-start gap-1 text-sm text-muted">
+                        <Icon name="lokasi" size={16} className="mt-0.5 shrink-0" />
+                        <span>{tenant.kiosk}</span>
                       </p>
                     </div>
                   </div>
@@ -636,10 +639,8 @@ function Timeline({ order: o }: { order: Order }) {
   return (
     <Card>
       <h2 className="sr-only">Tahap pesanan</h2>
-      <p className="mb-3 text-sm text-pretty">
-        <span className="font-bold">{steps[langkah]?.label}</span>
-        <span className="text-muted"> · {KETERANGAN_LANGKAH[langkah]}</span>
-      </p>
+      <p className="font-bold">{steps[langkah]?.label}</p>
+      <p className="mb-3 text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((s, i) => (
           <li key={s.label} className="flex min-w-0 flex-col">
