@@ -1,7 +1,8 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, useLocation, useNavigate } from '@tanstack/react-router'
 import { GlassBack } from '@/components/Glass'
 import { Icon } from '@/components/icons'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { Button, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { useMundur } from '@/lib/kembali'
@@ -12,6 +13,7 @@ import { addToCart, getCart, lineKey, porsiMenu, setQuantity, useCart } from '@/
 import { bunyi } from '@/lib/sound'
 import { baruDitambah, tandaiTambah, terbangKeKeranjang } from '@/lib/terbang'
 import { rupiah } from '@/lib/format'
+import { GERAK, KURVA_PEGAS } from '@/lib/gerak'
 
 export const Route = createFileRoute('/tenant/$slug')({
   // ?menu=<id> dari hasil pencarian beranda langsung membuka rincian menu itu.
@@ -20,6 +22,11 @@ export const Route = createFileRoute('/tenant/$slug')({
 })
 
 const TAG: Record<string, string> = { dingin: 'Dingin', panas: 'Panas', pedas: 'Pedas' }
+
+const SEMUA = 'semua'
+// Kategori pilihan diingat per entri riwayat, jadi tombol kembali HP menampilkan daftar yang sama seperti saat
+// ditinggal, sedangkan membuka tenant dari beranda selalu mulai dari Semua.
+const kategoriTerakhir = new Map<string, string>()
 
 export function prepLabel(minutes: number): string {
   return minutes > 0 ? `Siap ${minutes} menit` : 'Langsung siap'
@@ -35,10 +42,38 @@ function TenantPage() {
   const now = useNow(15_000)
   const tenant = state.tenants.find((t) => t.slug === slug && t.status === 'disetujui')
   const [picked, setPicked] = useState<MenuItem | null>(null)
+  const kunciRiwayat = useLocation({ select: (l) => l.state.__TSR_key ?? '' })
+  const [kategori, setKategori] = useState(() => kategoriTerakhir.get(kunciRiwayat) ?? SEMUA)
+  const navRef = useRef<HTMLElement>(null)
+  const daftarRef = useRef<HTMLDivElement>(null)
   const fromSearch = menu ? tenant?.items.find((i) => i.id === menu && i.available) : undefined
   const selected = picked ?? fromSearch ?? null
 
   if (!tenant) return <EmptyState title="Tenant tidak ditemukan" body="Tenant ini belum buka di Jaminin." />
+
+  const kategoriAda = tenant.categories.filter((c) => tenant.items.some((i) => i.categoryId === c.id))
+  const tampil = kategoriAda.some((c) => c.id === kategori) ? kategori : SEMUA
+
+  // Chip menyaring daftar di tempat. Halaman tidak digulir, kecuali baris chip sedang menempel di atas: daftar baru
+  // lalu mulai tepat di bawah baris chip, jadi baris chip dan layar tidak bergeser sama sekali.
+  function pilihKategori(id: string) {
+    if (id === tampil) return
+    bunyi.pilih()
+    const nav = navRef.current
+    const daftar = daftarRef.current
+    let tujuan: number | null = null
+    if (nav && daftar) {
+      const atas = parseFloat(getComputedStyle(nav).top) || 0
+      const jarak = parseFloat(getComputedStyle(daftar).marginTop) || 0
+      const pas = Math.round(daftar.getBoundingClientRect().top + window.scrollY - atas - nav.offsetHeight - jarak)
+      if (window.scrollY >= pas - 1) tujuan = pas
+    }
+    kategoriTerakhir.set(kunciRiwayat, id)
+    flushSync(() => setKategori(id))
+    if (tujuan !== null) window.scrollTo({ top: tujuan, behavior: 'instant' })
+    if (daftar && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      daftar.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: GERAK.cepat, easing: KURVA_PEGAS })
+  }
 
   const prep = fastestPrep(tenant)
   const earliest = prep === null ? null : firstAvailable(tenant, state.orders, prep, now)
@@ -80,14 +115,16 @@ function TenantPage() {
         <p className="mt-3 text-xs text-muted">Jam siap dihitung dari menu tercepat. Harga dan lama menyiapkan adalah contoh untuk demo.</p>
       </div>
 
-      {tenant.categories.length > 1 && <KategoriChips categories={tenant.categories.filter((c) => tenant.items.some((i) => i.categoryId === c.id))} />}
+      {kategoriAda.length > 1 && <SaringKategori ref={navRef} categories={kategoriAda} aktif={tampil} onPilih={pilihKategori} />}
 
-      <div className="mt-4 space-y-6">
+      {/* Daftar tersaring setinggi layar, supaya daftar yang memendek tidak menarik halaman ke atas. */}
+      <div ref={daftarRef} className={`mt-4 space-y-6 ${tampil === SEMUA ? '' : 'min-h-lvh'}`}>
         {tenant.categories.map((category) => {
           const items = tenant.items.filter((i) => i.categoryId === category.id)
           if (items.length === 0) return null
+          // Bagian yang tersaring disembunyikan, bukan dibuang, supaya fotonya tidak dimuat dan digambar ulang.
           return (
-            <section key={category.id} id={`kat-${category.id}`} aria-labelledby={`judul-${category.id}`} className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] md:scroll-mt-16">
+            <section key={category.id} hidden={tampil !== SEMUA && tampil !== category.id} aria-labelledby={`judul-${category.id}`}>
               <h2 id={`judul-${category.id}`} className="mb-2 px-1 text-lg font-bold">
                 {category.name}
               </h2>
@@ -168,80 +205,37 @@ function TenantPage() {
   )
 }
 
-// Chip kategori menggulir halus ke bagiannya tanpa menambah riwayat, dan chip aktif mengikuti bagian yang sedang
-// terlihat, seperti GoFood. Selama gulir dari ketukan berjalan, penanda tidak ikut melompat-lompat.
-function KategoriChips({ categories }: { categories: { id: string; name: string }[] }) {
-  const [aktif, setAktif] = useState(categories[0]?.id)
-  const navRef = useRef<HTMLElement>(null)
-  // Terkunci selama gulir dari ketukan chip berjalan; lepas 150 ms setelah gulir berhenti.
-  const kunci = useRef(false)
-  const lepas = useRef(0)
-  // Daftar kategori dibuat ulang di setiap render halaman, jadi efek bergantung pada urutan id-nya saja.
-  const urutan = categories.map((c) => c.id).join('|')
-
-  useEffect(() => {
-    const ids = urutan.split('|')
-    let bingkai = 0
-    const hitung = () => {
-      bingkai = 0
-      if (kunci.current) return
-      const batas = (navRef.current?.getBoundingClientRect().bottom ?? 0) + 16
-      const diDasar = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
-      let pilih = ids[0]
-      for (const id of ids) {
-        const el = document.getElementById(`kat-${id}`)
-        if (el && el.getBoundingClientRect().top <= batas) pilih = id
-      }
-      if (diDasar) pilih = ids.at(-1) ?? pilih
-      setAktif(pilih)
-    }
-    const onScroll = () => {
-      if (kunci.current) {
-        clearTimeout(lepas.current)
-        lepas.current = window.setTimeout(() => (kunci.current = false), 150)
-      } else if (!bingkai) bingkai = requestAnimationFrame(hitung)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(bingkai)
-      clearTimeout(lepas.current)
-    }
-  }, [urutan])
-
+// Baris chip penyaring kategori yang menempel di atas saat digulir, dengan Semua di depan.
+function SaringKategori({
+  ref,
+  categories,
+  aktif,
+  onPilih,
+}: {
+  ref: RefObject<HTMLElement | null>
+  categories: { id: string; name: string }[]
+  aktif: string
+  onPilih: (id: string) => void
+}) {
   // Chip aktif selalu terlihat di baris chip yang bisa digeser.
   useEffect(() => {
-    const nav = navRef.current
+    const nav = ref.current
     const chip = nav?.querySelector<HTMLElement>(`[data-kat="${aktif}"]`)
     if (!nav || !chip) return
     const kiri = chip.offsetLeft - (nav.clientWidth - chip.offsetWidth) / 2
     const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     nav.scrollTo({ left: Math.max(0, kiri), behavior: halus ? 'smooth' : 'instant' })
-  }, [aktif])
-
-  function pilih(id: string) {
-    const el = document.getElementById(`kat-${id}`)
-    if (!el) return
-    setAktif(id)
-    const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    kunci.current = true
-    clearTimeout(lepas.current)
-    lepas.current = window.setTimeout(() => (kunci.current = false), 150)
-    el.scrollIntoView({ block: 'start', behavior: halus ? 'smooth' : 'auto' })
-  }
+  }, [aktif, ref])
 
   return (
-    <nav ref={navRef} aria-label="Kategori menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
-      {categories.map((c) => (
+    <nav ref={ref} aria-label="Saring menu" className="no-scrollbar sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 md:top-0 md:mx-0 md:px-0">
+      {[{ id: SEMUA, name: 'Semua' }, ...categories].map((c) => (
         <button
           key={c.id}
           type="button"
           data-kat={c.id}
           aria-pressed={aktif === c.id}
-          onClick={() => {
-            if (aktif !== c.id) bunyi.pilih()
-            pilih(c.id)
-          }}
+          onClick={() => onPilih(c.id)}
           className={`flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${aktif === c.id ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
         >
           {c.name}

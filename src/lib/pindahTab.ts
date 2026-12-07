@@ -4,6 +4,7 @@
 import type { AnyRouter } from '@tanstack/react-router'
 import { GERAK, kubik, PUDAR } from './gerak'
 import { kedalaman } from './arah'
+import { popBerjalan, selesaiPindah } from './kembali'
 
 const posisi = new Map<string, number>()
 let potret: HTMLElement | null = null
@@ -38,10 +39,12 @@ export function pasangPindahTab(router: AnyRouter) {
   router.subscribe('onBeforeNavigate', (e) => {
     if (!antartab(e.fromLocation?.pathname, e.toLocation.pathname)) return
     posisi.set(e.fromLocation!.pathname, window.scrollY)
-    potretIsi()
+    // Gestur kembali HP sudah menampilkan tab sebelumnya, jadi tidak ada potret yang memudar di atasnya.
+    if (!popBerjalan()) potretIsi()
   })
   // Didaftarkan setelah pemulih gulir bawaan router, jadi posisi tab yang diingat menang atas lompat ke atas.
   router.subscribe('onRendered', (e) => {
+    queueMicrotask(selesaiPindah)
     if (!antartab(e.fromLocation?.pathname, e.toLocation.pathname)) return buangPotret()
     window.scrollTo(0, posisi.get(e.toLocation.pathname) ?? 0)
     const p = potret

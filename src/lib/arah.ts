@@ -1,3 +1,5 @@
+import { popBerjalan } from './kembali'
+
 // Arah pindah halaman untuk View Transitions. Tab utama sejajar (pudar), alur pesan bergerak maju dari tenant sampai
 // detail pesanan, dan kembali ke tab utama bergerak mundur.
 const TAB = new Set(['/', '/pesanan', '/notifikasi', '/akun', '/masuk', '/penjual', '/penjual/menu', '/penjual/setoran', '/tim', '/tim/penjual', '/tim/laporan'])
@@ -14,6 +16,8 @@ export function kedalaman(path: string): number {
 // Perubahan pencarian di alamat yang sama (ketik di kotak cari, ganti tenant penjual) tidak memakai transisi.
 export function jenisTransisi(info: { fromLocation?: { pathname: string }; toLocation: { pathname: string }; pathChanged: boolean }): string[] | false {
   if (!info.pathChanged || !info.fromLocation) return false
+  const pop = popBerjalan()
+  if (pop && !pop.tombol) return false
   const dari = kedalaman(info.fromLocation.pathname)
   const ke = kedalaman(info.toLocation.pathname)
   // Antartab tidak memakai View Transition: potret halaman menutupi menu bawah, sehingga pil aktifnya tidak bisa
