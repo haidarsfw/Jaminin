@@ -229,6 +229,33 @@ test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', a
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+test('pengingat pesanan: ubin jam dipilih, lalu jam ambil dan alarmnya disimpan ke kalender', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: PAGI })
+  await checkoutMamaBento(page)
+  await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
+  await page.getByRole('button', { name: 'Bayar sekarang Rp26.000' }).click()
+
+  await page.getByRole('button', { name: /^Ingatkan pukul 11\.05/ }).click()
+  const lembar = page.getByRole('dialog', { name: 'Ingatkan aku' })
+  await expect(lembar.getByRole('radio', { name: 'Pukul 11.05, 5 menit sebelum jam ambil' })).toHaveAttribute('aria-checked', 'true')
+  await lembar.getByRole('radio', { name: 'Pukul 11.00, 10 menit sebelum jam ambil' }).click()
+  await expect(lembar).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Ingatkan pukul 11\.00/ })).toBeVisible()
+
+  await page.getByRole('button', { name: /^Ingatkan pukul 11\.00/ }).click()
+  const unduhan = page.waitForEvent('download')
+  await lembar.getByRole('button', { name: /^Simpan ke Kalender/ }).click()
+  const berkas = await unduhan
+  expect(berkas.suggestedFilename()).toMatch(/^jaminin-\d+\.ics$/)
+  const isi = await (await berkas.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'))
+  // Jam ambil 11.10 WIB = 04.10 UTC, alarm 10 menit sebelumnya.
+  expect(isi).toContain('DTSTART:20261201T041000Z')
+  expect(isi).toContain('TRIGGER:-PT10M')
+  expect(isi).toContain('SUMMARY:Ambil pesanan Mama Bento #')
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
 test('penjual menutup sementara: pembeli melihat tutup dan tidak bisa memesan', async ({ page }) => {
   const errors = watchErrors(page)
   await page.clock.install({ time: PAGI })

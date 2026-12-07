@@ -10,12 +10,13 @@ import { demo, useDemo } from '@/demo/store'
 import { reminderOf, replacementsFor } from '@/demo/engine'
 import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
-import type { Order, ReportCategory } from '@/demo/types'
+import type { Order, ReportCategory, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { karcisBaru, lupakanKarcis } from '@/lib/arah'
 import { errorCode, errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { enableNotifications, notificationPermission } from '@/lib/notify'
+import { buatIcs, simpanKeKalender } from '@/lib/kalender'
 import { orderNo, rupiah } from '@/lib/format'
 import { methodName, methodOf } from '@/lib/metode'
 import { statusLabel, statusTone } from '@/lib/status'
@@ -194,7 +195,7 @@ function OrderPage() {
               </span>
             </p>
           )}
-          {beforePickup && <Pengingat order={o} menit={reminderOf(state, o)} now={now} />}
+          {beforePickup && <Pengingat order={o} tenant={tenant} menit={reminderOf(state, o)} now={now} />}
           <div className="baris-tombol">
             <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
               Bagikan kode
@@ -621,8 +622,10 @@ function BerhasilBayar({ total, metode, tenant }: { total: number; metode: strin
 
 const PILIHAN_PENGINGAT = [5, 10, 15] as const
 
-// Pengingat per pesanan (permintaan 15). Demo ini tanpa server, jadi pengingat hanya bisa muncul selama Jaminin terbuka.
-function Pengingat({ order, menit, now }: { order: Order; menit: number; now: number }) {
+// Pengingat per pesanan (permintaan 15). Demo ini tanpa server, jadi pengingat hanya bisa muncul selama Jaminin terbuka;
+// tombol Kalender menyimpan jam ambil beserta alarmnya ke kalender HP supaya tetap berbunyi saat Jaminin tertutup.
+// Pilihan berbentuk ubin jam seperti pemilih jam ambil (pilihan Haidar, versi C), bukan daftar radio.
+function Pengingat({ order, tenant, menit, now }: { order: Order; tenant?: Tenant; menit: number; now: number }) {
   const [buka, setBuka] = useState(false)
   const [izin, setIzin] = useState(notificationPermission())
   const [error, setError] = useState<string | null>(null)
@@ -635,23 +638,38 @@ function Pengingat({ order, menit, now }: { order: Order; menit: number; now: nu
     setError(null)
     try {
       demo.setOrderReminder(order.id, m)
+      if (m !== menit) bunyi.pilih()
       setBuka(false)
     } catch (e) {
       setError(errorMessage(e))
     }
   }
 
+  function kalender() {
+    const nama = tenant?.name ?? 'Jaminin'
+    simpanKeKalender(
+      buatIcs({
+        uid: order.id,
+        judul: `Ambil pesanan ${nama} ${orderNo(order.number)}`,
+        mulaiMs: atPickup,
+        menit: 10,
+        lokasi: tenant ? `${tenant.name}, ${tenant.kiosk}` : 'Kantin BINUS @Bekasi',
+        catatan: `Kode ambil ${order.pickupCode ?? '-'} atas nama ${order.pickupName}.`,
+        ingatMenit: menit,
+      }),
+      `jaminin-${orderNo(order.number).replace('#', '')}.ics`,
+    )
+  }
+
   const apple = isAppleMobile()
   const catatan =
     izin === 'granted'
-      ? 'Pengingat juga tampil sebagai kabar di perangkat ini.'
+      ? 'Pengingat muncul selama Jaminin terbuka, juga sebagai kabar di perangkat ini.'
       : izin === 'denied'
-        ? 'Kabar diblokir di pengaturan browser, jadi pengingat tampil di dalam Jaminin saja.'
-        : izin === 'tidak_didukung'
-          ? apple && !isInstalled()
-            ? 'Di iPhone dan iPad, pasang Jaminin ke layar utama supaya pengingat bisa tampil sebagai kabar.'
-            : 'Browser ini belum mendukung kabar dari aplikasi web, jadi pengingat tampil di dalam Jaminin saja.'
-          : 'Nyalakan kabar pesanan supaya pengingat juga tampil di luar halaman ini.'
+        ? 'Pengingat muncul selama Jaminin terbuka. Kabar diblokir di pengaturan browser.'
+        : izin === 'tidak_didukung' && apple && !isInstalled()
+          ? 'Pengingat muncul selama Jaminin terbuka. Pasang Jaminin ke layar utama supaya juga tampil sebagai kabar.'
+          : 'Pengingat muncul selama Jaminin terbuka.'
 
   return (
     <>
@@ -672,30 +690,59 @@ function Pengingat({ order, menit, now }: { order: Order; menit: number; now: nu
         <Icon name="kanan" size={18} className="shrink-0 text-muted" />
       </button>
       <Dialog open={buka} onClose={() => setBuka(false)} title="Ingatkan aku" subtitle={`Jam ambil ${clockLabel(order.pickupMinutes)}`}>
-        <fieldset className="space-y-2">
-          <legend className="sr-only">Waktu pengingat</legend>
+        <div role="radiogroup" aria-label="Waktu pengingat" className="grid grid-cols-3 gap-2">
           {PILIHAN_PENGINGAT.map((m) => {
-            const lewat = now >= atPickup - m * 60_000
+            const pilihan = menit === m
+            const lewat = now >= atPickup - m * 60_000 && !pilihan
             return (
-              <Choice key={m} name="pengingat-pesanan" value={String(m)} checked={menit === m} disabled={lewat && menit !== m} onChange={() => pilih(m)}>
-                <span className="flex items-baseline justify-between gap-3">
-                  <span>{m} menit sebelumnya</span>
-                  <span className="tabular shrink-0 text-sm text-muted">{lewat && menit !== m ? 'Sudah lewat' : `Pukul ${jamIngat(m)}`}</span>
-                </span>
-              </Choice>
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={pilihan}
+                aria-label={`Pukul ${jamIngat(m)}, ${lewat ? 'sudah lewat' : `${m} menit sebelum jam ambil`}`}
+                disabled={lewat}
+                onClick={() => pilih(m)}
+                className={`flex min-h-18 flex-col items-center justify-center rounded-2xl px-1 py-2 transition-transform duration-(--gerak-kilat) active:scale-[0.97] disabled:cursor-not-allowed ${
+                  pilihan ? 'bg-accent text-on-accent shadow-button' : lewat ? 'bg-surface-2 text-muted' : 'bg-surface-2 text-ink hover:bg-line-soft'
+                }`}
+              >
+                <span className={`tabular text-xl font-extrabold ${lewat ? 'line-through decoration-1' : ''}`}>{jamIngat(m)}</span>
+                <span className="text-xs font-semibold">{lewat ? 'sudah lewat' : `${m} menit`}</span>
+              </button>
             )
           })}
-          <Choice name="pengingat-pesanan" value="0" checked={menit === 0} onChange={() => pilih(0)}>
-            Jangan ingatkan
-          </Choice>
-        </fieldset>
+        </div>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={menit === 0}
+          onClick={() => pilih(0)}
+          className={`mt-2 min-h-12 w-full rounded-2xl text-sm font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${menit === 0 ? 'bg-accent text-on-accent shadow-button' : 'bg-surface-2 text-muted hover:bg-line-soft'}`}
+        >
+          Jangan ingatkan
+        </button>
+        <button
+          type="button"
+          onClick={kalender}
+          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2 text-left transition-colors hover:bg-line-soft active:bg-line-soft"
+        >
+          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+            <Icon name="kalender" size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Simpan ke Kalender</span>
+            <span className="block text-sm text-muted">Berbunyi walau Jaminin ditutup</span>
+          </span>
+          <Icon name="kanan" size={18} className="shrink-0 text-muted" />
+        </button>
         {error && (
           <Notice tone="error" className="mt-3">
             {error}
           </Notice>
         )}
         <div className="mt-4 space-y-3 text-sm text-pretty text-muted">
-          <p>Karena demo ini tanpa server, pengingat hanya muncul selama Jaminin terbuka. {catatan}</p>
+          <p>{catatan}</p>
           {izin === 'default' && (
             <Button small icon={<Icon name="bunyi" />} onClick={() => void enableNotifications().then(setIzin)}>
               Nyalakan kabar pesanan
