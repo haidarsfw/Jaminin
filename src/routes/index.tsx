@@ -468,16 +468,17 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   // Status jam pilihan dari beranda memakai menu tercepat; jam pastinya dicek ulang di checkout sesuai isi keranjang.
   const atChosen = chosen && prep !== null ? slotsFor(tenant, state.orders, chosen.date, prep, now).find((s) => s.minutes === chosen.minutes) : undefined
   return (
-    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
-      {/* Teks tiga baris lebih tinggi dari foto, jadi foto di tengah supaya tidak terlihat naik (Haidar, 7 Desember). */}
-      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20 self-center max-[22.5rem]:size-16" />
+    <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="@container/kartu flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
+      {/* Foto di tengah tinggi kartu supaya tidak terlihat naik, dan sebesar tinggi teks di sampingnya (Haidar, 7 Desember). */}
+      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-24 self-center max-[22.5rem]:size-20 max-[21rem]:size-16 @[24.25rem]/kartu:size-[4.5rem]" />
       {/* Di grid dua kolom ke atas semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar.
           Satu kolom di HP tidak disamakan, supaya nama dua baris di 320 px tidak membuat celah kosong di kartu lain. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        {/* Nama satu baris dan deskripsi selalu dua baris, jadi semua kartu serasi (butir 75). Di HP 320 px nama boleh
-            turun baris supaya tidak terpotong. Lebar deskripsi 12em membuat baris patahnya sama di HP, iPad, dan laptop. */}
+        {/* Nama satu baris. Deskripsi dua baris di kartu sempit (lebar 12em membuat baris patahnya sama di semua ukuran)
+            dan satu baris utuh kalau kartu cukup lebar, isi kartu mulai 24,25rem (Haidar, 7 Desember). Di HP 320 px nama boleh
+            turun baris supaya tidak terpotong. */}
         <p className="truncate font-semibold max-[22.5rem]:whitespace-normal">{tenant.name}</p>
-        <p className="mt-0.5 line-clamp-2 min-h-[2lh] max-w-[12em] text-sm text-muted">{tenant.description}</p>
+        <p className="mt-0.5 line-clamp-2 min-h-[2lh] max-w-[12em] text-sm text-muted @[24.25rem]/kartu:line-clamp-1 @[24.25rem]/kartu:min-h-0 @[24.25rem]/kartu:max-w-none">{tenant.description}</p>
         <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (
             <span className="font-semibold text-warn-ink">Tutup sementara</span>
