@@ -203,7 +203,7 @@ function Home() {
           <h2 id="judul-cepat" className="mb-3 text-lg font-bold">
             Siap paling cepat
           </h2>
-          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[44rem]:grid-cols-4">
+          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:scroll-px-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 @[38rem]:grid-cols-4">
             {ready.slice(1, 5).map(({ tenant, earliest }) => (
               <li key={tenant.id} className="flex w-64 shrink-0 snap-start md:w-auto">
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu isolate flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
@@ -466,9 +466,9 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
       {/* Semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar, jadi sejajar di semua kartu. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
         {/* Nama satu baris dan deskripsi selalu dua baris, jadi semua kartu serasi (butir 75). Di HP 320 px nama boleh
-            turun baris supaya tidak terpotong. */}
+            turun baris supaya tidak terpotong. Lebar deskripsi 12em membuat baris patahnya sama di HP, iPad, dan laptop. */}
         <p className="truncate font-semibold max-[22.5rem]:whitespace-normal">{tenant.name}</p>
-        <p className="mt-0.5 line-clamp-2 min-h-[2lh] text-sm text-muted">{tenant.description}</p>
+        <p className="mt-0.5 line-clamp-2 min-h-[2lh] max-w-[12em] text-sm text-muted">{tenant.description}</p>
         <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (
             <span className="font-semibold text-warn-ink">Tutup sementara</span>

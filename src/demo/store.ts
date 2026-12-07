@@ -2,7 +2,7 @@
 // Data dibuat ulang otomatis kalau tanggalnya sudah lewat, supaya demo setiap hari mulai dari keadaan yang sama.
 import { useSyncExternalStore } from 'react'
 import * as engine from './engine'
-import { freshState, rolloverState, STATE_VERSION } from './seed'
+import { freshState, rolloverState, segarkanTeksTenant, STATE_VERSION } from './seed'
 import { wibDate } from './time'
 import type { CardBrand, DemoState, PayMethod, ReportCategory, ReportStatus, Role } from './types'
 
@@ -36,7 +36,11 @@ function load(): DemoState {
     lastRaw = raw
     if (raw) {
       const parsed: unknown = JSON.parse(raw)
-      if (looksValid(parsed) && parsed.version === STATE_VERSION && parsed.seedDate === wibDate(now)) return parsed
+      if (looksValid(parsed) && parsed.version === STATE_VERSION && parsed.seedDate === wibDate(now)) {
+        const segar = segarkanTeksTenant(parsed)
+        if (segar !== parsed) persist(segar)
+        return segar
+      }
       // Dibuka lagi di hari berikutnya: pesanan Pembeli yang masih berjalan ikut dibawa.
       if (looksValid(parsed) && parsed.version === STATE_VERSION) {
         const next = rolloverState(parsed, now)

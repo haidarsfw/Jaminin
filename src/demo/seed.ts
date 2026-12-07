@@ -21,9 +21,11 @@ const pedasAngka: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{
 const pedasKata: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{ name: 'Tidak pedas' }, { name: 'Sedang' }, { name: 'Pedas' }] }
 const extraKeju: SeedGroup = { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra keju', price_delta: 3000 }] }
 
+// Deskripsi tenant sengaja sepanjang kira-kira 45 huruf supaya di kartu Beranda selalu tepat dua baris di semua layar
+// (permintaan Haidar, 7 Desember 2026). Ukur ulang di 320 px sebelum mengubahnya.
 const TENANTS: SeedTenant[] = [
   {
-    slug: 'good-moments-coffee', name: 'Good Moments Coffee', type: 'minuman', description: 'Kopi, matcha, minuman lain, dan roti.',
+    slug: 'good-moments-coffee', name: 'Good Moments Coffee', type: 'minuman', description: 'Kopi susu, americano, matcha latte, dan roti.',
     categories: [
       { name: 'Kopi', items: [
         { name: 'Kopi Susu', price: 18000, prep: 4, groups: [suhu, { name: 'Gula', min: 1, max: 1, options: [{ name: 'Normal' }, { name: 'Kurang manis' }, { name: 'Tanpa gula' }] }, { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra shot', price_delta: 5000 }] }] },
@@ -34,7 +36,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'pizzario-1-pizza', name: 'Pizzario 1$ Pizza', type: 'makanan', description: 'Pizza per potong.',
+    slug: 'pizzario-1-pizza', name: 'Pizzario 1$ Pizza', type: 'makanan', description: 'Pizza per potong: truffle, keju, dan pepperoni.',
     categories: [
       { name: 'Pizza per potong', items: [
         { name: 'Truffle Mushroom', price: 18000, prep: 8, tags: ['panas'], groups: [extraKeju] },
@@ -44,7 +46,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'mamadora-sweet-savoury', name: 'Mamadora Sweet & Savoury', type: 'keduanya', description: 'Waffle cokelat, vanili, susu, dan lainnya, serta air mineral.',
+    slug: 'mamadora-sweet-savoury', name: 'Mamadora Sweet & Savoury', type: 'keduanya', description: 'Waffle cokelat aneka rasa, juga air mineral.',
     categories: [
       { name: 'Waffle', items: [
         { name: 'Waffle Choco Milky', price: 15000, prep: 7 },
@@ -57,7 +59,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'rustic-grill-bbq', name: 'Rustic Grill BBQ', type: 'makanan', description: 'Nasi ayam katsu, ayam grill, kentang, burger, spaghetti.',
+    slug: 'rustic-grill-bbq', name: 'Rustic Grill BBQ', type: 'makanan', description: 'Nasi ayam katsu, ayam grill, burger, spaghetti.',
     categories: [
       { name: 'Nasi', items: [
         { name: 'Nasi Ayam Katsu', price: 25000, prep: 12, groups: [pedasAngka, extraKeju] },
@@ -71,7 +73,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'bakso-malang-mahkota', name: 'Bakso Malang Mahkota', type: 'makanan', description: 'Bakso malang dengan kuah hangat.',
+    slug: 'bakso-malang-mahkota', name: 'Bakso Malang Mahkota', type: 'makanan', description: 'Bakso malang berkuah, pakai mi atau bihun.',
     categories: [
       { name: 'Bakso', items: [
         { name: 'Bakso Malang', price: 20000, prep: 5, tags: ['panas'], groups: [{ name: 'Pilihan mi', min: 1, max: 1, options: [{ name: 'Mi kuning' }, { name: 'Bihun' }, { name: 'Tanpa mi' }] }] },
@@ -79,7 +81,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'mama-bento', name: 'Mama Bento', type: 'makanan', description: 'Rice bowl, chicken katsu, teriyaki, chicken wings.',
+    slug: 'mama-bento', name: 'Mama Bento', type: 'makanan', description: 'Rice bowl, chicken katsu, teriyaki, dan wings.',
     categories: [
       { name: 'Bento', items: [
         { name: 'Rice Bowl', price: 22000, prep: 8 },
@@ -90,7 +92,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'mie-ayam-bangka-asen', name: 'Mie Ayam Bangka Asen', type: 'makanan', description: 'Mi ayam bangka.',
+    slug: 'mie-ayam-bangka-asen', name: 'Mie Ayam Bangka Asen', type: 'makanan', description: 'Mi ayam bangka, tambah pangsit atau bakso.',
     categories: [
       { name: 'Mi ayam', items: [
         { name: 'Mi Ayam', price: 18000, prep: 6, groups: [{ name: 'Tambahan', min: 0, max: 2, options: [{ name: 'Pangsit', price_delta: 3000 }, { name: 'Bakso', price_delta: 4000 }] }] },
@@ -98,7 +100,7 @@ const TENANTS: SeedTenant[] = [
     ],
   },
   {
-    slug: 'warung-nusantara', name: 'Warung Nusantara', type: 'makanan', description: 'Nasi goreng tek tek, mi goreng tek tek, kwetiau.',
+    slug: 'warung-nusantara', name: 'Warung Nusantara', type: 'makanan', description: 'Nasi goreng, mi goreng tek tek, dan kwetiau.',
     categories: [
       { name: 'Tek tek', items: [
         { name: 'Nasi Goreng Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
@@ -111,7 +113,7 @@ const TENANTS: SeedTenant[] = [
 
 // Pendaftar baru, tokoh rekaan untuk menunjukkan alur persetujuan tim.
 const APPLICANT: SeedTenant = {
-  slug: 'dapur-bu-rini', name: 'Dapur Bu Rini', type: 'makanan', description: 'Nasi rames dan sayur rumahan.',
+  slug: 'dapur-bu-rini', name: 'Dapur Bu Rini', type: 'makanan', description: 'Nasi rames ayam dan nasi sayur lodeh rumahan.',
   categories: [
     { name: 'Nasi rames', items: [
       { name: 'Nasi Rames Ayam', price: 20000, prep: 6 },
@@ -328,6 +330,14 @@ export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[];
 }
 
 export const STATE_VERSION = 4
+
+// Teks tenant diambil ulang dari data contoh saat aplikasi dibuka, supaya perubahan teks langsung terlihat tanpa
+// menunggu data dibuat ulang besok. Penjual tidak bisa mengubah deskripsi, jadi tidak ada isian yang tertimpa.
+export function segarkanTeksTenant(state: DemoState): DemoState {
+  const teks = new Map([...TENANTS, APPLICANT].map((t) => [t.slug, t.description]))
+  if (state.tenants.every((t) => !teks.has(t.slug) || teks.get(t.slug) === t.description)) return state
+  return { ...state, tenants: state.tenants.map((t) => (teks.has(t.slug) ? { ...t, description: teks.get(t.slug) ?? t.description } : t)) }
+}
 
 export function freshState(nowMs: number): DemoState {
   const tenants = seedTenants(nowMs)

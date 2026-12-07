@@ -14,10 +14,21 @@ export function kedalaman(path: string): number {
 }
 
 // Perubahan pencarian di alamat yang sama (ketik di kotak cari, ganti tenant penjual) tidak memakai transisi.
+// Dari layar Pembayaran berhasil ke kode ambil: layar berhasil larut memperlihatkan tiket, tanpa geser halaman.
+let keBerhasil = false
+
+export function tandaiBerhasil() {
+  keBerhasil = true
+}
+
 export function jenisTransisi(info: { fromLocation?: { pathname: string }; toLocation: { pathname: string }; pathChanged: boolean }): string[] | false {
   if (!info.pathChanged || !info.fromLocation) return false
   const pop = popBerjalan()
   if (pop && !pop.tombol) return false
+  if (keBerhasil) {
+    keBerhasil = false
+    return ['berhasil']
+  }
   const dari = kedalaman(info.fromLocation.pathname)
   const ke = kedalaman(info.toLocation.pathname)
   // Antartab tidak memakai View Transition: potret halaman menutupi menu bawah, sehingga pil aktifnya tidak bisa

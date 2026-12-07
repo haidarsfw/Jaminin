@@ -11,7 +11,7 @@ import { bunyi } from '@/lib/sound'
 // Satu ketukan memilih lalu lembar menutup sendiri, seperti GoFood.
 
 // Logo resmi di public/logo-bayar: Wikimedia Commons (domain publik atau CC0), pedoman merek ShopeePay (ShopeePay dan SPayLater),
-// serta situs resmi Kredivo, Akulaku, dan Atome.
+// serta situs resmi Kredivo dan Akulaku.
 // r: rasio lebar banding tinggi setelah ruang kosong dipotong. tinta: bagian kotak logo yang berwarna, diukur dari berkasnya.
 const LOGO = {
   qris: { r: 2.63, tinta: 0.43 },
@@ -30,13 +30,12 @@ const LOGO = {
   spaylater: { r: 5.14, tinta: 0.26 },
   kredivo: { r: 3.03, tinta: 0.32 },
   akulaku: { r: 4.62, tinta: 0.27 },
-  atome: { r: 5.29, tinta: 0.33 },
 }
 type LogoKey = keyof typeof LOGO
 const CARD_BRANDS: CardBrand[] = ['Visa', 'Mastercard', 'JCB', 'Amex']
-// Layanan PayLater yang ditampilkan di bawah nama, sebanyak merek kartu (usulan, perlu persetujuan: Atome menggantikan GoPayLater
-// karena berkas logo resmi GoPayLater tidak tersedia).
-const PAYLATER: LogoKey[] = ['spaylater', 'kredivo', 'akulaku', 'atome']
+// Layanan PayLater yang ditampilkan di bawah nama. Atome dihapus atas permintaan Haidar (7 Desember 2026); GoPayLater tidak
+// dipakai karena berkas logo resminya tidak tersedia.
+const PAYLATER: LogoKey[] = ['spaylater', 'kredivo', 'akulaku']
 
 export function logoKey(m: PayMethod): LogoKey | null {
   switch (m.kind) {
@@ -58,7 +57,7 @@ export function brandKey(b: CardBrand): LogoKey {
 }
 
 // Logo yang bagian gelapnya tidak terbaca di latar gelap punya versi putih ({kunci}-gelap.svg).
-const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa', 'atome'])
+const PUNYA_GELAP = new Set<LogoKey>(['qris', 'gopay', 'ovo', 'bca', 'mandiri', 'bni', 'bri', 'visa'])
 
 // Ukuran optik: luas logo dikali akar kepadatan tintanya dibuat sama (luas), lalu dibatasi kotak w x h.
 // Dengan begitu logo yang lebar atau padat seperti OVO dan BCA tidak terasa lebih besar dari GoPay atau DANA.

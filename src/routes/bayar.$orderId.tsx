@@ -7,7 +7,7 @@ import { demo, useDemo } from '@/demo/store'
 import { clockLabel, dayLabel, mmss, wibDate } from '@/demo/time'
 import { brandKey, LogoMetode, logoKey, PilihMetode } from '@/features/metode-bayar'
 import { RetryOrderButton } from '@/features/retry'
-import { tandaiKarcis } from '@/lib/arah'
+import { tandaiBerhasil, tandaiKarcis } from '@/lib/arah'
 import { errorCode, errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
 import { bunyi } from '@/lib/sound'
@@ -84,14 +84,15 @@ function PayPage() {
     }
     bunyi.berhasil()
     tandaiKarcis(order.id)
-    // Tanda berhasil hanya sebentar di layar bayar (butir 78), lalu langsung ke kode ambil. Ketuk untuk melewatinya.
+    // Tanda berhasil tampil 1,5 detik di atas layar bayar (butir 78 dan 85), lalu larut ke kode ambil. Ketuk untuk melewatinya.
     setBerhasil(true)
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(keKodeAmbil, 1100)
+    timer.current = window.setTimeout(keKodeAmbil, 1500)
   }
 
   function keKodeAmbil() {
     window.clearTimeout(timer.current)
+    tandaiBerhasil()
     void navigate({ to: '/pesanan/$orderId', params: { orderId: order.id }, replace: true })
   }
 
@@ -214,7 +215,7 @@ function PayPage() {
         </div>
       </div>
       {berhasil && (
-        <div role="status" onClick={keKodeAmbil} className="layar-berhasil fixed inset-0 z-[60] flex items-center justify-center bg-canvas/90 px-6 backdrop-blur-sm">
+        <div role="status" onClick={keKodeAmbil} className="layar-berhasil fixed inset-0 z-[60] flex items-center justify-center bg-canvas px-6">
           <div className="text-center">
             <svg aria-hidden="true" viewBox="0 0 64 64" className="berhasil-ikon mx-auto size-24 text-ok" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="32" cy="32" r="27" className="fill-ok-soft stroke-none" />

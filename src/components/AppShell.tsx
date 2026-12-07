@@ -119,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
         {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
-        <div ref={akarRef} className={`geser-isi min-h-dvh ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[16.25rem]') : ''}`}>
+        <div ref={akarRef} className={`geser-isi min-h-dvh ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[14.25rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -174,7 +174,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[16.25rem]') : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[14.25rem]') : ''} ${
                   topLevel ? `bottom-[calc(5rem+var(--dasar-menu))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-(--dasar-bilah)'
                 }`}
               >
@@ -296,7 +296,7 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
   const rel = ciut || !layarLebar
   return (
     <aside
-      className={`on-brand samping-kaca fixed top-3 bottom-3 left-3 z-30 hidden flex-col overflow-hidden rounded-[1.75rem] text-on-brand transition-[width] duration-(--gerak-sedang) ease-(--kurva-pegas) md:flex ${lebar ? 'w-24 lg:w-64' : 'w-24'}`}
+      className={`on-brand samping-kaca fixed top-3 bottom-3 left-3 z-30 hidden flex-col overflow-hidden rounded-[1.75rem] text-on-brand transition-[width] duration-(--gerak-sedang) ease-(--kurva-pegas) md:flex ${lebar ? 'w-24 lg:w-56' : 'w-24'}`}
     >
       <div className={`flex h-20 shrink-0 items-center px-3 ${lebar ? 'justify-center lg:justify-between lg:pl-5' : 'justify-center'}`}>
         <Link to={homeOf(role)} className="flex min-h-11 min-w-11 items-center justify-center" aria-label="jaminin, ke halaman utama">

@@ -891,12 +891,12 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 
 /* Setelah bayar, karcis keluar dari celah di tepi atasnya seperti dicetak. Celah hanya ada selama animasi. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Mulai setelah centang Pembayaran berhasil hampir selesai tergambar. */
+  /* Mulai sementara layar Pembayaran berhasil masih larut, jadi tiket tercetak tanpa jeda kosong sesudahnya. */
   .karcis-cetak {
-    animation: karcis-celah var(--gerak-lambat) linear var(--gerak-lambat) backwards;
+    animation: karcis-celah var(--gerak-lambat) linear var(--gerak-cepat) backwards;
   }
   .karcis-cetak > .tiket {
-    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) var(--gerak-lambat) backwards;
+    animation: karcis-keluar var(--gerak-lambat) var(--kurva-pegas) var(--gerak-cepat) backwards;
   }
   /* Lingkaran centang meloncat kecil saat centang selesai. */
   .berhasil-ikon {
@@ -1854,5 +1854,37 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 @keyframes layar-berhasil-muncul {
   from {
     opacity: 0;
+  }
+}
+
+/* Layar berhasil ke kode ambil: halaman bayar dan halaman kode ambil bertukar diam-diam di balik layar berhasil yang
+   pekat, lalu layar itu larut sambil sedikit membesar sehingga tiket yang sedang tercetak terlihat. Selama larut,
+   layar berhasil tetap di atas menu samping yang baru muncul. */
+:active-view-transition-type(berhasil) .layar-berhasil {
+  view-transition-name: layar-berhasil;
+}
+
+:root:active-view-transition-type(berhasil)::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+:root:active-view-transition-type(berhasil)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(layar-berhasil) {
+  z-index: 10;
+}
+
+::view-transition-old(layar-berhasil) {
+  animation: var(--gerak-lambat) var(--kurva-pudar) both layar-berhasil-larut;
+}
+
+@keyframes layar-berhasil-larut {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
   }
 }
