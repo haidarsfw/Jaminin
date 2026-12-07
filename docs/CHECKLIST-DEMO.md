@@ -2,6 +2,11 @@
 
 Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap dicek** (sudah lolos uji otomatis, tinggal dicek Haidar di HP).
 
+## Sebelum demo (pagi 8 Desember)
+
+- [ ] Perbarui PWA di setiap perangkat: buka Jaminin, tunggu sebentar, lalu buka Akun dan ketuk **Pasang versi baru** kalau muncul. Kalau tidak muncul, tutup penuh aplikasinya (Mac: Cmd+Q, iPhone dan iPad: geser tutup dari pengalih aplikasi) lalu buka lagi. Versi baru memang baru aktif setelah aplikasi dibuka ulang (keputusan Haidar, 6 Desember), jadi tampilan lama yang masih terlihat setelah deploy belum tentu salah.
+- [ ] Reset demo dari Akun supaya pesanan, keranjang, dan pilihan terakhir dari latihan hilang.
+
 ## A. Perbaikan dasar (prioritas)
 
 - [ ] 1. Pindah tab Beranda, Pesanan, Akun mulus, tanpa kedip, posisi gulir tiap tab tetap. **Siap dicek** (pita biru langsung berganti, isi memudar masuk; tidak ada lagi dua halaman bertumpuk)
