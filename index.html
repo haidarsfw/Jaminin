@@ -88,8 +88,9 @@
     <!-- Layar awal biru tua dengan logo, sama dengan gambar pembuka iPhone dan kepala halaman, supaya membuka atau
          memuat ulang aplikasi tidak menampilkan layar hitam atau putih. Dihapus main.tsx setelah aplikasi tampil. -->
     <style>
-      html { background: #27323f; }
-      html[data-theme='dark'] { background: #1a2531; }
+      /* :where tanpa bobot, jadi kanvas dari styles.css menang begitu CSS aplikasi termuat. */
+      :where(html) { background: #27323f; }
+      :where(html[data-theme='dark']) { background: #1a2531; }
       #layar-awal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #27323f; transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1); }
       html[data-theme='dark'] #layar-awal { background: #1a2531; }
       #layar-awal.pergi { opacity: 0; pointer-events: none; }

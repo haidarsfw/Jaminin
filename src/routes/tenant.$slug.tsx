@@ -132,7 +132,7 @@ function TenantPage() {
               </h2>
               {/* Kolom sempit (HP): baris dengan foto di kanan. Kolom 32rem ke atas: kartu foto besar, 2 sampai 4 kolom. */}
               <div className="@container">
-              <ul className="grid gap-3 @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4">
+              <ul className="grid gap-3 @lg:auto-rows-fr @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4">
                 {items.map((item) => {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0
@@ -146,12 +146,13 @@ function TenantPage() {
                         disabled={!item.available}
                         className="flex h-full w-full items-stretch gap-3 overflow-hidden kartu rounded-3xl bg-surface p-3 text-left transition hover:bg-surface-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:active:scale-100 @lg:flex-col @lg:gap-0 @lg:p-0"
                       >
-                        <span className={`order-1 min-w-0 flex-1 py-1 @lg:order-2 @lg:px-4 @lg:pt-3 @lg:pb-17 ${item.available ? '' : 'opacity-60'}`}>
+                        {/* Kartu besar setinggi sama dan harga menempel di dasar, jadi harga sejajar di semua kartu walau nama dua baris. */}
+                        <span className={`order-1 min-w-0 flex-1 py-1 @lg:order-2 @lg:flex @lg:flex-col @lg:px-4 @lg:pt-3 @lg:pb-17 ${item.available ? '' : 'opacity-60'}`}>
                           <span className="block font-semibold text-balance">{item.name}</span>
                           <span className="mt-0.5 block text-sm text-muted">
                             {[prepLabel(item.prepMinutes), ...item.tags.map((t) => TAG[t] ?? t), item.optionGroups.length ? 'Ada pilihan' : null].filter(Boolean).join(' · ')}
                           </span>
-                          <span className="tabular mt-2 block font-bold @lg:text-lg @lg:font-extrabold">{rupiah(item.price)}</span>
+                          <span className="tabular mt-2 block font-bold @lg:mt-auto @lg:pt-2 @lg:text-lg @lg:font-extrabold">{rupiah(item.price)}</span>
                           {!item.available && <span className="mt-1 block text-sm font-semibold text-danger">Habis</span>}
                           {inCart >= MAX_QUANTITY ? (
                             <span className="mt-1 block text-sm font-semibold text-muted">Maksimal {MAX_QUANTITY} porsi</span>

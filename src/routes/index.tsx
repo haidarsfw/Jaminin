@@ -187,7 +187,7 @@ function Home() {
           <h2 id="judul-menu" className="mb-3 text-lg font-bold">
             Menu
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
+          <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {menuHits.map(({ tenant, item }) => (
               <li key={item.id}>
                 <MenuHit tenant={tenant} item={item} />
@@ -209,9 +209,10 @@ function Home() {
                 <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="kartu isolate flex w-full flex-col overflow-hidden rounded-3xl bg-surface transition-transform active:scale-[0.98]">
                   {/* Sudut atas foto dibulatkan sendiri: Safari tidak selalu memotong isi kartu yang bergerak di dalam deret gulir. */}
                   <FoodPhoto src={tenant.photo} slug={tenant.slug} className="aspect-[4/3] w-full !rounded-b-none !rounded-t-[calc(1.5rem-1px)]" />
-                  <span className="block p-3">
+                  {/* Baris Siap menempel di dasar kartu, jadi sejajar di semua kartu walau nama tenant dua baris. */}
+                  <span className="flex flex-1 flex-col p-3">
                     <span className="block font-semibold text-balance">{tenant.name}</span>
-                    <span className="tabular mt-0.5 flex items-center gap-1 text-sm font-semibold text-ok">
+                    <span className="tabular mt-auto flex items-center gap-1 pt-0.5 text-sm font-semibold text-ok">
                       <Icon name="jam" size={16} />
                       Siap {earliest!.date === today ? '' : 'besok '}
                       {clockLabel(earliest!.minutes)}
@@ -251,7 +252,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
+          <ul className="grid auto-rows-fr gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id} data-vt={namaPapan('tenant', tenant.id)}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
@@ -442,10 +443,10 @@ function MenuHit({ tenant, item }: { tenant: Tenant; item: MenuItem }) {
       className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition-colors hover:bg-surface-2"
     >
       <FoodPhoto src={item.photo} kecil className="size-16" />
-      <span className="min-w-0 flex-1">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="block font-semibold">{item.name}</span>
         <span className="block text-sm text-muted">{tenant.name}</span>
-        <span className="tabular block text-sm">
+        <span className="tabular mt-auto block text-sm">
           {rupiah(item.price)}
           {!item.available && <span className="font-semibold text-danger"> · Habis</span>}
         </span>
@@ -462,10 +463,11 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   return (
     <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
       <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20" />
-      <div className="min-w-0 flex-1 py-0.5">
+      {/* Semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar, jadi sejajar di semua kartu. */}
+      <div className="flex min-w-0 flex-1 flex-col py-0.5">
         <p className="font-semibold">{tenant.name}</p>
         <p className="mt-0.5 line-clamp-1 text-sm text-muted">{tenant.description}</p>
-        <p className="mt-1.5 text-sm">
+        <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (
             <span className="font-semibold text-warn-ink">Tutup sementara</span>
           ) : chosen ? (
