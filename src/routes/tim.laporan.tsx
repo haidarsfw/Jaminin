@@ -135,7 +135,7 @@ function RefundForm({ order: o, onDone }: { order: Order; onDone: () => void }) 
   const [error, setError] = useState<string | null>(null)
   return (
     <form
-      className="space-y-3 kartu rounded-3xl bg-surface-2 p-4"
+      className="panel-muncul space-y-3 kartu rounded-3xl bg-surface-2 p-4"
       onSubmit={(e) => {
         e.preventDefault()
         setError(null)

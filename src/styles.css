@@ -1053,6 +1053,18 @@ dialog[open][data-tutup]::backdrop {
   animation: pudar-masuk var(--gerak-cepat) var(--kurva-pudar) 80ms both;
 }
 
+/* Panel yang dibuka di tempat (formulir uang kembali) naik sedikit sambil memudar, tidak muncul mendadak. */
+.panel-muncul {
+  animation: panel-muncul var(--gerak-cepat) var(--kurva-pegas) both;
+}
+
+@keyframes panel-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
 @keyframes stepper-muncul {
   from {
     transform: scale(0.92);
