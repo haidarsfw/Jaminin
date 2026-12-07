@@ -32,7 +32,7 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 - [ ] 17. Roda jam dua kolom di lembar Ganti jam. **Siap dicek**
 - [ ] 18. Kotak centang untuk Minta alat makan, sakelar ringkas netral untuk sakelar biasa, kaca hanya untuk pengaturan. **Belum**
 - [ ] 19. Pertanyaan terbuka: ikon PayLater, kartu uji 0002. **Belum**
-- [ ] 25. Tiket kode ambil dan layar Tunjukkan ke penjual seperti karcis kertas (disetujui Haidar 7 Desember, foto `docs/usulan/tiket-sebelum-sesudah.png`), tanpa ikon perbesar. **Sedang**
+- [ ] 25. Tiket kode ambil dan layar Tunjukkan ke penjual seperti karcis kertas (disetujui Haidar 7 Desember, foto `docs/usulan/tiket-sebelum-sesudah.png`), tanpa ikon perbesar. **Siap dicek**
 
 ## C. Tambahan (setelah A dan B)
 

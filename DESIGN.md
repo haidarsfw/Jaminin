@@ -295,7 +295,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 - **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
 
 ### Tiket Kode Ambil (komponen khas)
-Bidang kuning tiket dengan kode 4 karakter berhuruf isi tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan.
+Bidang kuning tiket dengan kode 4 karakter berhuruf Bricolage Grotesque tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan. Permukaannya seperti karcis kertas tebal (keputusan Haidar 7 Desember): gradasi kuning tipis dari atas ke bawah, sorot putih di tepi atas, bayangan dalam di tepi bawah, potongan kanan sedikit lebih gelap, dan QR di kotak putih yang terangkat dengan tulisan kecil "Ketuk untuk perbesar", tanpa ikon perbesar. Layar Tunjukkan ke penjual memakai tiket yang sama dalam posisi tegak: sobekan mendatar memisahkan tempat dan judul dari QR dan kode.
 
 ### Kartu Pesanan Berjalan
 Kartu di halaman Pesanan: foto tenant, nama dengan nomor pesanan, jam ambil, dan kode ambil kuning di kanan. Di layar di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tetap satu baris (foto 30 dan 31, pilihan B). Di bawahnya ada empat garis langkah dan status.

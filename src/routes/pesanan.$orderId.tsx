@@ -138,24 +138,22 @@ function OrderPage() {
       {active && o.pickupCode && (
         <>
         <div className={`tiket-bayang transition-transform duration-(--gerak-kilat) has-[.tiket-tombol:active]:scale-[0.98] ${cetak ? 'karcis-cetak' : ''}`}>
-          <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl bg-kuning text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
+          <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
             <div className="min-w-0 p-5">
-              <p className="text-sm font-semibold">{o.status === 'siap' ? 'Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
-              <p data-testid="kode-ambil" className="tabular mt-2 text-[2rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-[2.5rem]">
+              <p className="text-sm font-semibold text-on-kuning/75">{o.status === 'siap' ? 'Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
+              <p data-testid="kode-ambil" className="tabular mt-1.5 font-display text-[2.25rem] leading-none font-extrabold tracking-[0.1em] min-[380px]:text-[2.75rem]">
                 {o.pickupCode}
               </p>
-              <p className="mt-3 text-sm font-semibold">
-                {orderNo(o.number)} atas nama {o.pickupName}
+              <p className="mt-4 text-sm">
+                <span className="font-bold">{orderNo(o.number)}</span> atas nama <span className="font-bold">{o.pickupName}</span>
               </p>
             </div>
-            <div className="flex items-center justify-center p-3">
+            <div className="tiket-potongan flex flex-col items-center justify-center gap-1.5 p-3">
               {/* Saat diperbesar, kotak QR "terlepas" dari tiket: tempatnya tinggal garis putus-putus. */}
-              <div ref={qrRef} className={`relative rounded-xl p-1.5 ${besar ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'bg-white'}`}>
+              <div ref={qrRef} className={`rounded-xl p-1.5 ${besar ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'tiket-qr bg-white'}`}>
                 <QRCodeSVG value={`JMN1:${o.id}:${o.pickupCode}`} size={88} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} className={`size-18 min-[380px]:size-22 ${besar ? 'invisible' : ''}`} />
-                <span aria-hidden="true" className={`absolute -right-2 -bottom-2 flex size-7 items-center justify-center rounded-full bg-on-kuning text-kuning shadow-raised transition-opacity duration-(--gerak-cepat) ${besar ? 'opacity-0' : ''}`}>
-                  <Icon name="perbesar" size={16} />
-                </span>
               </div>
+              <p aria-hidden="true" className="text-center text-xs leading-tight font-semibold text-on-kuning/70">Ketuk untuk perbesar</p>
             </div>
             <button type="button" onClick={() => {
                 bunyi.kodeBuka()

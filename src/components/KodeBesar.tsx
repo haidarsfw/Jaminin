@@ -141,25 +141,29 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
       }}
     >
       <div className="safe-top safe-bottom flex h-full flex-col items-center justify-center gap-5 px-4">
-        <div ref={kartuRef} className="w-full max-w-[22rem] rounded-[2rem] bg-kuning px-5 pt-5 pb-6 text-center text-on-kuning shadow-float">
-          <p data-pudar className="truncate text-sm font-semibold">
-            {tempat}
-          </p>
-          <h2 id={judulId} data-pudar className="mt-1 text-2xl leading-tight font-extrabold">
-            Tunjukkan ke penjual
-          </h2>
-          <div ref={qrRef} className="mx-auto mt-4 w-fit rounded-2xl bg-white p-3">
-            <QRCodeSVG value={nilai} size={240} level="M" aria-label={`QR kode ambil ${kode}`} className="size-[min(62vw,15rem,38dvh)]" />
+        <div ref={kartuRef} className="tiket-tegak w-full max-w-[22rem] rounded-[2rem] text-center text-on-kuning">
+          <div className="px-5 pt-5 pb-4">
+            <p data-pudar className="truncate text-sm font-semibold text-on-kuning/75">
+              {tempat}
+            </p>
+            <h2 id={judulId} data-pudar className="mt-1 font-display text-2xl leading-tight font-extrabold">
+              Tunjukkan ke penjual
+            </h2>
           </div>
-          <p data-pudar data-testid="kode-besar" className="tabular mt-4 font-display text-[2.75rem] leading-none font-extrabold tracking-[0.14em] min-[380px]:text-5xl">
-            {kode}
-          </p>
-          <p data-pudar className="mt-3 font-semibold">
-            {baris}
-          </p>
-          <p data-pudar className="text-sm">
-            {jam}
-          </p>
+          <div className="px-5 pt-5 pb-6">
+            <div ref={qrRef} className="tiket-qr mx-auto w-fit rounded-2xl bg-white p-3">
+              <QRCodeSVG value={nilai} size={240} level="M" aria-label={`QR kode ambil ${kode}`} className="size-[min(62vw,15rem,38dvh)]" />
+            </div>
+            <p data-pudar data-testid="kode-besar" className="tabular mt-5 font-display text-[2.75rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-5xl">
+              {kode}
+            </p>
+            <p data-pudar className="mt-3 font-semibold">
+              {baris}
+            </p>
+            <p data-pudar className="text-sm text-on-kuning/75">
+              {jam}
+            </p>
+          </div>
         </div>
         <button
           ref={tombolRef}

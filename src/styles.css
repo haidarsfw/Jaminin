@@ -826,6 +826,57 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.55));
 }
 
+/* Permukaan tiket seperti karcis kertas tebal: kuning dengan gradasi tipis, sorot di tepi atas, dan bayangan dalam
+   di tepi bawah. Potongan kanan sedikit lebih gelap, dan QR duduk di kotak putih yang terangkat. */
+.tiket,
+.tiket-tegak {
+  background: linear-gradient(180deg, #fff57a, var(--c-kuning) 40%, #f9e231);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    inset 0 -2px 0 rgb(26 33 43 / 0.08);
+}
+
+.tiket {
+  overflow: hidden;
+}
+
+.tiket-potongan {
+  background: rgb(26 33 43 / 0.04);
+}
+
+.tiket-qr {
+  box-shadow:
+    0 0 0 1px rgb(26 33 43 / 0.08),
+    0 1px 2px rgb(26 33 43 / 0.14),
+    0 8px 16px -8px rgb(26 33 43 / 0.35);
+}
+
+/* Layar Tunjukkan ke penjual: tiket yang sama dalam posisi tegak. Sobekan mendatar memisahkan kepala (tempat dan
+   judul) dari QR dan kode; --y adalah tinggi kepala. */
+.tiket-tegak {
+  --r: 12px;
+  --y: 5.625rem;
+  position: relative;
+  -webkit-mask:
+    radial-gradient(circle var(--r) at 0 var(--y), #0000 98%, #000 100%),
+    radial-gradient(circle var(--r) at 100% var(--y), #0000 98%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle var(--r) at 0 var(--y), #0000 98%, #000 100%),
+    radial-gradient(circle var(--r) at 100% var(--y), #0000 98%, #000 100%);
+  mask-composite: intersect;
+}
+
+.tiket-tegak::before {
+  content: '';
+  position: absolute;
+  top: var(--y);
+  left: calc(var(--r) + 8px);
+  right: calc(var(--r) + 8px);
+  border-top: 2px dashed rgb(26 33 43 / 0.28);
+  transform: translateY(-1px);
+}
+
 /* Setelah bayar, karcis keluar dari celah di tepi atasnya seperti dicetak. Celah hanya ada selama animasi. */
 @media (prefers-reduced-motion: no-preference) {
   /* Mulai setelah centang Pembayaran berhasil hampir selesai tergambar. */
