@@ -205,22 +205,25 @@ textarea {
   caret-color: var(--c-accent);
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+/* Di layer base supaya kelas utilitas seperti truncate tetap menang: text-wrap ikut mengatur mode lipat baris. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-/* Judul besar memakai huruf tampilan; judul kecil seukuran label (text-sm, text-xs) tetap huruf isi. */
-h1,
-h2:not(.text-sm, .text-xs) {
-  font-family: var(--font-display);
-}
+  /* Judul besar memakai huruf tampilan; judul kecil seukuran label (text-sm, text-xs) tetap huruf isi. */
+  h1,
+  h2:not(.text-sm, .text-xs) {
+    font-family: var(--font-display);
+  }
 
-p,
-li,
-dd {
-  text-wrap: pretty;
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
 }
 
 .tabular {
@@ -1804,5 +1807,31 @@ dialog.kode-besar[open][data-tutup]::backdrop {
   .sakelar-jalur,
   .sakelar-tombol {
     transition: none;
+  }
+}
+
+/* Menu kecil di balik tombol ikon (Urutkan): tumbuh dari pojok kanan atas tombol, menutup lebih cepat. */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-kecil {
+    transform-origin: top right;
+    animation: menu-muncul var(--gerak-cepat) var(--kurva-pegas);
+  }
+  .menu-kecil[data-menutup] {
+    animation: menu-hilang var(--gerak-kilat) var(--kurva-pudar) forwards;
+  }
+}
+
+@keyframes menu-muncul {
+  from {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes menu-hilang {
+  to {
+    opacity: 0;
+    scale: 0.96;
   }
 }

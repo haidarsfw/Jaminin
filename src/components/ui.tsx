@@ -5,7 +5,7 @@ import { MAX_QUANTITY } from '@/demo/rules'
 import { useMundur } from '@/lib/kembali'
 import { bunyi } from '@/lib/sound'
 import { pasangTarikTutup } from '@/lib/tarik'
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type KeyboardEvent as KeyboardEventReact, type ReactNode } from 'react'
 import { LogoMark } from './Brand'
 import { Icon, type IconName } from './icons'
 
@@ -719,6 +719,104 @@ export function Tabs<T extends string>({
           {item.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+// Pilihan kecil di balik satu tombol ikon, misalnya Urutkan di Beranda (butir 76): tombolnya cukup ikon, pilihannya
+// muncul sebagai menu kecil di bawah tombol, rata kanan. Tutup lewat pilihan, ketuk di luar, atau Esc.
+export function MenuIkon<T extends string>({ label, ikon, value, onChange, items }: { label: string; ikon: IconName; value: T; onChange: (v: T) => void; items: { value: T; label: string }[] }) {
+  const [tahap, setTahap] = useState<'tutup' | 'buka' | 'menutup'>('tutup')
+  const tombol = useRef<HTMLButtonElement>(null)
+  const daftar = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const timer = useRef<number | undefined>(undefined)
+  const tutup = useCallback((fokus: boolean) => {
+    setTahap((t) => (t === 'buka' ? 'menutup' : t))
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setTahap('tutup'), 120)
+    if (fokus) tombol.current?.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  useEffect(() => {
+    if (tahap !== 'buka') return
+    const luar = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (!daftar.current?.contains(t) && !tombol.current?.contains(t)) tutup(false)
+    }
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') tutup(true)
+    }
+    document.addEventListener('pointerdown', luar)
+    document.addEventListener('keydown', esc)
+    daftar.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true })
+    return () => {
+      document.removeEventListener('pointerdown', luar)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [tahap, tutup])
+  const pilihan = items.find((i) => i.value === value)
+  function geser(e: KeyboardEventReact<HTMLDivElement>) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return
+    e.preventDefault()
+    const semua = [...(daftar.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    const i = semua.indexOf(document.activeElement as HTMLElement)
+    const n = semua.length
+    const ke = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n
+    semua[ke]?.focus()
+  }
+  return (
+    <div className="relative">
+      <button
+        ref={tombol}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={tahap === 'buka'}
+        aria-controls={tahap === 'tutup' ? undefined : id}
+        aria-label={`${label}: ${pilihan?.label ?? ''}`}
+        title={label}
+        onClick={() => (tahap === 'buka' ? tutup(false) : setTahap('buka'))}
+        className={`relative flex size-10 items-center justify-center rounded-full transition-[background-color,scale] duration-(--gerak-kilat) before:absolute before:-inset-0.5 active:scale-95 ${tahap === 'buka' ? 'bg-accent text-on-accent' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}
+      >
+        <Icon name={ikon} size={20} />
+      </button>
+      {tahap !== 'tutup' && (
+        <div
+          ref={daftar}
+          id={id}
+          role="menu"
+          aria-label={label}
+          onKeyDown={geser}
+          data-menutup={tahap === 'menutup' || undefined}
+          className="menu-kecil absolute top-full right-0 z-40 mt-2 w-48 rounded-2xl border border-line-soft bg-surface p-1.5 shadow-float"
+        >
+          <p aria-hidden="true" className="px-3 pt-1.5 pb-1 text-xs font-semibold text-muted">
+            {label}
+          </p>
+          {items.map((it) => {
+            const aktif = it.value === value
+            return (
+              <button
+                key={it.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={aktif}
+                onClick={() => {
+                  if (!aktif) {
+                    bunyi.pilih()
+                    onChange(it.value)
+                  }
+                  tutup(true)
+                }}
+                className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-semibold outline-none hover:bg-surface-2 focus-visible:bg-surface-2 ${aktif ? 'text-ink' : 'text-muted'}`}
+              >
+                <span className="min-w-0 flex-1">{it.label}</span>
+                {aktif && <Icon name="centang" size={18} />}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

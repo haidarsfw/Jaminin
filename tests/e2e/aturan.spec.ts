@@ -206,7 +206,10 @@ test('beranda: urutan A sampai Z hanya mengubah daftar tenant, bukan kartu dan d
   const kartuAwal = await kartu.textContent()
   const deretAwal = await deret.textContent()
 
-  await page.getByRole('radiogroup', { name: 'Urutkan' }).getByRole('radio', { name: 'A sampai Z' }).click()
+  await page.getByRole('button', { name: 'Urutkan: Paling cepat' }).click()
+  await page.getByRole('menu', { name: 'Urutkan' }).getByRole('menuitemradio', { name: 'A sampai Z' }).click()
+  await expect(page.getByRole('menu', { name: 'Urutkan' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Urutkan: A sampai Z' })).toBeFocused()
   const semua = page.getByRole('region', { name: 'Semua tenant' })
   await expect(semua.getByRole('listitem').first()).toContainText('Bakso Malang Mahkota')
   const nama = await semua.getByRole('listitem').evaluateAll((li) => li.map((x) => x.querySelector('p')?.textContent ?? ''))

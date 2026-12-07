@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
 import { BilahLangkah } from '@/components/Langkah'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { EmptyState, FoodPhoto, StatusText, Tabs, useNow, useWide } from '@/components/ui'
+import { EmptyState, FoodPhoto, MenuIkon, StatusText, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
 import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
@@ -226,29 +226,24 @@ function Home() {
       )}
 
       <section aria-labelledby="judul-tenant">
-        <div data-vt={namaPapan('beranda', 'judul-tenant')} className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        {/* Urutkan cukup tombol ikon kecil di kanan judul (butir 76); pilihannya muncul sebagai menu kecil. */}
+        <div data-vt={namaPapan('beranda', 'judul-tenant')} className="mb-3 flex items-center justify-between gap-2">
           <h2 id="judul-tenant" className="text-lg font-bold">
             {q ? 'Tenant' : 'Semua tenant'}
           </h2>
           {!q && (
-            <div className="flex items-center gap-2">
-              {/* Di layar 320 px label ini disembunyikan supaya pil tidak terpotong; nama grup tetap terbaca. */}
-              <span aria-hidden="true" className="hidden text-sm font-semibold text-muted min-[22.5rem]:inline">
-                Urutkan
-              </span>
-              <Tabs
-                peran="radio"
-                label="Urutkan"
-                value={sort}
-                onChange={(next) => {
-                  if (next !== sort) geserPapan(() => setSort(next), { saring: true })
-                }}
-                items={[
-                  { value: 'cepat', label: 'Paling cepat' },
-                  { value: 'abjad', label: 'A sampai Z' },
-                ]}
-              />
-            </div>
+            <MenuIkon
+              label="Urutkan"
+              ikon="urutkan"
+              value={sort}
+              onChange={(next) => {
+                if (next !== sort) geserPapan(() => setSort(next), { saring: true })
+              }}
+              items={[
+                { value: 'cepat', label: 'Paling cepat' },
+                { value: 'abjad', label: 'A sampai Z' },
+              ]}
+            />
           )}
         </div>
         {q && tenantHits.length === 0 && menuHits.length === 0 ? (
@@ -256,7 +251,8 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid auto-rows-fr gap-3 md:grid-cols-2 md:gap-4 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
+          <ul className="grid auto-rows-fr grid-cols-1 gap-3 @[44rem]:grid-cols-2 @[44rem]:gap-4 @[66rem]:grid-cols-3 @[88rem]:grid-cols-4">
+            {/* Kolom bertambah hanya kalau tiap kartu tetap selebar kartu di HP, supaya nama tenant tidak terpotong (iPad tegak satu kolom). */}
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id} data-vt={namaPapan('tenant', tenant.id)}>
                 <TenantCard tenant={tenant} earliest={earliest} today={today} chosen={chosen} prep={prep} />
@@ -469,8 +465,9 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
       <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20" />
       {/* Semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar, jadi sejajar di semua kartu. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        <p className="font-semibold">{tenant.name}</p>
-        <p className="mt-0.5 line-clamp-1 text-sm text-muted">{tenant.description}</p>
+        {/* Nama satu baris dan deskripsi selalu dua baris, jadi semua kartu serasi (butir 75). */}
+        <p className="truncate font-semibold">{tenant.name}</p>
+        <p className="mt-0.5 line-clamp-2 min-h-[2lh] text-sm text-muted">{tenant.description}</p>
         <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (
             <span className="font-semibold text-warn-ink">Tutup sementara</span>

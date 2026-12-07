@@ -185,6 +185,8 @@ const ICONS = {
     </>
   ),
   bawah: () => <path d="M6 9.5l6 6 6-6" />,
+  // Tiga garis memendek, untuk tombol Urutkan.
+  urutkan: () => <path d="M4 7h16M7 12h10M10 17h4" />,
   kanan: () => <path d="M9.5 6l6 6-6 6" />,
   samping: () => (
     <>
