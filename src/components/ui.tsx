@@ -235,6 +235,14 @@ export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { 
   )
 }
 
+// Daftar pilihan berkelompok seperti lembar metode bayar: satu wadah bersudut dengan garis pemisah antarbaris.
+// Menggantikan kotak terpisah berbingkai kuning dengan radio bawaan browser (keputusan Haidar, 7 Desember).
+export function ChoiceGroup({ children }: { children: ReactNode }) {
+  return <div className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line-soft bg-surface-2">{children}</div>
+}
+
+// Satu baris pilihan di dalam ChoiceGroup. Tetap input radio atau kotak centang sungguhan (tersembunyi) untuk papan ketik
+// dan pembaca layar; tandanya digambar sendiri di kanan: titik untuk pilih satu, kotak centang untuk pilih beberapa.
 export function Choice({
   name,
   value,
@@ -254,9 +262,9 @@ export function Choice({
 }) {
   return (
     <label
-      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 transition-colors ${
-        checked ? 'border-accent bg-accent-soft' : 'border-line-soft bg-surface-2 hover:bg-line-soft'
-      } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+      className={`flex min-h-13 items-center gap-3 px-4 py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-accent ${
+        checked ? 'bg-[color-mix(in_srgb,var(--c-kuning)_16%,transparent)] dark:bg-[color-mix(in_srgb,var(--c-kuning)_10%,transparent)]' : 'hover:bg-line-soft'
+      } ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
     >
       <input
         type={type}
@@ -268,9 +276,21 @@ export function Choice({
           onChange(e.target.checked)
           bunyi.pilih()
         }}
-        className="size-5 accent-[var(--c-accent)]"
+        className="sr-only"
       />
-      <span className="flex-1">{children}</span>
+      <span className={`min-w-0 flex-1 ${checked ? 'font-semibold' : ''}`}>{children}</span>
+      {type === 'radio' ? (
+        <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-(--gerak-kilat) ${checked ? 'border-accent' : 'border-line'}`}>
+          <span className={`size-3 rounded-full bg-accent transition-[scale,opacity] duration-(--gerak-kilat) ${checked ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} />
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className={`flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors duration-(--gerak-kilat) ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
+        >
+          <Icon name="centang" size={16} className={`transition-[scale,opacity] duration-(--gerak-kilat) ${checked ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} />
+        </span>
+      )}
     </label>
   )
 }

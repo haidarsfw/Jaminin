@@ -262,7 +262,9 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 
 ### Chips dan Tabs
 - **Tabs:** wadah bulat permukaan 2; tab aktif biru tinta (kuning di tema gelap) dengan bayangan tombol; tab lain abu teks. Tinggi 2.75rem.
-- **Segmented:** bentuk yang sama untuk pilihan tunggal (tema, pengingat), tetap radio sungguhan.
+- **Segmented:** kontrol bersegmen kaca untuk pilihan tunggal pendek seperti Tema, tetap radio sungguhan.
+- **Ubin jam:** pilihan berupa jam atau menit (menit jam ambil, jam pengingat pesanan, pengingat bawaan di Akun) memakai ubin bersudut 1rem di permukaan 2 dengan angka tebal 800 di atas keterangan kecil; ubin terpilih memakai warna aksi dengan bayangan tombol. Pilihan Haidar 7 Desember (versi C), menggantikan daftar radio.
+- **Daftar pilihan:** pilihan berupa teks (metode bayar, pilihan menu seperti suhu dan gula, kategori laporan) memakai daftar berkelompok `ChoiceGroup`: satu wadah permukaan 2 bersudut 1rem dengan garis pemisah, tanda di kanan (titik untuk pilih satu, kotak centang untuk pilih beberapa) berwarna aksi, dan baris terpilih bersemu kuning tipis dengan teks tebal. Radio bawaan browser dan kotak berbingkai kuning tidak dipakai lagi (keputusan Haidar 7 Desember).
 - **Chip waktu beranda:** "Secepatnya" dan jam jeda kuliah, tinggi minimal 3rem, bulat penuh.
 - **Pemilih jam ambil:** dua langkah, jam dulu lalu menit tiap 5 menit dengan sisa kuotanya (`SlotPicker`).
 

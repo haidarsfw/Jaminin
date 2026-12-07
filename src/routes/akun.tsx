@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
 import { useState, type ReactNode } from 'react'
-import { Button, Choice, confirmDialog, Dialog, Field, Input, Notice, PageHeader, Segmented, Toggle } from '@/components/ui'
+import { Button, confirmDialog, Dialog, Field, Input, Notice, PageHeader, Segmented, Toggle } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
@@ -9,7 +9,7 @@ import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/l
 import { enableNotifications, notificationPermission } from '@/lib/notify'
 import { pasangVersiBaru, useVersiBaru } from '@/lib/pembaruan'
 import { ACCOUNTS } from '@/lib/roles'
-import { setBunyi, useBunyi } from '@/lib/sound'
+import { bunyi, setBunyi, useBunyi } from '@/lib/sound'
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
 
 export const Route = createFileRoute('/akun')({
@@ -196,23 +196,31 @@ function PickupSettings() {
       </Dialog>
 
       <Dialog open={editing === 'pengingat'} onClose={() => setEditing(null)} title="Ingatkan sebelum jam ambil">
-        <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm text-muted">Kabar pengingat muncul sekian menit sebelum jam ambil.</legend>
-          {REMINDERS.map((m) => (
-            <Choice
-              key={m}
-              name="pengingat"
-              value={String(m)}
-              checked={state.profile.reminderMinutes === m}
-              onChange={() => {
-                demo.setProfile({ reminderMinutes: m })
-                setEditing(null)
-              }}
-            >
-              {m} menit sebelumnya
-            </Choice>
-          ))}
-        </fieldset>
+        <p className="mb-3 text-sm text-pretty text-muted">Berlaku untuk semua pesanan yang pengingatnya belum kamu ubah sendiri.</p>
+        {/* Ubin seperti lembar pengingat di halaman pesanan (versi C pilihan Haidar), bukan daftar radio. */}
+        <div role="radiogroup" aria-label="Menit sebelum jam ambil" className="grid grid-cols-3 gap-2">
+          {REMINDERS.map((m) => {
+            const pilihan = state.profile.reminderMinutes === m
+            return (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={pilihan}
+                aria-label={`${m} menit sebelum jam ambil`}
+                onClick={() => {
+                  if (!pilihan) bunyi.pilih()
+                  demo.setProfile({ reminderMinutes: m })
+                  setEditing(null)
+                }}
+                className={`flex min-h-18 flex-col items-center justify-center rounded-2xl px-1 py-2 transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${pilihan ? 'bg-accent text-on-accent shadow-button' : 'bg-surface-2 text-ink hover:bg-line-soft'}`}
+              >
+                <span className="tabular text-xl font-extrabold">{m}</span>
+                <span className="text-xs font-semibold">menit</span>
+              </button>
+            )
+          })}
+        </div>
       </Dialog>
     </>
   )

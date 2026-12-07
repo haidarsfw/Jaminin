@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { GlassBack } from '@/components/Glass'
 import { Icon } from '@/components/icons'
 import { useEffect, useRef, useState } from 'react'
-import { Button, Choice, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
+import { Button, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { useMundur } from '@/lib/kembali'
 import { fastestPrep, firstAvailable, MAX_QUANTITY } from '@/demo/rules'
@@ -352,21 +352,23 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
                 {group.minSelect > 0 ? `Wajib, pilih ${group.minSelect}` : group.maxSelect > 1 ? `Opsional, maksimal ${group.maxSelect}` : 'Opsional'}
               </span>
             </legend>
-            {group.options.map((option) => (
-              <Choice
-                key={option.id}
-                type={group.maxSelect === 1 && group.minSelect >= 1 ? 'radio' : 'checkbox'}
-                name={group.id}
-                value={option.id}
-                checked={(picked[group.id] ?? []).includes(option.id)}
-                onChange={(checked) => toggle(group, option.id, checked)}
-              >
-                <span className="flex justify-between gap-2">
-                  <span>{option.name}</span>
-                  {option.priceDelta > 0 && <span className="tabular text-muted">+{rupiah(option.priceDelta)}</span>}
-                </span>
-              </Choice>
-            ))}
+            <ChoiceGroup>
+              {group.options.map((option) => (
+                <Choice
+                  key={option.id}
+                  type={group.maxSelect === 1 && group.minSelect >= 1 ? 'radio' : 'checkbox'}
+                  name={group.id}
+                  value={option.id}
+                  checked={(picked[group.id] ?? []).includes(option.id)}
+                  onChange={(checked) => toggle(group, option.id, checked)}
+                >
+                  <span className="flex justify-between gap-2">
+                    <span>{option.name}</span>
+                    {option.priceDelta > 0 && <span className="tabular text-muted">+{rupiah(option.priceDelta)}</span>}
+                  </span>
+                </Choice>
+              ))}
+            </ChoiceGroup>
           </fieldset>
         ))}
         <div className="flex items-center justify-between">

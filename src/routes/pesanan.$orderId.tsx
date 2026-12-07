@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { keadaanRuas, Ruas } from '@/components/Langkah'
 import { KodeBesar } from '@/components/KodeBesar'
 import { SlotPicker, useSlots } from '@/components/SlotPicker'
-import { Button, Card, Choice, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
+import { Button, Card, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, Field, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { reminderOf, replacementsFor } from '@/demo/engine'
 import { canBuyerReschedule, paidAmount, pickupMs } from '@/demo/rules'
@@ -471,11 +471,13 @@ function ReportDialog({ order: o, onClose }: { order: Order; onClose: () => void
         >
           <fieldset className="space-y-2">
             <legend className="text-sm font-semibold">Masalahnya</legend>
-            {(Object.keys(CATEGORY) as ReportCategory[]).map((c) => (
-              <Choice key={c} name="kategori" value={c} checked={category === c} onChange={() => setCategory(c)}>
-                {CATEGORY[c]}
-              </Choice>
-            ))}
+            <ChoiceGroup>
+              {(Object.keys(CATEGORY) as ReportCategory[]).map((c) => (
+                <Choice key={c} name="kategori" value={c} checked={category === c} onChange={() => setCategory(c)}>
+                  {CATEGORY[c]}
+                </Choice>
+              ))}
+            </ChoiceGroup>
           </fieldset>
           <Field label="Ceritakan" hint={`Sisa ${500 - story.length} karakter`} error={error}>
             {(p) => <TextArea id={p.id} aria-describedby={p.describedBy} invalid={p.invalid} value={story} onChange={(e) => setStory(e.target.value.slice(0, 500))} rows={4} />}
