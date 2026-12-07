@@ -13,11 +13,13 @@ import { addToCart, getCart, lineKey, porsiMenu, setQuantity, useCart } from '@/
 import { bunyi } from '@/lib/sound'
 import { baruDitambah, tandaiTambah, terbangKeKeranjang } from '@/lib/terbang'
 import { rupiah } from '@/lib/format'
+import { siapkanFotoTenant } from '@/lib/foto'
 import { GERAK, KURVA_PEGAS } from '@/lib/gerak'
 
 export const Route = createFileRoute('/tenant/$slug')({
   // ?menu=<id> dari hasil pencarian beranda langsung membuka rincian menu itu.
   validateSearch: (search: Record<string, unknown>): { menu?: string } => (typeof search.menu === 'string' ? { menu: search.menu } : {}),
+  loader: ({ params }) => siapkanFotoTenant(params.slug),
   component: TenantPage,
 })
 
