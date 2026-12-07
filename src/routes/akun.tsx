@@ -77,7 +77,7 @@ function AccountPage() {
         </li>
       </Group>
 
-      <Group title="Demo" footer={resetDone ? <Notice tone="success">Data demo sudah kembali ke awal.</Notice> : 'Mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang ikut dikosongkan.'}>
+      <Group title="Demo" footer={resetDone ? <Notice tone="success">Data demo sudah kembali ke awal.</Notice> : 'Mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang dan pilihan terakhir ikut dikosongkan.'}>
         <Row
           icon="ulang"
           label="Reset demo"

@@ -141,8 +141,10 @@ export const demo = {
     const { accountId, profile } = state
     state = freshState(Date.now())
     state.accountId = accountId
-    // Nama pengambilan dan menit pengingat milik pembeli, bukan data contoh, jadi tidak ikut direset.
-    state.profile = profile
+    // Nama pengambilan, pengingat, metode bayar, dan kartu milik pembeli, jadi tidak ikut direset. Pilihan terakhir
+    // berasal dari pesanan yang dihapus, jadi ikut dibuang (Usulan, perlu persetujuan).
+    const { terakhir: _, ...tetap } = profile
+    state.profile = tetap
     persist(state)
     emit()
   },

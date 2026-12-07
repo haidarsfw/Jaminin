@@ -56,5 +56,17 @@ test('pilihan terakhir: jam, pilihan menu, dan catatan diingat; bungkus dan alat
   await page.getByRole('button', { name: 'Ya, lanjutkan' }).click()
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
   await expect(page.getByLabel(/Catatan untuk penjual/)).toHaveValue('')
+
+  // Reset demo menghapus pesanan, jadi pilihan terakhir dari pesanan itu ikut hilang.
+  await page.goto('/akun')
+  await page.getByRole('button', { name: /^Reset demo/ }).click()
+  await page.getByRole('button', { name: 'Ya, lanjutkan' }).click()
+  await expect(page.getByText('Data demo sudah kembali ke awal.')).toBeVisible()
+  await page.goto('/')
+  await openTenant(page, 'Good Moments Coffee')
+  await page.getByRole('button', { name: /^Kopi Susu/ }).click()
+  dialog = page.getByRole('dialog', { name: 'Kopi Susu' })
+  await expect(dialog.getByRole('radio', { name: 'Dingin' })).not.toBeChecked()
+  await expect(dialog.getByText('Pilihan terakhirmu sudah terpilih.')).toBeHidden()
   expect(errors, errors.join('\n')).toEqual([])
 })
