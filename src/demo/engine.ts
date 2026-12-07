@@ -127,7 +127,19 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
   }
   s.orders.push(order)
   s.profile.method = method
+  ingatTerakhir(s, order)
   return order
+}
+
+// Catatan kosong menghapus catatan lama tenant itu, supaya pesanan berikutnya juga mulai kosong.
+function ingatTerakhir(s: DemoState, order: Order): void {
+  const lama = s.profile.terakhir
+  const pilihan = { ...lama?.pilihan }
+  for (const l of order.lines) pilihan[l.itemId] = l.options.map((o) => o.id)
+  const catatan = { ...lama?.catatan }
+  if (order.note) catatan[order.tenantId] = order.note
+  else delete catatan[order.tenantId]
+  s.profile.terakhir = { jam: order.pickupMinutes, pilihan, catatan }
 }
 
 const WALLETS: readonly Wallet[] = ['gopay', 'ovo', 'dana', 'shopeepay']

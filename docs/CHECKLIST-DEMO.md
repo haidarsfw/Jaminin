@@ -32,11 +32,11 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 ## B. Visual (ditanya dulu dengan foto atau video)
 
 - [ ] 17. Roda jam dua kolom di lembar Ganti jam. **Siap dicek**
-- [ ] 18. Kotak centang untuk Minta alat makan, sakelar ringkas netral untuk sakelar biasa, kaca hanya untuk pengaturan. **Belum**
+- [ ] 18. Kotak centang untuk Minta alat makan, sakelar ringkas netral untuk sakelar biasa, kaca hanya untuk pengaturan. **Siap dicek**
 - [ ] 19. Pertanyaan terbuka: ikon PayLater, kartu uji 0002. **Belum**
 - [ ] 25. Tiket kode ambil dan layar Tunjukkan ke penjual seperti karcis kertas (disetujui Haidar 7 Desember, foto `docs/usulan/tiket-sebelum-sesudah.png`), tanpa ikon perbesar. **Siap dicek**
 
 ## C. Tambahan (setelah A dan B)
 
-- [ ] 20. Pilihan terakhir: jam ambil, pilihan menu, catatan per tenant. **Belum**
-- [ ] 21. Lebih banyak animasi, logo layar memuat dengan jarum jam berputar. **Belum**
+- [ ] 20. Pilihan terakhir: jam ambil, pilihan menu, catatan per tenant. Bungkus dan alat makan tidak diingat. **Siap dicek** (pesan sekali dengan pilihan dan catatan, lalu pesan lagi dari tenant yang sama)
+- [ ] 21. Lebih banyak animasi, logo layar memuat dengan jarum jam berputar. **Logo memuat siap dicek** (layar awal saat PWA dibuka); animasi lain masih dikerjakan

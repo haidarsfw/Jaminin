@@ -95,6 +95,13 @@
       html[data-theme='dark'] #layar-awal { background: #1a2531; }
       #layar-awal.pergi { opacity: 0; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) { #layar-awal { transition: none; } }
+      /* Jarum garpu dan sendok berputar selama memuat, sama dengan .logo-memuat di styles.css (1800 ms = --gerak-ulang). */
+      #layar-awal .jarum-menit, #layar-awal .jarum-jam { transform-box: view-box; transform-origin: 28px 30px; }
+      @media (prefers-reduced-motion: no-preference) {
+        #layar-awal .jarum-menit { animation: jarum-awal 1800ms linear infinite; }
+        #layar-awal .jarum-jam { animation: jarum-awal 10800ms linear infinite; }
+      }
+      @keyframes jarum-awal { to { transform: rotate(1turn); } }
       /* Pita tak terlihat di tepi atas: iOS membaca warnanya untuk status bar sehingga tidak memakai buram tepi.
          Lebih dari 10 px supaya warna dibaca dari CSS, lebar penuh, tetap, dan teratas; background-clip: text membuatnya
          tidak melukis apa pun. */
@@ -108,9 +115,11 @@
       <svg width="72" height="72" viewBox="0 0 56 56">
         <circle cx="28" cy="28" r="26" fill="#ffef4d" />
         <circle cx="28" cy="28" r="19" fill="none" stroke="#1a212b" stroke-opacity=".35" stroke-width="2" />
-        <path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#1a212b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M28 30l8.5-7" stroke="#1a212b" stroke-width="3" stroke-linecap="round" />
-        <ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#1a212b" />
+        <path class="jarum-menit" d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#1a212b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <g class="jarum-jam">
+          <path d="M28 30l8.5-7" stroke="#1a212b" stroke-width="3" stroke-linecap="round" />
+          <ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#1a212b" />
+        </g>
         <circle cx="28" cy="30" r="2.8" fill="#1a212b" />
       </svg>
     </div>

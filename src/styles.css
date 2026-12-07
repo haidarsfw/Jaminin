@@ -1649,6 +1649,29 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
+/* Logo memuat (LogoMark putar): garpu berputar satu putaran tiap --gerak-ulang, sendok enam kali lebih lambat.
+   Layar awal di index.html memakai gerak yang sama dengan nilai tertulis karena CSS ini belum termuat. */
+.logo-memuat .jarum-menit,
+.logo-memuat .jarum-jam {
+  transform-box: view-box;
+  transform-origin: 28px 30px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-memuat .jarum-menit {
+    animation: jarum-putar var(--gerak-ulang) linear infinite;
+  }
+  .logo-memuat .jarum-jam {
+    animation: jarum-putar calc(var(--gerak-ulang) * 6) linear infinite;
+  }
+}
+
+@keyframes jarum-putar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* Logo tarik untuk menyegarkan (src/components/TarikSegar.tsx): sendok berputar di poros piring saat data dibaca ulang. */
 .segar-sendok {
   transform-box: view-box;
@@ -1726,4 +1749,60 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 
 .segmen .lg-segmented :is(.lg-tab, .lg-tab-copy)[data-selected] {
   font-weight: 600;
+}
+
+/* Sakelar ringkas di luar pengaturan (Sakelar di ui.tsx): jalur 44 x 26 px dengan tombol putih 20 px. Nyala hijau
+   aplikasi; mati abu lembut bergaris Abu Garis supaya batasnya tetap kontras 3:1. Kaca hanya untuk pengaturan Akun. */
+.sakelar-jalur {
+  position: relative;
+  display: block;
+  width: 2.75rem;
+  height: 1.625rem;
+  border-radius: 9999px;
+  background: var(--c-surface-2);
+  box-shadow:
+    inset 0 0 0 1.5px var(--c-line),
+    inset 0 1px 2px rgb(0 0 0 / 0.1);
+  transition:
+    background-color var(--gerak-cepat) var(--kurva-pudar),
+    box-shadow var(--gerak-cepat) var(--kurva-pudar);
+}
+
+.sakelar-jalur[data-nyala] {
+  background: var(--c-ok);
+  box-shadow:
+    inset 0 0 0 1.5px var(--c-ok),
+    inset 0 1px 2px rgb(0 0 0 / 0.16);
+}
+
+.sakelar-tombol {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 2px 6px -1px rgb(0 0 0 / 0.18);
+  transition:
+    translate var(--gerak-cepat) var(--kurva-pegas),
+    scale var(--gerak-kilat) var(--kurva-pudar);
+}
+
+.sakelar-jalur[data-nyala] .sakelar-tombol {
+  translate: 1.125rem 0;
+}
+
+/* Tombol sedikit melebar selama ditekan, seperti sakelar iOS, supaya ketukan terasa diterima. */
+.sakelar:active .sakelar-tombol {
+  scale: 1.12 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakelar-jalur,
+  .sakelar-tombol {
+    transition: none;
+  }
 }

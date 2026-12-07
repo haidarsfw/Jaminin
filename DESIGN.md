@@ -243,6 +243,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 - **Foto tenant:** foto kartu yang diketuk membesar menjadi foto halaman tenant dalam 320 ms dan mengecil kembali saat mundur. Semua bagian yang menyusul diatur selesai tepat saat foto mendarat. Di kartu "Paling cepat diambil", kotak, gradasi, dan teks ikut diberi nama, jadi memudar saat foto mulai bergerak dan muncul tepat saat foto mendarat.
 - **Angka:** angka yang berubah bergulir seperti odometer (`AngkaGulir`), hanya digit yang berubah.
 - **Karcis:** kode ambil keluar seperti dicetak, sekali saja setelah tombol Bayar sekarang.
+- **Memuat:** logo piring jam di layar awal dan keadaan Memuat bergerak seperti jam: garpu (jarum menit) satu putaran tiap `--gerak-ulang` 1,8 detik, linear, dan sendok (jarum jam) enam kali lebih lambat. Diam kalau Kurangi gerak menyala.
 - **Lembar dan jendela:** lembar bawah naik dalam 320 ms di HP dan turun dalam 200 ms. Jendela di layar lebar memudar naik dalam 200 ms dan hilang dalam 120 ms.
 - **Kurangi gerak:** semua gerak di atas mati, dan pindah halaman cukup pudar silang 120 ms (token kilat) tanpa celah.
 
@@ -262,7 +263,9 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 
 ### Chips dan Tabs
 - **Tabs:** wadah bulat permukaan 2; tab aktif biru tinta (kuning di tema gelap) dengan bayangan tombol; tab lain abu teks. Tinggi 2.75rem.
-- **Segmented:** kontrol bersegmen kaca untuk pilihan tunggal pendek seperti Tema, tetap radio sungguhan.
+- **Tabs sebagai pilihan:** pilihan tunggal pendek di luar pengaturan (Urutkan, Makan di mana, Status laporan) memakai Tabs yang sama dengan peran grup radio; di formulir selebar wadahnya dengan segmen dibagi rata.
+- **Segmented:** kontrol bersegmen kaca hanya untuk pengaturan di Akun seperti Tema, tetap radio sungguhan.
+- **Sakelar:** sakelar kaca hanya untuk pengaturan di Akun (Efek suara). Sakelar di luar pengaturan (menu tersedia di halaman penjual) memakai sakelar ringkas: jalur 44 x 26 px, tombol putih 20 px berbayang, nyala hijau, mati permukaan 2 bergaris Abu Garis, bidang sentuh 56 x 44 px. Pilihan ya atau tidak di formulir (Minta alat makan) memakai kotak centang yang sama dengan daftar pilihan (keputusan Haidar 7 Desember).
 - **Ubin jam:** pilihan berupa jam atau menit (menit jam ambil, jam pengingat pesanan, pengingat bawaan di Akun) memakai ubin bersudut 1rem di permukaan 2 dengan angka tebal 800 di atas keterangan kecil; ubin terpilih memakai warna aksi dengan bayangan tombol. Pilihan Haidar 7 Desember (versi C), menggantikan daftar radio.
 - **Daftar pilihan:** pilihan berupa teks (metode bayar, pilihan menu seperti suhu dan gula, kategori laporan) memakai daftar berkelompok `ChoiceGroup`: satu wadah permukaan 2 bersudut 1rem dengan garis pemisah, tanda di kanan (titik untuk pilih satu, kotak centang untuk pilih beberapa) berwarna aksi, dan baris terpilih bersemu kuning tipis dengan teks tebal. Radio bawaan browser dan kotak berbingkai kuning tidak dipakai lagi (keputusan Haidar 7 Desember).
 - **Chip waktu beranda:** "Secepatnya" dan jam jeda kuliah, tinggi minimal 3rem, bulat penuh.

@@ -10,8 +10,8 @@ import {
   Button,
   ButtonLink,
   Card,
-  Segmented,
   confirmDialog,
+  Centang,
   EmptyState,
   FoodPhoto,
   Field,
@@ -20,7 +20,7 @@ import {
   PageHeader,
   segarkanJam,
   Stepper,
-  Switch,
+  Tabs,
   TextArea,
   useNow,
 } from "@/components/ui";
@@ -88,7 +88,9 @@ function Checkout() {
   const [pickupName, setPickupName] = useState(state.profile.name);
   const [dining, setDining] = useState<Order["dining"]>("bungkus");
   const [cutlery, setCutlery] = useState(false);
-  const [note, setNote] = useState("");
+  // Catatan terakhir untuk tenant ini terisi lagi (permintaan 57); bungkus dan alat makan selalu mulai dari bawaan.
+  const catatanLama = cart ? state.profile.terakhir?.catatan?.[cart.tenantId] : undefined;
+  const [note, setNote] = useState(catatanLama ?? "");
   const [method, setMethod] = useState<PayMethod>(() => state.profile.method ?? QRIS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,6 +105,12 @@ function Checkout() {
     recalled?.date === date
       ? open.find((s) => s.minutes >= Number(recalled.time))
       : undefined;
+  // Tanpa jam dari beranda, jam ambil pesanan terakhir dipakai lagi kalau masih ada, atau jam terdekat sesudahnya.
+  const jamLama = state.profile.terakhir?.jam;
+  const dariTerakhir =
+    !fromHome && jamLama !== undefined
+      ? open.find((s) => s.minutes >= jamLama)
+      : undefined;
   const pickedSlot =
     picked !== null ? slots.find((s) => s.minutes === picked) : undefined;
   const slot =
@@ -112,6 +120,7 @@ function Checkout() {
         : nextOpenSlot(slots, picked)
       : undefined) ??
     fromHome ??
+    dariTerakhir ??
     open[0] ??
     null;
   // Jam yang terakhir tampil terpilih. Kalau jam itu tidak lagi tersedia dan pilihan pindah tanpa diketuk
@@ -144,6 +153,17 @@ function Checkout() {
       : homeFull && fromHome
         ? { from: homeFull.minutes, to: fromHome.minutes, alasan: "penuh", pastikan: false }
         : null;
+  // Keterangan hanya muncul kalau jam terakhir benar-benar mengubah pilihan bawaan (bukan sekadar jam tercepat).
+  const ketTerakhir =
+    picked === null &&
+    dariTerakhir &&
+    jamLama !== undefined &&
+    slot?.minutes === dariTerakhir.minutes &&
+    (dariTerakhir.minutes === jamLama || dariTerakhir !== open[0])
+      ? dariTerakhir.minutes === jamLama
+        ? "Sama dengan jam pesanan terakhirmu."
+        : `Jam pesanan terakhirmu, ${clockLabel(jamLama)}, ${slots.find((s) => s.minutes === jamLama)?.status === "penuh" ? "sudah penuh" : "tidak bisa dipilih"}. Jam terdekat sesudahnya sudah dipilih.`
+      : null;
   const unpaid = state.orders.find(
     (o) => o.buyer === "pembeli" && o.status === "menunggu_bayar",
   );
@@ -434,6 +454,12 @@ function Checkout() {
                   : `Jam ${clockLabel(shownOffer.from)} terlalu mepet, pesananmu tidak sempat disiapkan. Jam ${clockLabel(shownOffer.to)} sudah dipilih.`}
               </Notice>
             )}
+            {!shownOffer && ketTerakhir && (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted">
+                <Icon name="ulang" size={16} className="shrink-0" />
+                {ketTerakhir}
+              </p>
+            )}
           </Card>
 
           <Card className="space-y-4">
@@ -456,20 +482,31 @@ function Checkout() {
                 />
               )}
             </Field>
-            <Segmented
-              label="Makan di mana?"
-              value={dining}
-              onChange={setDining}
-              items={[
-                { value: "bungkus", label: "Bungkus" },
-                { value: "di_sini", label: "Makan di sini" },
-              ]}
-            />
-            <Switch checked={cutlery} onChange={setCutlery} ikon="alat" judul="Minta alat makan" keterangan="Sendok dan garpu plastik" />
+            <div>
+              <p aria-hidden="true" className="mb-2 text-sm font-semibold">
+                Makan di mana?
+              </p>
+              <Tabs
+                peran="radio"
+                penuh
+                label="Makan di mana?"
+                value={dining}
+                onChange={setDining}
+                items={[
+                  { value: "bungkus", label: "Bungkus" },
+                  { value: "di_sini", label: "Makan di sini" },
+                ]}
+              />
+            </div>
+            <Centang checked={cutlery} onChange={setCutlery} ikon="alat" judul="Minta alat makan" keterangan="Sendok dan garpu plastik" />
             <Field
               label="Catatan untuk penjual"
               optional
-              hint={`Sisa ${NOTE_LIMIT - note.length} karakter`}
+              hint={
+                catatanLama && note === catatanLama
+                  ? `Dari pesanan terakhirmu di tenant ini. Sisa ${NOTE_LIMIT - note.length} karakter`
+                  : `Sisa ${NOTE_LIMIT - note.length} karakter`
+              }
             >
               {(p) => (
                 <TextArea

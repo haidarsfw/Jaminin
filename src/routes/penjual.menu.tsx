@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Stepper, Toggle } from '@/components/ui'
+import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Sakelar, Stepper } from '@/components/ui'
 import { demo } from '@/demo/store'
 import type { MenuItem, Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
@@ -49,7 +49,7 @@ function MenuPage() {
                       <span className={`mt-0.5 block text-sm font-semibold ${item.available ? 'text-ok' : 'text-danger'}`}>{item.available ? 'Tersedia' : 'Habis'}</span>
                     </span>
                   </button>
-                  <Toggle checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)} label={`${item.name} tersedia`} />
+                  <Sakelar checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)} label={`${item.name} tersedia`} />
                 </li>
               ))}
             </ul>

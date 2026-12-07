@@ -104,6 +104,13 @@ export function priceLine(item: MenuItem, optionIds: readonly string[], quantity
   return { itemId: item.id, name: item.name, quantity, unitPrice, prepMinutes: item.prepMinutes, options }
 }
 
+// Pilihan awal di lembar menu dari pilihan terakhir: id yang sudah tidak ada di menu dibuang dan tiap kelompok
+// dipotong ke batas maksimalnya, jadi hasilnya selalu sah untuk priceLine.
+export function pilihanAwal(item: MenuItem, ingat: readonly string[] = []): Record<string, string[]> {
+  const set = new Set(ingat)
+  return Object.fromEntries(item.optionGroups.map((g) => [g.id, g.options.filter((o) => set.has(o.id)).slice(0, g.maxSelect).map((o) => o.id)]))
+}
+
 export function lineTotal(line: Pick<OrderLine, 'unitPrice' | 'quantity'>): number {
   return line.unitPrice * line.quantity
 }

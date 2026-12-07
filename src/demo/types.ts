@@ -179,6 +179,10 @@ export type Notice = {
   read: boolean
 }
 
+// Pilihan dari pesanan terakhir (permintaan 57): jam ambil dalam menit sejak 00.00, id pilihan per menu, dan catatan
+// per tenant. Bungkus dan alat makan sengaja tidak diingat.
+export type Terakhir = { jam?: number; pilihan?: Record<string, string[]>; catatan?: Record<string, string> }
+
 export type DemoState = {
   version: number
   seedDate: string
@@ -190,7 +194,7 @@ export type DemoState = {
   counters: Record<string, number>
   seq: number
   // Profil akun Pembeli: nama pengambil bawaan di checkout, menit pengingat sebelum jam ambil, metode bayar
-  // terakhir yang dipilih, dan kartu tersimpan. Dua yang terakhir opsional supaya data lama tetap terbaca.
-  profile: { name: string; reminderMinutes: 5 | 10 | 15; method?: PayMethod; cards?: SavedCard[] }
+  // terakhir yang dipilih, kartu tersimpan, dan pilihan pesanan terakhir. Yang opsional supaya data lama tetap terbaca.
+  profile: { name: string; reminderMinutes: 5 | 10 | 15; method?: PayMethod; cards?: SavedCard[]; terakhir?: Terakhir }
   reports: Report[]
 }

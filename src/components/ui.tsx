@@ -6,6 +6,7 @@ import { useMundur } from '@/lib/kembali'
 import { bunyi } from '@/lib/sound'
 import { pasangTarikTutup } from '@/lib/tarik'
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { LogoMark } from './Brand'
 import { Icon, type IconName } from './icons'
 
 // Komponen dasar gaya superapp Jaminin (Gojek dan Apple sebagai acuan Haidar): tombol dan chip bulat penuh, kartu 24 px
@@ -142,9 +143,10 @@ export function Notice({ tone = 'info', title, children, className = '', onDismi
 
 export function LoadingState({ text }: { text?: string }) {
   return (
-    <p role="status" className="py-8 text-center text-muted">
-      {text ?? 'Memuat...'}
-    </p>
+    <div role="status" className="flex flex-col items-center gap-3 py-10 text-center text-muted">
+      <LogoMark size={40} putar />
+      <span>{text ?? 'Memuat...'}</span>
+    </div>
   )
 }
 
@@ -289,36 +291,71 @@ function ubahSakelar(onChange: (on: boolean) => void, on: boolean) {
   bunyi.sakelar(on)
 }
 
-// Sakelar kaca (glisse, seperti iOS 26) untuk pilihan ya atau tidak, sama dengan menu bawah yang juga kaca. Barisnya
-// bergaya baris Akun: ikon di kiri, teks, sakelar di kanan; mengetuk di mana saja pada baris ikut menyalakan.
-export function Switch({ checked, onChange, judul, keterangan, disabled, ikon }: { checked: boolean; onChange: (checked: boolean) => void; judul: string; keterangan?: string; disabled?: boolean; ikon?: IconName }) {
+// Pilihan ya atau tidak di formulir (contoh Minta alat makan): baris berikon dengan kotak centang yang sama dengan
+// ChoiceGroup. Mengetuk di mana saja pada baris ikut mencentang (keputusan Haidar, 7 Desember).
+export function Centang({ checked, onChange, judul, keterangan, disabled, ikon }: { checked: boolean; onChange: (checked: boolean) => void; judul: string; keterangan?: string; disabled?: boolean; ikon?: IconName }) {
   const id = useId()
   return (
-    <label className={`flex min-h-12 items-center gap-3 ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+    <label
+      className={`flex min-h-12 items-center gap-3 rounded-2xl has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={keterangan ? `${id}-k` : undefined}
+        onChange={(e) => {
+          onChange(e.target.checked)
+          bunyi.pilih()
+        }}
+        className="sr-only"
+      />
       {ikon && (
         <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
           <Icon name={ikon} size={20} />
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span id={`${id}-j`} className="block font-semibold">
-          {judul}
-        </span>
+        <span className="block font-semibold">{judul}</span>
         {keterangan && (
           <span id={`${id}-k`} className="block text-sm text-muted">
             {keterangan}
           </span>
         )}
       </span>
-      <SakelarKaca checked={checked} disabled={disabled} onCheckedChange={(on) => ubahSakelar(onChange, on)} aria-labelledby={`${id}-j`} aria-describedby={keterangan ? `${id}-k` : undefined} />
+      <span
+        aria-hidden="true"
+        className={`mr-1 flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors duration-(--gerak-kilat) ${checked ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}
+      >
+        <Icon name="centang" size={16} className={`transition-[scale,opacity] duration-(--gerak-kilat) ${checked ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`} />
+      </span>
     </label>
   )
 }
 
-// Sakelar kaca tanpa teks di sampingnya (teksnya lewat label aksesibel), untuk baris yang punya isi sendiri.
-// Bidang sentuhnya 76 x 44 px.
+// Sakelar kaca (glisse, seperti iOS 26) hanya untuk pengaturan di Akun, sama dengan menu bawah yang juga kaca.
+// Teksnya lewat label aksesibel. Bidang sentuhnya 76 x 44 px.
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
   return <SakelarKaca checked={checked} onCheckedChange={(on) => ubahSakelar(onChange, on)} aria-label={label} className="mx-2" />
+}
+
+// Sakelar ringkas untuk baris daftar di luar pengaturan (contoh menu tersedia di halaman penjual): lebih kecil dan
+// netral dari sakelar kaca, dengan bidang sentuh 56 x 44 px (keputusan Haidar, 7 Desember).
+export function Sakelar({ checked, onChange, label }: { checked: boolean; onChange: (checked: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => ubahSakelar(onChange, !checked)}
+      className="sakelar group flex h-11 w-14 shrink-0 items-center justify-center rounded-full"
+    >
+      <span aria-hidden="true" className="sakelar-jalur" data-nyala={checked || undefined}>
+        <span className="sakelar-tombol" />
+      </span>
+    </button>
+  )
 }
 
 // Foto makanan, atau tempat fotonya kalau belum ada: kotak polos berikon dengan ukuran yang sama,
@@ -632,6 +669,7 @@ export function Tabs<T extends string>({
   label,
   besar = false,
   peran = 'tab',
+  penuh = false,
 }: {
   value: T
   onChange: (v: T) => void
@@ -639,6 +677,7 @@ export function Tabs<T extends string>({
   label: string
   besar?: boolean
   peran?: 'tab' | 'radio'
+  penuh?: boolean
 }) {
   const wadah = useRef<HTMLDivElement>(null)
   const [pil, setPil] = useState<{ x: number; w: number } | null>(null)
@@ -655,7 +694,7 @@ export function Tabs<T extends string>({
     return () => ro.disconnect()
   }, [value])
   return (
-    <div ref={wadah} role={peran === 'tab' ? 'tablist' : 'radiogroup'} aria-label={label} className="relative inline-flex max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1">
+    <div ref={wadah} role={peran === 'tab' ? 'tablist' : 'radiogroup'} aria-label={label} className={`relative max-w-full gap-1 overflow-x-auto rounded-full border border-line-soft bg-surface-2 p-1 ${penuh ? 'flex w-full' : 'inline-flex'}`}>
       {pil && (
         <span
           aria-hidden="true"
@@ -675,7 +714,7 @@ export function Tabs<T extends string>({
             if (item.value !== value) bunyi.pilih()
             onChange(item.value)
           }}
-          className={`relative shrink-0 rounded-full font-semibold transition-colors duration-(--gerak-sedang) ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? `text-on-accent ${pil ? '' : 'bg-accent shadow-button'}` : 'text-muted hover:text-ink'}`}
+          className={`relative rounded-full font-semibold ${penuh ? 'min-w-0 flex-1' : 'shrink-0'} transition-colors duration-(--gerak-sedang) ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? `text-on-accent ${pil ? '' : 'bg-accent shadow-button'}` : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>

@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import { Button, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { useMundur } from '@/lib/kembali'
-import { fastestPrep, firstAvailable, MAX_QUANTITY } from '@/demo/rules'
+import { fastestPrep, firstAvailable, MAX_QUANTITY, pilihanAwal } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
 import { addToCart, getCart, lineKey, porsiMenu, setQuantity, useCart } from '@/lib/cart'
@@ -264,7 +264,10 @@ async function quickAdd(tenant: Tenant, item: MenuItem, from: Element | null) {
 
 function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant; onClose: () => void }) {
   const groups = item.optionGroups
-  const [picked, setPicked] = useState<Record<string, string[]>>(() => Object.fromEntries(groups.map((g) => [g.id, []])))
+  // Pilihan terakhir untuk menu ini langsung terpilih kalau masih ada di menu (permintaan 57).
+  const ingat = useDemo().profile.terakhir?.pilihan?.[item.id]
+  const [picked, setPicked] = useState<Record<string, string[]>>(() => pilihanAwal(item, ingat))
+  const [diingat, setDiingat] = useState(() => Object.values(pilihanAwal(item, ingat)).some((ids) => ids.length > 0))
   const [quantity, setQuantity] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const cart = useCart()
@@ -284,6 +287,7 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
 
   function toggle(group: OptionGroup, optionId: string, checked: boolean) {
     setError(null)
+    setDiingat(false)
     setPicked((prev) => {
       const current = prev[group.id] ?? []
       if (group.maxSelect === 1) return { ...prev, [group.id]: checked ? [optionId] : [] }
@@ -335,6 +339,12 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
           <span className="tabular text-lg font-bold">{rupiah(item.price)}</span>
           <span className="text-muted"> · {prepLabel(item.prepMinutes)}</span>
         </p>
+        {diingat && (
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <Icon name="ulang" size={16} className="shrink-0" />
+            Pilihan terakhirmu sudah terpilih.
+          </p>
+        )}
         {groups.map((group) => (
           <fieldset
             key={group.id}
