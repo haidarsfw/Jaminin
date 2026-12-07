@@ -1334,8 +1334,10 @@ dialog[open][data-tutup]::backdrop {
   animation: var(--gerak-kilat) var(--kurva-pudar) both halaman-keluar;
 }
 
+/* Halaman tenant mulai naik begitu halaman lama hampir habis (60 ms), jadi tidak ada jeda kanvas kosong di belakang
+   foto yang sedang terbang. */
 :root:active-view-transition-type(maju):active-view-transition-type(foto)::view-transition-new(root) {
-  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-sedang) - var(--gerak-cepat)) both isi-naik;
+  animation: var(--gerak-cepat) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both isi-naik;
 }
 
 :root:active-view-transition-type(mundur):active-view-transition-type(foto)::view-transition-old(root) {

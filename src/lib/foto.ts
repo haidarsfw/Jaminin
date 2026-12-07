@@ -15,9 +15,9 @@ export function hangatkanFoto() {
   }
 }
 
-// Foto besar tenant dan beberapa foto menu teratas didekode sebelum halaman tenant tampil (loader rute, yang juga
-// berjalan saat jari baru menyentuh kartu), supaya foto sudah ada di gambar pertama transisi, bukan kotak abu-abu yang
-// terisi belakangan. Paling lama 300 ms, lalu halaman tetap dibuka. Delapan foto terakhir dipegang supaya tetap siap.
+// Foto besar tenant didekode sebelum halaman tenant tampil (loader rute, yang juga berjalan saat jari baru menyentuh
+// kartu), supaya foto sudah ada di gambar pertama transisi. Ketukan paling lama ditahan 100 ms. Foto menu teratas
+// didekode di latar tanpa ditunggu. Delapan foto terakhir dipegang supaya tetap siap.
 const siap = new Map<string, HTMLImageElement>()
 
 function dekode(src: string) {
@@ -34,6 +34,7 @@ function dekode(src: string) {
 export function siapkanFotoTenant(slug: string): Promise<void> {
   const tenant = getState().tenants.find((t) => t.slug === slug)
   if (!tenant) return Promise.resolve()
-  const alamat = [tenant.photo, ...tenant.items.slice(0, 4).map((i) => i.photo)].filter((s): s is string => !!s)
-  return Promise.race([Promise.all(alamat.map(dekode)).then(() => {}), new Promise<void>((r) => setTimeout(r, 300))])
+  for (const item of tenant.items.slice(0, 4)) if (item.photo) void dekode(item.photo)
+  if (!tenant.photo) return Promise.resolve()
+  return Promise.race([dekode(tenant.photo), new Promise<void>((r) => setTimeout(r, 100))])
 }
