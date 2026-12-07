@@ -10,8 +10,11 @@ precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 
-// Versi baru menunggu sampai semua jendela Jaminin ditutup, jadi aplikasi tidak pernah memuat ulang sendiri saat
-// sedang dipakai atau saat kembali dari aplikasi lain. Tombol Pasang versi baru di Akun mengirim SKIP_WAITING.
+// Versi baru langsung aktif begitu terunduh, lalu halaman yang terbuka dimuat ulang oleh pembaruan.ts (keputusan
+// Haidar, 7 Desember 2026: perubahan harus tampil tanpa muat ulang paksa atau hapus cache).
+self.addEventListener('install', () => {
+  void self.skipWaiting()
+})
 self.addEventListener('message', (event) => {
   if ((event.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting()
 })

@@ -4,7 +4,7 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 
 ## Sebelum demo (pagi 8 Desember)
 
-- [ ] Perbarui PWA di setiap perangkat: buka Jaminin, tunggu sebentar, lalu buka Akun dan ketuk **Pasang versi baru** kalau muncul. Kalau tidak muncul, tutup penuh aplikasinya (Mac: Cmd+Q, iPhone dan iPad: geser tutup dari pengalih aplikasi) lalu buka lagi. Versi baru memang baru aktif setelah aplikasi dibuka ulang (keputusan Haidar, 6 Desember), jadi tampilan lama yang masih terlihat setelah deploy belum tentu salah.
+- [ ] Perbarui PWA di setiap perangkat: buka Jaminin dan tunggu sekitar satu menit. Sejak 7 Desember malam, versi baru langsung aktif dan halaman dimuat ulang sendiri sekali, jadi tombol Pasang versi baru di Akun sudah tidak ada. Perangkat yang masih memakai kode sebelum perbaikan ini perlu sekali muat ulang paksa (atau tutup penuh aplikasinya lalu buka lagi). Jangan deploy selama demo berlangsung, karena perangkat yang terbuka akan memuat ulang sendiri saat versi baru masuk.
 - [ ] Reset demo dari Akun supaya pesanan, keranjang, dan pilihan terakhir dari latihan hilang.
 
 ## A. Perbaikan dasar (prioritas)

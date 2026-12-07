@@ -7,7 +7,6 @@ import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { enableNotifications, notificationPermission } from '@/lib/notify'
-import { pasangVersiBaru, useVersiBaru } from '@/lib/pembaruan'
 import { ACCOUNTS } from '@/lib/roles'
 import { bunyi, setBunyi, useBunyi } from '@/lib/sound'
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
@@ -233,7 +232,6 @@ function AlertsGroup() {
   const installPrompt = useInstallPrompt()
   const installed = isInstalled()
   const apple = isAppleMobile()
-  const versiBaru = useVersiBaru()
 
   const alertValue = permission === 'granted' ? 'Nyala' : permission === 'denied' ? 'Diblokir' : permission === 'tidak_didukung' ? 'Tidak didukung' : 'Mati'
   const footer =
@@ -247,7 +245,7 @@ function AlertsGroup() {
           ? 'Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.'
           : 'Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.'
 
-  const adaPasang = installed || !!installPrompt || apple || versiBaru
+  const adaPasang = installed || !!installPrompt || apple
 
   return (
     <>
@@ -260,7 +258,6 @@ function AlertsGroup() {
         ) : apple ? (
           <Row icon="unduh" label="Pasang di layar utama" onClick={() => setAppleHelp(true)} />
         ) : null}
-        {versiBaru && <Row icon="unduh" label="Pasang versi baru" value="Tersedia" onClick={pasangVersiBaru} />}
       </Group>
       <Dialog open={appleHelp} onClose={() => setAppleHelp(false)} title="Pasang di layar utama">
         <p>
