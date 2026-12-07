@@ -56,6 +56,52 @@ Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum
 | 51 | Arahan tidak perlu diulang dua kali. | Berlaku terus | |
 | 52 | Fokus pada kualitas semua arahan, bukan tenggat. Presentasi demo terakhir Selasa, 8 Desember 2026, pukul 11.00. | Berlaku terus | |
 
+## Permintaan 7 Desember
+
+| No | Permintaan | Status | Catatan |
+|----|-----------|--------|---------|
+| 53 | Lembar Ingatkan aku tidak boleh memakai daftar radio bawaan; tambah tombol Kalender. | Selesai | Versi C ubin jam dipilih Haidar. Tombol Simpan ke Kalender perlu dicek di iPhone sungguhan. |
+| 54 | Daftar radio lain (pilihan menu, Laporkan masalah, pengingat di Akun) ikut direvisi. | Selesai | Pilihan Haidar: pakai semua. |
+| 55 | Pemilih jam ambil: checkout menampilkan jam terpilih dengan tombol Ganti jam (lembar tertutup), lalu lembar terbuka berisi roda gulir dua kolom jam dan menit seperti alarm iPhone, sisa kuota di kolom menit. Animasi halus, cair, bersih, cepat. Jam terdekat otomatis terpilih saat pertama kali. | Dikerjakan | Pilihan Haidar 4 digabung 3, bentuk dua kolom. |
+| 56 | Sakelar kaca terlalu besar untuk sakelar biasa. Kotak centang untuk pilihan ya/tidak seperti Minta alat makan; sakelar lain memakai sakelar ringkas yang dipoles supaya netral (tidak polos, tidak semewah kaca). Kaca hanya untuk pengaturan seperti Efek suara di Akun. | Dikerjakan | |
+| 57 | Fitur pilihan terakhir: jam ambil terakhir (jam yang sama kalau masih ada, kalau tidak jam terdekat sesudahnya), pilihan menu per menu, dan catatan untuk penjual per tenant. Bungkus dan alat makan tidak diingat. | Belum | Fitur tambahan, dikerjakan sesudah hal utama. |
+| 58 | Jauh lebih banyak bagian dianimasikan dan semua animasi yang ada dipoles. Logo di layar memuat ikut beranimasi, misalnya jarum jamnya berputar. | Belum | |
+| 59 | Fokus hal utama dulu: semua alur di semua peran (pembeli, penjual, tim, pasang PWA) jalan, jelas tanpa penjelasan panjang, bersih, lancar, animasi tidak patah dan tidak kaku, sesuai semua arahan sejak awal. Huruf dan teks di semua layar ikut diaudit. Fitur tambahan sesudahnya. | Dikerjakan | Urutan pilihan Haidar: roda gulir dan sakelar dulu, lalu audit menyeluruh. |
+| 60 | Performa ringan, cepat dimuat; gambar dibuat ringan kalau bisa. | Dikerjakan | Foto sudah WebP dengan berkas kecil 320 px untuk gambar mini. Diukur ulang saat audit. |
+| 61 | Demo di iPhone, iPad, MacBook, dan laptop Windows; Safari atau Chrome; dipasang sebagai PWA dan tetap jalan sebagai web biasa. | Berlaku terus | |
+| 62 | Demo harus jalan sempurna. Deploy Vercel gagal 7 Desember (commit fd00a19 dan c8bb45b) dan tidak boleh terulang. | Selesai | Sebab: uji kalender memakai alias @/ yang tidak dikenal tsconfig.node.json; cache tsc -b lokal menyembunyikannya. Diperbaiki di d5875d8 dan produksi sudah READY. Sebelum setiap push dijalankan tsc -b --force, lalu status deploy dicek sampai READY. |
+| 63 | Semua sudah jalan dan lulus pemeriksaan sebelum pukul 09.20 WIB, 8 Desember 2026. Demo pukul 11.20 WIB. | Berlaku | |
+| 64 | Temuan audit langsung diperbaiki; perubahan tampilan ditanya dulu dengan foto atau video, satu foto satu pertanyaan, teks pertanyaan pendek. Jangan menanyakan hal yang sudah dijawab. | Berlaku terus | |
+| 65 | Semua arahan sejak awal tidak boleh dilupakan atau dilewati, termasuk pesan yang dikirim sekaligus. | Berlaku terus | Semua 205 pesan dan jawaban Haidar sejak 28 November dibaca ulang 7 Desember; aturan tetapnya dirangkum di bagian berikut. |
+
+## Aturan tetap dari arahan 28 November sampai 6 Desember
+
+Dirangkum dari semua pesan dan jawaban Haidar, supaya diperiksa ulang di setiap audit.
+
+- Prototipe demo tanpa server dan database, ringan dan cepat, tetap halus, bersih, dan jelas. Bahasa Indonesia saja.
+- Semua sudut membulat dan bersih seperti Apple dan Gojek, tidak ada yang kotak.
+- Teks tidak keluar dari kartu, tidak tertutup atau menutupi apa pun, dan tidak mepet ke tepi atau ke tombol.
+- Jarak, celah, dan rata tengah konsisten di semua halaman.
+- iPad dan laptop dioptimalkan sendiri: tidak kecil, tidak terasa seperti tampilan HP yang dilebarkan, tidak banyak ruang kosong. Di monitor 2560 px skala 150%. Jarak menu samping ke isi 27 px.
+- Titik merah notifikasi kecil dan menimpa ikon.
+- Tombol cukup besar dan lebar untuk jari di iPhone.
+- Menu bawah hanya di halaman utama; halaman dalam dimulai dengan tombol kembali dan judul seperti Gojek. Menu bawah 4 tab sudah pas, 3 tab sedikit lebih lebar. Saat digulir menu mengecil jadi pil ikon di tengah. Di PWA iPhone jaraknya 22 px dari tepi bawah.
+- Kaca hanya di navigasi (dan pengaturan), label tanpa halo, tidak buram tebal. Tombol ganti akun berupa ikon dan panah kecil tanpa kaca.
+- Huruf isi Plus Jakarta Sans; teks besar boleh huruf lain (Bricolage Grotesque). Angka di kartu Paling cepat memakai Plus Jakarta Sans.
+- Kartu Paling cepat diambil: foto sorot tanpa kuning, jam putih besar.
+- Kotak yang bersebelahan sama tinggi.
+- Kalimat natural dan mudah dipahami; kartu peringatan menyesuaikan panjang teksnya.
+- Animasi kaya, cepat, ringan di semua perangkat, tanpa kedip, tidak patah, tidak kaku; empat durasi dan satu pegas (pilihan A). Kurangi gerak tidak menyala di Mac Haidar.
+- Efek suara bawaan menyala, unik, dan relevan.
+- Versi baru aplikasi terpasang saat aplikasi dibuka ulang, bukan saat kembali dari aplikasi lain.
+- Metode bayar simulasi: QRIS bawaan, dompet digital, kartu debit atau kredit, virtual account, dan PayLater. Logo HD, rata, ukuran optik seimbang, nama di sebelah logo, tanpa latar.
+- Bilah keranjang hanya di Beranda dan halaman tenant: kaca dengan bulatan ikon kuning lembut 1a dan nama tenant satu baris. Di laptop keranjang ada di menu samping dan rata tengah.
+- Penjual: tampilan besar, sekali lihat langsung paham, tidak menumpuk informasi.
+- Perubahan visual selalu ditunjukkan dengan foto atau video pembanding, satu per satu.
+- Uji di Chrome dan Safari (serta Chromium seperti Arc) di iPhone, iPad, laptop, MacBook, Windows, dan Android.
+- Arahan berlaku juga di tempat lain yang terkena masalah yang sama, dan tidak perlu diulang dua kali.
+- Setelah proyek selesai, hapus rekaman dan skrip uji, docs/usulan, sisa Supabase, dan folder .kiro.
+
 ## Permintaan besar sebelumnya yang belum selesai
 
 | No | Permintaan | Status | Catatan |
