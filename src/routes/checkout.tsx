@@ -86,9 +86,9 @@ function Checkout() {
   const [picked, setPicked] = useState<number | null>(null);
   const [offer, setOffer] = useState<Geser | null>(null);
   const [pickupName, setPickupName] = useState(state.profile.name);
-  const [dining, setDining] = useState<Order["dining"]>("bungkus");
+  const [dining, setDining] = useState<Order["dining"]>("di_sini");
   const [cutlery, setCutlery] = useState(false);
-  // Catatan terakhir untuk tenant ini terisi lagi (permintaan 57); bungkus dan alat makan selalu mulai dari bawaan.
+  // Catatan terakhir untuk tenant ini terisi lagi (permintaan 57); cara makan (bawaan Makan di sini) dan alat makan tidak diingat.
   const catatanLama = cart ? state.profile.terakhir?.catatan?.[cart.tenantId] : undefined;
   const [note, setNote] = useState(catatanLama ?? "");
   const [method, setMethod] = useState<PayMethod>(() => state.profile.method ?? QRIS);
@@ -493,8 +493,8 @@ function Checkout() {
                 value={dining}
                 onChange={setDining}
                 items={[
-                  { value: "bungkus", label: "Bungkus" },
                   { value: "di_sini", label: "Makan di sini" },
+                  { value: "bungkus", label: "Bungkus" },
                 ]}
               />
             </div>

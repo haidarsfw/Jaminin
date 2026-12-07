@@ -13,7 +13,7 @@ Acuan utama: `docs/PRD.md`. Kalau ada yang tidak tercakup PRD, tanyakan ke Haida
 
 ## Aturan kerja
 
-1. Selalu bertanya, jangan berasumsi, sekecil apa pun. Pakai pertanyaan pilihan dengan rekomendasi di urutan pertama. Keputusan kecil yang terpaksa diambil ditandai "Usulan, perlu persetujuan" di dokumen.
+1. Selalu bertanya, jangan berasumsi, sekecil apa pun. Pakai kotak pertanyaan pilihan dengan rekomendasi di urutan pertama, dan sertakan pratinjau atau foto untuk setiap pertanyaan tentang tampilan. Keputusan kecil yang terpaksa diambil ditandai "Usulan, perlu persetujuan" di dokumen.
 2. Bahasa percakapan dan dokumen: Indonesia. Pesan commit: Indonesia.
 3. Plan file dan dokumen ditulis dengan kalimat utuh, tidak dalam gaya "caveman".
 4. Semua layanan harus gratis, kecuali domain. Tanyakan dulu sebelum menambah layanan apa pun yang berbayar atau bisa menimbulkan tagihan.

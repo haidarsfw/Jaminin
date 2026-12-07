@@ -142,7 +142,7 @@ export const demo = {
     state = freshState(Date.now())
     state.accountId = accountId
     // Nama pengambilan, pengingat, metode bayar, dan kartu milik pembeli, jadi tidak ikut direset. Pilihan terakhir
-    // berasal dari pesanan yang dihapus, jadi ikut dibuang (Usulan, perlu persetujuan).
+    // berasal dari pesanan yang dihapus, jadi ikut dibuang (disetujui Haidar 7 Desember).
     const { terakhir: _, ...tetap } = profile
     state.profile = tetap
     persist(state)

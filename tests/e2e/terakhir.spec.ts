@@ -24,7 +24,8 @@ test('pilihan terakhir: jam, pilihan menu, dan catatan diingat; bungkus dan alat
   await lembar.getByRole('option', { name: /^11\.40, sisa/ }).click()
   await lembar.getByRole('button', { name: 'Pakai jam 11.40' }).click()
   await expect(lembar).toBeHidden()
-  await page.getByRole('radio', { name: 'Makan di sini' }).click()
+  await expect(page.getByRole('radio', { name: 'Makan di sini' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Bungkus' }).click()
   await page.getByText('Minta alat makan').click()
   await page.getByLabel(/Catatan untuk penjual/).fill('Es dipisah')
   await page.getByRole('button', { name: 'Bayar Rp24.000' }).click()
@@ -45,7 +46,7 @@ test('pilihan terakhir: jam, pilihan menu, dan catatan diingat; bungkus dan alat
   await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa kuota/)
   await expect(page.getByText('Sama dengan jam pesanan terakhirmu.')).toBeVisible()
   await expect(page.getByLabel(/Catatan untuk penjual/)).toHaveValue('Es dipisah')
-  await expect(page.getByRole('radio', { name: 'Bungkus' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Makan di sini' })).toBeChecked()
   await expect(page.getByRole('checkbox', { name: /Minta alat makan/ })).not.toBeChecked()
   await noHorizontalScroll(page)
 
