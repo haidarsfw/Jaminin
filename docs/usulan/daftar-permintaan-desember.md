@@ -103,6 +103,7 @@ Pesan Haidar: semua arahan yang pernah disebut wajib dikerjakan semuanya, jangan
 | 86 | Menu samping laptop sedikit lebih kecil secara bawaan. | Selesai, tunggu foto disetujui | Lebar 16rem menjadi 14rem (320 px menjadi 280 px di laptop 1280 px ke atas). Daftar tenant di 1280 px kembali dua kolom dan deret Siap paling cepat empat kolom mulai 1024 px. |
 | 87 | Foto sebelum dan sesudah untuk ukuran iPad dan laptop. | Dikirim, tunggu jawaban | Foto 6a sampai 6c dan 7. |
 | 88 | Temuan saat memotret butir 83: di HP 320 px kartu tenant lain ikut setinggi kartu yang namanya dua baris, jadi ada celah kosong di bawah deskripsi. | Selesai | Tinggi kartu kini hanya disamakan di grid dua kolom ke atas. Di HP satu kolom setiap kartu setinggi isinya. Foto 8 memakai hasil perbaikan ini. |
+| 89 | Kartu utama beranda di iPad mendatar dibiarkan seperti semula: foto Paling cepat diambil di samping judul. Foto di kartu utama tidak boleh turun ke bawah dalam kondisi apa pun, menu samping terbuka atau ciut. | Selesai, tunggu foto disetujui | Penyebabnya skala huruf baru (butir 81): lebar isi iPad mendatar jadi 49rem, di bawah batas 50rem untuk dua kolom. Kini kepala biru selalu dua kolom mulai 1024 px. Di bawah 50rem kedua kolom berbagi lebar (1 : 1,15), judul turun ke 2rem di bawah 46rem, teks kartu turun satu langkah di bawah 44rem, dan di bawah 40rem (1024 px dengan menu terbuka) jarak dirapatkan. Dicek di 1024, 1180, 1280, 1366, 1440, dan 1920 px, menu ciut dan terbuka. Foto 11. |
 
 ## Aturan tetap dari arahan 28 November sampai 6 Desember
 

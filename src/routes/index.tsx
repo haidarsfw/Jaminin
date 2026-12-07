@@ -120,6 +120,7 @@ function Home() {
       date={chosen.date}
       today={today}
       minutes={chosen.minutes}
+      kepala={wide}
     />
   ) : (
     fastest?.earliest && (
@@ -132,24 +133,25 @@ function Home() {
         date={fastest.earliest.date}
         today={today}
         minutes={fastest.earliest.minutes}
+        kepala={wide}
       />
     )
   )
 
-  // Layar lebar (keputusan Haidar, beranda B lebar penuh): kartu tercepat pindah ke kepala biru, di samping judul kalau
-  // isi cukup lebar dan di bawah kolom cari kalau tidak. Kolom kartu mengikuti lebar isi, bukan lebar layar, karena menu
-  // samping bisa diciutkan.
+  // Layar lebar (keputusan Haidar, beranda B lebar penuh): kartu tercepat pindah ke kepala biru dan selalu di samping
+  // judul, tidak pernah turun ke bawah kolom cari, baik menu samping terbuka maupun ciut (Haidar, 7 Desember). Di isi
+  // yang sempit kedua kolom berbagi lebar dan judul sedikit mengecil; mulai 50rem kolom kartu tetap 24rem.
   const quickInHead = wide && !q && quick
   return (
     <div className="@container space-y-6">
       <section
         data-pita
         aria-labelledby="judul-beranda"
-        className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? '@[50rem]:grid @[50rem]:grid-cols-[minmax(0,1fr)_24rem] @[50rem]:items-center @[50rem]:gap-9' : ''}`}
+        className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] items-center gap-6 @max-[40rem]:gap-4 @max-[40rem]:px-6 @[50rem]:grid-cols-[minmax(0,1fr)_24rem] @[50rem]:gap-9' : ''}`}
       >
         <div>
         <p className="text-sm text-on-brand-muted">Halo, {state.profile.name}</p>
-        <h1 id="judul-beranda" className="mt-0.5 text-2xl leading-tight font-bold md:text-[2rem] lg:text-[2.5rem]">
+        <h1 id="judul-beranda" className={`mt-0.5 text-2xl leading-tight font-bold md:text-[2rem] lg:text-[2.5rem] ${quickInHead ? '@max-[46rem]:text-[2rem] @max-[40rem]:text-[1.75rem]' : ''}`}>
           Mau makan apa di jeda nanti?
         </h1>
         <label className="relative mt-4 block max-w-xl">
@@ -161,12 +163,12 @@ function Home() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari menu atau tenant"
             enterKeyHint="search"
-            className="block min-h-12 w-full rounded-full border-0 bg-surface pr-4 pl-11 text-base text-ink shadow-card placeholder:text-muted"
+            className={`block min-h-12 w-full rounded-full border-0 bg-surface pr-4 pl-11 text-base text-ink shadow-card placeholder:text-muted ${quickInHead ? '@max-[40rem]:text-sm' : ''}`}
           />
         </label>
         </div>
         {quickInHead && (
-          <div data-vt={namaPapan('beranda', 'cepat')} data-vt-ganti className="mt-5 max-w-xl text-ink @[50rem]:mt-0 @[50rem]:max-w-none">
+          <div data-vt={namaPapan('beranda', 'cepat')} data-vt-ganti className="text-ink">
             {quick}
           </div>
         )}
@@ -366,6 +368,7 @@ function QuickCard({
   date,
   today,
   minutes,
+  kepala = false,
 }: {
   to?: string
   photo?: string | null
@@ -376,13 +379,16 @@ function QuickCard({
   date: string
   today: string
   minutes: number
+  kepala?: boolean
 }) {
+  // Di kepala biru yang sempit (di bawah 44rem) kartu lebih kecil, jadi teks dan jaraknya ikut turun satu langkah.
+  // Kelas ditulis utuh karena Tailwind tidak membaca kelas yang dirangkai dari variabel.
   const body = (
     <>
       {/* Kartu ini ada di layar pertama, jadi fotonya dimuat segera, tidak ditunda. */}
       {photo && <img src={photo} alt="" data-foto-slug={to} decoding="async" fetchPriority="high" className="absolute inset-0 size-full rounded-[inherit] object-cover" />}
       {/* Gradasi dan teks satu lapisan, supaya saat pindah ke halaman tenant keduanya bergerak bersama di atas foto. */}
-      <span className="foto-lapis absolute inset-0 isolate flex flex-col justify-between rounded-[inherit] p-4 md:p-5">
+      <span className={`foto-lapis absolute inset-0 isolate flex flex-col justify-between rounded-[inherit] p-4 md:p-5 ${kepala ? '@max-[44rem]:p-4' : ''}`}>
         {photo ? (
           <span aria-hidden="true" className="absolute inset-0 -z-10 rounded-[inherit] bg-linear-to-t from-[rgb(14_20_28/0.95)] via-[rgb(14_20_28/0.8)] via-50% to-[rgb(14_20_28/0)] to-90%" />
         ) : (
@@ -394,18 +400,17 @@ function QuickCard({
         <span className="flex items-end justify-between gap-3 min-[360px]:gap-4">
           <span className="min-w-0">
             <span className="block text-sm font-semibold text-white/85">{label}</span>
-            <span className="line-clamp-2 text-lg leading-snug font-bold min-[360px]:text-xl md:text-2xl">{title}</span>
+            <span className={`line-clamp-2 text-lg leading-snug font-bold min-[360px]:text-xl md:text-2xl ${kepala ? '@max-[44rem]:text-xl @max-[40rem]:text-lg' : ''}`}>{title}</span>
           </span>
           <span className="tabular shrink-0 text-right leading-none">
             <span className="block text-sm font-semibold text-white/85">{date !== today ? 'Besok' : timeLabel}</span>
-            <span className="mt-1 block text-[1.625rem] font-extrabold min-[360px]:text-[2rem]">{clockLabel(minutes)}</span>
+            <span className={`mt-1 block text-[1.625rem] font-extrabold min-[360px]:text-[2rem] ${kepala ? '@max-[44rem]:text-[1.625rem]' : ''}`}>{clockLabel(minutes)}</span>
           </span>
         </span>
       </span>
     </>
   )
-  const cls =
-    'kartu kartu-cepat relative isolate block aspect-[4/3] overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) text-white min-[380px]:aspect-[16/9] md:aspect-[5/2] @[50rem]:aspect-[16/9]'
+  const cls = `kartu kartu-cepat relative isolate block overflow-hidden rounded-3xl bg-brand bg-(image:--brand-shade) text-white ${kepala ? 'aspect-[16/9]' : 'aspect-[4/3] min-[380px]:aspect-[16/9] md:aspect-[5/2] @[50rem]:aspect-[16/9]'}`
   return to ? (
     <Link to="/tenant/$slug" params={{ slug: to }} onClick={(e) => tandaiFoto(to, e.currentTarget)} className={`${cls} transition-transform active:scale-[0.98]`}>
       {body}
