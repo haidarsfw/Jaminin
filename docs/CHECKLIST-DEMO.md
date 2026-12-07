@@ -4,13 +4,13 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 
 ## A. Perbaikan dasar (prioritas)
 
-- [ ] 1. Pindah tab Beranda, Pesanan, Akun mulus, tanpa kedip, posisi gulir tiap tab tetap. **Belum**
-- [ ] 2. Kepala halaman tidak buram saat diam. **Belum**
-- [ ] 3. Foto cepat tampil, tidak lama kosong. **Belum**
+- [ ] 1. Pindah tab Beranda, Pesanan, Akun mulus, tanpa kedip, posisi gulir tiap tab tetap. **Siap dicek** (pita biru langsung berganti, isi memudar masuk; tidak ada lagi dua halaman bertumpuk)
+- [ ] 2. Kepala halaman tidak buram saat diam. **Sedang** (di PWA: hapus ikon Jaminin dari layar utama lalu pasang ulang dari Safari)
+- [ ] 3. Foto cepat tampil, tidak lama kosong. **Sedang**
 - [ ] 4. Semua animasi halus, tidak kaku, tidak patah (lembar, rincian menu, tombol, angka). **Belum**
-- [ ] 5. Ketuk filter kategori di halaman tenant tidak memindahkan posisi layar. **Belum**
-- [ ] 6. Tombol back HP kembali tanpa memuat ulang, di posisi gulir terakhir. **Belum**
-- [ ] 7. Kembali dari aplikasi lain ke PWA tanpa memuat ulang dan tanpa layar hitam. **Belum**
+- [ ] 5. Ketuk filter kategori di halaman tenant tidak memindahkan posisi layar. **Siap dicek** (chip kini menyaring di tempat, ada chip Semua)
+- [ ] 6. Tombol back HP kembali tanpa memuat ulang, di posisi gulir terakhir. **Siap dicek** (gestur back tidak lagi memutar animasi kedua)
+- [ ] 7. Kembali dari aplikasi lain ke PWA tanpa memuat ulang dan tanpa layar hitam. **Siap dicek** (kalau iOS tetap menutupnya karena memori penuh, layar awal biru tua dan posisi gulir dipulihkan)
 - [ ] 8. Tidak bisa zoom, pilih teks, klik kanan, atau tahan foto. **Siap dicek**
 - [ ] 9. Gulir sampai dasar halaman tidak memunculkan keranjang atau membesarkan menu. **Siap dicek**
 - [ ] 10. Deploy Vercel selalu berhasil. **Dijaga tiap push**
@@ -26,7 +26,7 @@ Urutan kerja: A dulu, lalu B, lalu C. Status: **Belum**, **Sedang**, atau **Siap
 
 ## B. Visual (ditanya dulu dengan foto atau video)
 
-- [ ] 17. Roda jam dua kolom di lembar Ganti jam. **Sedang**
+- [ ] 17. Roda jam dua kolom di lembar Ganti jam. **Siap dicek**
 - [ ] 18. Kotak centang untuk Minta alat makan, sakelar ringkas netral untuk sakelar biasa, kaca hanya untuk pengaturan. **Belum**
 - [ ] 19. Pertanyaan terbuka: ikon PayLater, kartu uji 0002. **Belum**
 

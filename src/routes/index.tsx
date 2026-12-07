@@ -143,6 +143,7 @@ function Home() {
   return (
     <div className="@container space-y-6">
       <section
+        data-pita
         aria-labelledby="judul-beranda"
         className={`on-brand -mx-4 -mt-4 rounded-b-[2rem] bg-brand bg-(image:--brand-shade-sambung) px-4 pt-3 pb-6 text-on-brand shadow-(--shadow-sambung) md:mx-0 md:shadow-raised md:mt-0 md:rounded-[2rem] md:bg-(image:--brand-shade) md:px-8 md:pt-8 md:pb-8 ${quickInHead ? '@[50rem]:grid @[50rem]:grid-cols-[minmax(0,1fr)_24rem] @[50rem]:items-center @[50rem]:gap-9' : ''}`}
       >
