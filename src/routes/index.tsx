@@ -469,7 +469,8 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
   const atChosen = chosen && prep !== null ? slotsFor(tenant, state.orders, chosen.date, prep, now).find((s) => s.minutes === chosen.minutes) : undefined
   return (
     <Link to="/tenant/$slug" params={{ slug: tenant.slug }} onClick={(e) => tandaiFoto(tenant.slug, e.currentTarget)} className="flex h-full gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]">
-      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20 max-[22.5rem]:size-16" />
+      {/* Teks tiga baris lebih tinggi dari foto, jadi foto di tengah supaya tidak terlihat naik (Haidar, 7 Desember). */}
+      <FoodPhoto src={tenant.photo} slug={tenant.slug} className="size-20 self-center max-[22.5rem]:size-16" />
       {/* Di grid dua kolom ke atas semua kartu setinggi kartu tertinggi (auto-rows-fr) dan baris jam menempel di dasar.
           Satu kolom di HP tidak disamakan, supaya nama dua baris di 320 px tidak membuat celah kosong di kartu lain. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
