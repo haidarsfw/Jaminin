@@ -82,7 +82,7 @@ function Dashboard() {
       <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-stretch lg:gap-6 lg:space-y-0">
         <div className="min-w-0">
           <section aria-label="Nilai transaksi" className="kartu @container flex h-full flex-col rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
-            <dl className="grid gap-4 @md:grid-cols-[minmax(0,1fr)_auto] @md:items-end @md:gap-8">
+            <dl className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-end @lg:gap-8">
               <div>
                 <dt className="text-sm font-semibold text-on-brand-muted">Nilai transaksi hari ini</dt>
                 <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold md:text-[3rem]">{rupiah(value)}</dd>
