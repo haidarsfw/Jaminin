@@ -11,7 +11,7 @@ import { tandaiKarcis } from '@/lib/arah'
 import { errorCode, errorMessage } from '@/lib/errors'
 import { rupiah } from '@/lib/format'
 import { bunyi } from '@/lib/sound'
-import { BANK_NAMES, groupDigits, methodOf, vaNumber, WALLET_NAMES } from '@/lib/metode'
+import { BANK_NAMES, groupDigits, methodName, methodOf, vaNumber, WALLET_NAMES } from '@/lib/metode'
 import type { CardBrand, PayMethod, VaBank, Wallet } from '@/demo/types'
 
 export const Route = createFileRoute('/bayar/$orderId')({
@@ -32,6 +32,7 @@ function PayPage() {
   const [gagal, setGagal] = useState<string | null>(null)
   const [tahap, setTahap] = useState<'awal' | 'setuju'>('awal')
   const [sibuk, setSibuk] = useState(false)
+  const [berhasil, setBerhasil] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const o = state.orders.find((x) => x.id === orderId && x.buyer === 'pembeli')
@@ -75,14 +76,23 @@ function PayPage() {
     setPergi(true)
     try {
       demo.pay(order.id)
-      bunyi.berhasil()
-      tandaiKarcis(order.id)
-      void navigate({ to: '/pesanan/$orderId', params: { orderId: order.id }, replace: true })
     } catch (e) {
       setPergi(false)
       if (errorCode(e) === 'card_declined') gagalkan('Bank menolak kartu ini (simulasi).')
       else setError(errorMessage(e))
+      return
     }
+    bunyi.berhasil()
+    tandaiKarcis(order.id)
+    // Tanda berhasil hanya sebentar di layar bayar (butir 78), lalu langsung ke kode ambil. Ketuk untuk melewatinya.
+    setBerhasil(true)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(keKodeAmbil, 1100)
+  }
+
+  function keKodeAmbil() {
+    window.clearTimeout(timer.current)
+    void navigate({ to: '/pesanan/$orderId', params: { orderId: order.id }, replace: true })
   }
 
   function gagalkan(alasan: string) {
@@ -203,6 +213,22 @@ function PayPage() {
           </Button>
         </div>
       </div>
+      {berhasil && (
+        <div role="status" onClick={keKodeAmbil} className="layar-berhasil fixed inset-0 z-[60] flex items-center justify-center bg-canvas/90 px-6 backdrop-blur-sm">
+          <div className="text-center">
+            <svg aria-hidden="true" viewBox="0 0 64 64" className="berhasil-ikon mx-auto size-24 text-ok" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="32" cy="32" r="27" className="fill-ok-soft stroke-none" />
+              <circle cx="32" cy="32" r="27" pathLength="1" className="garis-gambar" style={{ ['--lama' as string]: 'var(--gerak-lambat)' }} />
+              <path d="M20.5 33.5l7.5 7.5 15.5-17" pathLength="1" className="garis-gambar" style={{ ['--tunda' as string]: 'var(--gerak-sedang)' }} />
+            </svg>
+            <p className="mt-4 font-display text-3xl leading-tight font-bold">Pembayaran berhasil</p>
+            <p className="tabular mt-1 text-lg font-semibold">
+              {rupiah(o.total)} · {methodName(method)}
+            </p>
+            <p className="mt-1 text-sm text-muted">Membuka kode ambil</p>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

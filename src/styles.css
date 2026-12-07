@@ -143,8 +143,8 @@
   --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
-/* Ukuran dasar membesar mengikuti lebar layar: 16 px di HP, sekitar 17 px di iPad tegak, 18 px di iPad mendatar
-   dan laptop. Semua ukuran berbasis rem ikut membesar, dan zoom atau ukuran huruf pilihan pengguna tetap berlaku. */
+/* Ukuran dasar membesar mengikuti lebar layar: 16 px di HP (juga HP mendatar, yang layarnya pendek). Semua ukuran
+   berbasis rem ikut membesar, dan zoom atau ukuran huruf pilihan pengguna tetap berlaku. */
 html {
   font-size: clamp(100%, 87.5% + 0.4vw, 112.5%);
   background: var(--c-canvas);
@@ -158,11 +158,19 @@ html {
   touch-action: pan-x pan-y;
 }
 
-/* Monitor besar (keputusan Haidar 5 Desember): mulai 1600 px semua isi membesar merata, 18 px di 1600 px sampai
-   27 px (150%) di 2560 px, terus sebanding sampai 3840 px supaya monitor 4K tidak kembali terlihat kecil. */
+/* iPad dan laptop tidak boleh terlihat kecil (permintaan Haidar 7 Desember): sekitar 18,5 px di iPad tegak, 19 px di
+   1024 px, lalu 20 px mulai 1280 px (iPad mendatar besar dan laptop). Dua garis lurus diambil yang lebih kecil. */
+@media (min-width: 600px) and (min-height: 600px) {
+  html {
+    font-size: clamp(100%, min(1.1364vw + 0.5739rem, 0.3261vw + 0.9891rem), 125%);
+  }
+}
+
+/* Monitor besar (keputusan Haidar 5 Desember): mulai 1600 px semua isi membesar merata, 20 px di 1600 px sampai
+   27 px di 2560 px, terus sebanding sampai 3840 px supaya monitor 4K tidak kembali terlihat kecil. */
 @media (min-width: 1600px) {
   html {
-    font-size: clamp(112.5%, 0.9375vw + 0.1875rem, 243.75%);
+    font-size: clamp(125%, 0.7292vw + 0.5208rem, 243.75%);
   }
 }
 
@@ -1741,12 +1749,12 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 
 .segmen .lg-segmented {
   --lg-tab-width: calc(100cqw / var(--n, 2));
-  --lg-tab-height: 44px;
+  --lg-tab-height: 2.75rem;
   display: flex;
 }
 
 .segmen .lg-segmented :is(.lg-tab, .lg-tab-copy) {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -1833,5 +1841,18 @@ dialog.kode-besar[open][data-tutup]::backdrop {
   to {
     opacity: 0;
     scale: 0.96;
+  }
+}
+
+/* Tanda pembayaran berhasil di layar bayar: muncul cepat, tampil sekitar 1 detik, lalu pindah ke kode ambil. */
+@media (prefers-reduced-motion: no-preference) {
+  .layar-berhasil {
+    animation: layar-berhasil-muncul var(--gerak-cepat) var(--kurva-pudar);
+  }
+}
+
+@keyframes layar-berhasil-muncul {
+  from {
+    opacity: 0;
   }
 }
