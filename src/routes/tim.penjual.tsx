@@ -93,7 +93,7 @@ function SellersPage() {
         <h2 id="judul-semua" className="mb-3 text-lg font-bold">
           Semua penjual
         </h2>
-        <ul className="grid gap-3 @[40rem]:grid-cols-2 @[40rem]:gap-4 @[56rem]:grid-cols-3">
+        <ul className="grid gap-3 @[40rem]:grid-cols-2 @[40rem]:gap-4 @[52rem]:grid-cols-3">
           {others.map((t) => (
             <li key={t.id} className="kartu flex items-center gap-3 rounded-3xl bg-surface p-3 pr-4">
               <FoodPhoto src={t.photo} kecil className={`size-16 ${t.status === 'disetujui' ? '' : 'grayscale'}`} />

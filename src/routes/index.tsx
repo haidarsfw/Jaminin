@@ -253,7 +253,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 @[44rem]:auto-rows-fr @[44rem]:grid-cols-2 @[44rem]:gap-4 @[66rem]:grid-cols-3 @[88rem]:grid-cols-4">
+          <ul className="grid grid-cols-1 gap-3 @[42rem]:auto-rows-fr @[42rem]:grid-cols-2 @[42rem]:gap-4 @[66rem]:grid-cols-3 @[88rem]:grid-cols-4">
             {/* Kolom bertambah hanya kalau tiap kartu tetap selebar kartu di HP, supaya nama tenant tidak terpotong (iPad tegak satu kolom). */}
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id} data-vt={namaPapan('tenant', tenant.id)}>

@@ -132,7 +132,7 @@ function TenantPage() {
               </h2>
               {/* Kolom sempit (HP): baris dengan foto di kanan. Kolom 32rem ke atas: kartu foto besar, 2 sampai 4 kolom. */}
               <div className="@container">
-              <ul className="grid gap-3 @lg:auto-rows-fr @lg:grid-cols-2 @lg:gap-4 @3xl:grid-cols-3 @6xl:grid-cols-4">
+              <ul className="grid gap-3 @lg:auto-rows-fr @lg:grid-cols-2 @lg:gap-4 @[44rem]:grid-cols-3 @6xl:grid-cols-4">
                 {items.map((item) => {
                   // Menu tanpa pilihan bisa langsung ditambah dari daftar, seperti tombol Tambah di GoFood dan GrabFood.
                   const simple = item.optionGroups.length === 0

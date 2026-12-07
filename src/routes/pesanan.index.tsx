@@ -51,7 +51,7 @@ function OrdersPage() {
           <h2 id="judul-aktif" className="mb-2 px-1 text-lg font-bold">
             Sedang berjalan
           </h2>
-          <ul className={`grid grid-cols-1 gap-3 ${active.length > 1 ? '@[52rem]:grid-cols-2 @[52rem]:gap-4' : ''}`}>
+          <ul className={`grid grid-cols-1 gap-3 ${active.length > 1 ? '@[48rem]:grid-cols-2 @[48rem]:gap-4' : ''}`}>
             {active.map((o) => (
               <li key={o.id} className="min-w-0">
                 <ActiveCard order={o} tenant={tenantOf(o)} today={today} />

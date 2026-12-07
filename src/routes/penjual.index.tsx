@@ -25,7 +25,7 @@ type Kolom = 'perlu' | 'siap' | 'selesai'
 type Lembar = 'kode' | 'rekap' | 'selesai'
 
 // Papan pesanan "sekali lihat" (pilihan Haidar, 6 Desember 2026): pesanan dipisah per status, tiap kartu besar dengan
-// satu tombol utama, rincian dan langkah lain di lembar Rincian. Kalau isi selebar 52rem atau lebih (iPad mendatar dan
+// satu tombol utama, rincian dan langkah lain di lembar Rincian. Kalau isi selebar 48rem atau lebih (iPad mendatar dan
 // laptop), Perlu disiapkan dan Siap diambil tampil berdampingan; di bawahnya status dipilih lewat tiga kartu tab.
 function Board() {
   const state = useDemo()
@@ -80,7 +80,7 @@ function Board() {
     <div className="@container space-y-5">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-[1.75rem] font-bold md:text-[2rem]">Pesanan</h1>
-        <div className="hidden gap-2.5 @[52rem]:flex">
+        <div className="hidden gap-2.5 @[48rem]:flex">
           <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
           <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
           <Alat icon="selesai" label="Selesai" sub={String(finished.length)} onClick={() => setLembar('selesai')} />
@@ -97,7 +97,7 @@ function Board() {
         />
       </header>
 
-      <div role="group" aria-label="Status pesanan" className="grid grid-cols-3 gap-2.5 @max-[22rem]:gap-2 @[52rem]:hidden">
+      <div role="group" aria-label="Status pesanan" className="grid grid-cols-3 gap-2.5 @max-[22rem]:gap-2 @[48rem]:hidden">
         {tabs.map((t) => (
           <button
             key={t.value}
@@ -115,14 +115,14 @@ function Board() {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-2.5 @max-[22rem]:gap-2 @[52rem]:hidden">
+      <div className="grid grid-cols-2 gap-2.5 @max-[22rem]:gap-2 @[48rem]:hidden">
         <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
         <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
       </div>
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="grid gap-8 @[52rem]:grid-cols-2 @[52rem]:items-start @[52rem]:gap-7">
+      <div className="grid gap-8 @[48rem]:grid-cols-2 @[48rem]:items-start @[48rem]:gap-7">
         <KolomPesanan
           judul="Perlu disiapkan"
           tampil={kolom === 'perlu'}
@@ -144,7 +144,7 @@ function Board() {
           }
         />
         <KolomPesanan judul="Siap diambil" tampil={kolom === 'siap'} orders={siap} kosong="Belum ada yang siap diambil" kartu={kartuProps} siapKolom />
-        <section aria-label="Selesai dan batal" className={`${kolom === 'selesai' ? '' : 'hidden'} @[52rem]:hidden`}>
+        <section aria-label="Selesai dan batal" className={`${kolom === 'selesai' ? '' : 'hidden'} @[48rem]:hidden`}>
           <DaftarSelesai orders={finished} />
         </section>
       </div>
@@ -239,8 +239,8 @@ function KolomPesanan({
   }, [orders])
   const kolom = siapKolom ? 'siap' : 'perlu'
   return (
-    <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 @[52rem]:block`}>
-      <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[52rem]:flex">
+    <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 @[48rem]:block`}>
+      <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[48rem]:flex">
         {judul}
         <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">{orders.length}</span>
       </h2>

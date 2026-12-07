@@ -62,7 +62,7 @@ function PayoutPage() {
             <h2 id="judul-rincian" className="mb-3 text-lg font-bold">
               Rincian per hari
             </h2>
-            <ul className="grid gap-3 @3xl:hidden">
+            <ul className="grid gap-3 @[44rem]:hidden">
               {rows.map(([date, d]) => (
                 <li key={date} className="flex">
                   <Card className="w-full">
@@ -95,7 +95,7 @@ function PayoutPage() {
                 </li>
               ))}
             </ul>
-            <div className="kartu hidden overflow-hidden rounded-3xl bg-surface @3xl:block">
+            <div className="kartu hidden overflow-hidden rounded-3xl bg-surface @[44rem]:block">
               <table className="w-full text-left">
                 <thead className="bg-surface-2 text-sm text-muted">
                   <tr>
