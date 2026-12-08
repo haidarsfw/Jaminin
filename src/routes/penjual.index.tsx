@@ -292,20 +292,22 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
   // lama menyiapkan menu terlama) diberi tanda, supaya tidak terlambat.
   const prep = Math.max(0, ...o.lines.map((l) => l.prepMinutes))
   const startNow = today && o.status === 'diterima' && !late && now >= pickupMs(o) - prep * 60_000
+  // Label hanya untuk yang tidak terbaca dari tab dan tombol: terlambat, waktunya mulai, dan yang sedang dimasak di tab
+  // yang sama dengan pesanan yang belum dimulai.
   const chip = late
     ? { label: 'Lewat jam ambil', cls: 'bg-danger-soft text-danger' }
     : startNow
       ? { label: 'Mulai sekarang', cls: 'bg-warn-bg text-warn-ink' }
-      : o.status === 'siap'
-        ? { label: 'Siap diambil', cls: 'bg-ok-soft text-ok' }
-        : { label: statusLabel(o), cls: 'bg-surface-2 text-muted' }
+      : o.status === 'disiapkan'
+        ? { label: statusLabel(o), cls: 'bg-surface-2 text-muted' }
+        : null
   const next = !today ? null : o.status === 'diterima' ? 'mulai' : o.soldOut ? null : o.status === 'disiapkan' ? 'siap' : o.status === 'siap' ? 'serah' : null
   return (
     <article data-vt={namaPapan('pesanan', o.id)} className="kartu flex flex-col gap-3.5 rounded-[1.75rem] bg-surface p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <p className="tabular font-display text-[2rem] leading-none font-extrabold">{orderNo(o.number)}</p>
         <p className="min-w-0 text-xl font-semibold text-muted">{o.pickupName}</p>
-        <span className={`ml-auto rounded-full px-3 py-1.5 text-sm leading-none font-bold ${chip.cls}`}>{chip.label}</span>
+        {chip && <span className={`ml-auto rounded-full px-3 py-1.5 text-sm leading-none font-bold ${chip.cls}`}>{chip.label}</span>}
       </div>
       <ul className="space-y-1 text-[1.375rem] leading-snug font-semibold">
         {o.lines.map((l, i) => (
@@ -418,7 +420,10 @@ function DaftarSelesai({ orders }: { orders: Order[] }) {
           <span className="tabular font-semibold">
             {orderNo(o.number)} {o.pickupName} · {clockLabel(o.pickupMinutes)}
           </span>
-          <span className={`text-base ${o.status === 'selesai' ? 'text-muted' : 'text-danger'}`}>{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
+          {/* Tab ini sudah bernama Selesai, jadi yang ditulis hanya yang berbeda: batal, atau diterima sendiri oleh pembeli. */}
+          {(o.status !== 'selesai' || o.completedBy === 'pembeli') && (
+            <span className={`text-base ${o.status === 'selesai' ? 'text-muted' : 'text-danger'}`}>{o.completedBy === 'pembeli' ? 'Diterima pembeli' : statusLabel(o)}</span>
+          )}
         </li>
       ))}
     </ul>

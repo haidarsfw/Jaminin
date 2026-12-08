@@ -1,5 +1,8 @@
-// Efek suara dibuat dengan Web Audio, tanpa berkas, jadi tetap jalan tanpa sinyal. Browser hanya mengizinkan bunyi
-// setelah ada ketukan, jadi suara dinyalakan pada ketukan pertama di mana pun dalam aplikasi.
+// Efek suara memakai berkas pendek dari earshot (rekaman benda asli yang dirender ulang, pilihan Haidar 8 Desember 2026)
+// di public/suara, ikut disimpan service worker jadi tetap jalan tanpa sinyal. Suara buatan Web Audio yang lama (RESEP)
+// tetap ada sebagai cadangan: dipakai selama berkas belum termuat, dan semuanya kembali ke suara lama kalau
+// PAKAI_BERKAS diubah ke false. Browser hanya mengizinkan bunyi setelah ada ketukan, jadi suara dinyalakan pada
+// ketukan pertama di mana pun dalam aplikasi.
 // Bawaannya nyala untuk semua peran dan bisa dimatikan di halaman Akun (pilihan Haidar, 6 Desember 2026).
 import { useSyncExternalStore } from 'react'
 
@@ -16,9 +19,61 @@ function baca(): boolean {
   }
 }
 
+const PAKAI_BERKAS = true
+
+// Nama berkas di public/suara. Detak roda jam dan ambang tarik tetap suara buatan karena berulang sangat cepat.
+const BERKAS = [
+  'tambah',
+  'kurang',
+  'hapus',
+  'pilih',
+  'pilih_jam',
+  'sakelar_nyala',
+  'sakelar_mati',
+  'kirim',
+  'berhasil',
+  'gagal',
+  'siap',
+  'kabar',
+  'batal',
+  'segar',
+  'kode_buka',
+  'kode_tutup',
+  'masak',
+  'tandai_siap',
+  'serah',
+  'toko_tutup',
+  'toko_buka',
+  'pesanan_baru',
+] as const
+type NamaBerkas = (typeof BERKAS)[number]
+const termuat = new Map<NamaBerkas, { buf: AudioBuffer; mulai: number }>()
+let muatDimulai = false
+
+// Encoder mp3 menambah jeda hening di awal; bunyi dimulai dari sampel pertama yang terdengar supaya ketukan tidak telat.
+function awalBunyi(buf: AudioBuffer): number {
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > 0.004) return Math.max(0, i / buf.sampleRate - 0.002)
+  return 0
+}
+
+function muatBerkas(ctx: AudioContext): void {
+  if (!PAKAI_BERKAS || muatDimulai) return
+  muatDimulai = true
+  for (const nama of BERKAS) {
+    fetch(`/suara/${nama}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
+      .then((b) => ctx.decodeAudioData(b))
+      .then((buf) => termuat.set(nama, { buf, mulai: awalBunyi(buf) }))
+      // Gagal dimuat (misalnya tanpa sinyal di kunjungan pertama): bunyi itu memakai suara buatan.
+      .catch(() => undefined)
+  }
+}
+
 function unlock(): void {
   try {
     audio = audio ?? new AudioContext()
+    muatBerkas(audio)
     // Firefox menolak resume() kalau halaman ditinggal sebelum selesai; penolakan itu wajar dan tidak perlu dicatat.
     if (audio.state !== 'running') audio.resume().catch(() => undefined)
   } catch {
@@ -290,6 +345,24 @@ function main(resep: Resep, pola?: number[]): void {
   if (pola) getar(pola)
 }
 
+// Memutar berkas earshot; selama berkasnya belum siap, suara buatan cadangan yang dipakai.
+function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1): void {
+  if (!nyala) return
+  const k = keluaran()
+  const b = termuat.get(nama)
+  if (k && b) {
+    const s = k.ctx.createBufferSource()
+    s.buffer = b.buf
+    s.playbackRate.value = laju
+    s.connect(k.out)
+    s.start(k.t, b.mulai)
+  } else if (k) cadangan(k.ctx, k.out, k.t)
+  if (pola) getar(pola)
+}
+
+// Tambah beruntun menaikkan nada ketukan mangkuk mengikuti tangga nada pentatonik (dalam semitone).
+const NAIK_SEMITONE = [0, 2, 4, 7, 9, 12, 14]
+
 // Ketukan Tambah beruntun dalam satu detik naik satu langkah tangga nada.
 let tambahTerakhir = 0
 let tambahNaik = 0
@@ -300,36 +373,50 @@ export const bunyi = {
     const now = performance.now()
     tambahNaik = now - tambahTerakhir < 1000 ? Math.min(tambahNaik + 1, PENTA.length - 1) : 0
     tambahTerakhir = now
-    main(RESEP.tambah(tambahNaik), [12])
+    putar('tambah', RESEP.tambah(tambahNaik), [12], 2 ** (NAIK_SEMITONE[Math.min(tambahNaik, NAIK_SEMITONE.length - 1)] / 12))
   },
-  kurang: () => main(RESEP.kurang, [8]),
-  hapus: () => main(RESEP.hapus, [10, 40, 10]),
+  // Kurang: ketukan kayu kecil. Hapus: kertas diremas.
+  kurang: () => putar('kurang', RESEP.kurang, [8]),
+  hapus: () => putar('hapus', RESEP.hapus, [10, 40, 10]),
+  // Pilihan umum (tab, urutan, kategori, opsi): ketukan jari halus.
   pilih(): void {
     tik = !tik
-    main(RESEP.pilih(tik), [6])
+    putar('pilih', RESEP.pilih(tik), [6])
   },
-  sakelar: (on: boolean) => main(RESEP.sakelar(on), [8]),
-  kirim: () => main(RESEP.kirim, [12]),
-  berhasil: () => main(RESEP.berhasil, [15, 60, 25]),
-  gagal: () => main(RESEP.gagal, [40, 60, 40]),
-  // Pembeli: pesanan siap diambil.
-  siap: () => main(RESEP.siap, [20, 70, 20, 70, 30]),
-  kabar: () => main(RESEP.kabar, [12, 50, 12]),
-  batal: () => main(RESEP.batal, [30]),
-  segar: () => main(RESEP.segar, [10]),
+  // Memilih jam (jam ambil, jam pengingat): detak jam.
+  pilihJam(): void {
+    tik = !tik
+    putar('pilih_jam', RESEP.pilih(tik), [6])
+  },
+  sakelar: (on: boolean) => putar(on ? 'sakelar_nyala' : 'sakelar_mati', RESEP.sakelar(on), [8]),
+  // Kirim pesanan, simpan, dan ajukan: selembar kertas digeser di meja.
+  kirim: () => putar('kirim', RESEP.kirim, [12]),
+  // Bayar berhasil: koin jatuh lalu denting kasir. Gagal: dua ketukan rendah.
+  berhasil: () => putar('berhasil', RESEP.berhasil, [15, 60, 25]),
+  gagal: () => putar('gagal', RESEP.gagal, [40, 60, 40]),
+  // Pembeli: pesanan siap diambil, bel meja dua kali.
+  siap: () => putar('siap', RESEP.siap, [20, 70, 20, 70, 30]),
+  kabar: () => putar('kabar', RESEP.kabar, [12, 50, 12]),
+  // Batal: kertas disobek.
+  batal: () => putar('batal', RESEP.batal, [30]),
+  // Tarik untuk menyegarkan: tik-tok jam, sesuai logo jam yang berputar.
+  segar: () => putar('segar', RESEP.segar, [10]),
   ambang: () => main(RESEP.ambang, [8]),
   roda: () => main(RESEP.roda),
-  kodeBuka: () => main(RESEP.kodeBuka),
-  kodeTutup: () => main(RESEP.kodeTutup),
-  // Penjual.
-  masak: () => main(RESEP.masak, [12]),
-  tandaiSiap: () => main(RESEP.tandaiSiap, [20]),
-  serah: () => main(RESEP.serah, [25]),
-  tokoTutup: () => main(RESEP.tokoTutup, [15]),
-  tokoBuka: () => main(RESEP.tokoBuka, [15]),
+  // Kode ambil dibesarkan dan dikembalikan: kertas karcis ditarik dan diselipkan.
+  kodeBuka: () => putar('kode_buka', RESEP.kodeBuka),
+  kodeTutup: () => putar('kode_tutup', RESEP.kodeTutup),
+  // Penjual: mulai disiapkan (desis wajan), tandai siap (bel meja sekali, sama dengan yang didengar pembeli), serah
+  // terima (cap stempel), tutup sementara (pintu ditutup), buka lagi (lonceng pintu toko).
+  masak: () => putar('masak', RESEP.masak, [12]),
+  tandaiSiap: () => putar('tandai_siap', RESEP.tandaiSiap, [20]),
+  serah: () => putar('serah', RESEP.serah, [25]),
+  tokoTutup: () => putar('toko_tutup', RESEP.tokoTutup, [15]),
+  tokoBuka: () => putar('toko_buka', RESEP.tokoBuka, [15]),
 }
 
 // Dering pesanan baru di halaman penjual, diulang oleh OrderAlarm sampai penjual menekan Lihat.
+// Bel meja tiga kali, paling nyaring karena kantin ramai.
 export function beep(): void {
-  main(RESEP.pesananBaru, [180, 80, 180])
+  putar('pesanan_baru', RESEP.pesananBaru, [180, 80, 180])
 }

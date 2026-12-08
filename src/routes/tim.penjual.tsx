@@ -101,7 +101,7 @@ function SellersPage() {
                 <span className="block font-semibold">{t.name}</span>
                 <span className="block text-sm text-muted">{t.rejectReason ? `Alasan: ${t.rejectReason}` : t.kiosk}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <StatusText tone={t.status === 'disetujui' ? 'success' : 'error'}>{t.status === 'disetujui' ? 'Aktif' : 'Ditolak'}</StatusText>
+                  {t.status !== 'disetujui' && <StatusText tone="error">Ditolak</StatusText>}
                   {t.status === 'disetujui' && <span className="tabular text-sm font-semibold">{todayCount(t.id)} pesanan hari ini</span>}
                 </span>
               </span>

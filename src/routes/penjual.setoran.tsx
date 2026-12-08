@@ -72,7 +72,7 @@ function PayoutPage() {
                     </div>
                     <dl className="mt-3 space-y-1.5 text-sm">
                       <div className="flex justify-between gap-3">
-                        <dt className="text-muted">Penjualan ({d.done} pesanan selesai)</dt>
+                        <dt className="text-muted">Penjualan ({d.done} pesanan)</dt>
                         <dd className="tabular whitespace-nowrap">{rupiah(d.sales)}</dd>
                       </div>
                       <div className="flex justify-between gap-3">

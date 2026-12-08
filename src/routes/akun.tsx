@@ -39,7 +39,7 @@ function AccountPage() {
         </span>
         <span className="min-w-0">
           <span className="block truncate font-display text-xl leading-tight font-bold">{name}</span>
-          <span className="mt-0.5 block text-sm text-muted">Akun demo · {account.name}</span>
+          <span className="mt-0.5 block text-sm text-muted">{account.name}</span>
         </span>
       </section>
 
@@ -236,14 +236,14 @@ function AlertsGroup() {
   const alertValue = permission === 'granted' ? 'Nyala' : permission === 'denied' ? 'Diblokir' : permission === 'tidak_didukung' ? 'Tidak didukung' : 'Mati'
   const footer =
     permission === 'denied'
-      ? 'Kabar diblokir di pengaturan browser. Izinkan notifikasi untuk situs ini kalau ingin menerima kabar.'
+      ? 'Diblokir di pengaturan browser. Izinkan notifikasi untuk situs ini.'
       : permission === 'tidak_didukung'
         ? apple && !installed
-          ? 'Di iPhone dan iPad, kabar hanya bisa dinyalakan setelah Jaminin dipasang ke layar utama.'
-          : 'Browser ini belum mendukung kabar dari aplikasi web.'
+          ? 'Di iPhone dan iPad, baru bisa dinyalakan setelah Jaminin dipasang ke layar utama.'
+          : 'Browser ini belum mendukung notifikasi dari aplikasi web.'
         : permission === 'granted'
-          ? 'Kabar pesanan muncul di perangkat ini saat Jaminin terbuka di latar.'
-          : 'Supaya kabar "siap diambil" muncul walau kamu sedang membuka aplikasi lain.'
+          ? 'Muncul di perangkat ini saat Jaminin terbuka di latar.'
+          : 'Supaya "siap diambil" tetap muncul walau kamu sedang membuka aplikasi lain.'
 
   const adaPasang = installed || !!installPrompt || apple
 

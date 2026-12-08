@@ -431,7 +431,7 @@ function TimeChip({ active, onClick, children }: { active: boolean; onClick: () 
       type="button"
       aria-pressed={active}
       onClick={() => {
-        if (!active) bunyi.pilih()
+        if (!active) bunyi.pilihJam()
         onClick()
       }}
       className={`tabular min-h-12 shrink-0 snap-start rounded-full px-5 text-sm md:px-4 font-semibold transition-transform duration-(--gerak-kilat) active:scale-[0.97] ${active ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink hover:bg-surface-2'}`}

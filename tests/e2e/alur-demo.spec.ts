@@ -95,7 +95,7 @@ test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
   await page.getByRole('button', { name: 'Batalkan pesanan' }).click()
   await page.getByRole('dialog', { name: 'Yakin?' }).getByRole('button', { name: 'Ya, lanjutkan' }).click()
   await expect(page.getByText('Uang kembali Rp24.000')).toBeVisible()
-  await expect(page.getByText('Dibatalkan', { exact: true })).toBeVisible()
+  await expect(page.getByText('Pesanan dibatalkan', { exact: true })).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])
 })
 

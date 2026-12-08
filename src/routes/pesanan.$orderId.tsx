@@ -19,7 +19,6 @@ import { enableNotifications, notificationPermission } from '@/lib/notify'
 import { buatIcs, simpanKeKalender } from '@/lib/kalender'
 import { orderNo, rupiah } from '@/lib/format'
 import { methodName, methodOf } from '@/lib/metode'
-import { statusLabel, statusTone } from '@/lib/status'
 import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/pesanan/$orderId')({
@@ -90,7 +89,6 @@ function OrderPage() {
       <PageHeader
         title={`${tenant?.name ?? ''} ${orderNo(o.number)}`}
         back={{ to: '/pesanan', label: 'Semua pesanan' }}
-        description={<StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>}
       />
 
       {/* Bilah langkah selalu paling atas, di atas tiket, dan selebar halaman di laptop (butir 79). */}
@@ -227,9 +225,9 @@ function OrderPage() {
             <dl className="space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
               <Row label="Cara makan">{o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}</Row>
               <Row label="Alat makan">{o.cutlery ? 'Minta alat makan' : 'Tidak minta'}</Row>
-              <Row label="Atas nama">{o.pickupName}</Row>
+              {/* Nama pengambil sudah ada di tiket, dan tempat ambil sudah ada di kartu ringkasan pesanan yang berakhir. */}
+              {!tiket && <Row label="Atas nama">{o.pickupName}</Row>}
               {o.note && <Row label="Catatan">{o.note}</Row>}
-              {!active && tenant && <Row label="Tempat ambil">{tenant.kiosk}</Row>}
               <Row label="Dipesan">{`${dayLabel(wibDate(o.createdAt), today)}, ${clockFromMs(o.createdAt)}`}</Row>
               {o.paidAt && <Row label="Bayar dengan">{methodName(methodOf(o))} (simulasi)</Row>}
             </dl>
@@ -321,7 +319,7 @@ function RingkasStatus({ order: o, tenant, today }: { order: Order; tenant?: Ten
           ikon: 'selesai',
           nada: 'bg-ok-soft text-ok',
           judul: 'Pesanan sudah diambil',
-          waktu: o.completedAt ? `Diambil ${saat(o.completedAt).toLowerCase()}` : undefined,
+          waktu: o.completedAt ? saat(o.completedAt) : undefined,
           sorot: `${rupiah(paidAmount(o))} · ${methodName(methodOf(o))}`,
           teks: o.refunded > 0 ? `Uang kembali ${rupiah(o.refunded)} sudah dikirim.` : 'Selamat menikmati. Isi pesanan ini bisa dipesan lagi dengan satu ketukan.',
         }
@@ -330,9 +328,9 @@ function RingkasStatus({ order: o, tenant, today }: { order: Order; tenant?: Ten
             ikon: 'batal',
             nada: 'bg-danger-soft text-danger',
             judul: 'Pesanan dibatalkan',
-            waktu: o.cancelledAt ? `Dibatalkan ${saat(o.cancelledAt).toLowerCase()}` : undefined,
+            waktu: o.cancelledAt ? saat(o.cancelledAt) : undefined,
             sorot: `Uang kembali ${rupiah(o.refunded)}`,
-            teks: `Pesanan dibatalkan ${o.endReason === 'belum_siap_jam_ambil' ? 'karena belum siap di jam ambil' : o.endReason === 'menu_habis' ? 'karena menunya habis' : 'sebelum disiapkan'}. Uang kembali penuh ke ${methodName(methodOf(o))} (simulasi), termasuk biaya layanan.`,
+            teks: `${o.endReason === 'belum_siap_jam_ambil' ? 'Belum siap di jam ambil.' : o.endReason === 'menu_habis' ? 'Menunya habis.' : 'Sebelum penjual mulai menyiapkan.'} Seluruh pembayaran, termasuk biaya layanan, masuk lagi ke ${methodName(methodOf(o))} (simulasi).`,
           }
         : o.status === 'kedaluwarsa'
           ? {
@@ -619,12 +617,9 @@ function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }
   )
 }
 
-const KETERANGAN_LANGKAH = [
-  'Penjual belum mulai menyiapkan. Masih bisa dibatalkan.',
-  'Penjual sedang menyiapkan pesananmu.',
-  'Tunjukkan kode ambil ke penjual.',
-  'Pesanan sudah diambil. Selamat menikmati.',
-]
+// Satu kalimat per langkah yang tidak mengulang teks lain di halaman (tiket sudah bilang tunjukkan kode, bagian bawah
+// sudah menjelaskan batal dan geser jam).
+const KETERANGAN_LANGKAH = ['Pesanan sudah masuk ke penjual.', 'Penjual sedang menyiapkan pesananmu.', 'Pesanan sudah menunggu di kios.']
 
 function Timeline({ order: o }: { order: Order }) {
   const steps: { label: string; at?: number }[] = [
@@ -639,8 +634,13 @@ function Timeline({ order: o }: { order: Order }) {
   return (
     <Card>
       <h2 className="sr-only">Tahap pesanan</h2>
-      <p className="font-bold">{steps[langkah]?.label}</p>
-      <p className="mb-3 text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
+      {/* Pesanan yang sudah diambil diberi judul oleh kartu ringkasan di bawahnya, jadi di sini cukup bilahnya. */}
+      {o.status !== 'selesai' && (
+        <>
+          <p className="font-bold">{steps[langkah]?.label}</p>
+          <p className="mb-3 text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
+        </>
+      )}
       <ol className="grid grid-cols-4 gap-1.5">
         {steps.map((s, i) => (
           <li key={s.label} className="flex min-w-0 flex-col">
@@ -681,7 +681,7 @@ function Pengingat({ order, tenant, menit, now }: { order: Order; tenant?: Tenan
     setError(null)
     try {
       demo.setOrderReminder(order.id, m)
-      if (m !== menit) bunyi.pilih()
+      if (m !== menit) bunyi.pilihJam()
       setBuka(false)
     } catch (e) {
       setError(errorMessage(e))

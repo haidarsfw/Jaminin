@@ -46,7 +46,8 @@ function MenuPage() {
                       <span className="tabular block text-sm text-muted">
                         <span className="whitespace-nowrap">{rupiah(item.price)} ·</span> <span className="whitespace-nowrap">siap {item.prepMinutes} menit</span>
                       </span>
-                      <span className={`mt-0.5 block text-sm font-semibold ${item.available ? 'text-ok' : 'text-danger'}`}>{item.available ? 'Tersedia' : 'Habis'}</span>
+                      {/* Sakelar sudah menunjukkan tersedia; tulisan hanya untuk yang habis supaya tidak berulang di tiap baris. */}
+                      {!item.available && <span className="mt-0.5 block text-sm font-semibold text-danger">Habis</span>}
                     </span>
                   </button>
                   <Sakelar checked={item.available} onChange={(on) => demo.setItemAvailable(item.id, on)} label={`${item.name} tersedia`} />

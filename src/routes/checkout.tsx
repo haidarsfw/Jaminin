@@ -525,8 +525,9 @@ function Checkout() {
         <aside className="min-w-0 md:sticky md:top-28 md:self-start">
           <Card className="space-y-3">
             <h2 className="text-lg font-bold">Ringkasan</h2>
+            {/* Di HP jam ambil sudah ada di bagian Jam ambil dan di bilah bayar bawah, jadi baris ini hanya untuk layar lebar. */}
             {slot && (
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-3 max-md:hidden">
                 <span className="text-sm">Ambil {dayLabel(date, today).toLowerCase()}</span>
                 <span className="jam-lembut tabular rounded-xl px-3 py-1 font-display text-xl leading-tight font-extrabold">
                   <AngkaGulir teks={clockLabel(slot.minutes)} nilai={date === today ? slot.minutes : slot.minutes + 1440} />
