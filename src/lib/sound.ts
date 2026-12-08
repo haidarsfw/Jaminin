@@ -21,24 +21,13 @@ function baca(): boolean {
 
 const PAKAI_BERKAS = true
 
-// Nama berkas di public/suara. Detak roda jam dan ambang tarik tetap suara buatan karena berulang sangat cepat.
+// Nama berkas di public/suara yang masih dibunyikan; ketukan kecil kini senyap (lihat `bunyi` di bawah).
 const BERKAS = [
-  'tambah',
-  'kurang',
-  'hapus',
-  'pilih',
-  'pilih_jam',
-  'sakelar_nyala',
-  'sakelar_mati',
-  'kirim',
   'berhasil',
   'gagal',
   'siap',
   'kabar',
   'batal',
-  'segar',
-  'kode_buka',
-  'kode_tutup',
   'masak',
   'tandai_siap',
   'serah',
@@ -338,13 +327,6 @@ export const RESEP = {
   }) as Resep,
 }
 
-function main(resep: Resep, pola?: number[]): void {
-  if (!nyala) return
-  const k = keluaran()
-  if (k) resep(k.ctx, k.out, k.t)
-  if (pola) getar(pola)
-}
-
 // Memutar berkas earshot; selama berkasnya belum siap, suara buatan cadangan yang dipakai.
 function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1): void {
   if (!nyala) return
@@ -360,37 +342,22 @@ function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1): vo
   if (pola) getar(pola)
 }
 
-// Tambah beruntun menaikkan nada ketukan mangkuk mengikuti tangga nada pentatonik (dalam semitone).
-const NAIK_SEMITONE = [0, 2, 4, 7, 9, 12, 14]
-
-// Ketukan Tambah beruntun dalam satu detik naik satu langkah tangga nada.
-let tambahTerakhir = 0
-let tambahNaik = 0
-let tik = false
+// Haidar menilai bunyi terlalu ramai dan ketukan kecil tidak cocok (8 Desember 2026), jadi ketukan yang sering terjadi
+// (pilihan, stepper, tambah ke keranjang, tab, sakelar, roda jam, kirim, kode, tarik segarkan) kini senyap dan hanya
+// bergetar di Android. Bunyi tersisa untuk momen penting: bayar berhasil atau gagal, pesanan siap, kabar, batal, dan
+// langkah penjual. Berkasnya tetap ada di public/suara supaya mudah dinyalakan lagi.
+const senyap = (pola?: number[]) => () => {
+  if (nyala && pola) getar(pola)
+}
 
 export const bunyi = {
-  tambah(): void {
-    const now = performance.now()
-    tambahNaik = now - tambahTerakhir < 1000 ? Math.min(tambahNaik + 1, PENTA.length - 1) : 0
-    tambahTerakhir = now
-    putar('tambah', RESEP.tambah(tambahNaik), [12], 2 ** (NAIK_SEMITONE[Math.min(tambahNaik, NAIK_SEMITONE.length - 1)] / 12))
-  },
-  // Kurang: ketukan kayu kecil. Hapus: kertas diremas.
-  kurang: () => putar('kurang', RESEP.kurang, [8]),
-  hapus: () => putar('hapus', RESEP.hapus, [10, 40, 10]),
-  // Pilihan umum (tab, urutan, kategori, opsi): ketukan jari halus.
-  pilih(): void {
-    tik = !tik
-    putar('pilih', RESEP.pilih(tik), [6])
-  },
-  // Memilih jam (jam ambil, jam pengingat): detak jam.
-  pilihJam(): void {
-    tik = !tik
-    putar('pilih_jam', RESEP.pilih(tik), [6])
-  },
-  sakelar: (on: boolean) => putar(on ? 'sakelar_nyala' : 'sakelar_mati', RESEP.sakelar(on), [8]),
-  // Kirim pesanan, simpan, dan ajukan: selembar kertas digeser di meja.
-  kirim: () => putar('kirim', RESEP.kirim, [12]),
+  tambah: senyap([12]),
+  kurang: senyap([8]),
+  hapus: senyap([10, 40, 10]),
+  pilih: senyap([6]),
+  pilihJam: senyap([6]),
+  sakelar: (_on: boolean) => senyap([8])(),
+  kirim: senyap([12]),
   // Bayar berhasil: koin jatuh lalu denting kasir. Gagal: dua ketukan rendah.
   berhasil: () => putar('berhasil', RESEP.berhasil, [15, 60, 25]),
   gagal: () => putar('gagal', RESEP.gagal, [40, 60, 40]),
@@ -399,13 +366,11 @@ export const bunyi = {
   kabar: () => putar('kabar', RESEP.kabar, [12, 50, 12]),
   // Batal: kertas disobek.
   batal: () => putar('batal', RESEP.batal, [30]),
-  // Tarik untuk menyegarkan: tik-tok jam, sesuai logo jam yang berputar.
-  segar: () => putar('segar', RESEP.segar, [10]),
-  ambang: () => main(RESEP.ambang, [8]),
-  roda: () => main(RESEP.roda),
-  // Kode ambil dibesarkan dan dikembalikan: kertas karcis ditarik dan diselipkan.
-  kodeBuka: () => putar('kode_buka', RESEP.kodeBuka),
-  kodeTutup: () => putar('kode_tutup', RESEP.kodeTutup),
+  segar: senyap([10]),
+  ambang: senyap([8]),
+  roda: senyap(),
+  kodeBuka: senyap(),
+  kodeTutup: senyap(),
   // Penjual: mulai disiapkan (desis wajan), tandai siap (bel meja sekali, sama dengan yang didengar pembeli), serah
   // terima (cap stempel), tutup sementara (pintu ditutup), buka lagi (lonceng pintu toko).
   masak: () => putar('masak', RESEP.masak, [12]),
