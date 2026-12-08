@@ -47,7 +47,7 @@ function LoginPage() {
               </div>
               <div className="flex items-center justify-center p-3">
                 <div className="rounded-xl bg-white p-1.5">
-                  <QRCodeSVG value="https://jaminin.vercel.app" size={64} level="L" className="md:size-20" />
+                  <QRCodeSVG value="https://jaminin-demo.vercel.app" size={64} level="L" className="md:size-20" />
                 </div>
               </div>
             </div>
