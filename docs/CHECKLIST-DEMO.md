@@ -9,6 +9,7 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 - [ ] 0.3 Sakelar senyap di samping iPhone dalam posisi berbunyi, supaya efek suara terdengar.
 - [ ] 0.4 Akun > Reset demo, supaya pesanan latihan hilang.
 - [ ] 0.5 Jangan deploy apa pun selama demo.
+- [ ] 0.6 Buka `docs/poster/poster-jaminin.html` (atau PNG-nya) di laptop presentasi, layar penuh, lalu scan QR dari kursi belakang dengan HP untuk memastikan langsung terbuka.
 
 ## HP (iPhone, PWA) sebagai Pembeli
 
