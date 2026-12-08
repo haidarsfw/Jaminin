@@ -177,12 +177,12 @@ const IKON_KOSONG: [RegExp, IconName][] = [
 
 export function EmptyState({ title, body, action, ikon }: { title: string; body?: ReactNode; action?: ReactNode; ikon?: IconName }) {
   const nama = ikon ?? IKON_KOSONG.find(([pola]) => pola.test(title))?.[1] ?? 'info'
-  // Keadaan kosong memakai ikon di lingkaran kuning lembut seperti halaman kosong GoFood dan Grab, supaya tidak hanya
-  // kotak putih berisi teks (butir 22, Usulan, perlu persetujuan).
+  // Keadaan kosong diberi ikon tanpa lingkaran latar (Haidar menolak lingkaran kuning, 8 Desember), supaya tidak hanya
+  // kotak putih berisi teks.
   return (
     <div className="kartu rounded-3xl bg-surface px-6 py-10 text-center">
-      <span aria-hidden="true" className="kosong-ikon mx-auto mb-4 grid size-16 place-items-center rounded-full bg-kuning/45 text-ink ring-8 ring-kuning/15 dark:bg-kuning/15 dark:text-kuning dark:ring-kuning/5">
-        <Icon name={nama} size={28} />
+      <span aria-hidden="true" className="kosong-ikon mx-auto mb-3 grid place-items-center text-muted">
+        <Icon name={nama} size={36} />
       </span>
       <p className="font-semibold">{title}</p>
       {body && <div className="mx-auto mt-1 max-w-sm text-sm text-muted">{body}</div>}
