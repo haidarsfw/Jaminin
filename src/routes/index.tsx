@@ -1,19 +1,18 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Icon } from '@/components/icons'
-import { BilahLangkah } from '@/components/Langkah'
+import { KartuBerjalan } from '@/components/KartuBerjalan'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { EmptyState, FoodPhoto, MenuIkon, StatusText, useNow, useWide } from '@/components/ui'
+import { EmptyState, FoodPhoto, MenuIkon, useNow, useWide } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
-import { addDays, clockLabel, dayLabel, wibDate, wibMinutes } from '@/demo/time'
+import { addDays, clockLabel, wibDate, wibMinutes } from '@/demo/time'
 import type { MenuItem, Order, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { geserPapan, namaPapan } from '@/lib/geserPapan'
 import { tampakkan } from '@/lib/tampakkan'
 import { forgetSlot, recalledSlot, rememberSlot } from '@/lib/cart'
-import { orderNo, rupiah } from '@/lib/format'
-import { statusLabel, statusTone } from '@/lib/status'
+import { rupiah } from '@/lib/format'
 import { bunyi } from '@/lib/sound'
 
 export const Route = createFileRoute('/')({
@@ -270,7 +269,6 @@ function Home() {
 }
 
 
-const LANGKAH = ['diterima', 'disiapkan', 'siap'] as const
 
 // Pesanan yang masih berjalan tampil paling atas, seperti beranda Gojek, supaya kode ambil langsung terlihat saat
 // aplikasi dibuka lagi. Kalau tidak ada yang berjalan, pesanan terakhir yang selesai bisa dipesan lagi.
@@ -294,40 +292,11 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
           )}
         </div>
         <ul className={`grid grid-cols-1 gap-2 ${active.length > 1 ? 'md:grid-cols-2' : ''}`}>
-          {active.slice(0, 2).map((o) => {
-            const tenant = tenantOf(o)
-            const unpaid = o.status === 'menunggu_bayar'
-            const langkah = LANGKAH.indexOf(o.status as (typeof LANGKAH)[number])
-            return (
-              <li key={o.id}>
-                <Link
-                  to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
-                  params={{ orderId: o.id }}
-                  className="napas flex items-center gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
-                >
-                  <FoodPhoto src={tenant?.photo} kecil className="size-14" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{tenant?.name}</span>
-                    <span className="block text-sm text-muted">
-                      Ambil {dayLabel(o.pickupDate, today).toLowerCase()} {clockLabel(o.pickupMinutes)}
-                      {o.pickupCode && (
-                        <>
-                          {' · Kode '}
-                          <span className="tabular font-bold tracking-[0.08em] text-ink">{o.pickupCode}</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="mt-1 flex items-center gap-2">
-                      <StatusText tone={statusTone(o)}>{statusLabel(o)}</StatusText>
-                      <span className="tabular text-sm text-muted">{orderNo(o.number)}</span>
-                    </span>
-                    {langkah >= 0 && <BilahLangkah langkah={langkah} className="mt-2.5" />}
-                  </span>
-                  <Icon name="kanan" size={20} className="shrink-0 text-muted" />
-                </Link>
-              </li>
-            )
-          })}
+          {active.slice(0, 2).map((o) => (
+            <li key={o.id}>
+              <KartuBerjalan order={o} tenant={tenantOf(o)} today={today} />
+            </li>
+          ))}
         </ul>
       </section>
     )
