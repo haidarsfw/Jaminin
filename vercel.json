@@ -5,6 +5,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/a",
+      "destination": "/poster/a.html"
+    },
+    {
+      "source": "/b",
+      "destination": "/poster/b.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

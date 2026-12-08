@@ -9,10 +9,11 @@
 @font-face { font-family: 'Jakarta'; src: url(data:font/woff2;base64,{{SANS}}) format('woff2'); font-weight: 200 800; }
 :root { --brand: #27323f; --kuning: #ffef4d; --tinta: #1a212b; --on-brand-muted: #c9d2dc; }
 * { box-sizing: border-box; margin: 0; }
-html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1b2430; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #18202b; }
 body { font-family: 'Jakarta', system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 .poster {
-  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  position: absolute; left: 50%; top: 50%; margin: -540px 0 0 -960px; transform: scale(var(--s, 1));
+  width: 1920px; height: 1080px; overflow: hidden;
   display: grid; place-items: center;
   background:
     radial-gradient(50% 45% at 50% 50%, #34455a 0%, transparent 100%),
@@ -142,5 +143,10 @@ h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 100px; line-height: 
     </span>
   </p>
 </main>
+<script>
+  // Poster dirancang 1920x1080; di layar lain diperkecil atau diperbesar tanpa terpotong.
+  const pas = () => document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080))
+  pas(); addEventListener('resize', pas)
+</script>
 </body>
 </html>
