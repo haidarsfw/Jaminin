@@ -187,7 +187,7 @@ function PayPage() {
         </Card>
         <div className="space-y-4 md:col-start-2 md:row-start-2">
           <PilihMetode value={method} onPick={ganti} />
-          <Button variant="primary" full large icon={<Icon name={gagal ? 'ulang' : 'bayar'} />} busy={sibuk} busyText={method.kind === 'wallet' && tahap === 'awal' ? `Membuka ${WALLET_NAMES[method.wallet as Wallet]}...` : 'Memproses...'} onClick={utama}>
+          <Button variant="primary" full large className="kilau-tombol" icon={<Icon name={gagal ? 'ulang' : 'bayar'} />} busy={sibuk} busyText={method.kind === 'wallet' && tahap === 'awal' ? `Membuka ${WALLET_NAMES[method.wallet as Wallet]}...` : 'Memproses...'} onClick={utama}>
             {label}
           </Button>
           {method.kind === 'wallet' && tahap === 'setuju' && !gagal && (

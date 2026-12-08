@@ -27,7 +27,7 @@ const variantClass: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
   return [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,scale,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
     'disabled:cursor-not-allowed disabled:opacity-60',
     small ? 'min-h-11 px-4 text-sm' : large ? 'min-h-14 px-6 text-lg' : 'min-h-12 px-5 text-base',
     full ? 'w-full' : '',
@@ -470,7 +470,7 @@ export function Stepper({
   }
   const shell = compact ? 'bg-accent text-on-accent shadow-raised' : 'border border-line-soft bg-surface-2 text-ink'
   // compact: 120 x 44 px, sama persis dengan tombol Tambah di foto menu, jadi pergantiannya tidak menggeser apa pun.
-  const btn = `flex size-11 items-center justify-center rounded-full transition-[transform,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
+  const btn = `flex size-11 items-center justify-center rounded-full transition-[transform,scale,background-color] active:scale-95 disabled:opacity-40 ${compact ? 'hover:bg-white/15' : 'hover:bg-line-soft'}`
   return (
     <div className={`inline-flex items-center rounded-full ${compact ? 'w-30 justify-between' : 'p-0.5'} ${masuk ? 'stepper-masuk' : ''} ${shell} ${className}`} role="group" aria-label={label}>
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => ubahJumlah(Math.max(min, value - step))} disabled={value <= min}>

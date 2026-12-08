@@ -1908,3 +1908,92 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     transform: scale(1.04);
   }
 }
+
+
+/* Gerak hidup, percobaan 8 Desember (butir 24 dan 100; Haidar: coba dulu, dikembalikan kalau tidak suka). Kartu dan
+   titik hanya menggerakkan transform dan opacity; kilau tombol melukis ulang lapisan setinggi tombol saja. Semuanya
+   diam saat Kurangi gerak menyala. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Kartu pesanan berjalan bernapas: membesar sangat sedikit lalu kembali, tanpa cahaya atau garis tepi. */
+  .napas {
+    animation: napas 3.6s var(--kurva-ayun) infinite;
+  }
+
+  /* Ikon tab yang baru dipilih sedikit melenting, seperti menu bawah Gojek dan Grab. */
+  .lg-tab[aria-current='page'] .lg-tab-icon,
+  .pil-tab[data-pilih] .lg-tab-icon {
+    animation: ikon-pilih var(--gerak-lambat) var(--kurva-pegas);
+  }
+
+  /* Titik Buka di papan penjual memancarkan cincin, tanda toko sedang menerima pesanan. */
+  .titik-hidup {
+    position: relative;
+  }
+
+  .titik-hidup::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    pointer-events: none;
+    animation: titik-pancar 2s var(--kurva-pudar) infinite;
+  }
+
+  /* Tombol bayar dilewati kilau tipis tiap beberapa detik, supaya langkah terakhir terasa hidup. Kilau digeser lewat
+     posisi latar di dalam lapisan setinggi tombol, bukan overflow hidden, supaya tulisan tombol tidak ikut terpotong. */
+  .kilau-tombol {
+    position: relative;
+  }
+
+  .kilau-tombol::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.26) 50%, transparent 60%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    pointer-events: none;
+    animation: kilau-lewat 3.2s var(--kurva-ayun) 1s infinite;
+  }
+
+  .kilau-tombol:disabled::after {
+    content: none;
+  }
+}
+
+@keyframes napas {
+  50% {
+    transform: scale(1.012);
+  }
+}
+
+@keyframes ikon-pilih {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+@keyframes titik-pancar {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes kilau-lewat {
+  from {
+    background-position: 150% 0;
+  }
+
+  35%,
+  to {
+    background-position: -50% 0;
+  }
+}

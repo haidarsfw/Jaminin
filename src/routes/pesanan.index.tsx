@@ -153,7 +153,7 @@ function ActiveCard({ order: o, tenant, today }: { order: Order; tenant?: Tenant
     <Link
       to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
       params={{ orderId: o.id }}
-      className="kartu on-brand block rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-on-brand transition-transform active:scale-[0.99]"
+      className="napas kartu on-brand block rounded-3xl bg-brand bg-(image:--brand-shade) p-4 text-on-brand transition-transform active:scale-[0.99]"
     >
       {/* Di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tidak terlipat (foto 30 dan 31, pilihan B). */}
       <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 min-[380px]:grid-cols-[auto_minmax(0,1fr)_auto]">

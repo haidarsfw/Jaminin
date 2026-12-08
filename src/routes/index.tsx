@@ -303,7 +303,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
                 <Link
                   to={unpaid ? '/bayar/$orderId' : '/pesanan/$orderId'}
                   params={{ orderId: o.id }}
-                  className="flex items-center gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
+                  className="napas flex items-center gap-3 kartu rounded-3xl bg-surface p-3 transition hover:bg-surface-2 active:scale-[0.99]"
                 >
                   <FoodPhoto src={tenant?.photo} kecil className="size-14" />
                   <span className="min-w-0 flex-1">

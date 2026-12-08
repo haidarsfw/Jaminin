@@ -94,7 +94,7 @@ function StoreHeader() {
           onClick={() => (buka ? setPausing(true) : act(() => demo.setPaused(tenant.id, false), bunyi.tokoBuka))}
           className={`ml-auto flex min-h-13 shrink-0 items-center gap-2 rounded-full px-4 text-base font-bold transition-transform active:scale-[0.97] ${buka ? 'bg-ok-soft text-ok' : 'bg-warn-bg text-warn-ink'}`}
         >
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-current" />
+          <span aria-hidden="true" className={`size-2.5 rounded-full bg-current ${buka ? 'titik-hidup' : ''}`} />
           <span>{buka ? 'Buka' : `Tutup${tenant.pausedUntil ? ` sampai ${clockFromMs(tenant.pausedUntil)}` : ' sementara'}`}</span>
         </button>
       </div>

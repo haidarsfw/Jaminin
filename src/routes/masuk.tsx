@@ -66,7 +66,7 @@ function LoginPage() {
               <button
                 type="button"
                 onClick={() => enter(a.id)}
-                className="kartu flex min-h-20 w-full items-center gap-4 rounded-3xl bg-surface px-4 py-3 text-left transition-[transform,background-color] hover:bg-surface-2 active:scale-[0.99] md:h-full md:flex-col md:items-start md:p-5 lg:h-auto lg:flex-row lg:items-center lg:gap-5"
+                className="kartu flex min-h-20 w-full items-center gap-4 rounded-3xl bg-surface px-4 py-3 text-left transition-[transform,scale,background-color] hover:bg-surface-2 active:scale-[0.99] md:h-full md:flex-col md:items-start md:p-5 lg:h-auto lg:flex-row lg:items-center lg:gap-5"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning md:size-14">
                   <Icon name={ICON[a.id]} size={26} />

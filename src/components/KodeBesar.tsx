@@ -169,7 +169,7 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
           ref={tombolRef}
           type="button"
           onClick={tutup}
-          className="inline-flex h-12 items-center gap-2 rounded-full bg-surface px-6 font-semibold text-ink shadow-raised active:scale-[0.97]"
+          className="inline-flex h-12 items-center gap-2 rounded-full bg-surface px-6 font-semibold text-ink shadow-raised transition-transform active:scale-[0.97]"
         >
           <Icon name="tutup" size={20} />
           Tutup

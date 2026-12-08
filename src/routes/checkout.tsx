@@ -565,6 +565,7 @@ function Checkout() {
                 variant="primary"
                 full
                 large
+                className="kilau-tombol"
                 icon={<Icon name="bayar" />}
                 busy={busy}
                 busyText="Memproses..."
@@ -618,7 +619,7 @@ function Checkout() {
             busyText="Memproses..."
             onClick={submit}
             disabled={blocked}
-            className="shrink-0"
+            className="kilau-tombol shrink-0"
           >
             {payLabel}
           </Button>
