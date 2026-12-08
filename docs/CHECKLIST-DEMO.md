@@ -31,7 +31,8 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 - [ ] HP 17. Pesan lagi dari tenant yang sama: jam ambil, pilihan menu, dan catatan terakhir sudah terisi.
 - [ ] HP 18. Pindah ke aplikasi lain lalu kembali: tidak memuat ulang dan tidak layar hitam.
 - [ ] HP 19. Tidak bisa zoom, memilih teks, klik kanan, atau menahan foto. Tombol tidak bergaris tepi saat diketuk.
-- [ ] HP 20. Efek suara terdengar: tambah, pilih jam, bayar berhasil, pesanan siap (bel).
+- [ ] HP 20. Efek suara baru (earshot) terdengar dan cocok: tambah (ketukan kaca yang naik nada), pilih jam (detak jam), bayar berhasil (koin dan denting kasir), batal (kertas disobek), pesanan siap (bel meja dua kali). Kalau tidak suka, bilang saja, suara lama bisa dikembalikan.
+- [ ] HP 21. Tidak ada teks yang berulang tanpa perlu: detail pesanan tanpa chip status di bawah nama toko, status paling banyak 2 kali.
 
 ## Penjual (HP dan iPad)
 
