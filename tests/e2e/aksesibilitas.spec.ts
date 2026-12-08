@@ -58,7 +58,7 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const { path, akun } of PAGES) {
       await buka(page, akun ? `${path}?akun=${akun}` : path)
       await expect(page.locator('main h1, main h2').first()).toBeVisible()
-      await page.waitForTimeout(300)
+      await tungguGerak(page)
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       const serious = result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       expect(serious.map((v) => `${path}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`), `${path} ${scheme}`).toEqual([])
@@ -93,3 +93,22 @@ test('papan ketik: fokus terlihat sampai kartu tenant', async ({ page }) => {
   }
   throw new Error('kartu tenant tidak tercapai dengan Tab')
 })
+
+// Kontras diperiksa setelah gerak masuk selesai (misalnya daftar menu yang memudar masuk berurutan), bukan di tengahnya.
+// Animasi dibaca dari body, bukan document, karena WebKit 26 mogok saat document.getAnimations() dipanggil di tengah
+// transisi pindah halaman.
+async function tungguGerak(page: Page) {
+  await page.waitForTimeout(300)
+  await page.waitForFunction(() => !CSS.supports('selector(:active-view-transition)') || !document.documentElement.matches(':active-view-transition'))
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document.body
+          .getAnimations({ subtree: true })
+          .filter((a) => a.timeline === document.timeline && Number.isFinite(Number(a.effect?.getComputedTiming().endTime)))
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((r) => setTimeout(r, 2000)),
+    ]),
+  )
+}

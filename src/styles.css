@@ -2034,6 +2034,20 @@ dialog.kode-besar[open][data-tutup]::backdrop {
   }
 }
 
+/* Ikon keadaan kosong muncul sekali dengan pegas kecil. */
+@media (prefers-reduced-motion: no-preference) {
+  .kosong-ikon {
+    animation: kosong-ikon var(--gerak-lambat) var(--kurva-pegas) 60ms both;
+  }
+}
+
+@keyframes kosong-ikon {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
 @keyframes muncul-urut {
   from {
     opacity: 0;

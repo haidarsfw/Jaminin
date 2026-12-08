@@ -164,9 +164,26 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
   )
 }
 
-export function EmptyState({ title, body, action }: { title: string; body?: ReactNode; action?: ReactNode }) {
+// Ikon keadaan kosong dipilih dari judulnya, supaya ke-18 pemakai tidak perlu diubah satu per satu.
+const IKON_KOSONG: [RegExp, IconName][] = [
+  [/notifikasi/i, 'notifikasi'],
+  [/keranjang/i, 'keranjang'],
+  [/laporan/i, 'laporan'],
+  [/setoran/i, 'setoran'],
+  [/pendaftar|tenant/i, 'toko'],
+  [/cocok/i, 'cari'],
+  [/pesanan/i, 'pesanan'],
+]
+
+export function EmptyState({ title, body, action, ikon }: { title: string; body?: ReactNode; action?: ReactNode; ikon?: IconName }) {
+  const nama = ikon ?? IKON_KOSONG.find(([pola]) => pola.test(title))?.[1] ?? 'info'
+  // Keadaan kosong memakai ikon di lingkaran kuning lembut seperti halaman kosong GoFood dan Grab, supaya tidak hanya
+  // kotak putih berisi teks (butir 22, Usulan, perlu persetujuan).
   return (
-    <div className="kartu rounded-3xl bg-surface px-6 py-12 text-center">
+    <div className="kartu rounded-3xl bg-surface px-6 py-10 text-center">
+      <span aria-hidden="true" className="kosong-ikon mx-auto mb-4 grid size-16 place-items-center rounded-full bg-kuning/45 text-ink ring-8 ring-kuning/15 dark:bg-kuning/15 dark:text-kuning dark:ring-kuning/5">
+        <Icon name={nama} size={28} />
+      </span>
       <p className="font-semibold">{title}</p>
       {body && <div className="mx-auto mt-1 max-w-sm text-sm text-muted">{body}</div>}
       {action && <div className="mt-4 flex justify-center">{action}</div>}
