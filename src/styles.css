@@ -2037,7 +2037,7 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 /* Ikon keadaan kosong muncul sekali dengan pegas kecil. */
 @media (prefers-reduced-motion: no-preference) {
   .kosong-ikon {
-    animation: kosong-ikon var(--gerak-lambat) var(--kurva-pegas) 60ms both;
+    animation: kosong-ikon var(--gerak-lambat) var(--kurva-pegas) calc(var(--gerak-kilat) / 2) both;
   }
 }
 
