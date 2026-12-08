@@ -190,7 +190,7 @@ function Home() {
           <h2 id="judul-menu" className="mb-3 text-lg font-bold">
             Menu
           </h2>
-          <ul className="grid auto-rows-fr gap-3 sm:grid-cols-2 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
+          <ul className="muncul-urut grid auto-rows-fr gap-3 sm:grid-cols-2 @[50rem]:grid-cols-3 @[84rem]:grid-cols-4">
             {menuHits.map(({ tenant, item }) => (
               <li key={item.id}>
                 <MenuHit tenant={tenant} item={item} />
@@ -254,7 +254,7 @@ function Home() {
         ) : q && tenantHits.length === 0 ? (
           <p className="text-sm text-muted">Tidak ada nama tenant yang cocok.</p>
         ) : (
-          <ul className="grid grid-cols-1 gap-3 @[42rem]:auto-rows-fr @[42rem]:grid-cols-2 @[42rem]:gap-4 @[66rem]:grid-cols-3 @[88rem]:grid-cols-4">
+          <ul className={`${q ? 'muncul-urut ' : ''}grid grid-cols-1 gap-3 @[42rem]:auto-rows-fr @[42rem]:grid-cols-2 @[42rem]:gap-4 @[66rem]:grid-cols-3 @[88rem]:grid-cols-4`}>
             {/* Kolom bertambah hanya kalau tiap kartu tetap selebar kartu di HP, supaya nama tenant tidak terpotong (iPad tegak satu kolom). */}
             {tenantHits.map(({ tenant, earliest, prep }) => (
               <li key={tenant.id} data-vt={namaPapan('tenant', tenant.id)}>

@@ -467,23 +467,26 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   transition: opacity var(--gerak-kilat) var(--kurva-pudar);
 }
 
+/* Sorotan berpindah tab lewat translate (persen dari lebarnya sendiri, yaitu lebar satu tab), yang dikerjakan kompositor,
+   bukan lewat left yang menghitung ulang tata letak tiap bingkai saat halaman baru sedang digambar. */
 .pil-sorot {
   position: absolute;
   top: 4px;
-  left: calc(4px + (100% - 8px) / var(--n) * var(--pilih));
+  left: 4px;
   width: calc((100% - 8px) / var(--n));
   height: 56px;
+  translate: calc(100% * var(--pilih)) 0;
   border-radius: 999px;
   background: var(--lg-selection);
   contain: size layout;
-  transition-property: top, left, width, height;
+  transition-property: top, left, width, height, translate;
   transition-duration: var(--gerak-lambat);
   transition-timing-function: var(--kurva-pegas);
 }
 
 .bilah-menu[data-kecil] .pil-sorot {
   top: 16px;
-  left: calc((100% - var(--pil-kecil)) / 2 + 4px + var(--tab-kecil) * var(--pilih));
+  left: calc((100% - var(--pil-kecil)) / 2 + 4px);
   width: var(--tab-kecil);
   height: 44px;
 }
@@ -1910,9 +1913,9 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 }
 
 
-/* Gerak hidup, percobaan 8 Desember (butir 24 dan 100; Haidar: coba dulu, dikembalikan kalau tidak suka). Kartu dan
-   titik hanya menggerakkan transform dan opacity; kilau tombol melukis ulang lapisan setinggi tombol saja. Semuanya
-   diam saat Kurangi gerak menyala. */
+/* Gerak hidup, disetujui Haidar satu per satu pada 8 Desember (butir 24 dan 100). Kartu dan titik hanya menggerakkan
+   transform dan opacity; kilau tombol melukis ulang lapisan setinggi tombol saja, sekali. Semuanya diam saat Kurangi
+   gerak menyala. */
 @media (prefers-reduced-motion: no-preference) {
   /* Kartu pesanan berjalan bernapas: membesar sangat sedikit lalu kembali, tanpa cahaya atau garis tepi. */
   .napas {
@@ -1940,7 +1943,7 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     animation: titik-pancar 2s var(--kurva-pudar) infinite;
   }
 
-  /* Tombol bayar dilewati kilau tipis tiap beberapa detik, supaya langkah terakhir terasa hidup. Kilau digeser lewat
+  /* Tombol bayar dilewati kilau tipis sekali saat muncul (Haidar memilih sekali, bukan berulang). Kilau digeser lewat
      posisi latar di dalam lapisan setinggi tombol, bukan overflow hidden, supaya tulisan tombol tidak ikut terpotong. */
   .kilau-tombol {
     position: relative;
@@ -1955,7 +1958,7 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     background-size: 250% 100%;
     background-position: 150% 0;
     pointer-events: none;
-    animation: kilau-lewat 3.2s var(--kurva-ayun) 1s infinite;
+    animation: kilau-lewat 1.1s var(--kurva-ayun) 0.6s both;
   }
 
   .kilau-tombol:disabled::after {
@@ -1992,8 +1995,48 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     background-position: 150% 0;
   }
 
-  35%,
   to {
     background-position: -50% 0;
+  }
+}
+
+/* Daftar menu tenant dan hasil cari muncul berurutan seperti daftar GoFood dan Uber Eats: tiap baris naik 8 px sambil
+   memudar masuk, berjarak 30 ms, paling lama 240 ms. Daftar yang tampil lagi setelah filter kategori berganti ikut muncul
+   ulang. Beranda tidak memakainya supaya kartu yang mendarat saat kembali dari tenant tidak ikut memudar (butir 100,
+   Usulan, perlu persetujuan). */
+@media (prefers-reduced-motion: no-preference) {
+  .muncul-urut > * {
+    animation: muncul-urut var(--gerak-sedang) var(--kurva-pegas) both;
+  }
+  .muncul-urut > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+  .muncul-urut > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+  .muncul-urut > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+  .muncul-urut > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+  .muncul-urut > :nth-child(6) {
+    animation-delay: 150ms;
+  }
+  .muncul-urut > :nth-child(7) {
+    animation-delay: 180ms;
+  }
+  .muncul-urut > :nth-child(8) {
+    animation-delay: 210ms;
+  }
+  .muncul-urut > :nth-child(n + 9) {
+    animation-delay: 240ms;
+  }
+}
+
+@keyframes muncul-urut {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
