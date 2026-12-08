@@ -190,7 +190,7 @@ Palet dua warna merek di atas dasar netral kebiruan, ditambah tiga warna status 
 
 **Character:** Plus Jakarta Sans memberi isi yang bersih dan ramah ala aplikasi Indonesia; Bricolage Grotesque memberi judul besar dan logo sedikit karakter tanpa terasa bertema. Angka besar memakai Plus Jakarta Sans tebal 800, bukan Bricolage, atas keputusan Haidar pada 5 Desember 2026 setelah membandingkan keduanya di kode ambil, jam, total, kode bayar, dan nilai transaksi. Keduanya disimpan di aplikasi lewat Fontsource sehingga tetap tampil tanpa sinyal.
 
-Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP, 17 px di iPad tegak, dan 18 px di iPad mendatar serta laptop. Mulai 1600 px ukurannya naik lagi sebanding lebar layar, `clamp(112.5%, 0.9375vw + 0.1875rem, 243.75%)`: 21 px di 1920 px, 27 px (150%) di 2560 px, dan paling besar 39 px di 3840 px, atas keputusan Haidar bahwa tampilan di monitor 2560 terlalu kecil. Semua ukuran berbasis rem, termasuk ikon, ikut membesar.
+Ukuran dasar huruf cair: `clamp(100%, 87.5% + 0.4vw, 112.5%)`, sekitar 16 px di HP (juga HP mendatar). Di layar mulai 600 px lebar dan tinggi, ukurannya sekitar 18,5 px di iPad tegak, 19 px di 1024 px, dan 20 px mulai 1280 px (keputusan Haidar 7 Desember). Mulai 1600 px naik sebanding lebar layar, `clamp(125%, 0.7292vw + 0.5208rem, 243.75%)`: 27 px (150%) di 2560 px dan paling besar 39 px di 3840 px. Semua ukuran berbasis rem, termasuk ikon, ikut membesar, kecuali kepala biru Beranda di layar lebar yang tetap memakai satuan 18 px (kelas `kepala-beranda`) dan jarak menu samping ke isi yang 27 px di laptop.
 
 ### Hierarchy
 - **Display** (Bricolage 700, 2 sampai 3rem): judul besar seperti sapaan beranda dan judul halaman masuk.
