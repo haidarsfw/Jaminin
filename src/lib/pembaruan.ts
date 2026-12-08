@@ -1,12 +1,14 @@
 import { registerSW } from 'virtual:pwa-register'
 
-// Versi baru diunduh diam-diam, langsung aktif, lalu halaman yang terbuka dimuat ulang sekali supaya perubahan
-// langsung tampil tanpa muat ulang paksa (keputusan Haidar, 7 Desember 2026). Data demo ada di localStorage, jadi
-// muat ulang tidak menghapus pesanan atau keranjang.
+// Versi baru diunduh diam-diam dan langsung aktif, jadi tampil saat Jaminin dibuka lagi atau dimuat ulang biasa, tanpa
+// hapus cache. Halaman hanya dimuat ulang sendiri di awal pembukaan, sebelum layar disentuh; kembali dari aplikasi lain
+// tidak pernah memuat ulang (keputusan Haidar, 8 Desember 2026). Data demo ada di localStorage, jadi aman.
+const AWAL_MS = 10_000
 let memuatUlang = false
+let sudahDisentuh = false
 
-function muatUlang(): void {
-  if (memuatUlang) return
+function muatUlangDiAwal(): void {
+  if (memuatUlang || sudahDisentuh || performance.now() > AWAL_MS) return
   memuatUlang = true
   window.location.reload()
 }
@@ -19,7 +21,12 @@ export function daftarPembaruan(): void {
   const sudahDikendalikan = !!navigator.serviceWorker.controller
   if (sudahDikendalikan) {
     // Pengendali berganti berarti versi baru sudah aktif. Kunjungan pertama tidak dihitung karena belum ada versi lama.
-    navigator.serviceWorker.addEventListener('controllerchange', muatUlang, { once: true })
+    navigator.serviceWorker.addEventListener('controllerchange', muatUlangDiAwal)
+    const tandai = () => {
+      sudahDisentuh = true
+    }
+    window.addEventListener('pointerdown', tandai, { once: true, capture: true })
+    window.addEventListener('keydown', tandai, { once: true, capture: true })
     // Versi yang diunduh oleh kode lama (sebelum 7 Desember) masih menunggu: aktifkan sekarang.
     void navigator.serviceWorker.getRegistration().then((reg) => {
       reg?.waiting?.postMessage({ type: 'SKIP_WAITING' })
@@ -28,13 +35,15 @@ export function daftarPembaruan(): void {
   const daftar = () => {
     registerSW({
       immediate: true,
+      // Mode autoUpdate memuat ulang begitu versi baru aktif; diganti supaya hanya terjadi di awal pembukaan.
+      onNeedReload: muatUlangDiAwal,
       onRegisteredSW(_url, reg) {
         if (!reg) return
         // Gagal saat tanpa sinyal tidak apa-apa; dicoba lagi di pengecekan berikutnya.
         const cek = () => {
           if (document.visibilityState === 'visible' && navigator.onLine) reg.update().catch(() => {})
         }
-        // PWA di HP jarang dimuat ulang: cek versi baru tiap menit selama terbuka dan tiap kali kembali dibuka.
+        // Cek versi baru tiap menit selama terbuka dan saat kembali dibuka. Hasilnya baru tampil di pembukaan berikutnya.
         setInterval(cek, 60_000)
         document.addEventListener('visibilitychange', cek)
         window.addEventListener('focus', cek)

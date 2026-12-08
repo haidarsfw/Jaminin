@@ -118,8 +118,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <LazyMotion features={loadMotionFeatures} strict>
-        {/* Isi berjarak 1,5rem dari menu samping (pilihan Haidar, foto 26): tepi menu 0,75rem + lebar menu + 1,5rem - padding main 2rem. */}
-        <div ref={akarRef} className={`geser-isi min-h-dvh ${rail ? (ciut ? 'md:pl-[6.25rem]' : 'md:pl-[6.25rem] lg:pl-[14.25rem]') : ''}`}>
+        {/* Isi berjarak 27 px dari menu samping di laptop (pilihan Haidar 5 Desember, dikunci lagi 8 Desember setelah skala
+            huruf naik): tepi menu 0,75rem + lebar menu + 1,35rem - padding main 2rem. */}
+        <div ref={akarRef} className={`geser-isi min-h-dvh ${rail ? (ciut ? 'md:pl-[6.1rem]' : 'md:pl-[6.1rem] lg:pl-[14.1rem]') : ''}`}>
           <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-surface focus:p-3">
             Lewati ke isi
           </a>
@@ -174,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {showCartBar && cart && (
               <BilahGerak
                 key="bilah-keranjang"
-                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.25rem]' : 'md:left-[6.25rem] lg:left-[14.25rem]') : ''} ${
+                className={`bilah-keranjang fixed inset-x-0 z-[31] px-4 max-[22.5rem]:px-3 transition-[bottom] duration-(--gerak-sedang) ease-(--kurva-pegas) md:bottom-6 md:px-8 ${rail ? (ciut ? 'md:left-[6.1rem]' : 'md:left-[6.1rem] lg:left-[14.1rem]') : ''} ${
                   topLevel ? `bottom-[calc(5rem+var(--dasar-menu))] ${small ? 'keranjang-kecil' : ''}` : 'bottom-(--dasar-bilah)'
                 }`}
               >
@@ -437,12 +438,16 @@ function useSideCollapsed(): [boolean, (v: boolean) => void] {
 }
 
 // Arah gulir: true setelah menggulir ke bawah melewati kepala, false saat menggulir ke atas atau di dekat puncak.
-// Statusnya terikat pada alamat halaman, jadi pindah halaman selalu dimulai dengan menu terbuka.
+// Statusnya terikat pada alamat halaman, jadi pindah halaman selalu dimulai dengan menu terbuka. Lompatan gulir sesaat
+// setelah pindah halaman (posisi tab yang diingat, posisi setelah dimuat ulang) bukan gulir pengguna, jadi diabaikan:
+// menu hanya mengecil saat pengguna sendiri menggulir ke bawah (permintaan Haidar, 8 Desember 2026).
+const TENANG_MS = 400
 function useScrolledDown(pathname: string): [boolean, () => void] {
   const [state, setState] = useState({ path: pathname, down: false })
   useEffect(() => {
     let last = window.scrollY
     let ticking = false
+    const mulai = performance.now()
     const onScroll = () => {
       if (ticking) return
       ticking = true
@@ -451,6 +456,11 @@ function useScrolledDown(pathname: string): [boolean, () => void] {
         // dan keranjang tidak ikut membesar saat menyentuh dasar.
         const maks = document.documentElement.scrollHeight - window.innerHeight
         const y = Math.min(Math.max(window.scrollY, 0), Math.max(maks, 0))
+        if (performance.now() - mulai < TENANG_MS) {
+          last = y
+          ticking = false
+          return
+        }
         const dy = y - last
         const next = y < 64 ? false : dy > 6 ? true : dy < -6 ? false : null
         // Hanya ubah status kalau berbeda, supaya kerangka tidak dirender ulang di setiap frame gulir.
