@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Poster Jaminin</title>
+<style>
+@font-face { font-family: 'Bricolage'; src: url(data:font/woff2;base64,{{DISP}}) format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Jakarta'; src: url(data:font/woff2;base64,{{SANS}}) format('woff2'); font-weight: 200 800; }
+:root { --brand: #27323f; --kuning: #ffef4d; --tinta: #1a212b; --on-brand-muted: #c9d2dc; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1b2430; }
+body { font-family: 'Jakarta', system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+.poster {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(50% 45% at 50% 50%, #34455a 0%, transparent 100%),
+    radial-gradient(70% 80% at 0% 100%, #33445a 0%, transparent 60%),
+    linear-gradient(165deg, #2c3a4a 0%, #18202b 100%);
+}
+/* Piring jam di belakang tiket: lingkar dan tanda jam dari logo, hanya terlihat di atas dan bawah tiket. */
+.piring { position: absolute; left: 50%; top: 50%; width: 1040px; height: 1040px; transform: translate(-50%, -50%); pointer-events: none; }
+
+.bayang::before { content: ''; position: absolute; left: 5%; right: 5%; bottom: -40px; height: 80px; background: radial-gradient(closest-side, rgb(6 9 14 / 0.45), transparent); }
+.bayang { position: relative; filter: drop-shadow(0 1px 1px rgb(6 9 14 / 0.35)) drop-shadow(0 16px 24px rgb(6 9 14 / 0.3)) drop-shadow(0 48px 72px rgb(6 9 14 / 0.4)); }
+.tiket {
+  --r: 26px; --sobek: 560px; --x: calc(100% - var(--sobek));
+  position: relative; width: 1600px; height: 640px; border-radius: 48px; color: var(--tinta);
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--sobek);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / 0.4) 0%, transparent 45%),
+    linear-gradient(180deg, #fff57a 0%, var(--kuning) 38%, #f8df2c 100%);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.75), inset 0 -5px 0 rgb(26 33 43 / 0.08);
+  /* Takik atas-bawah dan lubang sobekan benar-benar tembus, jadi latar biru terlihat di dalamnya. */
+  -webkit-mask:
+    radial-gradient(circle var(--r) at var(--x) 0, #0000 98%, #000 100%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle var(--r) at var(--x) 100%, #0000 98%, #000 100%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 4.5px at var(--x) 11px, #0000 92%, #000 100%) 0 0 / 100% 22px repeat-y;
+  -webkit-mask-composite: source-in, source-in;
+  mask:
+    radial-gradient(circle var(--r) at var(--x) 0, #0000 98%, #000 100%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle var(--r) at var(--x) 100%, #0000 98%, #000 100%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(circle 4.5px at var(--x) 11px, #0000 92%, #000 100%) 0 0 / 100% 22px repeat-y;
+  mask-composite: intersect;
+}
+/* Butir kertas tipis supaya tiket terasa seperti benda, bukan bidang datar. */
+.tiket::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .13 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.utama { position: relative; z-index: 1; padding: 60px 72px 62px; display: flex; flex-direction: column; }
+.atas { display: flex; align-items: center; justify-content: space-between; }
+.merek { display: flex; align-items: center; gap: 16px; }
+.kredit { font-size: 21px; font-weight: 700; color: rgb(26 33 43 / 0.62); }
+.merek svg { width: 64px; height: 64px; }
+.kata { font-weight: 800; font-size: 52px; letter-spacing: -0.035em; line-height: 1; }
+h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 100px; line-height: 1.0; letter-spacing: -0.032em; margin-top: 56px; }
+.bidang { margin-top: auto; display: flex; gap: 0; border-top: 2px solid rgb(26 33 43 / 0.12); padding-top: 30px; }
+.bidang > div { display: flex; align-items: center; gap: 14px; padding-right: 30px; margin-right: 30px; border-right: 2px solid rgb(26 33 43 / 0.12); }
+.bidang > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
+.bidang svg { width: 40px; height: 40px; flex: none; }
+.bidang dt { font-size: 21px; font-weight: 600; color: rgb(26 33 43 / 0.66); line-height: 1.2; }
+.bidang dd { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
+
+.potongan { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  background: linear-gradient(180deg, rgb(26 33 43 / 0.015), rgb(26 33 43 / 0.06)); }
+.plat { background: #fff; border-radius: 30px; padding: 34px;
+  box-shadow: 0 0 0 2px rgb(26 33 43 / 0.07), 0 2px 3px rgb(26 33 43 / 0.16), 0 14px 28px -10px rgb(26 33 43 / 0.4), inset 0 -3px 0 rgb(26 33 43 / 0.05); }
+.qr { display: block; width: 406px; height: 406px; }
+.ajak { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; text-align: center; line-height: 1.2; height: 66px; }
+.ajak small { display: block; margin-top: 4px; font-size: 21px; font-weight: 600; color: rgb(26 33 43 / 0.66); letter-spacing: 0; }
+
+.tautan { position: absolute; z-index: 1; left: 50%; top: calc(50% + 320px + 50px); transform: translateX(-50%); white-space: nowrap; display: flex; align-items: baseline; gap: 18px; }
+.tautan .atau { font-size: 32px; color: var(--on-brand-muted); }
+.tautan .alamat { display: inline-flex; align-items: center; gap: 14px; font-size: 46px; font-weight: 800; letter-spacing: -0.01em; }
+.tautan svg { width: 42px; height: 42px; color: var(--kuning); transform: translateY(2px); }
+</style>
+</head>
+<body>
+<main class="poster">
+  <svg class="piring" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <linearGradient id="pita" x1="0" y1="0" x2="0" y2="1"><stop offset=".83" stop-color="#fff"/><stop offset=".85" stop-color="#000"/><stop offset=".935" stop-color="#000"/><stop offset=".95" stop-color="#fff"/></linearGradient>
+      <mask id="sembunyi" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="url(#pita)"/></mask>
+    </defs>
+    <g mask="url(#sembunyi)">
+      <circle cx="50" cy="50" r="49.6" fill="none" stroke="rgb(255 255 255 / 0.07)" stroke-width="0.18"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="rgb(255 255 255 / 0.05)" stroke-width="0.5"/>
+      <g stroke="rgb(255 255 255 / 0.16)" stroke-width="0.55" stroke-linecap="round">
+        <line x1="50" y1="2.6" x2="50" y2="7.2"/><line x1="50" y1="95.2" x2="50" y2="97.4"/>
+        <g transform="rotate(30 50 50)"><line x1="50" y1="2.6" x2="50" y2="5"/></g>
+        <g transform="rotate(-30 50 50)"><line x1="50" y1="2.6" x2="50" y2="5"/></g>
+      </g>
+    </g>
+  </svg>
+
+  <div class="bayang">
+    <article class="tiket">
+      <section class="utama">
+        <div class="atas">
+        <div class="merek">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="26" fill="#27323f"/>
+            <circle cx="28" cy="28" r="19" fill="none" stroke="#ffef4d" stroke-opacity=".35" stroke-width="2"/>
+            <path d="M28 30V15M24.5 9v6.5h7V9M28 9v6.5" fill="none" stroke="#ffef4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M28 30l8.5-7" stroke="#ffef4d" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="39.2" cy="20.6" rx="3.2" ry="4.6" transform="rotate(50 39.2 20.6)" fill="#ffef4d"/>
+            <circle cx="28" cy="30" r="2.8" fill="#ffef4d"/>
+          </svg>
+          <span class="kata">jaminin</span>
+        </div>
+        <span class="kredit">Demo prototipe Kelompok 2</span>
+        </div>
+        <h1>Pesan dulu,<br>ambil tanpa antre.</h1>
+        <dl class="bidang">
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            <span><dt>Jam ambil</dt><dd>Tiap 5 menit</dd></span>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10h17M7 14.5h3"/></svg>
+            <span><dt>Bayar</dt><dd>Di muka</dd></span>
+          </div>
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5"/><path d="M4 9.6 5.3 5h13.4L20 9.6a2.7 2.7 0 0 1-5.3.4 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.6z"/><path d="M10 20v-4.4h4V20"/></svg>
+            <span><dt>Ambil sendiri di</dt><dd>Kantin BINUS @Bekasi</dd></span>
+          </div>
+        </dl>
+      </section>
+      <section class="potongan">
+        <div class="plat">{{QR}}</div>
+        <p class="ajak">Scan untuk mencoba<small>Tanpa pasang aplikasi</small></p>
+      </section>
+    </article>
+  </div>
+
+  <p class="tautan">
+    <span class="atau">Atau buka</span>
+    <span class="alamat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7.3l3-3a4 4 0 0 0-5.7-5.6l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7-.3l-3 3a4 4 0 0 0 5.7 5.6l1.2-1.2"/></svg>
+      jaminin-demo.vercel.app
+    </span>
+  </p>
+</main>
+</body>
+</html>

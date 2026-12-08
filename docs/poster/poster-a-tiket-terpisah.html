@@ -13,27 +13,29 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1b243
 body { font-family: 'Jakarta', system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 .poster {
   position: relative; width: 1920px; height: 1080px; overflow: hidden;
-  display: grid; grid-template-columns: 1fr 1000px; column-gap: 72px; align-items: center; padding: 0 104px;
+  display: grid; grid-template-columns: 560px 1096px; column-gap: 72px; align-items: center; padding: 0 96px;
   background:
-    radial-gradient(34% 46% at 68.5% 50%, #34455a 0%, transparent 100%),
+    radial-gradient(36% 46% at 66.5% 50%, #34455a 0%, transparent 100%),
     radial-gradient(70% 80% at 0% 100%, #33445a 0%, transparent 60%),
     linear-gradient(165deg, #2c3a4a 0%, #18202b 100%);
 }
 /* Piring jam di belakang tiket: lingkar dan tanda jam dari logo, berpusat di tengah tiket. */
-.piring { position: absolute; left: 1316px; top: 50%; width: 1060px; height: 1060px; transform: translate(-50%, -50%); pointer-events: none; }
+.piring { position: absolute; left: 1276px; top: 50%; width: 1060px; height: 1060px; transform: translate(-50%, -50%); pointer-events: none; }
 
 .kiri { position: relative; z-index: 1; }
-.merek { display: flex; align-items: center; gap: 18px; }
-.merek svg { width: 76px; height: 76px; }
-.kata { font-weight: 800; font-size: 64px; letter-spacing: -0.035em; line-height: 1; }
-h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 74px; line-height: 1.05; letter-spacing: -0.03em; margin-top: 64px; }
-.sub { margin-top: 32px; font-size: 28px; line-height: 1.5; color: var(--on-brand-muted); max-width: 22.5em; text-wrap: pretty; }
+.merek { display: flex; align-items: center; gap: 16px; }
+.merek svg { width: 66px; height: 66px; }
+.kata { font-weight: 800; font-size: 56px; letter-spacing: -0.035em; line-height: 1; }
+h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 66px; line-height: 1.05; letter-spacing: -0.03em; margin-top: 56px; }
+.sub { margin-top: 28px; font-size: 26px; line-height: 1.5; color: var(--on-brand-muted); max-width: 21.5em; text-wrap: pretty; }
+.kredit { margin-top: 44px; padding-top: 22px; border-top: 2px solid rgb(255 255 255 / 0.1); font-size: 20px; font-weight: 600; color: rgb(201 210 220 / 0.7); }
 
 .kanan { position: relative; z-index: 1; }
+.kanan::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -34px; height: 70px; background: radial-gradient(closest-side, rgb(6 9 14 / 0.45), transparent); pointer-events: none; }
 .bayang { filter: drop-shadow(0 1px 1px rgb(6 9 14 / 0.35)) drop-shadow(0 14px 22px rgb(6 9 14 / 0.3)) drop-shadow(0 44px 64px rgb(6 9 14 / 0.4)); }
 .tiket {
-  --r: 24px; --sobek: 518px; --x: calc(100% - var(--sobek));
-  position: relative; width: 1000px; height: 530px; border-radius: 40px; color: var(--tinta);
+  --r: 24px; --sobek: 514px; --x: calc(100% - var(--sobek));
+  position: relative; width: 1096px; height: 516px; border-radius: 40px; color: var(--tinta);
   display: grid; grid-template-columns: minmax(0, 1fr) var(--sobek);
   background:
     radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / 0.42) 0%, transparent 46%),
@@ -55,12 +57,16 @@ h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 74px; line-height: 1
 .tiket::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .13 0 0 0 0 .17 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-.utama { position: relative; z-index: 1; padding: 54px 40px 54px 50px; display: flex; flex-direction: column; justify-content: space-between; }
-.ajak { font-family: 'Bricolage'; font-weight: 700; font-size: 60px; line-height: 1.0; letter-spacing: -0.025em; }
-.ket { font-size: 24px; font-weight: 600; line-height: 1.45; color: rgb(26 33 43 / 0.76); }
+.utama { position: relative; z-index: 1; padding: 50px 40px 46px 50px; display: flex; flex-direction: column; }
+.ajak { font-family: 'Bricolage'; font-weight: 700; font-size: 52px; line-height: 1.0; letter-spacing: -0.025em; }
+.ket { margin-top: 14px; font-size: 23px; font-weight: 600; line-height: 1.45; color: rgb(26 33 43 / 0.74); }
+.langkah { margin-top: auto; list-style: none; padding: 26px 0 0; border-top: 2px dashed rgb(26 33 43 / 0.2); display: grid; gap: 14px; }
+.langkah li { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.langkah .no { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #27323f; color: var(--kuning);
+  font-family: 'Bricolage'; font-size: 21px; font-weight: 700; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25), 0 2px 4px rgb(26 33 43 / 0.2); }
 
 .potongan { position: relative; z-index: 1; display: grid; place-items: center; background: linear-gradient(180deg, rgb(26 33 43 / 0.015), rgb(26 33 43 / 0.06)); }
-.plat { background: #fff; border-radius: 28px; padding: 32px;
+.plat { background: #fff; border-radius: 28px; padding: 30px;
   box-shadow: 0 0 0 2px rgb(26 33 43 / 0.07), 0 2px 3px rgb(26 33 43 / 0.16), 0 14px 28px -10px rgb(26 33 43 / 0.4), inset 0 -3px 0 rgb(26 33 43 / 0.05); }
 .qr { display: block; width: 406px; height: 406px; }
 
@@ -102,14 +108,20 @@ h1 { font-family: 'Bricolage'; font-weight: 700; font-size: 74px; line-height: 1
     </div>
     <h1>Pesan dulu,<br>ambil tanpa antre.</h1>
     <p class="sub">Pilih jam ambil tiap 5 menit, bayar di muka, lalu ambil sendiri di kantin BINUS @Bekasi.</p>
+    <p class="kredit">Demo prototipe Kelompok 2</p>
   </section>
 
   <section class="kanan">
     <div class="bayang">
       <article class="tiket">
         <div class="utama">
-          <p class="ajak">Scan untuk<br>mencoba</p>
-          <p class="ket">Arahkan kamera HP ke kode ini. Langsung terbuka di browser, tanpa pasang aplikasi.</p>
+          <p class="ajak">Scan untuk mencoba</p>
+          <p class="ket">Langsung terbuka di browser HP,<br>tanpa pasang aplikasi.</p>
+          <ol class="langkah">
+            <li><span class="no">1</span>Arahkan kamera HP ke kode</li>
+            <li><span class="no">2</span>Masuk sebagai Pembeli</li>
+            <li><span class="no">3</span>Pesan, lalu bayar simulasi</li>
+          </ol>
         </div>
         <div class="potongan"><div class="plat"><svg class="qr" viewBox="0 0 29 29" role="img"><path fill="#ffffff" d="M0,0 h29v29H0z" shape-rendering="crispEdges"></path><path fill="#1a212b" d="M0 0h7v1H0zM12 0h2v1H12zM15 0h5v1H15zM22,0 h7v1H22zM0 1h1v1H0zM6 1h1v1H6zM8 1h4v1H8zM13 1h1v1H13zM15 1h1v1H15zM17 1h2v1H17zM20 1h1v1H20zM22 1h1v1H22zM28,1 h1v1H28zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h1v1H8zM10 2h3v1H10zM15 2h2v1H15zM18 2h3v1H18zM22 2h1v1H22zM24 2h3v1H24zM28,2 h1v1H28zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM9 3h1v1H9zM11 3h4v1H11zM16 3h2v1H16zM19 3h1v1H19zM22 3h1v1H22zM24 3h3v1H24zM28,3 h1v1H28zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM16 4h1v1H16zM19 4h1v1H19zM22 4h1v1H22zM24 4h3v1H24zM28,4 h1v1H28zM0 5h1v1H0zM6 5h1v1H6zM9 5h1v1H9zM13 5h8v1H13zM22 5h1v1H22zM28,5 h1v1H28zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22,6 h7v1H22zM11 7h1v1H11zM16 7h2v1H16zM20 7h1v1H20zM1 8h3v1H1zM5 8h2v1H5zM9 8h1v1H9zM12 8h8v1H12zM26 8h2v1H26zM0 9h1v1H0zM4 9h1v1H4zM9 9h2v1H9zM14 9h1v1H14zM17 9h9v1H17zM28,9 h1v1H28zM0 10h3v1H0zM6 10h4v1H6zM12 10h1v1H12zM17 10h1v1H17zM22 10h6v1H22zM0 11h3v1H0zM5 11h1v1H5zM14 11h1v1H14zM16 11h1v1H16zM18 11h3v1H18zM23 11h1v1H23zM28,11 h1v1H28zM3 12h1v1H3zM6 12h1v1H6zM8 12h1v1H8zM11 12h3v1H11zM17 12h1v1H17zM21 12h1v1H21zM23 12h1v1H23zM26,12 h3v1H26zM2 13h1v1H2zM4 13h2v1H4zM10 13h1v1H10zM16 13h2v1H16zM19 13h1v1H19zM22 13h2v1H22zM25 13h2v1H25zM28,13 h1v1H28zM3 14h1v1H3zM6 14h3v1H6zM10 14h2v1H10zM13 14h2v1H13zM16 14h1v1H16zM19 14h1v1H19zM21 14h5v1H21zM27,14 h2v1H27zM3 15h3v1H3zM7 15h2v1H7zM13 15h3v1H13zM19 15h1v1H19zM24 15h2v1H24zM27 15h1v1H27zM1 16h4v1H1zM6 16h3v1H6zM10 16h3v1H10zM14 16h2v1H14zM18 16h4v1H18zM24 16h2v1H24zM27 16h1v1H27zM2 17h1v1H2zM4 17h1v1H4zM10 17h3v1H10zM17 17h2v1H17zM20 17h2v1H20zM23 17h1v1H23zM26 17h1v1H26zM0 18h1v1H0zM3 18h7v1H3zM12 18h3v1H12zM17 18h1v1H17zM20 18h1v1H20zM22 18h1v1H22zM25 18h1v1H25zM2 19h1v1H2zM9 19h1v1H9zM12 19h2v1H12zM15 19h3v1H15zM19 19h4v1H19zM24,19 h5v1H24zM1 20h1v1H1zM4 20h4v1H4zM10 20h2v1H10zM13 20h15v1H13zM8 21h3v1H8zM13 21h2v1H13zM18 21h1v1H18zM20 21h1v1H20zM24 21h2v1H24zM27,21 h2v1H27zM0 22h7v1H0zM11 22h3v1H11zM17 22h1v1H17zM19 22h2v1H19zM22 22h1v1H22zM24 22h1v1H24zM26 22h2v1H26zM0 23h1v1H0zM6 23h1v1H6zM8 23h3v1H8zM13 23h3v1H13zM20 23h1v1H20zM24 23h1v1H24zM27,23 h2v1H27zM0 24h1v1H0zM2 24h3v1H2zM6 24h1v1H6zM9 24h1v1H9zM12 24h2v1H12zM17 24h1v1H17zM20 24h7v1H20zM28,24 h1v1H28zM0 25h1v1H0zM2 25h3v1H2zM6 25h1v1H6zM8 25h6v1H8zM18 25h2v1H18zM24 25h2v1H24zM27 25h1v1H27zM0 26h1v1H0zM2 26h3v1H2zM6 26h1v1H6zM8 26h1v1H8zM10 26h1v1H10zM14 26h1v1H14zM16 26h1v1H16zM20 26h1v1H20zM23 26h1v1H23zM26 26h1v1H26zM28,26 h1v1H28zM0 27h1v1H0zM6 27h1v1H6zM8 27h2v1H8zM11 27h2v1H11zM15 27h1v1H15zM20 27h2v1H20zM24 27h1v1H24zM27 27h1v1H27zM0 28h7v1H0zM9 28h1v1H9zM12 28h2v1H12zM18 28h3v1H18zM22 28h2v1H22zM27 28h1v1H27z" shape-rendering="crispEdges"></path></svg></div></div>
       </article>
