@@ -21,10 +21,11 @@ const katsu = 'rustic-grill-bbq--nasi-ayam-katsu'
 const katsuLevel1 = 'rustic-grill-bbq--nasi-ayam-katsu--g0o1'
 const rustic = 'rustic-grill-bbq'
 
+// Pesanan uji memakai makan di sini supaya angkanya tanpa biaya bungkus; biaya bungkus diuji tersendiri.
 function order(s: DemoState, minutes: number, now = NOW, date = '2026-12-01') {
   return engine.createOrder(
     s,
-    { tenantId: rustic, pickupDate: date, pickupMinutes: minutes, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+    { tenantId: rustic, pickupDate: date, pickupMinutes: minutes, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: 1 }], pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
     now,
   )
 }
@@ -137,7 +138,7 @@ describe('batas porsi', () => {
     const pesan = (a: number, b: number) =>
       engine.createOrder(
         s,
-        { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: a }, { itemId: katsu, optionIds: [level2], quantity: b }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+        { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: a }, { itemId: katsu, optionIds: [level2], quantity: b }], pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
         NOW,
       )
     let err: unknown
@@ -444,6 +445,61 @@ describe('kabar antarperan', () => {
   })
 })
 
+describe('biaya bungkus (I2)', () => {
+  // Dibayar langsung, karena pembeli hanya boleh punya satu pesanan yang belum dibayar.
+  const pesan = (s: DemoState, dining: 'bungkus' | 'di_sini') => {
+    const o = engine.createOrder(
+      s,
+      { tenantId: rustic, pickupDate: '2026-12-01', pickupMinutes: 12 * 60, lines: [{ itemId: katsu, optionIds: [katsuLevel1], quantity: 2 }], pickupName: 'Uji', dining, cutlery: false, note: '' },
+      NOW,
+    )
+    return engine.payOrder(s, o.id, NOW)
+  }
+
+  it('sekali per pesanan Bungkus, bawaan Rp1.000, untuk tenant', () => {
+    const s = state()
+    const bungkus = pesan(s, 'bungkus')
+    expect(bungkus.packagingFee).toBe(1000)
+    expect(bungkus.total).toBe(50000 + 1000 + 1000)
+    const diSini = pesan(s, 'di_sini')
+    expect(diSini.packagingFee).toBeUndefined()
+    expect(diSini.total).toBe(50000 + 1000)
+
+    bungkus.status = 'selesai'
+    expect(orderMoney(bungkus)).toEqual({ buyerPaid: 52000, sellerGets: 50000 + 1000 - 1000, jamininGets: 2000 })
+  })
+
+  it('penjual mengatur Rp0 sampai Rp5.000 dengan langkah Rp500, hanya untuk pesanan baru', () => {
+    const s = state()
+    const lama = pesan(s, 'bungkus')
+    engine.updateTenantSettings(s, rustic, { packagingFee: 2500 })
+    expect(pesan(s, 'bungkus').total).toBe(50000 + 1000 + 2500)
+    expect(lama.total).toBe(52000)
+    engine.updateTenantSettings(s, rustic, { packagingFee: 0 })
+    const gratis = pesan(s, 'bungkus')
+    expect(gratis.packagingFee).toBeUndefined()
+    expect(gratis.total).toBe(51000)
+    for (const salah of [-500, 5500, 750, 1.5]) {
+      expect(() => engine.updateTenantSettings(s, rustic, { packagingFee: salah })).toThrow(DemoError)
+    }
+    expect(s.tenants.find((t) => t.id === rustic)?.packagingFee).toBe(0)
+  })
+
+  it('ikut dikembalikan kalau pesanan batal', () => {
+    const s = state()
+    const o = pesan(s, 'bungkus')
+    engine.cancelOrder(s, o.id, NOW + MINUTE)
+    expect(o.refunded).toBe(52000)
+    expect(orderMoney(o)).toEqual({ buyerPaid: 0, sellerGets: 0, jamininGets: 0 })
+  })
+
+  it('data tenant lama tanpa pengaturan memakai bawaan Rp1.000', () => {
+    const s = state()
+    delete s.tenants.find((t) => t.id === rustic)!.packagingFee
+    expect(pesan(s, 'bungkus').packagingFee).toBe(1000)
+  })
+})
+
 describe('foto contoh', () => {
   it('setiap menu dan tenant punya foto yang ada di public/foto', () => {
     const s = freshState(NOW)
@@ -463,7 +519,7 @@ const riceBowl = 'mama-bento--rice-bowl'
 function mamaOrder(s: DemoState, lines: { itemId: string; quantity: number }[], minutes = 11 * 60 + 30) {
   const o = engine.createOrder(
     s,
-    { tenantId: mama, pickupDate: '2026-12-01', pickupMinutes: minutes, lines: lines.map((l) => ({ ...l, optionIds: [] })), pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+    { tenantId: mama, pickupDate: '2026-12-01', pickupMinutes: minutes, lines: lines.map((l) => ({ ...l, optionIds: [] })), pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
     NOW,
   )
   return engine.payOrder(s, o.id, NOW)
@@ -550,7 +606,7 @@ describe('pergantian hari', () => {
     const s = state()
     const tomorrow = engine.createOrder(
       s,
-      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60 + 40, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60 + 40, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
       NOW,
     )
     engine.payOrder(s, tomorrow.id, NOW)
@@ -617,7 +673,7 @@ describe('putaran tinjauan ketiga', () => {
     const s = state()
     const o = engine.createOrder(
       s,
-      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'bungkus', cutlery: false, note: '' },
+      { tenantId: mama, pickupDate: '2026-12-02', pickupMinutes: 11 * 60, lines: [{ itemId: katsuMama, optionIds: [], quantity: 1 }], pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
       NOW,
     )
     engine.payOrder(s, o.id, NOW)

@@ -1,7 +1,7 @@
 // Laporan penjual (I10): Harian, Bulanan, Tahunan. Bulan berjalan dihitung dari pesanan demo; bulan dan tahun
 // sebelumnya memakai data contoh yang dibuat tetap dari id tenant dan tanggal (keputusan Haidar, 9 Desember 2026).
 // Modul ini tanpa alias @/ supaya bisa diuji Vitest langsung.
-import { chargedToSeller, lineTotal, orderMoney, SELLER_FEE } from './rules'
+import { chargedToSeller, lineTotal, orderMoney, SELLER_FEE, orderPackaging } from './rules'
 import { addDays } from './time'
 import type { Order, Tenant } from './types'
 
@@ -154,7 +154,7 @@ export function hariDemo(orders: readonly Order[], tenantId: string, date: strin
       continue
     }
     if (o.status !== 'selesai') continue
-    const isi: Ringkasan = { done: 1, cancelled: 0, sales: o.subtotal, fee: o.sellerFee, charged: chargedToSeller(o), net: orderMoney(o).sellerGets }
+    const isi: Ringkasan = { done: 1, cancelled: 0, sales: o.subtotal + orderPackaging(o), fee: o.sellerFee, charged: chargedToSeller(o), net: orderMoney(o).sellerGets }
     tambah(hari, isi)
     tambah(jam, isi)
     for (const l of o.lines) tambahMenu(hari.menu, l.name, l.quantity, lineTotal(l))

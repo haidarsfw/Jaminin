@@ -48,6 +48,8 @@ export type Tenant = {
   paused?: boolean
   // Buka lagi otomatis pada waktu ini. Kosong berarti tutup sampai dibuka lagi oleh penjual (Usulan U13).
   pausedUntil?: number
+  // Biaya bungkus sekali per pesanan Bungkus, diatur penjual (I2). Kosong pada data lama berarti bawaan Rp1.000.
+  packagingFee?: number
 }
 
 export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'
@@ -96,6 +98,8 @@ export type Order = {
   subtotal: number
   serviceFee: number
   sellerFee: number
+  // Biaya bungkus pesanan ini, untuk tenant. Kosong pada pesanan lama dan pesanan makan di sini.
+  packagingFee?: number
   total: number
   status: OrderStatus
   endReason?: EndReason

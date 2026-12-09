@@ -7,6 +7,9 @@ import {
   linesSubtotal,
   MAX_QUANTITY,
   NOTE_LIMIT,
+  PACKAGING_FEE_MAX,
+  PACKAGING_FEE_STEP,
+  packagingFeeOf,
   PAID_ACTIVE,
   paidAmount,
   PAYMENT_WINDOW_MINUTES,
@@ -103,6 +106,7 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
   if (slot.status === 'tutup') throw new DemoError('tenant_paused')
 
   const subtotal = linesSubtotal(lines)
+  const packagingFee = input.dining === 'bungkus' ? packagingFeeOf(tenant) : 0
   const order: Order = {
     id: nextId(s, 'p'),
     tenantId: tenant.id,
@@ -117,7 +121,8 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
     subtotal,
     serviceFee: SERVICE_FEE,
     sellerFee: SELLER_FEE,
-    total: subtotal + SERVICE_FEE,
+    ...(packagingFee > 0 ? { packagingFee } : {}),
+    total: subtotal + SERVICE_FEE + packagingFee,
     status: 'menunggu_bayar',
     paymentCode: uniqueCode(s, 6, (o) => o.paymentCode),
     method,
@@ -329,7 +334,7 @@ export function updateItem(s: DemoState, itemId: string, change: { price?: numbe
 }
 
 // Kuota per jam ambil (1 sampai 10) dan batas waktu pesan (0 sampai 30 menit), diatur penjual.
-export function updateTenantSettings(s: DemoState, tenantId: string, settings: { quota?: number; cutoffMinutes?: number }): void {
+export function updateTenantSettings(s: DemoState, tenantId: string, settings: { quota?: number; cutoffMinutes?: number; packagingFee?: number }): void {
   const t = tenantOf(s, tenantId)
   if (settings.quota !== undefined) {
     if (!Number.isInteger(settings.quota) || settings.quota < 1 || settings.quota > 10) throw new DemoError('invalid_setting')
@@ -338,6 +343,12 @@ export function updateTenantSettings(s: DemoState, tenantId: string, settings: {
   if (settings.cutoffMinutes !== undefined) {
     if (!Number.isInteger(settings.cutoffMinutes) || settings.cutoffMinutes < 0 || settings.cutoffMinutes > 30) throw new DemoError('invalid_setting')
     t.cutoffMinutes = settings.cutoffMinutes
+  }
+  if (settings.packagingFee !== undefined) {
+    const fee = settings.packagingFee
+    if (!Number.isInteger(fee) || fee < 0 || fee > PACKAGING_FEE_MAX || fee % PACKAGING_FEE_STEP !== 0) throw new DemoError('invalid_setting')
+    // Hanya berlaku untuk pesanan baru; pesanan yang sudah dibuat menyimpan biayanya sendiri.
+    t.packagingFee = fee
   }
 }
 

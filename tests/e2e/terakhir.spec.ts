@@ -26,10 +26,12 @@ test('pilihan terakhir: jam, pilihan menu, dan catatan diingat; bungkus dan alat
   await expect(lembar).toBeHidden()
   await expect(page.getByRole('radio', { name: 'Makan di sini' })).toBeChecked()
   await page.getByRole('radio', { name: 'Bungkus' }).click()
+  // Biaya bungkus bawaan Rp1.000 sekali per pesanan (I2).
+  await expect(page.getByText('Biaya bungkus')).toBeVisible()
   await page.getByText('Minta alat makan').click()
   await page.getByLabel(/Catatan untuk penjual/).fill('Es dipisah')
-  await page.getByRole('button', { name: 'Bayar Rp24.000' }).click()
-  await page.getByRole('button', { name: 'Bayar sekarang Rp24.000' }).click()
+  await page.getByRole('button', { name: 'Bayar Rp25.000' }).click()
+  await page.getByRole('button', { name: 'Bayar sekarang Rp25.000' }).click()
   await expect(page.getByTestId('kode-ambil')).toBeVisible()
 
   await page.goto('/')

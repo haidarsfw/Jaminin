@@ -22,7 +22,7 @@ export const FAQ: Record<PihakFaq, Faq[]> = {
     },
     {
       tanya: 'Ada biaya tambahan?',
-      jawab: 'Ada biaya layanan Rp1.000 per pesanan, tampil di ringkasan sebelum kamu membayar. Kalau pesanan batal, biaya ini ikut dikembalikan.',
+      jawab: 'Ada biaya layanan Rp1.000 per pesanan. Kalau memilih Bungkus, ada juga biaya bungkus dari tenant, biasanya Rp1.000. Keduanya tampil di ringkasan sebelum kamu membayar, dan ikut dikembalikan kalau pesanan batal.',
     },
     {
       tanya: 'Bagaimana saya tahu pesanan sudah siap?',

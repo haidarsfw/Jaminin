@@ -240,6 +240,7 @@ function OrderPage() {
             <dl className="mt-auto space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
               <Row label="Subtotal">{rupiah(o.subtotal)}</Row>
               <Row label="Biaya layanan">{rupiah(o.serviceFee)}</Row>
+              {o.packagingFee ? <Row label="Biaya bungkus">{rupiah(o.packagingFee)}</Row> : null}
               <div className="flex justify-between gap-3 border-t border-dashed border-line pt-2 text-base font-bold">
                 <dt>Total</dt>
                 <dd className="tabular">{rupiah(o.status === 'dibatalkan' ? paidAmount(o) : o.total)}</dd>

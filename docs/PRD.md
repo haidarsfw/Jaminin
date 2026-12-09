@@ -203,6 +203,7 @@ Pembeli punya 5 menit untuk membayar setelah pesanan dibuat. Lewat dari itu, pes
 - Penjual dipotong Rp1.000 dari bagian penjualannya.
 - Jaminin menerima Rp2.000 per pesanan, berapa pun isinya.
 - Kalau pesanan batal, potongan Rp1.000 penjual tidak ditagih dan Biaya layanan pembeli ikut dikembalikan.
+- Biaya bungkus (ditambahkan 9 Desember 2026 dari feedback I2): diatur tiap tenant dari Rp0 sampai Rp5.000 dengan langkah Rp500, bawaan Rp1.000. Ditagih sekali per pesanan kalau pembeli memilih Bungkus, masuk ke bagian penjual, dan ikut dikembalikan kalau pesanan batal.
 - Nama "Biaya layanan" dipilih supaya tidak terkesan sebagai biaya QRIS. Biaya QRIS (MDR) tidak boleh dibebankan ke pembeli. Pemeriksaan hukumnya masih Terbuka (bagian 20).
 - Admin bisa mengubah kedua angka itu dari dasbor (P1).
 
@@ -461,8 +462,8 @@ Safari tidak punya tombol pasang otomatis, dan izin notifikasi di iPhone hanya b
 
 Semua nominal dalam rupiah bulat.
 
-- Yang dibayar pembeli = subtotal (harga menu + pilihan tambahan berbayar) dikurangi potongan promo, ditambah Biaya layanan Rp1.000.
-- Bagian penjual = subtotal dikurangi potongan promo, dikurangi potongan Rp1.000.
+- Yang dibayar pembeli = subtotal (harga menu + pilihan tambahan berbayar) dikurangi potongan promo, ditambah Biaya layanan Rp1.000, ditambah biaya bungkus kalau memilih Bungkus.
+- Bagian penjual = subtotal dikurangi potongan promo, ditambah biaya bungkus, dikurangi potongan Rp1.000.
 - Pendapatan Jaminin = Rp2.000 per pesanan yang tidak batal.
 - Biaya penyedia pembayaran = Rp0 di simulasi. Sebagai perkiraan, tarif QRIS Midtrans 0,7% berarti sekitar Rp147 untuk pesanan Rp21.000.
 

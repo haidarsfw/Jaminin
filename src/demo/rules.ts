@@ -4,6 +4,10 @@ import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
 // Angka dari PRD dan slide model bisnis.
 export const SERVICE_FEE = 1000
 export const SELLER_FEE = 1000
+// Biaya bungkus per tenant (I2): sekali per pesanan Bungkus, Rp0 sampai Rp5.000 dengan langkah Rp500.
+export const PACKAGING_FEE_DEFAULT = 1000
+export const PACKAGING_FEE_MAX = 5000
+export const PACKAGING_FEE_STEP = 500
 export const PAYMENT_WINDOW_MINUTES = 5
 // Porsi paling banyak untuk tiap menu dalam satu pesanan, semua pilihan dijumlah (keputusan Haidar, 6 Desember malam).
 export const MAX_QUANTITY = 10
@@ -136,6 +140,14 @@ export function canBuyerReschedule(order: Order): boolean {
   return order.buyer === 'pembeli' && order.status === 'diterima' && !order.rescheduledFrom
 }
 
+export function packagingFeeOf(tenant: Pick<Tenant, 'packagingFee'>): number {
+  return tenant.packagingFee ?? PACKAGING_FEE_DEFAULT
+}
+
+export function orderPackaging(order: Pick<Order, 'packagingFee'>): number {
+  return order.packagingFee ?? 0
+}
+
 export function paidAmount(order: Order): number {
   return order.paidAt ? (order.paidTotal ?? order.total) : 0
 }
@@ -145,11 +157,12 @@ export function manualRefundTotal(order: Order): number {
 }
 
 // Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.
+// Biaya bungkus milik tenant, jadi ikut bagian penjual dan ikut dikembalikan kalau pesanan batal.
 // Menu yang dihapus karena habis sudah mengurangi subtotal; uang kembali manual dari tim dibebankan ke penjual (U10).
 // Bagian uang kembali manual yang dibebankan ke penjual: paling banyak bagian penjual itu sendiri. Sisanya
 // (misalnya biaya layanan yang ikut dikembalikan) ditanggung Jaminin, supaya setoran tidak pernah minus.
 export function chargedToSeller(order: Order): number {
-  return Math.min(manualRefundTotal(order), Math.max(0, order.subtotal - order.sellerFee))
+  return Math.min(manualRefundTotal(order), Math.max(0, order.subtotal + orderPackaging(order) - order.sellerFee))
 }
 
 export function orderMoney(order: Order): { buyerPaid: number; sellerGets: number; jamininGets: number } {
@@ -158,7 +171,7 @@ export function orderMoney(order: Order): { buyerPaid: number; sellerGets: numbe
   const charged = chargedToSeller(order)
   return {
     buyerPaid,
-    sellerGets: order.subtotal - order.sellerFee - charged,
+    sellerGets: order.subtotal + orderPackaging(order) - order.sellerFee - charged,
     jamininGets: order.serviceFee + order.sellerFee - (manualRefundTotal(order) - charged),
   }
 }

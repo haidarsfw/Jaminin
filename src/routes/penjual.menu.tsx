@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Sakelar, Stepper } from '@/components/ui'
+import { PACKAGING_FEE_MAX, PACKAGING_FEE_STEP, packagingFeeOf } from '@/demo/rules'
 import { demo } from '@/demo/store'
 import type { MenuItem, Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
@@ -104,7 +105,8 @@ function Settings({ tenant }: { tenant: Tenant }) {
       <h2 id="judul-pengaturan" className="mb-3 text-lg font-bold">
         Pengaturan pesanan
       </h2>
-      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+      {/* Tiga kartu: sejajar di laptop; di iPad kartu ketiga selebar dua kolom supaya tidak tersisa sendiri. */}
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         <Card className="flex flex-col gap-4">
           <div>
             <p className="font-semibold">Kuota per jam ambil</p>
@@ -121,6 +123,23 @@ function Settings({ tenant }: { tenant: Tenant }) {
           </div>
           <div className="mt-auto">
             <Stepper value={tenant.cutoffMinutes} min={0} max={30} step={5} unit="menit" onChange={(m) => demo.updateTenantSettings(tenant.id, { cutoffMinutes: m })} label="Batas waktu pesan" />
+          </div>
+        </Card>
+        <Card className="flex flex-col gap-4 md:max-lg:col-span-2 md:max-lg:flex-row md:max-lg:items-end md:max-lg:justify-between">
+          <div className="md:max-lg:max-w-md">
+            <p className="font-semibold">Biaya bungkus</p>
+            <p className="text-sm text-muted">Ditagih sekali per pesanan kalau pembeli memilih Bungkus, dan masuk ke setoranmu. Rp0 berarti gratis.</p>
+          </div>
+          <div className="mt-auto">
+            <Stepper
+              value={packagingFeeOf(tenant)}
+              min={0}
+              max={PACKAGING_FEE_MAX}
+              step={PACKAGING_FEE_STEP}
+              format={(v) => (v === 0 ? 'Gratis' : rupiah(v))}
+              onChange={(v) => demo.updateTenantSettings(tenant.id, { packagingFee: v })}
+              label="Biaya bungkus"
+            />
           </div>
         </Card>
       </div>

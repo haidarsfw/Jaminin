@@ -59,6 +59,7 @@ Vite 8, React 19, TypeScript 6.0.3 (bukan 7, karena typescript-eslint belum mend
 - Kuota per pesanan per jam ambil, dikunci di database saat pesanan dibuat.
 - Status lunas hanya berubah lewat simulasi bayar di mesin demo (`payOrder`), tidak pernah ditandai oleh penjual.
 - Uang dalam rupiah bulat. Biaya layanan Rp1.000 dari pembeli, potongan Rp1.000 dari penjual, keduanya tidak berlaku untuk pesanan batal.
+- Biaya bungkus diatur tiap tenant (Rp0 sampai Rp5.000, bawaan Rp1.000), ditagih sekali per pesanan Bungkus, masuk ke bagian penjual, dan dikunci di pesanan saat dibuat.
 
 ## Menjalankan proyek
 

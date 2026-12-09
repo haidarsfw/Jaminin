@@ -459,6 +459,7 @@ export function Stepper({
   max = MAX_QUANTITY,
   step = 1,
   unit,
+  format,
   label,
   compact = false,
   masuk = false,
@@ -470,6 +471,8 @@ export function Stepper({
   max?: number
   step?: number
   unit?: string
+  // Tampilan angka selain angka polos, misalnya rupiah.
+  format?: (v: number) => string
   label: string
   compact?: boolean
   // Baru muncul karena ketukan Tambah: melebar dari ukuran tombol dengan sedikit pantulan.
@@ -493,8 +496,8 @@ export function Stepper({
       <button type="button" className={btn} aria-label="Kurangi" onClick={() => ubahJumlah(Math.max(min, value - step))} disabled={value <= min}>
         <Icon name={compact && value - step < 1 ? 'hapus' : 'kurang'} size={18} />
       </button>
-      <span className={`tabular text-center font-bold whitespace-nowrap ${unit ? 'min-w-20 px-2' : 'min-w-7'}`} aria-live="polite">
-        <AngkaGulir teks={String(value)} nilai={value} />
+      <span className={`tabular text-center font-bold whitespace-nowrap ${format ? 'min-w-24 px-2' : unit ? 'min-w-20 px-2' : 'min-w-7'}`} aria-live="polite">
+        <AngkaGulir teks={format ? format(value) : String(value)} nilai={value} />
         {unit ? ` ${unit}` : ''}
       </span>
       <button type="button" className={btn} aria-label="Tambah" onClick={() => ubahJumlah(Math.min(max, value + step))} disabled={value >= max}>

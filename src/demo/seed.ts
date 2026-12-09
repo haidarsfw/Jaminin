@@ -1,4 +1,4 @@
-import { priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
+import { PACKAGING_FEE_DEFAULT, packagingFeeOf, priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
 import { addDays, ceilToSlot, MINUTE, wibDate, wibMinutes, wibToMs } from './time'
 import type { Category, DemoState, MenuItem, Order, OptionGroup, Tenant } from './types'
 
@@ -176,6 +176,7 @@ function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']):
     status,
     cutoffMinutes: 5,
     quota: 3,
+    packagingFee: PACKAGING_FEE_DEFAULT,
     hours: ALL_DAY.map((r) => ({ ...r })),
     categories,
     items,
@@ -267,6 +268,7 @@ function makeOrder(
   const key = `${tenant.id}|${pickupDate}`
   counters[key] = (counters[key] ?? 0) + 1
   const subtotal = linesSubtotal([line])
+  const packagingFee = dining === 'bungkus' ? packagingFeeOf(tenant) : 0
   const order: Order = {
     id: `contoh-${tenant.id}-${pickupDate}-${counters[key]}`,
     tenantId: tenant.id,
@@ -281,13 +283,14 @@ function makeOrder(
     subtotal,
     serviceFee: SERVICE_FEE,
     sellerFee: SELLER_FEE,
-    total: subtotal + SERVICE_FEE,
+    ...(packagingFee > 0 ? { packagingFee } : {}),
+    total: subtotal + SERVICE_FEE + packagingFee,
     status,
     paymentCode: randomCode(6, random),
     createdAt,
     payDeadline: createdAt + PAYMENT_WINDOW_MINUTES * MINUTE,
     paidAt,
-    paidTotal: subtotal + SERVICE_FEE,
+    paidTotal: subtotal + SERVICE_FEE + packagingFee,
     number: counters[key],
     pickupCode: randomCode(4, random),
     refunded: 0,

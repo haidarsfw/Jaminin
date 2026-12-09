@@ -25,7 +25,7 @@ import {
   useNow,
 } from "@/components/ui";
 import { demo, getState, useDemo } from "@/demo/store";
-import { MAX_QUANTITY, nextOpenSlot, NOTE_LIMIT, SERVICE_FEE, slotsFor } from "@/demo/rules";
+import { MAX_QUANTITY, nextOpenSlot, NOTE_LIMIT, packagingFeeOf, SERVICE_FEE, slotsFor } from "@/demo/rules";
 import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
 import type { Order, PayMethod } from "@/demo/types";
 import { PilihMetode } from "@/features/metode-bayar";
@@ -192,7 +192,9 @@ function Checkout() {
   const metode =
     method.kind === "card" && !(state.profile.cards ?? []).some((c) => c.id === method.cardId) ? QRIS : method;
   const subtotal = cartSubtotal(cart);
-  const total = subtotal + SERVICE_FEE;
+  // Biaya bungkus sekali per pesanan, hanya kalau memilih Bungkus (I2).
+  const biayaBungkus = dining === "bungkus" ? packagingFeeOf(tenant) : 0;
+  const total = subtotal + SERVICE_FEE + biayaBungkus;
   const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused;
   const nameMissing = pickupName.trim() === "";
   const payLabel = tenant.paused
@@ -544,6 +546,12 @@ function Checkout() {
                 <dt className="text-muted">Biaya layanan</dt>
                 <dd className="tabular">{rupiah(SERVICE_FEE)}</dd>
               </div>
+              {dining === "bungkus" && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Biaya bungkus</dt>
+                  <dd className="tabular">{biayaBungkus === 0 ? "Gratis" : rupiah(biayaBungkus)}</dd>
+                </div>
+              )}
               <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-3">
                 <dt className="text-base font-semibold">Total</dt>
                 <dd className="tabular text-2xl font-extrabold">
