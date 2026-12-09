@@ -12,8 +12,9 @@ export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] 
   return slotsFor(tenant, state.orders, date, maxPrep, now)
 }
 
-// Tinggi satu baris roda. Roda menampilkan lima baris: dua di atas, baris terpilih di tengah, dua di bawah.
-const BARIS = 44
+// Roda menampilkan lima baris: dua di atas, baris terpilih di tengah, dua di bawah. Baris setinggi h-11 (rem), jadi
+// ikut membesar di iPad dan laptop; tingginya dibaca dari jarak atas kolom, yang selalu dua baris.
+const tinggiBaris = (el: HTMLElement) => parseFloat(getComputedStyle(el).paddingTop) / 2 || 44
 const MENIT = Array.from({ length: 12 }, (_, i) => i * 5)
 const dua = (n: number) => String(n).padStart(2, '0')
 const gerakDikurangi = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -259,7 +260,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
 
   return (
     <div className="relative mx-auto grid max-w-[20rem] grid-cols-[1fr_auto_1fr] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
-      <div aria-hidden="true" className="jam-lembut pointer-events-none absolute inset-x-0 top-[88px] h-11 rounded-2xl" />
+      <div aria-hidden="true" className="jam-lembut pointer-events-none absolute inset-x-0 top-22 h-11 rounded-2xl" />
       <div
         ref={jamRef}
         role="listbox"
@@ -269,7 +270,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
         onKeyDown={(e) => tombolKolom(e, daftarJam.length)}
         data-tanpa-tarik=""
         style={{ touchAction: 'pan-y' }}
-        className="no-scrollbar relative h-[220px] snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-[88px] -outline-offset-2"
+        className="no-scrollbar relative h-55 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-22 -outline-offset-2"
       >
         {daftarJam.map((h, k) => {
           const adaBuka = MENIT.some((m) => bisa(h * 60 + m))
@@ -290,7 +291,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
           )
         })}
       </div>
-      <div aria-hidden="true" className="relative flex h-[220px] items-center font-display text-[1.75rem] leading-none font-extrabold">
+      <div aria-hidden="true" className="relative flex h-55 items-center font-display text-[1.75rem] leading-none font-extrabold">
         .
       </div>
       <div
@@ -302,7 +303,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
         onKeyDown={(e) => tombolKolom(e, MENIT.length)}
         data-tanpa-tarik=""
         style={{ touchAction: 'pan-y' }}
-        className="no-scrollbar relative h-[220px] snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-[88px] -outline-offset-2"
+        className="no-scrollbar relative h-55 snap-y snap-mandatory overflow-y-auto overscroll-contain rounded-2xl py-22 -outline-offset-2"
       >
         {MENIT.map((m, k) => {
           const mm = jam * 60 + m
@@ -338,9 +339,10 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
 // Baris makin kecil dan pudar menjauhi garis tengah. Hanya posisi gulir yang dibaca, jadi aman dipanggil tiap bingkai.
 function lukisKolom(el: HTMLElement) {
   const atas = el.scrollTop
+  const tinggi = tinggiBaris(el)
   const baris = el.children
   for (let k = 0; k < baris.length; k++) {
-    const d = Math.min(Math.abs(k * BARIS - atas) / BARIS, 2.6)
+    const d = Math.min(Math.abs(k * tinggi - atas) / tinggi, 2.6)
     const r = baris[k] as HTMLElement
     r.style.opacity = String(1 - d * 0.3)
     r.style.transform = `scale(${1 - d * 0.08})`
@@ -349,7 +351,7 @@ function lukisKolom(el: HTMLElement) {
 
 // Meluncur ke baris i. data-tuju menahan scrollend dari gulir sebelumnya supaya tidak memotong luncuran ini.
 function geserKe(el: HTMLElement, i: number) {
-  const top = i * BARIS
+  const top = i * tinggiBaris(el)
   if (Math.abs(el.scrollTop - top) < 2) return
   el.dataset.aktif = ''
   el.dataset.tuju = String(i)
@@ -359,14 +361,14 @@ function geserKe(el: HTMLElement, i: number) {
 // Penempatan dari jam terpilih. Kolom yang sedang digulir pembeli dibiarkan.
 function luncurkan(el: HTMLElement, i: number, instan: boolean) {
   if (i < 0 || el.dataset.aktif !== undefined) return
-  const top = i * BARIS
+  const top = i * tinggiBaris(el)
   if (Math.abs(el.scrollTop - top) < 2) return
   el.dataset.tuju = String(i)
   el.scrollTo({ top, behavior: instan || gerakDikurangi() ? 'instant' : 'smooth' })
 }
 
 function tombolKolom(e: KeyboardEvent<HTMLDivElement>, jumlah: number) {
-  const i = Math.round(e.currentTarget.scrollTop / BARIS)
+  const i = Math.round(e.currentTarget.scrollTop / tinggiBaris(e.currentTarget))
   const ke = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? jumlah - 1 : null
   if (ke === null) return
   e.preventDefault()
@@ -388,11 +390,12 @@ function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks
     let jeda = 0
     let jari = false
     const batas = (i: number) => Math.max(0, Math.min(el.children.length - 1, i))
-    let terakhir = batas(Math.round(el.scrollTop / BARIS))
+    const tengah = () => batas(Math.round(el.scrollTop / tinggiBaris(el)))
+    let terakhir = tengah()
     const lukis = () => {
       bingkai = 0
       lukisKolom(el)
-      const i = batas(Math.round(el.scrollTop / BARIS))
+      const i = tengah()
       if (i === terakhir) return
       terakhir = i
       if (el.dataset.aktif !== undefined) bunyi.roda()
@@ -401,7 +404,7 @@ function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks
     const tuntas = (dariScrollend: boolean) => {
       window.clearTimeout(jeda)
       if (jari) return
-      const i = batas(Math.round(el.scrollTop / BARIS))
+      const i = tengah()
       if (dariScrollend && el.dataset.tuju !== undefined && Number(el.dataset.tuju) !== i) return
       delete el.dataset.aktif
       delete el.dataset.tuju
