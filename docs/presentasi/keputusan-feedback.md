@@ -32,28 +32,81 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| Q1 | Kenapa ada kuota tiap menu (Pak Rendy) | Belum dibahas | |
-| Q2 | Cara batal pesanan (Wanda) | Belum dibahas | |
-| Q3 | Uang kembali ke mana (Kayleena) | Belum dibahas | |
-| Q4 | Biaya admin (Hanif) | Belum dibahas | |
-| Q5 | Bisa bayar tunai (Atmam) | Belum dibahas | |
-| Q6 | Menu habis langsung diperbarui (Atmam) | Belum dibahas | |
-| Q7 | Pemilik kantin tahu ada pesanan (Fauziah) | Belum dibahas | |
-| Q8 | Versi untuk pegawai kantin (Kayleena) | Belum dibahas | |
-| Q9 | Tenant baru bisa ikut (Hanif) | Belum dibahas | |
-| Q10 | Tenant yang tutup jam 7 (Ethel) | Belum dibahas | |
-| Q11 | Kerja sama dengan stand (Wanda) | Belum dibahas | |
-| Q12 | Izin BINUS (Wanda) | Belum dibahas | |
-| Q13 | Kelayakan eksekusi ke depan (Pak Rendy) | Belum dibahas | |
-| Q14 | Sambung ke vending machine (Axel) | Belum dibahas | |
-| Q15 | Dosen bisa pakai (Wanda) | Belum dibahas | |
-| Q16 | Kalau pesanan terlalu menumpuk (Wanda) | Belum dibahas | |
+| Q1 | Kenapa ada kuota tiap menu (Pak Rendy) | Teks kuota di layar diperjelas (keputusan kecil nomor 1 sampai 4 di bawah). Kuota berlaku per jam ambil per tenant, bukan per menu. | |
+| Q2 | Cara batal pesanan (Wanda) | Sudah ada di aplikasi, dijawab di FAQ (Pembeli nomor 9). | |
+| Q3 | Uang kembali ke mana (Kayleena) | Dijawab di faq (Pembeli nomor 9 dan kalimat tetap prototipe). | |
+| Q4 | Biaya admin (Hanif) | Dijawab di faq (Pembeli nomor 6). | |
+| Q5 | Bisa bayar tunai (Atmam) | Dijawab di faq (Pembeli nomor 5). | |
+| Q6 | Menu habis langsung diperbarui (Atmam) | Dijawab di faq (Penjual nomor 5). | |
+| Q7 | Pemilik kantin tahu ada pesanan (Fauziah) | Dijawab di faq (Penjual nomor 1). | |
+| Q8 | Versi untuk pegawai kantin (Kayleena) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q9 | Tenant baru bisa ikut (Hanif) | Dijawab di faq (Pembeli nomor 10) dan formulir Daftar jadi mitra. | |
+| Q10 | Tenant yang tutup jam 7 (Ethel) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q11 | Kerja sama dengan stand (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q12 | Izin BINUS (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q13 | Kelayakan eksekusi ke depan (Pak Rendy) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q14 | Sambung ke vending machine (Axel) | Bahan presentasi (slide cadangan tanya jawab). | |
+| Q15 | Dosen bisa pakai (Wanda) | Dijawab di faq (Pembeli nomor 2). | |
+| Q16 | Kalau pesanan terlalu menumpuk (Wanda) | Dijawab di faq (Penjual nomor 7). | |
 
 ## Yang disukai dan dijaga
 
 | No | Poin | Keputusan | Catatan |
 |---|---|---|---|
-| L1 sampai L12 | Praktis, tanpa antre, ambil dengan kode, interaksi halus, rasa aplikasi, pesan dulu, metode bayar lengkap, otomatis, kabar Siap diambil, tampilan bersih | Belum dibahas | Setiap perubahan di atas tidak boleh merusak hal ini. |
+| L1 sampai L12 | Praktis, tanpa antre, ambil dengan kode, interaksi halus, rasa aplikasi, pesan dulu, metode bayar lengkap, otomatis, kabar Siap diambil, tampilan bersih | Tidak butuh keputusan (disetujui Haidar). Dipakai sebagai daftar periksa. | Setiap perubahan di atas tidak boleh merusak hal ini. |
+
+## Keputusan kecil (disetujui Haidar sekaligus, 9 Desember 2026)
+
+Teks kuota (Q1):
+
+1. Chip di halaman tenant: "Kuota 3 per jam ambil" menjadi "Terima 3 pesanan tiap jam ambil".
+2. Di roda jam: "sisa 2" menjadi "sisa 2 pesanan".
+3. Di checkout: "Tiap jam punya kuota supaya dapur tidak kewalahan." menjadi "Tiap jam ambil hanya menerima 3 pesanan, supaya dapur tidak kewalahan." Angkanya mengikuti kuota tenant.
+4. Di lembar menu: "Paling banyak 10 porsi tiap menu" menjadi "Satu menu paling banyak 10 porsi per pesanan."
+
+WhatsApp tim Jaminin (I9):
+
+5. Teks awal dari Akun dan FAQ: "Halo tim Jaminin, saya mau bertanya: ".
+6. Teks awal dari Laporkan masalah: "Halo tim Jaminin, saya mau melaporkan masalah pesanan [kode] di [tenant]: ".
+
+FAQ (I8):
+
+7. Di halaman Masuk ada tautan "Pertanyaan umum" yang membuka satu halaman dengan dua tab, Pembeli dan Penjual. Dari Akun, tab yang terbuka mengikuti peran yang sedang dipakai.
+
+Daftar jadi mitra:
+
+8. Isian: nama tenant, jenis (Makanan, Minuman, atau Makanan dan minuman), nama pemilik, nomor HP, dan satu menu pertama (nama, harga, lama menyiapkan) supaya tenant tidak tampil kosong di Beranda.
+9. Setelah dikirim muncul "Pendaftaran terkirim. Tim Jaminin akan memeriksanya." Pendaftar masuk ke Tim Jaminin, Penjual, yang sudah punya tombol Setujui dan Tolak. Setelah disetujui, tenantnya tampil di Beranda.
+
+Biaya bungkus (I2):
+
+10. Penjual mengaturnya di Menu dan pengaturan, dari Rp0 sampai Rp5.000 dengan langkah Rp500. Bawaannya Rp1.000; Rp0 berarti gratis.
+11. Di ringkasan checkout muncul baris "Biaya bungkus" hanya kalau memilih Bungkus.
+
+Promo jam sepi (I4):
+
+12. Data contoh: Pizzario potongan 10% untuk jam ambil 14.00 sampai 15.00, dan Good Moments Coffee potongan Rp2.000 untuk jam ambil 15.00 sampai 16.00.
+13. Di roda jam, menit berpromo diberi tanda kecil seperti "−10%".
+14. Penjual mengatur satu promo per tenant di Menu dan pengaturan: jenis (persen atau rupiah), besar, jam mulai, jam selesai, dan sakelar aktif.
+
+Tanya Jaminin (I5, I6):
+
+15. Memakai model obrolan DeepSeek yang paling hemat (namanya dicek di dokumentasi resmi saat dikerjakan). Jawaban paling panjang sekitar 400 token, pertanyaan paling panjang 300 karakter.
+16. Batas: 10 pertanyaan per 10 menit untuk tiap pengguna, 300 pertanyaan per hari untuk seluruh aplikasi, waktu tunggu 20 detik.
+17. Kalau AI tidak bisa dipakai (kunci belum dipasang, batas habis, atau gagal), muncul "Tanya Jaminin sedang tidak tersedia." Pembeli tetap bisa mencari menu sendiri. Tidak ada jawaban palsu yang mengaku AI.
+
+Chat (I11):
+
+18. Balasan cepat pembeli: "Saya sudah di depan tenant", "Saya terlambat 5 menit", "Tolong tanpa sambal", "Terima kasih". Balasan cepat penjual: "Pesanan siap, silakan ambil", "Mohon tunggu sebentar", "Ada menu yang habis", "Terima kasih". Pesan juga bisa diketik bebas, paling panjang 200 karakter.
+
+Pustaka:
+
+19. Pemindai QR (I3) serta pembuat PDF dan Excel (I10) memakai pustaka gratis dari npm, dipilih setelah cek dokumentasinya. Tidak ada layanan berbayar.
+
+Pertanyaan dan pujian:
+
+20. Q2 sampai Q7, Q9, Q15, dan Q16 dijawab di FAQ. Q8 dan Q10 sampai Q14 menjadi bahan presentasi, sebagai slide cadangan untuk tanya jawab.
+21. L1 sampai L12 tidak butuh keputusan dan dipakai sebagai daftar periksa supaya tiap perubahan tidak merusaknya.
 
 ## Tambahan di luar 41 poin
 
