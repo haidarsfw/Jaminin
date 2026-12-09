@@ -7,6 +7,7 @@ import { FAQ } from './bantuan'
 
 export const TANYA_MAKS = 300
 export const TANYA_TIDAK_TERSEDIA = 'Tanya Jaminin sedang tidak tersedia.'
+export const TANYA_CATATAN = 'Dijawab AI, bisa keliru.'
 const KUNCI_JEJAK = 'jaminin:tanya'
 const BATAS = { jumlah: 10, jendela: 10 * 60_000 }
 const WAKTU_TUNGGU = 22_000

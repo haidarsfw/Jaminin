@@ -506,7 +506,7 @@ export function Stepper({
 
 // full: layar penuh di HP dan panel tinggi di iPad atau laptop, untuk isi dengan bagian bawah tetap seperti jendela chat.
 // onExited: dipanggil setelah gerak tutup selesai saat induk sendiri yang mengubah open menjadi false.
-export function Dialog({ open, onClose, onExited, title, subtitle, full, children }: { open: boolean; onClose: () => void; onExited?: () => void; title: string; subtitle?: string; full?: boolean; children: ReactNode }) {
+export function Dialog({ open, onClose, onExited, title, subtitle, aksi, full, children }: { open: boolean; onClose: () => void; onExited?: () => void; title: string; subtitle?: string; aksi?: ReactNode; full?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   // Klik di latar gelap di luar kotak menutup jendela. Tekanan harus mulai dan selesai di luar kotak,
@@ -608,21 +608,24 @@ export function Dialog({ open, onClose, onExited, title, subtitle, full, childre
       {rendered && (
         <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6'}>
           {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
-          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft py-1.5 pr-2 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 rounded-t-[2rem] bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
+          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft pt-[max(0.375rem,env(safe-area-inset-top))] pr-2 pb-1.5 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 rounded-t-[2rem] bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
             <div className="min-w-0">
               <h2 id={titleId} className="text-lg font-bold">
                 {title}
               </h2>
               {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
             </div>
-            <button
-              type="button"
-              onClick={requestClose}
-              aria-label={'Tutup'}
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink`}
-            >
-              <Icon name="tutup" size={22} />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {aksi}
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label={'Tutup'}
+                className={`flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface-2 hover:text-ink`}
+              >
+                <Icon name="tutup" size={22} />
+              </button>
+            </div>
           </div>
           {children}
         </div>

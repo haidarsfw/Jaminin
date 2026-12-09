@@ -188,6 +188,9 @@ const ICONS = {
   // Tiga garis memendek, untuk tombol Urutkan.
   urutkan: () => <path d="M4 7h16M7 12h10M10 17h4" />,
   kanan: () => <path d="M9.5 6l6 6-6 6" />,
+  // Panah ke luar dan ke dalam, untuk memperbesar lembar Tanya Jaminin di HP menjadi satu layar dan mengecilkannya lagi.
+  perbesar: () => <path d="M14 4.5h5.5V10M19.5 4.5l-6 6M10 19.5H4.5V14M4.5 19.5l6-6" />,
+  perkecil: () => <path d="M19.5 4.5l-6 6M13.5 5v5.5H19M4.5 19.5l6-6M10.5 19v-5.5H5" />,
   samping: () => (
     <>
       <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" />

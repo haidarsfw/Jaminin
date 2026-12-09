@@ -7,7 +7,6 @@ import { useDemo } from '@/demo/store'
 import { ACTIVE, fastestPrep, firstAvailable, slotsFor } from '@/demo/rules'
 import { addDays, clockLabel, wibDate, wibMinutes } from '@/demo/time'
 import type { MenuItem, Order, Tenant } from '@/demo/types'
-import { TanyaJaminin } from '@/components/TanyaJaminin'
 import { RetryOrderButton } from '@/features/retry'
 import { pulihkanFoto, tandaiFoto } from '@/lib/arah'
 import { geserPapan, namaPapan } from '@/lib/geserPapan'
@@ -183,13 +182,6 @@ function Home() {
       {!q && !wide && quick && (
         <div data-vt={namaPapan('beranda', 'cepat')} data-vt-ganti>
           {quick}
-        </div>
-      )}
-
-      {/* Draf tampilan, usulan perlu persetujuan: Tanya Jaminin (I5/I6) di bawah kartu jam ambil. */}
-      {!q && (
-        <div className="md:max-w-xl">
-          <TanyaJaminin />
         </div>
       )}
 

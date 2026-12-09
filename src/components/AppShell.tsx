@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { Fragment, memo, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { AnimatePresence, LazyMotion, MotionConfig, useIsPresent, usePresenceData } from 'motion/react'
 import * as m from 'motion/react-m'
 import { demo, useDemo } from '@/demo/store'
@@ -14,6 +14,7 @@ import { ACCOUNTS, homeOf } from '@/lib/roles'
 import { Logo, LogoMark } from './Brand'
 import { GlassTabBar, KacaLatar } from './Glass'
 import { TarikSegar } from './TarikSegar'
+import { bukaTanya, LembarTanya, TombolTanya, useTanyaBuka, useTanyaLaptop } from './TanyaJaminin'
 import { Icon, type IconName } from './icons'
 import { AngkaGulir, ConfirmHost, Dialog, useMedia } from './ui'
 
@@ -46,9 +47,11 @@ const NAV: Record<Role, NavItem[]> = {
 
 // Tab bawah di HP tanpa Notifikasi: lonceng di kepala atas seperti GoFood dan Grab (keputusan Haidar), supaya menu
 // bawah penjual dan tim muat di HP 320 px. Menu samping di iPad dan laptop tetap memuat Notifikasi.
+// Pembeli di HP mendapat tab Tanya yang membuka lembar Tanya Jaminin, bukan halaman (pilihan Haidar 9 Desember). Nilainya
+// tanpa garis miring, jadi GlassTabBar merendernya sebagai tombol. Di iPad dan laptop gantinya pil di pojok Beranda.
 // Disimpan sekali per peran supaya pil menu (memo) tidak dirender ulang dan kacanya tidak menggambar ulang rim.
 const TABS: Record<Role, NavItem[]> = {
-  pembeli: NAV.pembeli.filter((i) => i.icon !== 'notifikasi'),
+  pembeli: [NAV.pembeli[0], NAV.pembeli[1], { to: 'tanya', label: 'Tanya', icon: 'obrolan' }, NAV.pembeli[3]],
   penjual: NAV.penjual.filter((i) => i.icon !== 'notifikasi'),
   tim: NAV.tim.filter((i) => i.icon !== 'notifikasi'),
 }
@@ -108,6 +111,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // tab lain (keputusan Haidar, 6 Desember malam). Di iPad dan laptop letaknya di tengah area isi.
   const tempatBelanja = path === '/' || path.startsWith('/tenant/')
   const showCartBar = role === 'pembeli' && !!cart && tempatBelanja
+  // Pil Tanya Jaminin (I5, I6) di pojok kanan bawah Beranda pembeli, hanya iPad dan laptop. Di HP lewat tab Tanya.
+  const tanyaPojok = role === 'pembeli' && path === '/'
   // Apakah bilah keranjang terakhir muncul atau pergi karena pindah halaman (bukan karena isi keranjang berubah).
   const [jejakBilah, setJejakBilah] = useState({ path: pathname, tampil: showCartBar, dariRute: false })
   let bilahDariRute = jejakBilah.dariRute
@@ -217,6 +222,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </AnimatePresence>
 
           {chrome && topLevel && <BottomNav role={role} section={section} small={small} berdampingan={small && showCartBar} onExpand={openMenu} />}
+          {chrome && tanyaPojok && <TombolTanya naik={showCartBar} />}
+          {chrome && role === 'pembeli' && <LembarTanya halaman={pathname} naik={showCartBar} />}
           <ConfirmHost />
         </div>
       </LazyMotion>
@@ -266,7 +273,7 @@ function BottomNav({ role, section, small, berdampingan, onExpand }: { role: Rol
 
 // Dibungkus memo supaya bilah glisse tidak mengukur ulang dirinya setiap kali menu mengecil atau membesar.
 const MenuGlisse = memo(function MenuGlisse({ tabs, section }: { tabs: NavItem[]; section: string | null }) {
-  return <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} />
+  return <GlassTabBar value={section} items={tabs.map((i) => ({ value: i.to, label: i.label, icon: <Icon name={i.icon} size={26} /> }))} onAksi={bukaTanya} />
 })
 
 // Tiruan menu bawah yang tampil selama mengecil dan saat kecil, digambar persis seperti bilah glisse supaya pergantian
@@ -323,25 +330,28 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
           {NAV[role].map((item) => {
             const on = item.to === section
             return (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  activeOptions={{ exact: true }}
-                  onClick={(e) => ketukTabAktif(e, item.to)}
-                  aria-current={on ? 'page' : undefined}
-                  aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
-                  title={rel ? item.label : undefined}
-                  className={`mx-auto flex size-14 items-center justify-center rounded-2xl transition-colors hover:bg-white/10 hover:text-on-brand ${
-                    lebar ? 'lg:mx-0 lg:w-full lg:justify-start lg:gap-3 lg:px-3 lg:text-sm' : ''
-                  } ${on ? 'bg-white/14 font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]' : 'font-semibold text-on-brand-muted'}`}
-                >
-                  <span className="relative">
-                    <Icon name={item.icon} size={24} active={on} />
-                    {item.icon === 'notifikasi' && <NavBadge count={unread[role]} ring="ring-brand" />}
-                  </span>
-                  <span className={lebar ? 'sr-only lg:not-sr-only lg:whitespace-nowrap' : 'sr-only'}>{item.label}</span>
-                </Link>
-              </li>
+              <Fragment key={item.to}>
+                {role === 'pembeli' && item.icon === 'akun' && <TanyaSamping lebar={lebar} rel={rel} />}
+                <li>
+                  <Link
+                    to={item.to}
+                    activeOptions={{ exact: true }}
+                    onClick={(e) => ketukTabAktif(e, item.to)}
+                    aria-current={on ? 'page' : undefined}
+                    aria-label={item.icon === 'notifikasi' && unread[role] > 0 ? `${item.label}, ${unread[role]} belum dibaca` : undefined}
+                    title={rel ? item.label : undefined}
+                    className={`mx-auto flex size-14 items-center justify-center rounded-2xl transition-colors hover:bg-white/10 hover:text-on-brand ${
+                      lebar ? 'lg:mx-0 lg:w-full lg:justify-start lg:gap-3 lg:px-3 lg:text-sm' : ''
+                    } ${on ? 'bg-white/14 font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]' : 'font-semibold text-on-brand-muted'}`}
+                  >
+                    <span className="relative">
+                      <Icon name={item.icon} size={24} active={on} />
+                      {item.icon === 'notifikasi' && <NavBadge count={unread[role]} ring="ring-brand" />}
+                    </span>
+                    <span className={lebar ? 'sr-only lg:not-sr-only lg:whitespace-nowrap' : 'sr-only'}>{item.label}</span>
+                  </Link>
+                </li>
+              </Fragment>
             )
           })}
         </ul>
@@ -350,6 +360,31 @@ function SideNav({ role, unread, section, ciut, onToggle }: { role: Role; unread
         <AccountSwitch current={role} unread={unread} wide ciut={!lebar} />
       </div>
     </aside>
+  )
+}
+
+// Item Tanya di menu samping pembeli, hanya laptop (iPad memakai ikon pojok). Tombol, bukan tautan, karena membuka panel
+// di atas halaman yang sedang dibuka.
+function TanyaSamping({ lebar, rel }: { lebar: boolean; rel: boolean }) {
+  const buka = useTanyaBuka()
+  const laptop = useTanyaLaptop()
+  if (!laptop) return null
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={bukaTanya}
+        aria-haspopup="dialog"
+        aria-expanded={buka}
+        title={rel ? 'Tanya Jaminin' : undefined}
+        className={`mx-auto flex size-14 items-center justify-center rounded-2xl transition-colors hover:bg-white/10 hover:text-on-brand ${
+          lebar ? 'lg:mx-0 lg:w-full lg:justify-start lg:gap-3 lg:px-3 lg:text-sm' : ''
+        } ${buka ? 'bg-white/14 font-bold text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]' : 'font-semibold text-on-brand-muted'}`}
+      >
+        <Icon name="obrolan" size={24} active={buka} />
+        <span className={lebar ? 'sr-only lg:not-sr-only lg:whitespace-nowrap' : 'sr-only'}>Tanya</span>
+      </button>
+    </li>
   )
 }
 

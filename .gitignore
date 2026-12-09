@@ -22,3 +22,6 @@ supabase/.env
 
 # Pengaturan lokal Claude Code per pengembang. Hook desain impeccable ada di .claude/settings.json.
 .claude/settings.local.json
+
+# Berkas sementara plugin TanStack Router
+.tanstack/

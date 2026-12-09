@@ -331,9 +331,9 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   font-weight: 600;
 }
 
-/* Menu bawah HP (masukan Haidar 5 Desember): menu empat tab penjual dan tim membagi rata lebar layar dikurangi tepi
-   12 px, paling lebar 30rem di HP besar. Menu tiga tab pembeli memakai tab 1,12 kali tab empat (pilihan B), jadi tidak
-   selebar layar. Tinggi 64 px, sama dengan bilah keranjang. Glisse mengukur ulang posisi lensa dari lebar bilah, jadi
+/* Menu bawah HP (masukan Haidar 5 Desember): menu empat tab membagi rata lebar layar dikurangi tepi 12 px, paling
+   lebar 30rem di HP besar. Menu tiga tab memakai tab 1,12 kali tab empat (pilihan B), jadi tidak selebar layar. Sejak
+   tab Tanya (9 Desember) semua peran memakai empat tab. Tinggi 64 px, sama dengan bilah keranjang. Glisse mengukur ulang posisi lensa dari lebar bilah, jadi
    geser dan seret tetap pas. --n (jumlah tab) dan --pilih (tab aktif) diisi dari React. */
 .bilah-menu {
   --tab-penuh: calc((min(100vw, 30rem) - 1.5rem - 8px) / 4 * (1 + 0.12 * (4 - var(--n, 4))));
@@ -620,15 +620,21 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   --angka-kecil: 36px;
   --celah-kecil: 8px;
   --kanan-kecil: 16px;
-  --pil-menu: calc(3 * var(--tab-kecil) + 8px);
   --pil-keranjang: calc(var(--kiri-kecil) + var(--angka-kecil) + var(--celah-kecil) + var(--total-kecil, 76px) + var(--kanan-kecil));
+}
+
+/* Pil menu pembeli (empat tab) dan pil keranjang berdampingan: tab pil menu menyempit seperlunya supaya kedua pil muat
+   dengan tepi 12 px, paling sempit 36 px. Pil kecil diketuk sebagai satu tombol, jadi lebar tab hanya jarak ikon. */
+.bilah-menu[data-berdampingan],
+.bilah-keranjang {
+  --tab-kecil: clamp(36px, (100vw - 24px - 8px - 8px - var(--pil-keranjang)) / 4, 52px);
+  --pil-menu: calc(4 * var(--tab-kecil) + 8px);
 }
 
 /* HP 320 px: kedua pil dirapatkan supaya muat dengan tepi 8 px. */
 @media (width < 22.5rem) {
   .bilah-menu[data-berdampingan],
   .bilah-keranjang {
-    --tab-kecil: 46px;
     --kiri-kecil: 10px;
     --angka-kecil: 32px;
     --celah-kecil: 6px;
