@@ -453,9 +453,11 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
             <span className="font-semibold text-warn-ink">Tutup sementara</span>
           ) : chosen ? (
             atChosen?.status === 'tersedia' ? (
-              <span className="inline-flex items-center gap-1 font-semibold text-ok">
-                <Icon name="jam" size={16} />
-                Bisa {clockLabel(chosen.minutes)} · sisa {atChosen.remaining}
+              <span className="inline-flex items-start gap-1 font-semibold text-ok">
+                <Icon name="jam" size={16} className="mt-[0.1875rem]" />
+                <span>
+                  Bisa {clockLabel(chosen.minutes)} · <span className="whitespace-nowrap">sisa {atChosen.remaining} pesanan</span>
+                </span>
               </span>
             ) : atChosen?.status === 'penuh' ? (
               <span className="font-semibold text-danger">Penuh di {clockLabel(chosen.minutes)}</span>

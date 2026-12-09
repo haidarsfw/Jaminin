@@ -19,8 +19,8 @@ Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Hai
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| I8 | FAQ (Pak Rendy) | Dikerjakan. Dua FAQ: FAQ Pembeli untuk pembeli dan FAQ Penjual untuk penjual, masing-masing paling banyak 10 pertanyaan umum yang diurutkan sesuai alur pakai (bukan disalin dari pertanyaan penguji). Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan dan pilihan jawaban, Haidar memilih. Isi final ada di bagian FAQ di bawah. | |
-| I9 | Tombol CS ke WhatsApp (Pak Rendy) | Dikerjakan. Tombol Hubungi tim Jaminin membuka WhatsApp tim di nomor 0878-3925-6171 (wa.me/6287839256171), nomor dari Haidar. Letaknya di bagian Bantuan Akun, di akhir FAQ, dan di lembar Laporkan masalah. | |
+| I8 | FAQ (Pak Rendy) | Dikerjakan. Dua FAQ: FAQ Pembeli untuk pembeli dan FAQ Penjual untuk penjual, masing-masing paling banyak 10 pertanyaan umum yang diurutkan sesuai alur pakai (bukan disalin dari pertanyaan penguji). Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan dan pilihan jawaban, Haidar memilih. Isi final ada di bagian FAQ di bawah. | Halaman Pertanyaan umum (/bantuan) dengan tab Pembeli dan Penjual, 10 pertanyaan masing-masing, jawaban terbuka saat diketuk. Bisa dibuka tanpa akun dari halaman Masuk, dan dari Akun bagian Bantuan dengan tab sesuai akun. Commit fc2fc20. |
+| I9 | Tombol CS ke WhatsApp (Pak Rendy) | Dikerjakan. Tombol Hubungi tim Jaminin membuka WhatsApp tim di nomor 0878-3925-6171 (wa.me/6287839256171), nomor dari Haidar. Letaknya di bagian Bantuan Akun, di akhir FAQ, dan di lembar Laporkan masalah. | Tombol Hubungi tim Jaminin membuka WhatsApp 0878-3925-6171 dengan teks awal. Ada di Akun bagian Bantuan, di akhir Pertanyaan umum, dan di lembar Laporkan masalah (teks awal berisi kode pesanan dan nama tenant). Commit fc2fc20. |
 | I7 | Chat CS, chat AI, chat pembeli dengan penjual (Pak Rendy) | Dikerjakan. Chat CS lewat WhatsApp (I9). Chat AI lewat asisten Tanya Jaminin (I5/I6). Chat pembeli dengan penjual seperti I11. | |
 | I11 | Chat pembeli dengan penjual (Kayleena, Kel. E) | Dikerjakan sebagai chat simulasi per pesanan dengan balasan cepat. Pesan pembeli muncul di akun Penjual pada perangkat yang sama dan bisa dibalas; ada pesan siap pakai seperti "Saya sudah di depan tenant" dan "Pesanan siap, silakan ambil". Tanpa server, chat tidak sampai ke HP lain. | |
 | I5 | Rekomendasi menu (Pak Rendy) | Dikerjakan dengan AI sungguhan (DeepSeek, saldo milik Haidar) lewat satu asisten Tanya Jaminin di Beranda. | |
@@ -34,7 +34,7 @@ Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Hai
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| Q1 | Kenapa ada kuota tiap menu (Pak Rendy) | Teks kuota di layar diperjelas (keputusan kecil nomor 1 sampai 4 di bawah). Kuota berlaku per jam ambil per tenant, bukan per menu. | |
+| Q1 | Kenapa ada kuota tiap menu (Pak Rendy) | Teks kuota di layar diperjelas (keputusan kecil nomor 1 sampai 4 di bawah). Kuota berlaku per jam ambil per tenant, bukan per menu. | Teks kuota diganti: chip tenant "Terima 3 pesanan tiap jam ambil", roda "sisa 2 pesanan", checkout "Tiap jam ambil hanya menerima 3 pesanan, supaya dapur tidak kewalahan.", lembar menu "Satu menu paling banyak 10 porsi per pesanan." Supaya seragam, kartu Beranda ("sisa 2 pesanan") dan ringkasan jam ambil ("Sisa 2 dari 3 pesanan") ikut diganti. Di HP 320 px kolom menit roda dilebarkan supaya keterangan tidak terpotong. |
 | Q2 | Cara batal pesanan (Wanda) | Sudah ada di aplikasi, dijawab di FAQ (Pembeli nomor 9). | |
 | Q3 | Uang kembali ke mana (Kayleena) | Dijawab di faq (Pembeli nomor 9 dan kalimat tetap prototipe). | |
 | Q4 | Biaya admin (Hanif) | Dijawab di faq (Pembeli nomor 6). | |

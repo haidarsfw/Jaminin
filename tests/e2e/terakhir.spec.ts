@@ -43,7 +43,7 @@ test('pilihan terakhir: jam, pilihan menu, dan catatan diingat; bungkus dan alat
   await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp23.000' }).click()
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
 
-  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa kuota/)
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa \d dari \d pesanan/)
   await expect(page.getByText('Sama dengan jam pesanan terakhirmu.')).toBeVisible()
   await expect(page.getByLabel(/Catatan untuk penjual/)).toHaveValue('Es dipisah')
   await expect(page.getByRole('radio', { name: 'Makan di sini' })).toBeChecked()

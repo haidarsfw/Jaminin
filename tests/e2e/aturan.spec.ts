@@ -44,10 +44,10 @@ test('jam penuh: aplikasi menawarkan jam berikutnya', async ({ page }) => {
   const lembar = page.getByRole('dialog', { name: 'Pilih jam ambil' })
   await lembar.getByRole('option', { name: '11.30, penuh' }).click()
   // Roda tidak berhenti di jam penuh: meluncur ke jam berikutnya yang masih ada.
-  await expect(lembar.getByRole('option', { name: '11.40, sisa 3' })).toHaveAttribute('aria-selected', 'true')
+  await expect(lembar.getByRole('option', { name: '11.40, sisa 3 pesanan' })).toHaveAttribute('aria-selected', 'true')
   await lembar.getByRole('button', { name: 'Pakai jam 11.40' }).click()
   await expect(lembar).toBeHidden()
-  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa kuota 3 dari 3/)
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa 3 dari 3 pesanan/)
   expect(errors, errors.join('\n')).toEqual([])
 })
 
@@ -65,11 +65,11 @@ test('jam ambil kemepetan selagi checkout: pilihan bergeser dan ditanya sebelum 
   await checkoutMamaBento(page)
   // 10.47 + 5 menit bayar + 5 menit batas pesan + 10 menit siap = 11.07, dibulatkan ke 11.10.
   const jam = page.getByRole('button', { name: /Ganti jam$/ })
-  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.10, sisa kuota 3 dari 3/)
+  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.10, sisa 3 dari 3 pesanan/)
 
   await page.clock.fastForward('05:00')
   await expect(page.getByText('Jam 11.10 terlalu mepet, pesananmu tidak sempat disiapkan. Jam 11.15 sudah dipilih.')).toBeVisible()
-  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.15, sisa kuota 2 dari 3/)
+  await expect(jam).toHaveAccessibleName(/^Hari ini 11\.15, sisa 2 dari 3 pesanan/)
 
   await page.getByRole('button', { name: 'Bayar Rp26.000' }).click()
   const dialog = page.getByRole('dialog', { name: 'Pindah ke jam 11.15?' })
@@ -120,7 +120,7 @@ test('jam terakhir penuh dari tab lain: pindah ke jam lebih awal yang masih ada,
   await page.getByRole('button', { name: /Ganti jam$/ }).click()
   const lembar = page.getByRole('dialog', { name: 'Pilih jam ambil' })
   await lembar.getByRole('listbox', { name: 'Jam' }).getByRole('option', { name: '23' }).click()
-  await lembar.getByRole('option', { name: '23.50, sisa 3' }).click()
+  await lembar.getByRole('option', { name: '23.50, sisa 3 pesanan' }).click()
   await lembar.getByRole('button', { name: 'Pakai jam 23.50' }).click()
   await expect(lembar).toBeHidden()
 
@@ -183,13 +183,13 @@ test('beranda: tombol jeda kuliah, pencarian menu, lalu geser jam ambil sekali',
   await dialog.getByRole('button', { name: 'Tambah ke keranjang, Rp20.000' }).click()
 
   await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
-  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.05, sisa kuota \d dari \d/)
+  await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.05, sisa \d dari \d pesanan/)
   await page.getByRole('button', { name: 'Bayar Rp21.000' }).click()
   await page.getByRole('button', { name: 'Bayar sekarang Rp21.000' }).click()
 
   await page.getByRole('button', { name: 'Geser jam ambil' }).click()
   const move = page.getByRole('dialog', { name: 'Geser jam ambil' })
-  await move.getByRole('option', { name: '11.20, sisa 3' }).click()
+  await move.getByRole('option', { name: '11.20, sisa 3 pesanan' }).click()
   await move.getByRole('button', { name: 'Geser ke 11.20' }).click()
   await expect(page.getByText('Digeser dari 11.05')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Geser jam ambil' })).toHaveCount(0)
@@ -237,7 +237,7 @@ test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', a
   await expect(move.getByText(/^Jam 11\.25 terlalu mepet, pesananmu tidak sempat disiapkan\. Jam 11\.40 sudah dipilih\.$/)).toBeVisible()
   // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35. Roda tidak berhenti di jam penuh.
   await move.getByRole('option', { name: '11.35, penuh' }).click()
-  await expect(move.getByRole('option', { name: '11.40, sisa 3' })).toHaveAttribute('aria-selected', 'true')
+  await expect(move.getByRole('option', { name: '11.40, sisa 3 pesanan' })).toHaveAttribute('aria-selected', 'true')
   await move.getByRole('button', { name: 'Geser ke 11.40' }).click()
   await expect(page.getByText('Digeser dari 11.10')).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])

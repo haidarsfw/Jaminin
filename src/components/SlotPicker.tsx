@@ -50,7 +50,7 @@ export function SlotPicker({
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={value === null ? `${hari} belum ada jam ambil. Pilih jam` : `${hari} ${clockLabel(value)}, sisa kuota ${slot?.remaining ?? 0} dari ${slot?.quota ?? 0}. Ganti jam`}
+        aria-label={value === null ? `${hari} belum ada jam ambil. Pilih jam` : `${hari} ${clockLabel(value)}, sisa ${slot?.remaining ?? 0} dari ${slot?.quota ?? 0} pesanan. Ganti jam`}
         onClick={() => {
           setDraf({ date, minutes: value })
           setBuka(true)
@@ -68,7 +68,7 @@ export function SlotPicker({
           )}
           {slot && (
             <span className="block text-xs font-semibold text-muted">
-              Sisa kuota {slot.remaining} dari {slot.quota}
+              Sisa {slot.remaining} dari {slot.quota} pesanan
             </span>
           )}
         </span>
@@ -259,7 +259,8 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
   const indeksMenit = jam === jamAcuan ? (acuan % 60) / 5 : -1
 
   return (
-    <div className="relative mx-auto grid max-w-[20rem] grid-cols-[1fr_auto_1fr] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
+    // Di HP 320 px kolom menit sedikit lebih lebar supaya keterangan "sisa 3 pesanan" tidak terpotong.
+    <div className="relative mx-auto grid max-w-[20rem] grid-cols-[1fr_auto_1fr] max-[22.5rem]:grid-cols-[3fr_auto_4fr] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
       <div aria-hidden="true" className="jam-lembut pointer-events-none absolute inset-x-0 top-22 h-11 rounded-2xl" />
       <div
         ref={jamRef}
@@ -309,7 +310,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
           const mm = jam * 60 + m
           const s = peta.get(mm)
           const keadaan = !s ? 'kosong' : mm === kecuali ? 'sekarang' : s.status === 'tersedia' ? 'ada' : 'penuh'
-          const keterangan = keadaan === 'ada' ? `sisa ${s?.remaining}` : keadaan === 'penuh' ? 'penuh' : keadaan === 'sekarang' ? 'sekarang' : ''
+          const keterangan = keadaan === 'ada' ? `sisa ${s?.remaining} pesanan` : keadaan === 'penuh' ? 'penuh' : keadaan === 'sekarang' ? 'sekarang' : ''
           return (
             <div
               key={m}

@@ -83,7 +83,7 @@ function TenantPage() {
   const chips = [
     tenant.paused ? 'Tutup sementara' : earliest ? `Siap ${earliest.date === wibDate(now) ? '' : 'besok '}${clockLabel(earliest.minutes)}` : null,
     'Buka 24 jam (demo)',
-    `Kuota ${tenant.quota} per jam ambil`,
+    `Terima ${tenant.quota} pesanan tiap jam ambil`,
   ].filter(Boolean)
 
   return (
@@ -114,7 +114,7 @@ function TenantPage() {
           ))}
         </ul>
         {tenant.paused && <p className="mt-3 text-sm font-semibold text-warn-ink">Menu tetap bisa dilihat, tetapi pesanan baru belum diterima.</p>}
-        <p className="mt-3 text-xs text-muted">Jam siap dihitung dari menu tercepat. Harga dan lama menyiapkan adalah contoh untuk demo.</p>
+        <p className="mt-3 text-xs text-muted">Jam siap dihitung dari menu tercepat. Menu, harga, dan lama menyiapkan adalah contoh untuk demo.</p>
       </div>
 
       {kategoriAda.length > 1 && <SaringKategori ref={navRef} categories={kategoriAda} aktif={tampil} onPilih={pilihKategori} />}
@@ -384,12 +384,13 @@ function ItemDialog({ item, tenant, onClose }: { item: MenuItem; tenant: Tenant;
         </div>
         {jumlah >= sisa && (
           <p className="-mt-2 text-right text-sm text-muted">
-            {sisa <= 0 ? `Sudah ${MAX_QUANTITY} porsi di keranjang, batas tiap menu.` : `Paling banyak ${MAX_QUANTITY} porsi tiap menu${diKeranjang > 0 ? `, ${diKeranjang} sudah di keranjang` : ''}.`}
+            {sisa <= 0 ? `Sudah ${MAX_QUANTITY} porsi di keranjang, batas satu menu per pesanan.` : `Satu menu paling banyak ${MAX_QUANTITY} porsi per pesanan${diKeranjang > 0 ? `, ${diKeranjang} sudah di keranjang` : ''}.`}
           </p>
         )}
         <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-2 bg-surface px-5 sm:rounded-b-[2rem] pt-3 pb-5 shadow-[0_-1px_0_var(--c-line-soft)]">
           {error && <Notice tone="error">{error}</Notice>}
-          <Button icon={<Icon name="tambah" />} variant="primary" full large disabled={sisa <= 0} onClick={() => void add()}>
+          {/* HP 320 px: harga ratusan ribu membuat teks lebih lebar dari tombol, jadi teks boleh turun baris. */}
+          <Button icon={<Icon name="tambah" />} variant="primary" full large disabled={sisa <= 0} onClick={() => void add()} className="max-[22.5rem]:px-4 max-[22.5rem]:text-base max-[22.5rem]:leading-tight max-[22.5rem]:whitespace-normal">
             Tambah ke keranjang, {rupiah(unitPrice * jumlah)}
           </Button>
         </div>

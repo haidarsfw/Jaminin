@@ -432,8 +432,7 @@ function Checkout() {
           <Card id="jam-ambil">
             <h2 className="mb-1 text-lg font-bold">Jam ambil</h2>
             <p className="mb-3 text-sm text-muted">
-              Pesananmu disiapkan untuk jam ini. Tiap jam punya kuota supaya
-              dapur tidak kewalahan.
+              Pesananmu disiapkan untuk jam ini. Tiap jam ambil hanya menerima {tenant.quota} pesanan, supaya dapur tidak kewalahan.
             </p>
             <SlotPicker
               tenant={tenant}
