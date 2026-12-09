@@ -79,6 +79,8 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
 
 test('batal sebelum disiapkan: uang kembali penuh', async ({ page }) => {
   const errors = watchErrors(page)
+  // Jam pagi tetap, supaya jam ambil tercepat tidak jatuh di jam promo Good Moments (15.00 sampai 16.00).
+  await page.clock.install({ time: new Date('2026-12-01T10:47:00+07:00') })
   await login(page, 'Pembeli')
   await openTenant(page, 'Good Moments Coffee')
   await page.getByRole('button', { name: /^Kopi Susu/ }).click()

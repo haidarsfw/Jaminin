@@ -6,7 +6,7 @@ import { flushSync } from 'react-dom'
 import { Button, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, FoodPhoto, Notice, Stepper, useNow } from '@/components/ui'
 import { useDemo } from '@/demo/store'
 import { useMundur } from '@/lib/kembali'
-import { fastestPrep, firstAvailable, MAX_QUANTITY, pilihanAwal } from '@/demo/rules'
+import { fastestPrep, firstAvailable, MAX_QUANTITY, pilihanAwal, promoJam, promoLabel } from '@/demo/rules'
 import { clockLabel, wibDate } from '@/demo/time'
 import type { MenuItem, OptionGroup, Tenant } from '@/demo/types'
 import { addToCart, getCart, lineKey, porsiMenu, setQuantity, useCart } from '@/lib/cart'
@@ -80,11 +80,13 @@ function TenantPage() {
   const prep = fastestPrep(tenant)
   const earliest = prep === null ? null : firstAvailable(tenant, state.orders, prep, now)
 
+  // Chip pertama (jam siap atau tutup) dan promo diberi warna; sisanya netral.
   const chips = [
-    tenant.paused ? 'Tutup sementara' : earliest ? `Siap ${earliest.date === wibDate(now) ? '' : 'besok '}${clockLabel(earliest.minutes)}` : null,
-    'Buka 24 jam (demo)',
-    `Terima ${tenant.quota} pesanan tiap jam ambil`,
-  ].filter(Boolean)
+    { teks: tenant.paused ? 'Tutup sementara' : earliest ? `Siap ${earliest.date === wibDate(now) ? '' : 'besok '}${clockLabel(earliest.minutes)}` : null, warna: tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok' },
+    { teks: tenant.promo?.active ? `Promo ${promoLabel(tenant.promo)} jam ${promoJam(tenant.promo)}` : null, warna: 'bg-ok-soft text-ok' },
+    { teks: 'Buka 24 jam (demo)', warna: 'bg-surface-2 text-ink' },
+    { teks: `Terima ${tenant.quota} pesanan tiap jam ambil`, warna: 'bg-surface-2 text-ink' },
+  ].filter((c) => c.teks)
 
   return (
     // Keranjang ada di menu samping pada layar lebar dan bilah melayang di HP (keputusan Haidar 4 Desember).
@@ -104,12 +106,9 @@ function TenantPage() {
           {tenant.description} {tenant.kiosk}.
         </p>
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Info tenant">
-          {chips.map((c, i) => (
-            <li
-              key={c}
-              className={`tabular rounded-full px-3 py-1 text-xs font-semibold ${i === 0 ? (tenant.paused ? 'bg-warn-bg text-warn-ink' : 'bg-ok-soft text-ok') : 'bg-surface-2 text-ink'}`}
-            >
-              {c}
+          {chips.map((c) => (
+            <li key={c.teks} className={`tabular rounded-full px-3 py-1 text-xs font-semibold ${c.warna}`}>
+              {c.teks}
             </li>
           ))}
         </ul>

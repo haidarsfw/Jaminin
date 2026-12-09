@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Sakelar, Stepper } from '@/components/ui'
-import { PACKAGING_FEE_MAX, PACKAGING_FEE_STEP, packagingFeeOf } from '@/demo/rules'
+import { Button, Card, Dialog, EmptyState, Field, FoodPhoto, Input, PageHeader, Sakelar, Segmented, Stepper, TandaPromo, Toggle } from '@/components/ui'
+import { PACKAGING_FEE_MAX, PACKAGING_FEE_STEP, packagingFeeOf, PROMO_LIMITS, PROMO_TIME_STEP, promoJam, promoLabel } from '@/demo/rules'
+import { clockLabel } from '@/demo/time'
 import { demo } from '@/demo/store'
-import type { MenuItem, Tenant } from '@/demo/types'
+import type { MenuItem, Promo, PromoKind, Tenant } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { useActiveTenant } from '@/features/seller'
 import { rupiah } from '@/lib/format'
@@ -22,7 +23,7 @@ function MenuPage() {
   return (
     // Dua kolom kartu menu hanya kalau tiap kartu tetap lebih lebar dari di HP (iPad tegak memakai satu kolom).
     <div className="@container space-y-6">
-      <PageHeader title="Menu dan pengaturan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, dan menu yang habis.`} />
+      <PageHeader title="Menu dan pengaturan" description={`${tenant.items.length} menu · ${habis > 0 ? `${habis} sedang habis` : 'semua tersedia'}. Atur kuota, batas waktu pesan, biaya bungkus, promo, dan menu yang habis.`} />
       <Settings tenant={tenant} />
       {tenant.categories.map((category) => {
         const items = tenant.items.filter((i) => i.categoryId === category.id)
@@ -105,7 +106,7 @@ function Settings({ tenant }: { tenant: Tenant }) {
       <h2 id="judul-pengaturan" className="mb-3 text-lg font-bold">
         Pengaturan pesanan
       </h2>
-      {/* Tiga kartu: sejajar di laptop; di iPad kartu ketiga selebar dua kolom supaya tidak tersisa sendiri. */}
+      {/* Tiga kartu sejajar di laptop; di iPad kartu ketiga selebar dua kolom supaya tidak tersisa sendiri. Promo selalu selebar penuh. */}
       <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         <Card className="flex flex-col gap-4">
           <div>
@@ -142,7 +143,65 @@ function Settings({ tenant }: { tenant: Tenant }) {
             />
           </div>
         </Card>
+        <PromoCard tenant={tenant} />
       </div>
     </section>
+  )
+}
+
+// Promo jam sepi (I4): satu promo per tenant, ditanggung penjual. Perubahan hanya berlaku untuk pesanan baru.
+const PROMO_AWAL: Promo = { kind: 'persen', amount: 10, start: 14 * 60, end: 15 * 60, active: false }
+const BESAR_AWAL: Record<PromoKind, number> = { persen: 10, rupiah: 2000 }
+const jamPromo = (v: number) => (v === 24 * 60 ? '24.00' : clockLabel(v))
+
+function PromoCard({ tenant }: { tenant: Tenant }) {
+  const promo = tenant.promo ?? PROMO_AWAL
+  const batas = PROMO_LIMITS[promo.kind]
+  const ubah = (patch: Partial<Promo>) => demo.updateTenantSettings(tenant.id, { promo: { ...promo, ...patch } })
+  return (
+    <Card className="flex flex-col gap-4 md:col-span-full">
+      <div className="flex items-start justify-between gap-3">
+        <div className="max-w-xl">
+          <p className="font-semibold">Promo jam sepi</p>
+          <p className="text-sm text-muted">
+            Potongan untuk jam ambil yang biasanya sepi, ditanggung olehmu. Pembeli melihat tanda{' '}
+            <TandaPromo>{promoLabel(promo)}</TandaPromo> di jam {promoJam(promo)}
+            {promo.active ? '.' : ' setelah promo dinyalakan.'}
+          </p>
+        </div>
+        <Toggle checked={promo.active} onChange={(on) => ubah({ active: on })} label="Promo jam sepi aktif" />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Segmented
+          label="Jenis potongan"
+          value={promo.kind}
+          onChange={(kind) => kind !== promo.kind && ubah({ kind, amount: BESAR_AWAL[kind] })}
+          items={[
+            { value: 'persen', label: 'Persen' },
+            { value: 'rupiah', label: 'Rupiah' },
+          ]}
+        />
+        <div>
+          <p className="mb-2 text-sm font-semibold">Besar potongan</p>
+          <Stepper
+            value={promo.amount}
+            min={batas.min}
+            max={batas.max}
+            step={batas.step}
+            format={(v) => (promo.kind === 'persen' ? `${v}%` : rupiah(v))}
+            onChange={(amount) => ubah({ amount })}
+            label="Besar potongan"
+          />
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-semibold">Mulai</p>
+          <Stepper value={promo.start} min={0} max={promo.end - PROMO_TIME_STEP} step={PROMO_TIME_STEP} format={jamPromo} onChange={(start) => ubah({ start })} label="Jam mulai promo" />
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-semibold">Selesai</p>
+          <Stepper value={promo.end} min={promo.start + PROMO_TIME_STEP} max={24 * 60} step={PROMO_TIME_STEP} format={jamPromo} onChange={(end) => ubah({ end })} label="Jam selesai promo" />
+        </div>
+      </div>
+    </Card>
   )
 }

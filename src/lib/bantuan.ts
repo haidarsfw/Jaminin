@@ -25,6 +25,10 @@ export const FAQ: Record<PihakFaq, Faq[]> = {
       jawab: 'Ada biaya layanan Rp1.000 per pesanan. Kalau memilih Bungkus, ada juga biaya bungkus dari tenant, biasanya Rp1.000. Keduanya tampil di ringkasan sebelum kamu membayar, dan ikut dikembalikan kalau pesanan batal.',
     },
     {
+      tanya: 'Apa arti tanda \u221210% di jam ambil?',
+      jawab: 'Itu promo jam sepi dari tenant. Pilih jam ambil yang bertanda itu, dan potongannya langsung tampil di ringkasan sebelum kamu membayar. Menggeser jam ambil sesudah membayar tidak mengubah harga.',
+    },
+    {
       tanya: 'Bagaimana saya tahu pesanan sudah siap?',
       jawab: 'Jaminin memberi kabar saat penjual menandai pesananmu siap diambil. Statusnya juga terlihat di halaman Pesanan.',
     },
@@ -57,6 +61,10 @@ export const FAQ: Record<PihakFaq, Faq[]> = {
       jawab: 'Bisa, selama pesanan belum mulai disiapkan. Pesanan yang batal hilang dari papan. Jam ambil yang digeser langsung terlihat di pesanan.',
     },
     { tanya: 'Berapa potongan untuk penjual?', jawab: 'Rp1.000 per pesanan selesai. Pesanan yang batal tidak dipotong.' },
+    {
+      tanya: 'Bagaimana memasang promo jam sepi?',
+      jawab: 'Buka Menu dan pengaturan, bagian Promo jam sepi. Pilih persen atau rupiah, besar potongan, jam mulai dan selesai, lalu nyalakan sakelarnya. Potongan ditanggung penjual dan hanya berlaku untuk pesanan baru.',
+    },
     {
       tanya: 'Kapan uang penjualan diterima?',
       jawab: 'Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Rinciannya ada di Laporan, tab Harian. Di prototipe ini, pengirimannya masih simulasi.',

@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { useDemo } from '@/demo/store'
-import { jamTerdekat, slotsFor, type Slot } from '@/demo/rules'
+import { jamTerdekat, promoJam, promoLabel, slotsFor, type Slot } from '@/demo/rules'
 import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
 import { bunyi } from '@/lib/sound'
-import { AngkaGulir, Button, buttonClass, Dialog, Notice, Tabs, useNow } from './ui'
+import { AngkaGulir, Button, buttonClass, Dialog, Notice, Tabs, TandaPromo, useNow } from './ui'
 
 export function useSlots(tenant: Tenant, date: string, maxPrep: number): Slot[] {
   const state = useDemo()
@@ -50,7 +50,11 @@ export function SlotPicker({
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={value === null ? `${hari} belum ada jam ambil. Pilih jam` : `${hari} ${clockLabel(value)}, sisa ${slot?.remaining ?? 0} dari ${slot?.quota ?? 0} pesanan. Ganti jam`}
+        aria-label={
+          value === null
+            ? `${hari} belum ada jam ambil. Pilih jam`
+            : `${hari} ${clockLabel(value)}, sisa ${slot?.remaining ?? 0} dari ${slot?.quota ?? 0} pesanan${slot?.promo ? `, promo ${slot.promo}` : ''}. Ganti jam`
+        }
         onClick={() => {
           setDraf({ date, minutes: value })
           setBuka(true)
@@ -67,8 +71,9 @@ export function SlotPicker({
             </span>
           )}
           {slot && (
-            <span className="block text-xs font-semibold text-muted">
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
               Sisa {slot.remaining} dari {slot.quota} pesanan
+              {slot.promo && <TandaPromo>{slot.promo}</TandaPromo>}
             </span>
           )}
         </span>
@@ -84,6 +89,7 @@ export function SlotPicker({
           onDateChange={(d) => setDraf({ date: d, minutes: null })}
           value={drafMenit}
           onChange={(m) => setDraf((x) => ({ ...x, minutes: m }))}
+          promo
         />
         <Button
           variant="primary"
@@ -114,6 +120,7 @@ export function RodaJam({
   value,
   onChange,
   exclude,
+  promo = false,
 }: {
   tenant: Tenant
   maxPrep: number
@@ -123,6 +130,8 @@ export function RodaJam({
   onChange: (minutes: number) => void
   // Jam ambil pesanan yang sedang digeser: ditandai "sekarang" dan tidak bisa dipilih.
   exclude?: { date: string; minutes: number }
+  // Tampilkan promo jam sepi. Hanya di checkout: pesanan yang digeser tetap memakai promo saat dibuat.
+  promo?: boolean
 }) {
   const now = useNow(5_000)
   const today = wibDate(now)
@@ -144,13 +153,18 @@ export function RodaJam({
           ]}
         />
       </div>
+      {promo && tenant.promo?.active && !paused && (
+        <p className="text-center text-sm text-muted">
+          <TandaPromo>{promoLabel(tenant.promo)}</TandaPromo> untuk jam {promoJam(tenant.promo)}
+        </p>
+      )}
       {paused ? (
         <Notice tone="warn">{tenant.name} sedang tutup sementara dan belum menerima pesanan baru.</Notice>
       ) : !ada ? (
         <Notice tone="warn">Tidak ada jam ambil yang tersisa {date === today ? 'hari ini. Coba pilih besok.' : 'besok.'}</Notice>
       ) : (
         <div key={date} className="roda-muncul">
-          <Roda slots={visible} value={value} onChange={onChange} kecuali={kecuali} />
+          <Roda slots={promo ? visible : visible.map(({ promo: _, ...s }) => s)} value={value} onChange={onChange} kecuali={kecuali} />
         </div>
       )}
     </div>
@@ -331,14 +345,16 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
           const mm = jam * 60 + m
           const s = peta.get(mm)
           const keadaan = !s ? 'kosong' : mm === kecuali ? 'sekarang' : s.status === 'tersedia' ? 'ada' : 'penuh'
-          const keterangan = keadaan === 'ada' ? `sisa ${s?.remaining} pesanan` : keadaan === 'penuh' ? 'penuh' : keadaan === 'sekarang' ? 'sekarang' : ''
+          const promo = keadaan === 'ada' ? s?.promo : undefined
+          // Dengan tanda promo, keterangan dipendekkan supaya muat di kolom menit HP 320 px.
+          const keterangan = keadaan === 'ada' ? `sisa ${s?.remaining}${promo ? '' : ' pesanan'}` : keadaan === 'penuh' ? 'penuh' : keadaan === 'sekarang' ? 'sekarang' : ''
           return (
             <div
               key={m}
               id={`${id}-m${m}`}
               role="option"
               aria-selected={mm === value}
-              aria-label={`${clockLabel(mm)}, ${keadaan === 'kosong' ? 'tidak tersedia' : keadaan === 'sekarang' ? 'jam sekarang' : keterangan}`}
+              aria-label={`${clockLabel(mm)}, ${keadaan === 'kosong' ? 'tidak tersedia' : keadaan === 'sekarang' ? 'jam sekarang' : keadaan === 'ada' ? `sisa ${s?.remaining} pesanan${promo ? `, promo ${promo}` : ''}` : keterangan}`}
               onClick={() => ketukMenit(k)}
               className="flex h-11 origin-left cursor-pointer snap-center items-center gap-2 pl-1"
             >
@@ -349,6 +365,7 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
               >
                 {dua(m)}
               </span>
+              {promo && <TandaPromo>{promo}</TandaPromo>}
               {keterangan && <span className="text-xs font-semibold whitespace-nowrap text-muted">{keterangan}</span>}
             </div>
           )

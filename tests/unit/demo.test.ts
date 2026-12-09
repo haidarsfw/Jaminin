@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as engine from '../../src/demo/engine'
-import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, jamTerdekat, nextOpenSlot, orderMoney, priceLine, slotsFor } from '../../src/demo/rules'
+import { canBuyerCancel, DemoError, earliestPickup, firstAvailable, jamTerdekat, nextOpenSlot, orderMoney, priceLine, promoDiscount, slotsFor } from '../../src/demo/rules'
 import { freshState, rolloverState } from '../../src/demo/seed'
 import { clockLabel, MINUTE, wibDate, wibMinutes, wibToMs } from '../../src/demo/time'
 import type { DemoState } from '../../src/demo/types'
@@ -497,6 +497,83 @@ describe('biaya bungkus (I2)', () => {
     const s = state()
     delete s.tenants.find((t) => t.id === rustic)!.packagingFee
     expect(pesan(s, 'bungkus').packagingFee).toBe(1000)
+  })
+})
+
+describe('promo jam sepi (I4)', () => {
+  const pizza = 'pizzario-1-pizza'
+  const cheese = 'pizzario-1-pizza--triple-cheese'
+  const pepperoni = 'pizzario-1-pizza--pepperoni'
+  const gmc = 'good-moments-coffee'
+  const roti = 'good-moments-coffee--roti-mentega'
+  const pesan = (s: DemoState, tenantId: string, minutes: number, lines: { itemId: string; quantity: number }[]) => {
+    const o = engine.createOrder(
+      s,
+      { tenantId, pickupDate: '2026-12-01', pickupMinutes: minutes, lines: lines.map((l) => ({ ...l, optionIds: [] })), pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
+      NOW,
+    )
+    return engine.payOrder(s, o.id, NOW)
+  }
+
+  it('Pizzario 10% hanya untuk jam ambil 14.00 sampai sebelum 15.00, ditandai di roda', () => {
+    const s = state()
+    const slots = slotsFor(s.tenants.find((t) => t.id === pizza)!, [], '2026-12-01', 8, NOW)
+    const label = (m: number) => slots.find((x) => x.minutes === m)?.promo
+    expect([label(13 * 60 + 55), label(14 * 60), label(14 * 60 + 55), label(15 * 60)]).toEqual([undefined, '\u221210%', '\u221210%', undefined])
+
+    const o = pesan(s, pizza, 14 * 60, [{ itemId: cheese, quantity: 2 }])
+    expect(o.discount).toBe(3200)
+    expect(o.total).toBe(32000 - 3200 + 1000)
+    expect(pesan(s, pizza, 15 * 60, [{ itemId: cheese, quantity: 2 }]).discount).toBeUndefined()
+  })
+
+  it('potongan ditanggung penjual, pendapatan Jaminin tetap Rp2.000', () => {
+    const s = state()
+    const o = pesan(s, pizza, 14 * 60 + 30, [{ itemId: cheese, quantity: 2 }])
+    o.status = 'selesai'
+    expect(orderMoney(o)).toEqual({ buyerPaid: 29800, sellerGets: 32000 - 3200 - 1000, jamininGets: 2000 })
+  })
+
+  it('Good Moments potongan Rp2.000, tidak pernah melebihi subtotal', () => {
+    const s = state()
+    const o = pesan(s, gmc, 15 * 60, [{ itemId: roti, quantity: 1 }])
+    expect(o.total).toBe(12000 - 2000 + 1000)
+    expect(promoDiscount({ kind: 'rupiah', amount: 2000 }, 1500)).toBe(1500)
+    expect(promoDiscount({ kind: 'persen', amount: 15 }, 12345)).toBe(1851)
+  })
+
+  it('pengaturan penjual: jenis, besar, jam, sakelar; hanya untuk pesanan baru', () => {
+    const s = state()
+    const lama = pesan(s, pizza, 14 * 60, [{ itemId: cheese, quantity: 1 }])
+    engine.updateTenantSettings(s, pizza, { promo: { kind: 'rupiah', amount: 3000, start: 13 * 60, end: 14 * 60 + 30, active: true } })
+    expect(pesan(s, pizza, 13 * 60 + 30, [{ itemId: cheese, quantity: 1 }]).discount).toBe(3000)
+    expect(lama.discount).toBe(1600)
+    engine.updateTenantSettings(s, pizza, { promo: { kind: 'rupiah', amount: 3000, start: 13 * 60, end: 14 * 60 + 30, active: false } })
+    expect(pesan(s, pizza, 13 * 60 + 30, [{ itemId: cheese, quantity: 1 }]).discount).toBeUndefined()
+    const salah = [
+      { kind: 'persen', amount: 55, start: 840, end: 900 },
+      { kind: 'persen', amount: 7, start: 840, end: 900 },
+      { kind: 'rupiah', amount: 750, start: 840, end: 900 },
+      { kind: 'persen', amount: 10, start: 900, end: 900 },
+      { kind: 'persen', amount: 10, start: 845, end: 900 },
+    ] as const
+    for (const p of salah) expect(() => engine.updateTenantSettings(s, pizza, { promo: { ...p, active: true } })).toThrow(DemoError)
+  })
+
+  it('menu habis dihapus: potongan dihitung ulang, uang kembali harga setelah promo', () => {
+    const s = state()
+    const o = pesan(s, pizza, 14 * 60, [
+      { itemId: cheese, quantity: 1 },
+      { itemId: pepperoni, quantity: 1 },
+    ])
+    expect(o.total).toBe(33000 - 3300 + 1000)
+    engine.markLineSoldOut(s, o.id, pepperoni, NOW + MINUTE)
+    engine.resolveSoldOut(s, o.id, pepperoni, null, NOW + 2 * MINUTE)
+    expect(o.discount).toBe(1600)
+    expect(o.refunded).toBe(17000 - 1700)
+    expect(o.total).toBe(16000 - 1600 + 1000)
+    engine.cancelOrder(s, o.id, NOW + 3 * MINUTE)
+    expect(o.refunded).toBe(33000 - 3300 + 1000)
   })
 })
 

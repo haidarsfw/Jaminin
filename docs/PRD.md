@@ -321,7 +321,7 @@ Masuk P0: menu, kategori, harga, lama menyiapkan, penanda, pilihan tambahan, tan
 
 Masuk P1: foto menu, profil toko lengkap, jam khusus dan libur, stok harian per menu (menu otomatis habis saat stok nol, stok terisi ulang pukul 00.00 sesuai angka stok harian, Usulan U19), batas pesanan Jaminin per hari, promo jam sepi, pengumuman tenant, undang karyawan, pengelola banyak tenant.
 
-Promo jam sepi (P1): penjual memasang potongan persen atau rupiah untuk hari dan rentang jam tertentu. Potongan ditanggung penjual. Jam ambil yang berpromo diberi tanda di checkout supaya pembeli terdorong memilih jam sepi.
+Promo jam sepi (P1): penjual memasang potongan persen atau rupiah untuk hari dan rentang jam tertentu. Potongan ditanggung penjual. Jam ambil yang berpromo diberi tanda di checkout supaya pembeli terdorong memilih jam sepi. Di demo (9 Desember 2026, feedback I4): satu promo per tenant yang berlaku setiap hari, persen 5% sampai 50% atau rupiah Rp500 sampai Rp10.000, jam mulai dan selesai tiap 30 menit, dengan sakelar aktif.
 
 ### 7.5 Uang penjual
 

@@ -1,5 +1,5 @@
-import { addDays, ceilToSlot, MINUTE, SLOT_MINUTES, wibDate, wibMinutes, wibToMs } from './time'
-import type { MenuItem, Order, OrderLine, OrderStatus, Tenant } from './types'
+import { addDays, ceilToSlot, clockLabel, MINUTE, SLOT_MINUTES, wibDate, wibMinutes, wibToMs } from './time'
+import type { MenuItem, Order, OrderLine, OrderStatus, Promo, PromoKind, Tenant } from './types'
 
 // Angka dari PRD dan slide model bisnis.
 export const SERVICE_FEE = 1000
@@ -8,6 +8,13 @@ export const SELLER_FEE = 1000
 export const PACKAGING_FEE_DEFAULT = 1000
 export const PACKAGING_FEE_MAX = 5000
 export const PACKAGING_FEE_STEP = 500
+// Promo jam sepi (I4): persen 5% sampai 50% dengan langkah 5, atau Rp500 sampai Rp10.000 dengan langkah Rp500.
+// Jam mulai dan selesai tiap 30 menit.
+export const PROMO_LIMITS: Record<PromoKind, { min: number; max: number; step: number }> = {
+  persen: { min: 5, max: 50, step: 5 },
+  rupiah: { min: 500, max: 10000, step: 500 },
+}
+export const PROMO_TIME_STEP = 30
 export const PAYMENT_WINDOW_MINUTES = 5
 // Porsi paling banyak untuk tiap menu dalam satu pesanan, semua pilihan dijumlah (keputusan Haidar, 6 Desember malam).
 export const MAX_QUANTITY = 10
@@ -30,7 +37,7 @@ export function earliestPickup(nowMs: number, cutoffMinutes: number, maxPrepMinu
 }
 
 export type SlotStatus = 'tersedia' | 'penuh' | 'lewat' | 'tutup'
-export type Slot = { minutes: number; status: SlotStatus; remaining: number; quota: number }
+export type Slot = { minutes: number; status: SlotStatus; remaining: number; quota: number; promo?: string }
 
 export function usedInSlot(orders: readonly Order[], tenantId: string, date: string, minutes: number): number {
   let used = 0
@@ -51,7 +58,8 @@ export function slotsFor(tenant: Tenant, orders: readonly Order[], date: string,
       const used = usedInSlot(orders, tenant.id, date, t)
       const remaining = Math.max(tenant.quota - used, 0)
       const status: SlotStatus = wibToMs(date, t) < earliest ? 'lewat' : tenant.paused ? 'tutup' : remaining === 0 ? 'penuh' : 'tersedia'
-      slots.push({ minutes: t, status, remaining, quota: tenant.quota })
+      const promo = promoAt(tenant, t)
+      slots.push({ minutes: t, status, remaining, quota: tenant.quota, ...(promo ? { promo: promoLabel(promo) } : {}) })
     }
   }
   return slots
@@ -148,6 +156,35 @@ export function orderPackaging(order: Pick<Order, 'packagingFee'>): number {
   return order.packagingFee ?? 0
 }
 
+// Promo yang berlaku untuk jam ambil ini, berapa pun tanggalnya (hari ini atau besok).
+export function promoAt(tenant: Pick<Tenant, 'promo'>, minutes: number): Promo | null {
+  const p = tenant.promo
+  return p && p.active && minutes >= p.start && minutes < p.end ? p : null
+}
+
+// Potongan dalam rupiah bulat, tidak pernah melebihi subtotal.
+export function promoDiscount(promo: { kind: PromoKind; amount: number }, subtotal: number): number {
+  const d = promo.kind === 'persen' ? Math.floor((subtotal * promo.amount) / 100) : promo.amount
+  return Math.max(0, Math.min(d, subtotal))
+}
+
+export function promoLabel(promo: { kind: PromoKind; amount: number }): string {
+  return promo.kind === 'persen' ? `\u2212${promo.amount}%` : `\u2212Rp${promo.amount.toLocaleString('id-ID')}`
+}
+
+export function promoJam(promo: Pick<Promo, 'start' | 'end'>): string {
+  return `${clockLabel(promo.start)} sampai ${clockLabel(promo.end)}`
+}
+
+export function orderDiscount(order: Pick<Order, 'discount'>): number {
+  return order.discount ?? 0
+}
+
+// Bagian makanan yang menjadi hak penjual sebelum potongan Jaminin: subtotal dikurangi promo, ditambah biaya bungkus.
+export function sellerSales(order: Pick<Order, 'subtotal' | 'discount' | 'packagingFee'>): number {
+  return order.subtotal - orderDiscount(order) + orderPackaging(order)
+}
+
 export function paidAmount(order: Order): number {
   return order.paidAt ? (order.paidTotal ?? order.total) : 0
 }
@@ -157,12 +194,13 @@ export function manualRefundTotal(order: Order): number {
 }
 
 // Bagian penjual dan Jaminin per pesanan. Pesanan batal tidak dikenai biaya layanan maupun potongan penjual.
-// Biaya bungkus milik tenant, jadi ikut bagian penjual dan ikut dikembalikan kalau pesanan batal.
+// Biaya bungkus milik tenant, jadi ikut bagian penjual dan ikut dikembalikan kalau pesanan batal. Potongan promo
+// ditanggung penjual (I4).
 // Menu yang dihapus karena habis sudah mengurangi subtotal; uang kembali manual dari tim dibebankan ke penjual (U10).
 // Bagian uang kembali manual yang dibebankan ke penjual: paling banyak bagian penjual itu sendiri. Sisanya
 // (misalnya biaya layanan yang ikut dikembalikan) ditanggung Jaminin, supaya setoran tidak pernah minus.
 export function chargedToSeller(order: Order): number {
-  return Math.min(manualRefundTotal(order), Math.max(0, order.subtotal + orderPackaging(order) - order.sellerFee))
+  return Math.min(manualRefundTotal(order), Math.max(0, sellerSales(order) - order.sellerFee))
 }
 
 export function orderMoney(order: Order): { buyerPaid: number; sellerGets: number; jamininGets: number } {
@@ -171,7 +209,7 @@ export function orderMoney(order: Order): { buyerPaid: number; sellerGets: numbe
   const charged = chargedToSeller(order)
   return {
     buyerPaid,
-    sellerGets: order.subtotal + orderPackaging(order) - order.sellerFee - charged,
+    sellerGets: sellerSales(order) - order.sellerFee - charged,
     jamininGets: order.serviceFee + order.sellerFee - (manualRefundTotal(order) - charged),
   }
 }

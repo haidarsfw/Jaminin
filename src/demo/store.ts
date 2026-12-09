@@ -125,7 +125,7 @@ export const demo = {
   setOrderReminder: (orderId: string, minutes: 0 | 5 | 10 | 15) => run((s, now) => void engine.setOrderReminder(s, orderId, minutes, now)),
   setPaused: (tenantId: string, paused: boolean, minutes: number | null = null) => run((s, now) => engine.setPaused(s, tenantId, paused, minutes, now)),
   updateItem: (itemId: string, change: { price?: number; prepMinutes?: number }) => run((s) => engine.updateItem(s, itemId, change)),
-  updateTenantSettings: (tenantId: string, settings: { quota?: number; cutoffMinutes?: number; packagingFee?: number }) => run((s) => engine.updateTenantSettings(s, tenantId, settings)),
+  updateTenantSettings: (tenantId: string, settings: Parameters<typeof engine.updateTenantSettings>[2]) => run((s) => engine.updateTenantSettings(s, tenantId, settings)),
   setProfile: (profile: Partial<DemoState['profile']>) => run((s) => engine.setProfile(s, profile)),
   markLineSoldOut: (orderId: string, itemId: string) => run((s, now) => void engine.markLineSoldOut(s, orderId, itemId, now)),
   resolveSoldOut: (orderId: string, itemId: string, replacementId: string | null) => run((s, now) => void engine.resolveSoldOut(s, orderId, itemId, replacementId, now)),

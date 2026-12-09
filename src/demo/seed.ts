@@ -1,6 +1,6 @@
-import { PACKAGING_FEE_DEFAULT, packagingFeeOf, priceLine, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
+import { PACKAGING_FEE_DEFAULT, packagingFeeOf, priceLine, promoAt, promoDiscount, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
 import { addDays, ceilToSlot, MINUTE, wibDate, wibMinutes, wibToMs } from './time'
-import type { Category, DemoState, MenuItem, Order, OptionGroup, Tenant } from './types'
+import type { Category, DemoState, MenuItem, Order, OptionGroup, Promo, Tenant } from './types'
 
 // Data contoh: 8 tenant asli kantin BINUS @Bekasi dengan menu dan harga contoh, ditambah satu pendaftar baru
 // yang menunggu persetujuan tim. Selama demo semua tenant buka sepanjang hari.
@@ -147,6 +147,12 @@ const TENANT_PHOTO: Record<string, string> = {
 }
 const photoPath = (key: string) => `/foto/${key}.webp`
 
+// Promo jam sepi contoh (I4, keputusan Haidar 9 Desember 2026).
+const PROMO_CONTOH: Record<string, Promo> = {
+  'pizzario-1-pizza': { kind: 'persen', amount: 10, start: 14 * 60, end: 15 * 60, active: true },
+  'good-moments-coffee': { kind: 'rupiah', amount: 2000, start: 15 * 60, end: 16 * 60, active: true },
+}
+
 function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']): Tenant {
   const categories: Category[] = []
   const items: MenuItem[] = []
@@ -177,6 +183,7 @@ function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']):
     cutoffMinutes: 5,
     quota: 3,
     packagingFee: PACKAGING_FEE_DEFAULT,
+    ...(PROMO_CONTOH[seed.slug] ? { promo: { ...PROMO_CONTOH[seed.slug] } } : {}),
     hours: ALL_DAY.map((r) => ({ ...r })),
     categories,
     items,
@@ -269,6 +276,10 @@ function makeOrder(
   counters[key] = (counters[key] ?? 0) + 1
   const subtotal = linesSubtotal([line])
   const packagingFee = dining === 'bungkus' ? packagingFeeOf(tenant) : 0
+  const p = promoAt(tenant, pickupMinutes)
+  const promo = p ? { kind: p.kind, amount: p.amount } : null
+  const discount = promo ? promoDiscount(promo, subtotal) : 0
+  const total = subtotal - discount + SERVICE_FEE + packagingFee
   const order: Order = {
     id: `contoh-${tenant.id}-${pickupDate}-${counters[key]}`,
     tenantId: tenant.id,
@@ -284,13 +295,14 @@ function makeOrder(
     serviceFee: SERVICE_FEE,
     sellerFee: SELLER_FEE,
     ...(packagingFee > 0 ? { packagingFee } : {}),
-    total: subtotal + SERVICE_FEE + packagingFee,
+    ...(promo && discount > 0 ? { promo, discount } : {}),
+    total,
     status,
     paymentCode: randomCode(6, random),
     createdAt,
     payDeadline: createdAt + PAYMENT_WINDOW_MINUTES * MINUTE,
     paidAt,
-    paidTotal: subtotal + SERVICE_FEE + packagingFee,
+    paidTotal: total,
     number: counters[key],
     pickupCode: randomCode(4, random),
     refunded: 0,
@@ -336,10 +348,19 @@ export const STATE_VERSION = 4
 
 // Teks tenant diambil ulang dari data contoh saat aplikasi dibuka, supaya perubahan teks langsung terlihat tanpa
 // menunggu data dibuat ulang besok. Penjual tidak bisa mengubah deskripsi, jadi tidak ada isian yang tertimpa.
+// Promo contoh juga dipasang pada tenant yang belum pernah punya promo (data sebelum I4).
 export function segarkanTeksTenant(state: DemoState): DemoState {
   const teks = new Map([...TENANTS, APPLICANT].map((t) => [t.slug, t.description]))
-  if (state.tenants.every((t) => !teks.has(t.slug) || teks.get(t.slug) === t.description)) return state
-  return { ...state, tenants: state.tenants.map((t) => (teks.has(t.slug) ? { ...t, description: teks.get(t.slug) ?? t.description } : t)) }
+  const perlu = (t: Tenant) => (teks.has(t.slug) && teks.get(t.slug) !== t.description) || (!t.promo && PROMO_CONTOH[t.slug] !== undefined)
+  if (!state.tenants.some(perlu)) return state
+  return {
+    ...state,
+    tenants: state.tenants.map((t) =>
+      perlu(t)
+        ? { ...t, description: teks.get(t.slug) ?? t.description, ...(!t.promo && PROMO_CONTOH[t.slug] ? { promo: { ...PROMO_CONTOH[t.slug] } } : {}) }
+        : t,
+    ),
+  }
 }
 
 export function freshState(nowMs: number): DemoState {

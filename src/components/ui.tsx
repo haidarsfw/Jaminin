@@ -908,3 +908,8 @@ export function StatusText({ children, tone = 'info' }: { children: ReactNode; t
     tone === 'success' ? 'bg-ok-soft text-ok' : tone === 'warn' ? 'bg-warn-bg text-warn-ink' : tone === 'error' ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-ink'
   return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs leading-none font-semibold ${cls}`}>{children}</span>
 }
+
+// Tanda potongan promo jam sepi (I4), misalnya "\u221210%". Hijau karena berarti hemat.
+export function TandaPromo({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <span className={`tabular inline-block rounded-md bg-ok-soft px-1.5 py-0.5 text-xs leading-tight font-bold whitespace-nowrap text-ok ${className}`}>{children}</span>
+}

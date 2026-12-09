@@ -15,6 +15,10 @@ import {
   PAYMENT_WINDOW_MINUTES,
   pickupMs,
   priceLine,
+  PROMO_LIMITS,
+  PROMO_TIME_STEP,
+  promoAt,
+  promoDiscount,
   randomCode,
   SELLER_FEE,
   SERVICE_FEE,
@@ -22,7 +26,7 @@ import {
   normalizeCode,
 } from './rules'
 import { clockFromMs, clockLabel, dayLabel, MINUTE, wibDate } from './time'
-import type { CardBrand, DemoState, Notice, NoticeKind, Order, PihakChat, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
+import type { CardBrand, DemoState, Promo, Notice, NoticeKind, Order, PihakChat, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID')
 const orderNo = (n?: number) => (n ? `#${String(n).padStart(3, '0')}` : '')
@@ -107,6 +111,9 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
 
   const subtotal = linesSubtotal(lines)
   const packagingFee = input.dining === 'bungkus' ? packagingFeeOf(tenant) : 0
+  const p = promoAt(tenant, input.pickupMinutes)
+  const promo = p ? { kind: p.kind, amount: p.amount } : null
+  const discount = promo ? promoDiscount(promo, subtotal) : 0
   const order: Order = {
     id: nextId(s, 'p'),
     tenantId: tenant.id,
@@ -122,7 +129,8 @@ export function createOrder(s: DemoState, input: NewOrderInput, now: number): Or
     serviceFee: SERVICE_FEE,
     sellerFee: SELLER_FEE,
     ...(packagingFee > 0 ? { packagingFee } : {}),
-    total: subtotal + SERVICE_FEE + packagingFee,
+    ...(promo && discount > 0 ? { promo, discount } : {}),
+    total: subtotal - discount + SERVICE_FEE + packagingFee,
     status: 'menunggu_bayar',
     paymentCode: uniqueCode(s, 6, (o) => o.paymentCode),
     method,
@@ -334,7 +342,11 @@ export function updateItem(s: DemoState, itemId: string, change: { price?: numbe
 }
 
 // Kuota per jam ambil (1 sampai 10) dan batas waktu pesan (0 sampai 30 menit), diatur penjual.
-export function updateTenantSettings(s: DemoState, tenantId: string, settings: { quota?: number; cutoffMinutes?: number; packagingFee?: number }): void {
+export function updateTenantSettings(
+  s: DemoState,
+  tenantId: string,
+  settings: { quota?: number; cutoffMinutes?: number; packagingFee?: number; promo?: Promo },
+): void {
   const t = tenantOf(s, tenantId)
   if (settings.quota !== undefined) {
     if (!Number.isInteger(settings.quota) || settings.quota < 1 || settings.quota > 10) throw new DemoError('invalid_setting')
@@ -349,6 +361,15 @@ export function updateTenantSettings(s: DemoState, tenantId: string, settings: {
     if (!Number.isInteger(fee) || fee < 0 || fee > PACKAGING_FEE_MAX || fee % PACKAGING_FEE_STEP !== 0) throw new DemoError('invalid_setting')
     // Hanya berlaku untuk pesanan baru; pesanan yang sudah dibuat menyimpan biayanya sendiri.
     t.packagingFee = fee
+  }
+  if (settings.promo !== undefined) {
+    const p = settings.promo
+    const batas = PROMO_LIMITS[p.kind]
+    const jamSah = (m: number) => Number.isInteger(m) && m >= 0 && m <= 24 * 60 && m % PROMO_TIME_STEP === 0
+    if (!batas || !Number.isInteger(p.amount) || p.amount < batas.min || p.amount > batas.max || p.amount % batas.step !== 0) throw new DemoError('invalid_setting')
+    if (!jamSah(p.start) || !jamSah(p.end) || p.start >= p.end) throw new DemoError('invalid_setting')
+    // Sama seperti biaya bungkus: pesanan yang sudah dibuat menyimpan promonya sendiri.
+    t.promo = { kind: p.kind, amount: p.amount, start: p.start, end: p.end, active: Boolean(p.active) }
   }
 }
 
@@ -501,8 +522,12 @@ function applyLineChange(s: DemoState, o: Order, itemId: string, replacementId: 
   } else {
     o.lines = o.lines.filter((l) => l.itemId !== itemId)
   }
-  const refund = before - linesSubtotal(o.lines)
-  o.subtotal -= refund
+  // Potongan promo dihitung ulang dari subtotal baru, jadi yang kembali hanya harga menu setelah promo.
+  const after = linesSubtotal(o.lines)
+  const discount = o.promo ? promoDiscount(o.promo, after) : 0
+  const refund = before - after - ((o.discount ?? 0) - discount)
+  o.subtotal = after
+  if (o.promo) o.discount = discount
   o.total -= refund
   o.refunded += refund
   o.soldOut!.itemIds = o.soldOut!.itemIds.filter((id) => id !== itemId)

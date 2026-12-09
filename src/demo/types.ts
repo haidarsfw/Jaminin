@@ -26,6 +26,11 @@ export type Range = { open: number; close: number }
 
 export type TenantStatus = 'menunggu' | 'disetujui' | 'ditolak'
 
+// Promo jam sepi (I4): potongan untuk jam ambil start sampai sebelum end (menit sejak tengah malam WIB), ditanggung
+// penjual. Satu promo per tenant.
+export type PromoKind = 'persen' | 'rupiah'
+export type Promo = { kind: PromoKind; amount: number; start: number; end: number; active: boolean }
+
 export type Tenant = {
   id: string
   slug: string
@@ -50,6 +55,7 @@ export type Tenant = {
   pausedUntil?: number
   // Biaya bungkus sekali per pesanan Bungkus, diatur penjual (I2). Kosong pada data lama berarti bawaan Rp1.000.
   packagingFee?: number
+  promo?: Promo
 }
 
 export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'
@@ -100,6 +106,9 @@ export type Order = {
   sellerFee: number
   // Biaya bungkus pesanan ini, untuk tenant. Kosong pada pesanan lama dan pesanan makan di sini.
   packagingFee?: number
+  // Promo yang berlaku saat pesanan dibuat, dikunci di pesanan, dan besar potongannya. Kosong tanpa promo.
+  promo?: { kind: PromoKind; amount: number }
+  discount?: number
   total: number
   status: OrderStatus
   endReason?: EndReason

@@ -21,11 +21,12 @@ import {
   segarkanJam,
   Stepper,
   Tabs,
+  TandaPromo,
   TextArea,
   useNow,
 } from "@/components/ui";
 import { demo, getState, useDemo } from "@/demo/store";
-import { MAX_QUANTITY, nextOpenSlot, NOTE_LIMIT, packagingFeeOf, SERVICE_FEE, slotsFor } from "@/demo/rules";
+import { MAX_QUANTITY, nextOpenSlot, NOTE_LIMIT, packagingFeeOf, promoAt, promoDiscount, promoJam, promoLabel, SERVICE_FEE, slotsFor } from "@/demo/rules";
 import { addDays, clockLabel, dayLabel, wibDate } from "@/demo/time";
 import type { Order, PayMethod } from "@/demo/types";
 import { PilihMetode } from "@/features/metode-bayar";
@@ -194,7 +195,10 @@ function Checkout() {
   const subtotal = cartSubtotal(cart);
   // Biaya bungkus sekali per pesanan, hanya kalau memilih Bungkus (I2).
   const biayaBungkus = dining === "bungkus" ? packagingFeeOf(tenant) : 0;
-  const total = subtotal + SERVICE_FEE + biayaBungkus;
+  // Promo jam sepi mengikuti jam ambil terpilih, ditanggung penjual (I4).
+  const promo = slot ? promoAt(tenant, slot.minutes) : null;
+  const potongan = promo ? promoDiscount(promo, subtotal) : 0;
+  const total = subtotal - potongan + SERVICE_FEE + biayaBungkus;
   const blocked = !slot || soldOut.length > 0 || !!unpaid || !!tenant.paused;
   const nameMissing = pickupName.trim() === "";
   const payLabel = tenant.paused
@@ -436,6 +440,11 @@ function Checkout() {
             <p className="mb-3 text-sm text-muted">
               Pesananmu disiapkan untuk jam ini. Tiap jam ambil hanya menerima {tenant.quota} pesanan, supaya dapur tidak kewalahan.
             </p>
+            {tenant.promo?.active && (
+              <p className="mb-3 text-sm">
+                <TandaPromo>{promoLabel(tenant.promo)}</TandaPromo> Promo jam sepi untuk jam ambil {promoJam(tenant.promo)}.
+              </p>
+            )}
             <SlotPicker
               tenant={tenant}
               maxPrep={maxPrep}
@@ -542,6 +551,14 @@ function Checkout() {
                   <AngkaGulir teks={rupiah(subtotal)} nilai={subtotal} />
                 </dd>
               </div>
+              {potongan > 0 && promo && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Promo jam sepi ({promoLabel(promo)})</dt>
+                  <dd className="tabular font-semibold text-ok">
+                    <AngkaGulir teks={`\u2212${rupiah(potongan)}`} nilai={potongan} />
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-3">
                 <dt className="text-muted">Biaya layanan</dt>
                 <dd className="tabular">{rupiah(SERVICE_FEE)}</dd>

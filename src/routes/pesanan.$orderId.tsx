@@ -11,7 +11,7 @@ import { RodaJam, useSlots } from '@/components/SlotPicker'
 import { Button, ButtonLink, Card, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, Field, FoodPhoto, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { chatBelumDibaca, chatTerbuka, reminderOf, replacementsFor } from '@/demo/engine'
-import { canBuyerReschedule, jamTerdekat, paidAmount, pickupMs } from '@/demo/rules'
+import { canBuyerReschedule, jamTerdekat, paidAmount, pickupMs, promoLabel } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
 import type { Order, ReportCategory, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
@@ -239,6 +239,7 @@ function OrderPage() {
             {/* Kalau kartu ini direntang setinggi ringkasan di sebelahnya, jumlah uang turun ke dasar seperti struk. */}
             <dl className="mt-auto space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
               <Row label="Subtotal">{rupiah(o.subtotal)}</Row>
+              {o.promo && o.discount ? <Row label={`Promo jam sepi (${promoLabel(o.promo)})`}>{`\u2212${rupiah(o.discount)}`}</Row> : null}
               <Row label="Biaya layanan">{rupiah(o.serviceFee)}</Row>
               {o.packagingFee ? <Row label="Biaya bungkus">{rupiah(o.packagingFee)}</Row> : null}
               <div className="flex justify-between gap-3 border-t border-dashed border-line pt-2 text-base font-bold">
