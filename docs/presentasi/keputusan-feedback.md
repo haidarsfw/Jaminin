@@ -26,7 +26,7 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 | I10 | Dashboard penjual: cashflow, laporan, ekspor (Pak Rendy) | Dikerjakan. Halaman Laporan penjual dengan tab Harian, Bulanan, Tahunan: grafik penjualan, jumlah pesanan, menu terlaris, potongan, uang kembali, dan diterima bersih. Unduh PDF dan Excel. Data bulan dan tahun sebelumnya adalah data contoh berlabel. | |
 | I2 | Biaya bungkus (Kayleena, Kel. E) | Dikerjakan. Biaya bungkus sekali per pesanan saat memilih Bungkus, diatur tiap tenant oleh penjual dengan nilai bawaan Rp1.000. Uangnya untuk tenant dan ikut dikembalikan kalau pesanan batal. Aturan uang dan uji unit diperbarui. | |
 | I3 | Pakai QR, bukan kode (Kayleena, Kel. E) | Dikerjakan. Di Serahkan kode ada tombol Pindai QR yang membuka kamera. QR di HP pembeli berisi kode dan ringkasan pesanan (tenant, menu, jam ambil), jadi laptop atau iPad penjual bisa menampilkan dan menyerahkan pesanan dari HP lain. Status di HP pembeli tidak ikut berubah karena tidak ada server, dan ini dijelaskan di layar. Pemindai memakai pustaka gratis dari npm karena Safari belum punya pemindai bawaan. | |
-| I4 | Promo atau voucher (Justin, Kel. D) | Belum dibahas | |
+| I4 | Promo atau voucher (Justin, Kel. D) | Dikerjakan sebagai promo jam sepi sesuai PRD. Penjual memasang potongan persen atau rupiah untuk rentang jam tertentu; potongan ditanggung penjual. Jam berpromo diberi tanda di roda jam ambil, dan potongannya tampil di ringkasan sebelum bayar. Aturan uang dan uji unit diperbarui. | |
 
 ## Pertanyaan
 
