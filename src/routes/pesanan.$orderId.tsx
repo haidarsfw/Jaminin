@@ -1,6 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
+import { TombolWa } from '@/components/TombolWa'
+import { waLapor } from '@/lib/bantuan'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { keadaanRuas, Ruas } from '@/components/Langkah'
 import { KodeBesar } from '@/components/KodeBesar'
@@ -504,6 +506,7 @@ function Reports({ order: o }: { order: Order }) {
 
 // Laporan masalah (PRD 8.2): kategori dan cerita. Foto tidak disimpan di demo.
 function ReportDialog({ order: o, onClose }: { order: Order; onClose: () => void }) {
+  const tenant = useDemo().tenants.find((t) => t.id === o.tenantId)
   const [category, setCategory] = useState<ReportCategory>('pesanan_salah')
   const [story, setStory] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -548,6 +551,8 @@ function ReportDialog({ order: o, onClose }: { order: Order; onClose: () => void
           <Button type="submit" variant="primary" full>
             Kirim laporan
           </Button>
+          <p className="pt-1 text-center text-sm text-muted">Perlu jawaban cepat?</p>
+          <TombolWa teks={waLapor(o.pickupCode ?? orderNo(o.number), tenant?.name ?? 'tenant')} label="Chat tim Jaminin di WhatsApp" />
         </form>
       )}
     </Dialog>

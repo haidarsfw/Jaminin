@@ -2054,3 +2054,25 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     transform: translateY(8px);
   }
 }
+
+/* Jawaban Pertanyaan umum membuka dengan tinggi yang bergerak di browser yang mendukung; yang lain langsung terbuka. */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--gerak-sedang) var(--kurva-pegas),
+      content-visibility var(--gerak-sedang) allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq::details-content {
+    transition: none;
+  }
+}

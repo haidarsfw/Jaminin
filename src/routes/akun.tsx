@@ -7,6 +7,7 @@ import { clearCart } from '@/lib/cart'
 import { errorMessage } from '@/lib/errors'
 import { isAppleMobile, isInstalled, promptInstall, useInstallPrompt } from '@/lib/install'
 import { enableNotifications, notificationPermission } from '@/lib/notify'
+import { tautanWa, WA_TAMPIL, WA_TANYA } from '@/lib/bantuan'
 import { ACCOUNTS } from '@/lib/roles'
 import { bunyi, setBunyi, useBunyi } from '@/lib/sound'
 import { getThemePref, setThemePref, type ThemePref } from '@/lib/theme'
@@ -76,6 +77,11 @@ function AccountPage() {
         </li>
       </Group>
 
+      <Group title="Bantuan" footer={`WhatsApp tim Jaminin: ${WA_TAMPIL}`}>
+        <Row icon="tanya" label="Pertanyaan umum" onClick={() => void navigate({ to: '/bantuan', search: { untuk: state.accountId === 'penjual' ? 'penjual' : 'pembeli' } })} />
+        <Row icon="obrolan" label="Hubungi tim Jaminin" href={tautanWa(WA_TANYA)} />
+      </Group>
+
       <Group title="Demo" footer={resetDone ? <Notice tone="success">Data demo sudah kembali ke awal.</Notice> : 'Mengembalikan semua tenant, menu, dan pesanan ke data contoh hari ini. Keranjang dan pilihan terakhir ikut dikosongkan.'}>
         <Row
           icon="ulang"
@@ -116,7 +122,7 @@ function Group({ title, footer, children }: { title: string; footer?: ReactNode;
   )
 }
 
-function Row({ icon, label, value, onClick, danger }: { icon: IconName; label: string; value?: string; onClick?: () => void; danger?: boolean }) {
+function Row({ icon, label, value, onClick, href, danger }: { icon: IconName; label: string; value?: string; onClick?: () => void; href?: string; danger?: boolean }) {
   const inner = (
     <>
       <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-ink'}`}>
@@ -124,13 +130,19 @@ function Row({ icon, label, value, onClick, danger }: { icon: IconName; label: s
       </span>
       <span className={`min-w-0 flex-1 ${danger ? 'font-semibold text-danger' : ''}`}>{label}</span>
       {value && <span className="shrink-0 text-sm text-muted">{value}</span>}
-      {onClick && !danger && <Icon name="kanan" size={18} className="shrink-0 text-muted" />}
+      {(onClick || href) && !danger && <Icon name="kanan" size={18} className="shrink-0 text-muted" />}
     </>
   )
   const cls = 'flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left'
   return (
     <li>
-      {onClick ? (
+      {href ? (
+        // Tautan keluar (WhatsApp) terbuka di jendela baru.
+        <a href={href} target="_blank" rel="noopener noreferrer" className={`${cls} transition-colors hover:bg-surface-2 active:bg-surface-2`}>
+          {inner}
+          <span className="sr-only">, terbuka di jendela baru</span>
+        </a>
+      ) : onClick ? (
         <button type="button" onClick={onClick} className={`${cls} transition-colors hover:bg-surface-2 active:bg-surface-2`}>
           {inner}
         </button>

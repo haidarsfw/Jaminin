@@ -57,6 +57,7 @@ const tabsOf = (role: Role) => TABS[role]
 // Bagian menu yang sedang aktif. Halaman tenant, checkout, dan bayar termasuk Beranda, supaya menu samping tetap
 // menandai bagiannya saat pembeli masuk ke halaman dalam.
 function sectionOf(role: Role, path: string): string | null {
+  if (path === '/bantuan') return '/akun'
   if (role === 'pembeli' && (path.startsWith('/tenant') || path === '/checkout' || path.startsWith('/bayar'))) return '/'
   return NAV[role].find((i) => (i.exact ? path === i.to : path.startsWith(i.to)))?.to ?? null
 }
@@ -167,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {role && !onLogin && <NoticeToast role={role} notices={state.notices} withHeader={topLevel} />}
           <TarikSegar aktif={chrome && topLevel} />
 
-          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : 'pb-10'}`}>
+          <main id="isi" className={`mx-auto w-full max-w-[100rem] px-4 md:px-8 ${chrome ? `${topLevel ? 'pt-4' : 'pt-[calc(1rem+env(safe-area-inset-top))]'} ${focusFlow ? 'md:pt-2' : 'md:pt-8'} ${showCartBar ? 'md:pb-32' : 'md:pb-24'} ${topLevel ? (showCartBar ? 'pb-44' : 'pb-32') : showCartBar ? 'pb-32' : 'pb-12'}` : onLogin ? 'pb-10' : 'pt-[calc(1rem+env(safe-area-inset-top))] pb-10 md:pt-8'}`}>
             {children}
           </main>
 

@@ -234,6 +234,19 @@ const ICONS = {
     </>
   ),
   bulan: () => <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  tanya: () => (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.7 9.6a2.4 2.4 0 0 1 4.7.7c0 1.6-2.4 2-2.4 3.6M12 16.9v.1" />
+    </>
+  ),
+  // Dua gelembung bertumpuk untuk obrolan (WhatsApp tim, chat pesanan), beda dari gelembung tunggal Laporan.
+  obrolan: (f) => (
+    <>
+      <path d="M3.8 6.6a2.2 2.2 0 0 1 2.2-2.2h8.6a2.2 2.2 0 0 1 2.2 2.2v5.2a2.2 2.2 0 0 1-2.2 2.2H9.4l-3.6 3v-3a2.2 2.2 0 0 1-2-2.2z" fill={f} />
+      <path d="M16.8 8.6h1.2a2.2 2.2 0 0 1 2.2 2.2v5a2.2 2.2 0 0 1-2 2.2v2.6l-3.2-2.6h-3.4a2.2 2.2 0 0 1-2-1.3" />
+    </>
+  ),
 } satisfies Record<string, Draw>
 
 export type IconName = keyof typeof ICONS

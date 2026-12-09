@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AkunRouteImport } from './routes/akun'
+import { Route as BantuanRouteImport } from './routes/bantuan'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as KeranjangRouteImport } from './routes/keranjang'
 import { Route as MasukRouteImport } from './routes/masuk'
@@ -36,6 +37,11 @@ const IndexRoute = IndexRouteImport.update({
 const AkunRoute = AkunRouteImport.update({
   id: '/akun',
   path: '/akun',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BantuanRoute = BantuanRouteImport.update({
+  id: '/bantuan',
+  path: '/bantuan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -122,6 +128,7 @@ const TimPenjualRoute = TimPenjualRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/akun': typeof AkunRoute
+  '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/akun'
+    | '/bantuan'
     | '/checkout'
     | '/keranjang'
     | '/masuk'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/akun'
+    | '/bantuan'
     | '/checkout'
     | '/keranjang'
     | '/masuk'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/akun'
+    | '/bantuan'
     | '/checkout'
     | '/keranjang'
     | '/masuk'
@@ -242,6 +254,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AkunRoute: typeof AkunRoute
+  BantuanRoute: typeof BantuanRoute
   CheckoutRoute: typeof CheckoutRoute
   KeranjangRoute: typeof KeranjangRoute
   MasukRoute: typeof MasukRoute
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/akun'
       fullPath: '/akun'
       preLoaderRoute: typeof AkunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bantuan': {
+      id: '/bantuan'
+      path: '/bantuan'
+      fullPath: '/bantuan'
+      preLoaderRoute: typeof BantuanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -417,6 +437,7 @@ const TimRouteWithChildren = TimRoute._addFileChildren(TimRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AkunRoute: AkunRoute,
+  BantuanRoute: BantuanRoute,
   CheckoutRoute: CheckoutRoute,
   KeranjangRoute: KeranjangRoute,
   MasukRoute: MasukRoute,

@@ -27,7 +27,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const target = useLocation()
   const shown = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname })
   const moving = shown !== target.pathname
-  if (shown === '/masuk') return <>{children}</>
+  // Halaman Masuk dan Pertanyaan umum bisa dibuka tanpa akun.
+  if (shown === '/masuk' || shown === '/bantuan') return <>{children}</>
   if (!accountId) return moving ? <LoadingState /> : <Redirect href={`/masuk?next=${encodeURIComponent(target.href)}`} />
   const needed = routeRole(shown)
   if (needed && needed !== accountId) return moving ? <LoadingState /> : <SwitchPrompt role={needed} />
