@@ -1,4 +1,4 @@
-import type { Order } from '@/demo/types'
+import type { Order } from '../demo/types'
 
 // Isi QR kode ambil (I3): kode dan ringkasan pesanan. Tanpa server, penjual di perangkat lain tetap bisa melihat
 // isi pesanan dari QR ini. Kunci dibuat pendek supaya QR tidak terlalu rapat.

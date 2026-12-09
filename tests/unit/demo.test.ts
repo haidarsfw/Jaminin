@@ -510,7 +510,7 @@ describe('daftar jadi mitra', () => {
     expect(t.items).toEqual([expect.objectContaining({ name: 'Es Kopi Susu', price: 15000, prepMinutes: 4, available: true })])
     expect(t.categories[0].name).toBe('Minuman')
     expect(s.notices[0]).toMatchObject({ to: 'tim', kind: 'pendaftaran_baru', tenantId: 'kedai-senja', url: '/tim/penjual' })
-    expect(slotsFor(t, NOW, wibDate(NOW))).toEqual([])
+    expect(slotsFor(t, s.orders, wibDate(NOW), 4, NOW)).toEqual([])
   })
 
   it('setelah disetujui, tenant bisa dipesan', () => {
