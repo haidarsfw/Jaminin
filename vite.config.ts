@@ -64,7 +64,8 @@ export default defineConfig({
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,mp3}'],
         // Gambar pembuka hanya diambil iOS saat dipasang ke layar utama, jadi tidak perlu ikut disimpan untuk tanpa sinyal.
-        globIgnores: ['splash/**', 'poster/**'],
+        // html2canvas dan purify ikut terbawa jsPDF untuk fitur HTML ke PDF yang tidak dipakai laporan penjual.
+        globIgnores: ['splash/**', 'poster/**', 'assets/html2canvas-*.js', 'assets/purify.es-*.js'],
       },
       devOptions: {
         enabled: false,

@@ -2,7 +2,7 @@ import { popBerjalan } from './kembali'
 
 // Arah pindah halaman untuk View Transitions. Tab utama sejajar (pudar), alur pesan bergerak maju dari tenant sampai
 // detail pesanan, dan kembali ke tab utama bergerak mundur.
-const TAB = new Set(['/', '/pesanan', '/notifikasi', '/akun', '/masuk', '/penjual', '/penjual/menu', '/penjual/setoran', '/tim', '/tim/penjual', '/tim/laporan'])
+const TAB = new Set(['/', '/pesanan', '/notifikasi', '/akun', '/masuk', '/penjual', '/penjual/menu', '/penjual/laporan', '/tim', '/tim/penjual', '/tim/laporan'])
 
 export function kedalaman(path: string): number {
   if (TAB.has(path)) return 0

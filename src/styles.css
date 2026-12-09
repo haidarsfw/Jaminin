@@ -2082,3 +2082,9 @@ dialog.kode-besar[open][data-tutup]::backdrop {
     transition: none;
   }
 }
+
+/* Batang grafik laporan yang memakai data contoh: garis miring warna permukaan, supaya beda dengan pesanan demo
+   tanpa bergantung pada warna saja (I10). */
+.batang-contoh {
+  background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in oklab, var(--c-surface) 55%, transparent) 3px 5px);
+}

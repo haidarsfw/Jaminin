@@ -404,7 +404,7 @@ export function rolloverState(old: DemoState, nowMs: number): DemoState {
       kind: 'setoran_terkirim',
       title: 'Setoran terkirim (simulasi)',
       body: `Setoran ${old.seedDate} sebesar Rp${net.toLocaleString('id-ID')} untuk ${tenants} tenant sudah dikirim.`,
-      url: '/penjual/setoran',
+      url: '/penjual/laporan',
       at: nowMs,
       read: false,
     })

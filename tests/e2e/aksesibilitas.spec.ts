@@ -12,7 +12,7 @@ const PAGES: { path: string; akun: string }[] = [
   { path: '/akun', akun: 'pembeli' },
   { path: '/penjual', akun: 'penjual' },
   { path: '/penjual/menu', akun: 'penjual' },
-  { path: '/penjual/setoran', akun: 'penjual' },
+  { path: '/penjual/laporan', akun: 'penjual' },
   { path: '/tim', akun: 'tim' },
   { path: '/tim/penjual', akun: 'tim' },
   { path: '/tim/laporan', akun: 'tim' },

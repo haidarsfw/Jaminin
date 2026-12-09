@@ -59,7 +59,11 @@ export const FAQ: Record<PihakFaq, Faq[]> = {
     { tanya: 'Berapa potongan untuk penjual?', jawab: 'Rp1.000 per pesanan selesai. Pesanan yang batal tidak dipotong.' },
     {
       tanya: 'Kapan uang penjualan diterima?',
-      jawab: 'Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Di prototipe ini, pengirimannya masih simulasi.',
+      jawab: 'Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Rinciannya ada di Laporan, tab Harian. Di prototipe ini, pengirimannya masih simulasi.',
+    },
+    {
+      tanya: 'Di mana melihat penjualan bulanan atau tahunan?',
+      jawab: 'Di halaman Laporan. Pilih Harian, Bulanan, atau Tahunan untuk melihat penjualan, menu terlaris, potongan, dan uang yang diterima. Laporan bisa diunduh sebagai PDF atau Excel.',
     },
   ],
 }

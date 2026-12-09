@@ -32,7 +32,7 @@ const NAV: Record<Role, NavItem[]> = {
   penjual: [
     { to: '/penjual', label: 'Pesanan', icon: 'papan', exact: true },
     { to: '/penjual/menu', label: 'Menu', icon: 'menu' },
-    { to: '/penjual/setoran', label: 'Setoran', icon: 'setoran' },
+    { to: '/penjual/laporan', label: 'Laporan', icon: 'ringkasan' },
     { to: '/notifikasi', label: 'Notifikasi', icon: 'notifikasi' },
     { to: '/akun', label: 'Akun', icon: 'akun' },
   ],

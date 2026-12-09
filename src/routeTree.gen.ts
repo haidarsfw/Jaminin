@@ -20,6 +20,7 @@ import { Route as PenjualRouteImport } from './routes/penjual'
 import { Route as TimRouteImport } from './routes/tim'
 import { Route as BayarOrderIdRouteImport } from './routes/bayar.$orderId'
 import { Route as PenjualIndexRouteImport } from './routes/penjual.index'
+import { Route as PenjualLaporanRouteImport } from './routes/penjual.laporan'
 import { Route as PenjualMenuRouteImport } from './routes/penjual.menu'
 import { Route as PenjualSetoranRouteImport } from './routes/penjual.setoran'
 import { Route as PesananIndexRouteImport } from './routes/pesanan.index'
@@ -84,6 +85,11 @@ const PenjualIndexRoute = PenjualIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PenjualRoute,
 } as any)
+const PenjualLaporanRoute = PenjualLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
+  getParentRoute: () => PenjualRoute,
+} as any)
 const PenjualMenuRoute = PenjualMenuRouteImport.update({
   id: '/menu',
   path: '/menu',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/penjual': typeof PenjualRouteWithChildren
   '/tim': typeof TimRouteWithChildren
   '/bayar/$orderId': typeof BayarOrderIdRoute
+  '/penjual/laporan': typeof PenjualLaporanRoute
   '/penjual/menu': typeof PenjualMenuRoute
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/masuk': typeof MasukRoute
   '/notifikasi': typeof NotifikasiRoute
   '/bayar/$orderId': typeof BayarOrderIdRoute
+  '/penjual/laporan': typeof PenjualLaporanRoute
   '/penjual/menu': typeof PenjualMenuRoute
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/penjual': typeof PenjualRouteWithChildren
   '/tim': typeof TimRouteWithChildren
   '/bayar/$orderId': typeof BayarOrderIdRoute
+  '/penjual/laporan': typeof PenjualLaporanRoute
   '/penjual/menu': typeof PenjualMenuRoute
   '/penjual/setoran': typeof PenjualSetoranRoute
   '/pesanan/$orderId': typeof PesananOrderIdRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/penjual'
     | '/tim'
     | '/bayar/$orderId'
+    | '/penjual/laporan'
     | '/penjual/menu'
     | '/penjual/setoran'
     | '/pesanan/$orderId'
@@ -219,6 +229,7 @@ export interface FileRouteTypes {
     | '/masuk'
     | '/notifikasi'
     | '/bayar/$orderId'
+    | '/penjual/laporan'
     | '/penjual/menu'
     | '/penjual/setoran'
     | '/pesanan/$orderId'
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/penjual'
     | '/tim'
     | '/bayar/$orderId'
+    | '/penjual/laporan'
     | '/penjual/menu'
     | '/penjual/setoran'
     | '/pesanan/$orderId'
@@ -346,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PenjualIndexRouteImport
       parentRoute: typeof PenjualRoute
     }
+    '/penjual/laporan': {
+      id: '/penjual/laporan'
+      path: '/laporan'
+      fullPath: '/penjual/laporan'
+      preLoaderRoute: typeof PenjualLaporanRouteImport
+      parentRoute: typeof PenjualRoute
+    }
     '/penjual/menu': {
       id: '/penjual/menu'
       path: '/menu'
@@ -406,12 +425,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface PenjualRouteChildren {
+  PenjualLaporanRoute: typeof PenjualLaporanRoute
   PenjualMenuRoute: typeof PenjualMenuRoute
   PenjualSetoranRoute: typeof PenjualSetoranRoute
   PenjualIndexRoute: typeof PenjualIndexRoute
 }
 
 const PenjualRouteChildren: PenjualRouteChildren = {
+  PenjualLaporanRoute: PenjualLaporanRoute,
   PenjualMenuRoute: PenjualMenuRoute,
   PenjualSetoranRoute: PenjualSetoranRoute,
   PenjualIndexRoute: PenjualIndexRoute,

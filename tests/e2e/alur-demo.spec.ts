@@ -110,7 +110,7 @@ test('semua halaman utama tanpa geser ke samping', async ({ page }) => {
     await page.waitForLoadState('networkidle')
   }
   await switchAccount(page, 'Penjual')
-  for (const path of ['/penjual', '/penjual/menu', '/penjual/setoran']) {
+  for (const path of ['/penjual', '/penjual/menu', '/penjual/laporan']) {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
     await noHorizontalScroll(page)

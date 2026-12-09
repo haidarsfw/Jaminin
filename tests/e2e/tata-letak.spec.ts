@@ -65,7 +65,7 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.locator('main h1, main h2').first().waitFor()
         await kunjungi(page, hasil, nama)
       }
-      for (const [path, nama] of [['/penjual?akun=penjual', 'papan penjual'], ['/penjual/menu', 'menu penjual'], ['/penjual/setoran', 'setoran'], ['/tim?akun=tim', 'ringkasan tim'], ['/tim/penjual', 'tim penjual'], ['/tim/laporan', 'tim laporan']] as const) {
+      for (const [path, nama] of [['/penjual?akun=penjual', 'papan penjual'], ['/penjual/menu', 'menu penjual'], ['/penjual/laporan', 'laporan penjual'], ['/tim?akun=tim', 'ringkasan tim'], ['/tim/penjual', 'tim penjual'], ['/tim/laporan', 'tim laporan']] as const) {
         await page.goto(path)
         await page.locator('main h1, main h2').first().waitFor()
         await kunjungi(page, hasil, nama)
