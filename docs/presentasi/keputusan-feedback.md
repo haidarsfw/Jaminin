@@ -12,7 +12,7 @@ Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Hai
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| D2 | Bug pemilihan jam (Fathan, Kel. C) | Bug, diperbaiki langsung | Roda jam di iPad dan laptop menunjuk jam yang berbeda dari jam yang dipakai karena tinggi barisnya dikunci 44 px. Tinggi baris kini dibaca dari layar. Dicek di HP 390 px, iPad 820 px (Safari), laptop 1024 dan 1440 px. Commit 3b952a2. Fathan mencoba di laptop atau iPad, jadi penyebabnya cocok. Tambahan yang disetujui: kalau menit yang dipilih penuh, muncul kalimat singkat di bawah roda, misalnya "14.40 penuh, dipindah ke 14.45". |
+| D2 | Bug pemilihan jam (Fathan, Kel. C) | Bug, diperbaiki langsung | Roda jam di iPad dan laptop menunjuk jam yang berbeda dari jam yang dipakai karena tinggi barisnya dikunci 44 px. Tinggi baris kini dibaca dari layar. Dicek di HP 390 px, iPad 820 px (Safari), laptop 1024 dan 1440 px. Commit 3b952a2. Fathan mencoba di laptop atau iPad, jadi penyebabnya cocok. Tambahan yang disetujui: kalau menit yang dipilih penuh, muncul kalimat singkat di bawah roda, misalnya "14.40 penuh, dipindah ke 14.45". Sudah dipasang 9 Desember: kalimatnya muncul saat menit penuh diketuk atau roda berhenti di menit penuh, juga di Geser jam ambil, dan saat satu jam penuh semua ("Jam 11 penuh, dipindah ke 12.00."). |
 | D1 + I1 | Menu masih sedikit, tambah menu (Farras, Kel. A) | Dikerjakan. Menu boleh dikarang karena ini demo. Semua tenant jadi sekitar 5 menu sesuai daftar yang disetujui; Mamadora (6) dan Rustic Grill (5) tetap; Dapur Bu Rini jadi 4. Teks di halaman tenant menjadi "Menu, harga, dan lama menyiapkan adalah contoh untuk demo." | |
 
 ## Usulan

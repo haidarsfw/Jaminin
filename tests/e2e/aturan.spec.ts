@@ -45,6 +45,7 @@ test('jam penuh: aplikasi menawarkan jam berikutnya', async ({ page }) => {
   await lembar.getByRole('option', { name: '11.30, penuh' }).click()
   // Roda tidak berhenti di jam penuh: meluncur ke jam berikutnya yang masih ada.
   await expect(lembar.getByRole('option', { name: '11.40, sisa 3 pesanan' })).toHaveAttribute('aria-selected', 'true')
+  await expect(lembar.getByText('11.30 penuh, dipindah ke 11.40.')).toBeVisible()
   await lembar.getByRole('button', { name: 'Pakai jam 11.40' }).click()
   await expect(lembar).toBeHidden()
   await expect(page.getByRole('button', { name: /Ganti jam$/ })).toHaveAccessibleName(/^Hari ini 11\.40, sisa 3 dari 3 pesanan/)
@@ -238,6 +239,7 @@ test('geser jam ambil ke jam penuh: jam berikutnya yang masih ada dipilihkan', a
   // Data contoh: Mama Bento penuh pukul 11.30 dan 11.35. Roda tidak berhenti di jam penuh.
   await move.getByRole('option', { name: '11.35, penuh' }).click()
   await expect(move.getByRole('option', { name: '11.40, sisa 3 pesanan' })).toHaveAttribute('aria-selected', 'true')
+  await expect(move.getByText('11.35 penuh, dipindah ke 11.40.')).toBeVisible()
   await move.getByRole('button', { name: 'Geser ke 11.40' }).click()
   await expect(page.getByText('Digeser dari 11.10')).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])

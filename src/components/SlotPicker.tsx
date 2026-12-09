@@ -170,6 +170,17 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
   // Jam di garis tengah selagi kolom jam digulir, supaya kolom menit langsung menunjukkan kuota jam itu.
   const [jamLive, setJamLive] = useState(jamAcuan)
   const jam = daftarJam.includes(jamLive) ? jamLive : jamAcuan
+  // Kalimat di bawah roda saat jam yang dituju tidak bisa dipakai dan roda memindahkannya (D2, disetujui Haidar).
+  const [catatan, setCatatan] = useState('')
+  const alasan = (mm: number) => (mm === kecuali ? 'sudah jam ambil sekarang' : peta.get(mm)?.status === 'penuh' ? 'penuh' : 'tidak tersedia')
+  const pindah = (dari: string, ke: number | undefined) => setCatatan(ke === undefined ? '' : `${dari}, dipindah ke ${clockLabel(ke)}.`)
+  // Gulir yang berhenti di jam terpilih (termasuk luncuran roda sendiri) tidak menghapus catatan.
+  const pilih = (mm: number) => {
+    if (mm === value) return
+    setCatatan('')
+    onChange(mm)
+  }
+  const dariPindahJam = useRef(false)
 
   // Menit terdekat yang bisa dipilih di jam h: menit yang sama dulu, lalu sesudahnya, lalu sebelumnya.
   const menitDiJam = (h: number, menit: number) =>
@@ -185,33 +196,40 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
     return -1
   }
 
+  // Jam h tidak punya menit kosong: roda jam meluncur ke jam terdekat yang masih ada.
+  function pindahJam(i: number) {
+    const j = jamTerdekatDari(i)
+    if (j < 0) return
+    pindah(`Jam ${dua(daftarJam[i])} penuh`, menitDiJam(daftarJam[j], acuan % 60))
+    dariPindahJam.current = true
+    if (jamRef.current) geserKe(jamRef.current, j)
+  }
+
   function selesaiJam(i: number) {
     const h = daftarJam[i]
     if (h === undefined) return
     const pilihan = menitDiJam(h, acuan % 60)
-    if (pilihan !== undefined) {
-      if (pilihan !== value) onChange(pilihan)
-      return
+    if (pilihan === undefined) return pindahJam(i)
+    if (pilihan === value) return
+    if (dariPindahJam.current) {
+      dariPindahJam.current = false
+      return onChange(pilihan)
     }
-    const j = jamTerdekatDari(i)
-    if (j >= 0 && jamRef.current) geserKe(jamRef.current, j)
+    const dituju = h * 60 + (acuan % 60)
+    if (pilihan !== dituju && peta.has(dituju)) pindah(`${clockLabel(dituju)} ${alasan(dituju)}`, pilihan)
+    else setCatatan('')
+    onChange(pilihan)
   }
 
   function selesaiMenit(i: number) {
     const mm = jam * 60 + MENIT[i]
-    if (bisa(mm)) {
-      if (mm !== value) onChange(mm)
-      return
-    }
+    if (bisa(mm)) return pilih(mm)
     // Menit penuh atau kosong: roda meluncur ke menit terdekat yang masih bisa dipilih.
     const pilihan = menitDiJam(jam, MENIT[i])
-    if (pilihan !== undefined) {
-      if (menitRef.current) geserKe(menitRef.current, (pilihan % 60) / 5)
-      if (pilihan !== value) onChange(pilihan)
-      return
-    }
-    const j = jamTerdekatDari(daftarJam.indexOf(jam))
-    if (j >= 0 && jamRef.current) geserKe(jamRef.current, j)
+    if (pilihan === undefined) return pindahJam(daftarJam.indexOf(jam))
+    if (menitRef.current) geserKe(menitRef.current, (pilihan % 60) / 5)
+    pindah(`${clockLabel(mm)} ${alasan(mm)}`, pilihan)
+    if (pilihan !== value) onChange(pilihan)
   }
 
   // Baris yang diketuk langsung terpilih; roda meluncur ke sana tanpa menunggu gulir berhenti.
@@ -225,6 +243,8 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
     const pilihan = bisa(mm) ? mm : menitDiJam(jam, MENIT[k])
     if (pilihan === undefined) return selesaiMenit(k)
     if (menitRef.current) geserKe(menitRef.current, (pilihan % 60) / 5)
+    if (pilihan === mm) return pilih(mm)
+    pindah(`${clockLabel(mm)} ${alasan(mm)}`, pilihan)
     if (pilihan !== value) onChange(pilihan)
   }
 
@@ -259,7 +279,8 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
   const indeksMenit = jam === jamAcuan ? (acuan % 60) / 5 : -1
 
   return (
-    // Di HP 320 px kolom menit sedikit lebih lebar supaya keterangan "sisa 3 pesanan" tidak terpotong.
+    <>
+    {/* Di HP 320 px kolom menit sedikit lebih lebar supaya keterangan "sisa 3 pesanan" tidak terpotong. */}
     <div className="relative mx-auto grid max-w-[20rem] grid-cols-[1fr_auto_1fr] max-[22.5rem]:grid-cols-[3fr_auto_4fr] [mask-image:linear-gradient(to_bottom,transparent,#000_30%,#000_70%,transparent)]">
       <div aria-hidden="true" className="jam-lembut pointer-events-none absolute inset-x-0 top-22 h-11 rounded-2xl" />
       <div
@@ -334,6 +355,10 @@ function Roda({ slots, value, onChange, kecuali }: { slots: Slot[]; value: numbe
         })}
       </div>
     </div>
+    <p aria-live="polite" className="mt-2 min-h-5 text-center text-sm font-semibold text-muted">
+      {catatan}
+    </p>
+    </>
   )
 }
 
