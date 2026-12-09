@@ -308,6 +308,8 @@ Di demo (9 Desember 2026, formulir Daftar jadi mitra): formulir dibuka tanpa aku
 2. Pesanan baru muncul seketika. Bunyi pesanan baru berulang sampai penjual menekan "Lihat". Di HP Android, HP juga bergetar. Penjual yang menutup halaman tetap menerima notifikasi push.
 3. Penjual menandai tahap per pesanan (Mulai siapkan, Siap diambil) atau sekaligus untuk semua pesanan di satu jam ambil.
 4. Saat pembeli datang, penjual mencari nomor urut, mencocokkan kode ambil atau memindai QR dengan kamera, lalu menekan Serahkan.
+
+Di demo (9 Desember 2026, feedback I3): Serahkan kode punya tombol Pindai QR. QR di HP pembeli memuat kode dan ringkasan pesanan (tenant, nomor, nama pengambil, menu, jam ambil), jadi penjual di perangkat lain tetap bisa melihat isinya walau tanpa server. Status di HP pembeli tidak ikut berubah dalam kasus itu, dan hal ini dijelaskan di layar.
 5. Daftar siap-masak menampilkan ringkasan per jam ambil, contoh "Untuk 11.05: 3 katsu, 2 teriyaki" (P1).
 6. Mode layar dapur untuk tablet atau laptop: kartu besar, dikelompokkan per jam ambil, layar tetap menyala dan diperbarui otomatis (P1).
 7. Pengingat penjual untuk pesanan yang seharusnya sudah mulai disiapkan, yaitu jam ambil dikurangi lama menyiapkan menu terlama di pesanan itu (P1).

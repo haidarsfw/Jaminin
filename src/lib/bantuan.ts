@@ -46,7 +46,7 @@ export const FAQ: Record<PihakFaq, Faq[]> = {
     },
     { tanya: 'Pesanan mana yang disiapkan lebih dulu?', jawab: 'Papan Pesanan mengelompokkan pesanan per jam ambil. Siapkan mulai dari jam ambil yang paling dekat.' },
     { tanya: 'Bagaimana memberi tahu pembeli bahwa pesanan siap?', jawab: 'Ketuk Tandai siap. Pembeli langsung mendapat kabar.' },
-    { tanya: 'Bagaimana menyerahkan pesanan?', jawab: 'Minta pembeli menunjukkan kode ambil. Ketik kodenya di Serahkan kode, lalu serahkan pesanannya.' },
+    { tanya: 'Bagaimana menyerahkan pesanan?', jawab: 'Minta pembeli menunjukkan kode ambil. Di Serahkan kode, ketik kodenya atau pindai QR-nya dengan kamera, lalu serahkan pesanannya.' },
     {
       tanya: 'Bagaimana kalau menu habis?',
       jawab: 'Matikan menu itu di halaman Menu supaya tidak bisa dipesan. Kalau pesanan sudah terlanjur dibayar, tandai Habis di pesanan itu. Pembeli lalu memilih ganti menu, hapus menu, atau batal.',

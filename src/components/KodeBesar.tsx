@@ -152,7 +152,7 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
           </div>
           <div className="px-5 pt-5 pb-6">
             <div ref={qrRef} className="tiket-qr mx-auto w-fit rounded-2xl bg-white p-3">
-              <QRCodeSVG value={nilai} size={240} level="M" aria-label={`QR kode ambil ${kode}`} className="size-[min(62vw,15rem,38dvh)]" />
+              <QRCodeSVG value={nilai} size={240} level="L" aria-label={`QR kode ambil ${kode}`} className="size-[min(62vw,15rem,38dvh)]" />
             </div>
             <p data-pudar data-testid="kode-besar" className="tabular mt-5 font-display text-[2.75rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-5xl">
               {kode}

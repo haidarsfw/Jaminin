@@ -6,6 +6,7 @@ import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { chatBelumDibaca, chatTerbuka, findByCode } from '@/demo/engine'
 import { ChatPesanan, TombolChat } from '@/components/ChatPesanan'
+import { PemindaiQr } from '@/components/PemindaiQr'
 import { addDays, clockFromMs, clockLabel, wibDate } from '@/demo/time'
 import type { Order } from '@/demo/types'
 import { prepSummary, useWakeLock } from '@/features/kitchen'
@@ -13,6 +14,7 @@ import { useActiveTenant } from '@/features/seller'
 import { errorMessage } from '@/lib/errors'
 import { geserPapan, namaPapan } from '@/lib/geserPapan'
 import { orderNo } from '@/lib/format'
+import { bacaQr, type RingkasanQr } from '@/lib/qrPesanan'
 import { statusLabel } from '@/lib/status'
 import { bunyi } from '@/lib/sound'
 
@@ -152,7 +154,7 @@ function Board() {
         </section>
       </div>
 
-      <Dialog open={lembar === 'kode'} onClose={() => setLembar(null)} title="Serahkan dengan kode" subtitle="Ketik kode ambil yang ditunjukkan pembeli.">
+      <Dialog open={lembar === 'kode'} onClose={() => setLembar(null)} title="Serahkan dengan kode" subtitle="Ketik atau pindai kode pembeli.">
         <SerahKode tenantId={tenant.id} onSelesai={() => setLembar(null)} />
       </Dialog>
       <Dialog open={lembar === 'rekap'} onClose={() => setLembar(null)} title="Rekap masak" subtitle={`${portions} porsi yang belum siap, per jam ambil.`}>
@@ -451,20 +453,48 @@ function DaftarSelesai({ orders }: { orders: Order[] }) {
   )
 }
 
-// Cari pesanan dari kode di HP pembeli, tampilkan isinya untuk dicocokkan, lalu serahkan.
+// Cari pesanan dari kode di HP pembeli (diketik atau dipindai dari QR), tampilkan isinya untuk dicocokkan, lalu serahkan.
 function SerahKode({ tenantId, onSelesai }: { tenantId: string; onSelesai: () => void }) {
   const state = useDemo()
   const [code, setCode] = useState('')
   const [found, setFound] = useState<Order | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<Order | null>(null)
+  const [pindai, setPindai] = useState(false)
+  // Pesanan dari QR yang tidak ada di perangkat ini: dibuat di HP lain, jadi hanya ringkasannya yang diketahui.
+  const [luar, setLuar] = useState<RingkasanQr | null>(null)
+  const [luarSelesai, setLuarSelesai] = useState(false)
+
+  function periksa(c: string, o: Order | null) {
+    if (o && o.status !== 'selesai' && o.status !== 'dibatalkan') setFound(o)
+    else setError(o ? `Pesanan ${orderNo(o.number)} sudah ${statusLabel(o).toLowerCase()}.` : 'Kode ambil itu tidak ada di pesanan hari ini.')
+    setCode(c)
+  }
 
   function cari(e: FormEvent) {
     e.preventDefault()
     setError(null)
-    const o = findByCode(state, tenantId, code, Date.now())
-    if (o && o.status !== 'selesai' && o.status !== 'dibatalkan') setFound(o)
-    else setError(o ? `Pesanan ${orderNo(o.number)} sudah ${statusLabel(o).toLowerCase()}.` : 'Kode ambil itu tidak ada di pesanan hari ini.')
+    periksa(code, findByCode(state, tenantId, code, Date.now()))
+  }
+
+  function dariQr(text: string) {
+    setPindai(false)
+    setError(null)
+    const hasil = bacaQr(text)
+    if (!hasil) return setError('QR itu bukan kode ambil Jaminin.')
+    const r = hasil.ringkasan
+    if (r && r.tenantId !== tenantId) {
+      const lain = state.tenants.find((t) => t.id === r.tenantId)
+      return setError(`QR itu untuk pesanan di ${lain?.name ?? 'tenant lain'}.`)
+    }
+    const now = Date.now()
+    // Nomor pesanan bisa sama di dua perangkat, jadi pesanan di sini harus cocok kodenya juga.
+    const sini = state.orders.find((o) => o.id === hasil.id && o.tenantId === tenantId && o.pickupCode === hasil.code) ?? findByCode(state, tenantId, hasil.code, now)
+    if (sini || !r) return periksa(hasil.code, sini)
+    if (r.date !== wibDate(now)) return setError(`QR itu untuk pesanan tanggal ${r.date}, bukan hari ini.`)
+    bunyi.pilih()
+    setCode(hasil.code)
+    setLuar(r)
   }
 
   function serah() {
@@ -479,6 +509,53 @@ function SerahKode({ tenantId, onSelesai }: { tenantId: string; onSelesai: () =>
     }
   }
 
+  if (luar)
+    return luarSelesai ? (
+      <div className="space-y-4">
+        <Notice tone="success">
+          Pesanan {orderNo(luar.number)} atas nama {luar.name} diserahkan.
+        </Notice>
+        <Button full large onClick={onSelesai}>
+          Tutup
+        </Button>
+      </div>
+    ) : (
+      <div className="space-y-4">
+        <div className="rounded-2xl bg-surface-2 p-4">
+          <p className="tabular font-display text-2xl font-extrabold">
+            {orderNo(luar.number)} <span className="font-sans text-lg font-semibold text-muted">{luar.name}</span>
+          </p>
+          <p className="tabular text-muted">
+            Kode {luar.code} · ambil {clockLabel(luar.minutes)}
+          </p>
+          <ul className="mt-2 space-y-1 text-lg">
+            {luar.lines.map((l, i) => (
+              <li key={i}>
+                <span className="tabular font-bold">{l.quantity}x</span> {l.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Notice>Pesanan ini dibuat di HP lain. Prototipe ini tanpa server, jadi status di HP pembeli tidak ikut berubah.</Notice>
+        <div className="baris-tombol">
+          <Button large onClick={() => setLuar(null)}>
+            Kode lain
+          </Button>
+          <Button
+            variant="primary"
+            large
+            icon={<Icon name="serahkan" />}
+            onClick={() => {
+              bunyi.serah()
+              setLuarSelesai(true)
+            }}
+          >
+            Serahkan
+          </Button>
+        </div>
+      </div>
+    )
+  if (pindai) return <PemindaiQr onHasil={dariQr} onKetik={() => setPindai(false)} />
   if (done)
     return (
       <div className="space-y-4">
@@ -533,9 +610,21 @@ function SerahKode({ tenantId, onSelesai }: { tenantId: string; onSelesai: () =>
           />
         )}
       </Field>
-      <Button icon={<Icon name="cari" />} type="submit" variant="primary" large full disabled={code.length !== 4}>
-        Cari pesanan
-      </Button>
+      <div className="baris-tombol">
+        <Button
+          large
+          icon={<Icon name="qr" />}
+          onClick={() => {
+            setError(null)
+            setPindai(true)
+          }}
+        >
+          Pindai QR
+        </Button>
+        <Button icon={<Icon name="cari" />} type="submit" variant="primary" large disabled={code.length !== 4}>
+          Cari pesanan
+        </Button>
+      </div>
     </form>
   )
 }

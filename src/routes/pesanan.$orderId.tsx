@@ -23,6 +23,7 @@ import { buatIcs, simpanKeKalender } from '@/lib/kalender'
 import { orderNo, rupiah } from '@/lib/format'
 import { methodName, methodOf } from '@/lib/metode'
 import { bunyi } from '@/lib/sound'
+import { isiQr } from '@/lib/qrPesanan'
 
 export const Route = createFileRoute('/pesanan/$orderId')({
   component: OrderPage,
@@ -86,7 +87,7 @@ function OrderPage() {
   }
 
   const tiket = active && o.pickupCode
-  const kode = `JMN1:${o.id}:${o.pickupCode}`
+  const kode = isiQr(o)
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 lg:max-w-5xl">
@@ -146,7 +147,7 @@ function OrderPage() {
                   <div className="tiket-potongan flex flex-col items-center justify-center gap-1.5 p-3">
                     {/* Saat diperbesar, kotak QR "terlepas" dari tiket: tempatnya tinggal garis putus-putus. */}
                     <div ref={qrRef} className={`rounded-xl p-1.5 ${besar ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'tiket-qr bg-white'}`}>
-                      <QRCodeSVG value={kode} size={88} level="M" aria-label={`QR kode ambil ${o.pickupCode}`} className={`size-18 min-[380px]:size-22 ${besar ? 'invisible' : ''}`} />
+                      <QRCodeSVG value={kode} size={88} level="L" aria-label={`QR kode ambil ${o.pickupCode}`} className={`size-18 min-[380px]:size-22 ${besar ? 'invisible' : ''}`} />
                     </div>
                     <p aria-hidden="true" className="text-center text-xs leading-tight font-semibold text-on-kuning/70">Ketuk untuk perbesar</p>
                   </div>
