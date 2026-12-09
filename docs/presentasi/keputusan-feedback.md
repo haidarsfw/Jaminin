@@ -15,7 +15,7 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| I8 | FAQ (Pak Rendy) | Belum dibahas | |
+| I8 | FAQ (Pak Rendy) | Dikerjakan. Satu halaman Pertanyaan umum yang dikelompokkan (Pembeli, Uang, Penjual); dari akun Penjual bagian Penjual tampil lebih dulu. Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan, Haidar menjawab. | |
 | I9 | Tombol CS ke WhatsApp (Pak Rendy) | Belum dibahas | |
 | I7 | Chat CS, chat AI, chat pembeli dengan penjual (Pak Rendy) | Belum dibahas | |
 | I11 | Chat pembeli dengan penjual (Kayleena, Kel. E) | Belum dibahas | |
@@ -52,6 +52,12 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 | No | Poin | Keputusan | Catatan |
 |---|---|---|---|
 | L1 sampai L12 | Praktis, tanpa antre, ambil dengan kode, interaksi halus, rasa aplikasi, pesan dulu, metode bayar lengkap, otomatis, kabar Siap diambil, tampilan bersih | Belum dibahas | Setiap perubahan di atas tidak boleh merusak hal ini. |
+
+## Tambahan di luar 41 poin
+
+| Hal | Keputusan | Perubahan |
+|---|---|---|
+| Halaman Masuk membingungkan bagi beberapa penguji (disampaikan Haidar, 9 Desember 2026) | Direvisi dan desainnya diperbaiki. Yang membingungkan: tidak tahu harus memilih akun yang mana, dan tiket kuning dikira bisa diketuk. Pilihan desain ditunjukkan ke Haidar lewat foto. | |
 
 ## Daftar menu tambahan yang disetujui (D1 + I1)
 
