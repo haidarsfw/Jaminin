@@ -6,6 +6,8 @@ Cara bertanya (arahan Haidar, 9 Desember 2026): hal kecil seperti isi teks ditan
 
 Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu, lalu sisa daftar kerja, lalu bahan presentasi, lalu poles tampilan. Semua dikerjakan secepatnya tanpa batas unggah tertentu.
 
+Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Haidar, 9 Desember 2026): I8 FAQ dan I9 WhatsApp, lalu Q1 teks kuota, I7 chat, I5 dan I6 Tanya Jaminin, dan I10 laporan penjual. Sesudah itu poin lain: catatan roda D2, menu D1, halaman Masuk, I2, I3, I4, dan formulir Daftar jadi mitra.
+
 ## Bug dan hal yang tidak jalan
 
 | No | Poin | Keputusan | Perubahan |
