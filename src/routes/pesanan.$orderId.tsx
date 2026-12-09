@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
 import { QRCodeSVG } from 'qrcode.react'
 import { TombolWa } from '@/components/TombolWa'
+import { ChatPesanan, TombolChat } from '@/components/ChatPesanan'
 import { waLapor } from '@/lib/bantuan'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { keadaanRuas, Ruas } from '@/components/Langkah'
@@ -9,7 +10,7 @@ import { KodeBesar } from '@/components/KodeBesar'
 import { RodaJam, useSlots } from '@/components/SlotPicker'
 import { Button, ButtonLink, Card, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, Field, FoodPhoto, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
-import { reminderOf, replacementsFor } from '@/demo/engine'
+import { chatBelumDibaca, chatTerbuka, reminderOf, replacementsFor } from '@/demo/engine'
 import { canBuyerReschedule, jamTerdekat, paidAmount, pickupMs } from '@/demo/rules'
 import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
 import type { Order, ReportCategory, Tenant } from '@/demo/types'
@@ -36,6 +37,7 @@ function OrderPage() {
   const [shared, setShared] = useState<string | null>(null)
   const [reporting, setReporting] = useState(false)
   const [besar, setBesar] = useState(false)
+  const [chat, setChat] = useState(false)
   const qrRef = useRef<HTMLDivElement>(null)
   const [cetak] = useState(() => karcisBaru(orderId))
   useEffect(() => {
@@ -195,6 +197,7 @@ function OrderPage() {
                       Geser jam ambil
                     </Button>
                   )}
+                  {chatTerbuka(o) && <TombolChat belum={chatBelumDibaca(o, 'pembeli')} label="Chat penjual" onClick={() => setChat(true)} />}
                 </div>
                 {shared && (
                   <Notice tone="info" onDismiss={() => setShared(null)}>
@@ -307,6 +310,7 @@ function OrderPage() {
         </div>
       </div>
       {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}
+      {chat && <ChatPesanan order={o} sebagai="pembeli" lawan={tenant?.name ?? 'penjual'} subjudul={`${orderNo(o.number)} atas nama ${o.pickupName}`} onClose={() => setChat(false)} />}
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import * as engine from './engine'
 import { freshState, rolloverState, segarkanTeksTenant, STATE_VERSION } from './seed'
 import { wibDate } from './time'
-import type { CardBrand, DemoState, PayMethod, ReportCategory, ReportStatus, Role } from './types'
+import type { CardBrand, DemoState, PayMethod, PihakChat, ReportCategory, ReportStatus, Role } from './types'
 
 const KEY = 'jaminin:demo'
 const listeners = new Set<() => void>()
@@ -129,6 +129,8 @@ export const demo = {
   setProfile: (profile: Partial<DemoState['profile']>) => run((s) => engine.setProfile(s, profile)),
   markLineSoldOut: (orderId: string, itemId: string) => run((s, now) => void engine.markLineSoldOut(s, orderId, itemId, now)),
   resolveSoldOut: (orderId: string, itemId: string, replacementId: string | null) => run((s, now) => void engine.resolveSoldOut(s, orderId, itemId, replacementId, now)),
+  sendChat: (orderId: string, from: PihakChat, text: string) => run((s, now) => engine.sendChat(s, orderId, from, text, now)),
+  readChat: (orderId: string, siapa: PihakChat) => run((s, now) => engine.readChat(s, orderId, siapa, now)),
   createReport: (orderId: string, category: ReportCategory, story: string) => run((s, now) => engine.createReport(s, orderId, category, story, now).id),
   updateReport: (reportId: string, change: { reply?: string; status?: ReportStatus }) => run((s, now) => void engine.updateReport(s, reportId, change, now)),
   manualRefund: (orderId: string, amount: number, reason: string) => run((s, now) => void engine.manualRefund(s, orderId, amount, reason, now)),

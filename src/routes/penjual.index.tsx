@@ -4,7 +4,8 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { AngkaGulir, Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
-import { findByCode } from '@/demo/engine'
+import { chatBelumDibaca, chatTerbuka, findByCode } from '@/demo/engine'
+import { ChatPesanan, TombolChat } from '@/components/ChatPesanan'
 import { addDays, clockFromMs, clockLabel, wibDate } from '@/demo/time'
 import type { Order } from '@/demo/types'
 import { prepSummary, useWakeLock } from '@/features/kitchen'
@@ -37,6 +38,7 @@ function Board() {
   const [lembar, setLembar] = useState<Lembar | null>(null)
   const [handover, setHandover] = useState<Order | null>(null)
   const [rincian, setRincian] = useState<string | null>(null)
+  const [chat, setChat] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   useWakeLock()
 
@@ -53,6 +55,7 @@ function Board() {
   const prep = prepSummary(orders)
   const portions = prep.reduce((sum, s) => sum + s.portions, 0)
   const detail = rincian ? (orders.find((o) => o.id === rincian) ?? null) : null
+  const obrolan = chat ? (orders.find((o) => o.id === chat) ?? null) : null
 
   if (!tenant) return <EmptyState title="Belum ada tenant" />
   const isToday = day === today
@@ -74,7 +77,7 @@ function Board() {
     { value: 'siap', label: 'Siap diambil', count: siap.length },
     { value: 'selesai', label: 'Selesai', count: finished.length },
   ]
-  const kartuProps = { today: isToday, now, onAct: actGeser, onSerah: setHandover, onRincian: (o: Order) => setRincian(o.id) }
+  const kartuProps = { today: isToday, now, onAct: actGeser, onSerah: setHandover, onRincian: (o: Order) => setRincian(o.id), onChat: (o: Order) => setChat(o.id) }
 
   return (
     <div className="@container space-y-5">
@@ -189,6 +192,7 @@ function Board() {
         </Dialog>
       )}
       {handover && <HandoverDialog order={handover} onClose={() => setHandover(null)} />}
+      {obrolan && <ChatPesanan order={obrolan} sebagai="penjual" lawan={obrolan.pickupName} subjudul={`${orderNo(obrolan.number)}, jam ambil ${clockLabel(obrolan.pickupMinutes)}`} onClose={() => setChat(null)} />}
     </div>
   )
 }
@@ -213,7 +217,7 @@ function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; s
   )
 }
 
-type KartuProps = { today: boolean; now: number; onAct: (run: () => void, suara?: () => void, naik?: string) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void }
+type KartuProps = { today: boolean; now: number; onAct: (run: () => void, suara?: () => void, naik?: string) => void; onSerah: (o: Order) => void; onRincian: (o: Order) => void; onChat: (o: Order) => void }
 
 function KolomPesanan({
   judul,
@@ -286,7 +290,7 @@ function sisaWaktu(o: Order, now: number, today: boolean, siapKolom: boolean): {
   return { label, tone: siapKolom ? 'text-muted' : sisa <= 10 ? 'text-warn-ink' : 'text-muted' }
 }
 
-function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { order: Order } & KartuProps) {
+function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian, onChat }: { order: Order } & KartuProps) {
   const late = (o.status === 'diterima' || o.status === 'disiapkan') && now >= pickupMs(o)
   // Seperti penanda umur tiket di layar dapur: pesanan yang seharusnya sudah mulai dimasak (jam ambil dikurangi
   // lama menyiapkan menu terlama) diberi tanda, supaya tidak terlambat.
@@ -301,6 +305,9 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
       : o.status === 'disiapkan'
         ? { label: statusLabel(o), cls: 'bg-surface-2 text-muted' }
         : null
+  const bisaChat = chatTerbuka(o)
+  const belum = chatBelumDibaca(o, 'penjual')
+  const pesanTerakhir = belum > 0 ? o.chat?.at(-1) : undefined
   const next = !today ? null : o.status === 'diterima' ? 'mulai' : o.soldOut ? null : o.status === 'disiapkan' ? 'siap' : o.status === 'siap' ? 'serah' : null
   return (
     <article data-vt={namaPapan('pesanan', o.id)} className="kartu flex flex-col gap-3.5 rounded-[1.75rem] bg-surface p-5">
@@ -319,6 +326,16 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
         ))}
       </ul>
       {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 text-lg font-bold text-warn-ink">Catatan: {o.note}</p>}
+      {/* Pesan pembeli yang belum dibaca terlihat langsung di kartu, seperti pratinjau chat di aplikasi pesan antar. */}
+      {pesanTerakhir && (
+        <button type="button" onClick={() => onChat(o)} className="flex items-start gap-3 rounded-2xl bg-surface-2 px-4 py-3 text-left transition-transform duration-(--gerak-kilat) active:scale-[0.98]">
+          <Icon name="obrolan" size={22} className="mt-0.5 shrink-0 text-muted" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-muted">{belum > 1 ? `${belum} pesan baru dari pembeli` : 'Pesan baru dari pembeli'}</span>
+            <span className="line-clamp-2 text-lg leading-snug font-semibold">{pesanTerakhir.text}</span>
+          </span>
+        </button>
+      )}
       {o.soldOut && (
         <p className="rounded-2xl bg-warn-bg px-4 py-3 text-base text-warn-ink">
           Pembeli punya waktu sampai {clockFromMs(o.soldOut.deadline)} untuk memilih. Setelah itu menu yang habis dihapus otomatis.
@@ -339,15 +356,19 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian }: { ord
           Serahkan
         </Button>
       )}
-      <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 text-base text-muted">
+      {/* Kartu sempit: tombol Chat dan Rincian turun ke baris kedua supaya keterangan tidak terlipat empat baris. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="min-w-[9rem] flex-1 text-base text-muted">
           {o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'}
           {o.paidAt ? ` · masuk ${clockFromMs(o.paidAt)}` : ''}
         </p>
-        <button type="button" onClick={() => onRincian(o)} className="-mr-2 flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-base font-semibold text-ink hover:bg-surface-2">
-          Rincian
-          <Icon name="kanan" size={18} />
-        </button>
+        <div className="-mr-2 ml-auto flex shrink-0 items-center gap-1">
+          {bisaChat && <TombolChat belum={belum} label="Chat" onClick={() => onChat(o)} />}
+          <button type="button" onClick={() => onRincian(o)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-base font-semibold text-ink hover:bg-surface-2">
+            Rincian
+            <Icon name="kanan" size={18} />
+          </button>
+        </div>
       </div>
     </article>
   )

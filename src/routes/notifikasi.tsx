@@ -32,6 +32,7 @@ const KIND: Record<NoticeKind, [IconName, Tone]> = {
   pendaftaran_disetujui: ['toko', 'ok'],
   pendaftaran_ditolak: ['batal', 'danger'],
   setoran_terkirim: ['setoran', 'ok'],
+  pesan_baru: ['obrolan', 'baru'],
 }
 const TONE: Record<Tone, string> = {
   ok: 'bg-ok-soft text-ok',

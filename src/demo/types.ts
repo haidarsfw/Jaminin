@@ -125,7 +125,13 @@ export type Order = {
   soldOut?: { itemIds: string[]; at: number; deadline: number }
   // Uang kembali manual dari tim, dibebankan ke setoran tenant (Usulan U10).
   manualRefunds?: { amount: number; reason: string; at: number }[]
+  // Chat simulasi pembeli dan penjual per pesanan (I7, I11), plus waktu terakhir tiap pihak membaca chat.
+  chat?: ChatMsg[]
+  chatRead?: { pembeli?: number; penjual?: number }
 }
+
+export type PihakChat = 'pembeli' | 'penjual'
+export type ChatMsg = { from: PihakChat; text: string; at: number }
 
 export type ReportCategory = 'pesanan_salah' | 'uang_belum_kembali' | 'lainnya'
 export type ReportStatus = 'baru' | 'diproses' | 'selesai'
@@ -165,6 +171,7 @@ export type NoticeKind =
   | 'pendaftaran_disetujui'
   | 'pendaftaran_ditolak'
   | 'setoran_terkirim'
+  | 'pesan_baru'
 
 export type Notice = {
   id: string

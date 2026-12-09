@@ -19,7 +19,7 @@ import {
   normalizeCode,
 } from './rules'
 import { clockFromMs, clockLabel, dayLabel, MINUTE, wibDate } from './time'
-import type { CardBrand, DemoState, Notice, NoticeKind, Order, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
+import type { CardBrand, DemoState, Notice, NoticeKind, Order, PihakChat, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID')
 const orderNo = (n?: number) => (n ? `#${String(n).padStart(3, '0')}` : '')
@@ -526,6 +526,37 @@ export function resolveSoldOut(s: DemoState, orderId: string, itemId: string, re
 }
 
 const STORY_LIMIT = 500
+
+// Chat simulasi per pesanan (I7, I11). Hanya selama pesanan berjalan; pesan pembeli muncul di akun Penjual pada
+// perangkat yang sama, dan sebaliknya, lewat kabar biasa.
+export const CHAT_LIMIT = 200
+
+export function chatTerbuka(o: Order): boolean {
+  return o.buyer === 'pembeli' && !!o.paidAt && (o.status === 'diterima' || o.status === 'disiapkan' || o.status === 'siap')
+}
+
+export function chatBelumDibaca(o: Order, siapa: PihakChat): number {
+  const sejak = o.chatRead?.[siapa] ?? 0
+  return (o.chat ?? []).filter((m) => m.from !== siapa && m.at > sejak).length
+}
+
+export function sendChat(s: DemoState, orderId: string, from: PihakChat, text: string, now: number): void {
+  const o = orderOf(s, orderId)
+  if (!chatTerbuka(o)) throw new DemoError('chat_closed')
+  const isi = text.trim()
+  if (!isi) throw new DemoError('chat_empty')
+  if (isi.length > CHAT_LIMIT) throw new DemoError('chat_too_long')
+  o.chat = [...(o.chat ?? []), { from, text: isi, at: now }]
+  o.chatRead = { ...o.chatRead, [from]: now }
+  if (from === 'pembeli') notifySeller(s, now, o, 'pesan_baru', `Pesan dari ${o.pickupName}, ${orderNo(o.number)}`, isi)
+  else notifyBuyer(s, now, o, 'pesan_baru', `Pesan dari ${tenantOf(s, o.tenantId).name}`, isi)
+}
+
+export function readChat(s: DemoState, orderId: string, siapa: PihakChat, now: number): void {
+  const o = orderOf(s, orderId)
+  if (chatBelumDibaca(o, siapa) === 0) return
+  o.chatRead = { ...o.chatRead, [siapa]: now }
+}
 
 // Laporan masalah dari pembeli (PRD 8.2). Foto tidak disimpan di demo karena data demo ada di penyimpanan browser.
 export function createReport(s: DemoState, orderId: string, category: ReportCategory, story: string, now: number): Report {
