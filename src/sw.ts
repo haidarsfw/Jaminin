@@ -8,8 +8,9 @@ declare let self: ServiceWorkerGlobalScope
 // Seluruh aplikasi disimpan di perangkat, jadi demo tetap jalan tanpa sinyal setelah dibuka sekali.
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
-// Poster presentasi (/a, /b) adalah halaman terpisah di public/poster, jadi tidak dibelokkan ke aplikasi.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/[ab]\/?$/, /^\/poster\//] }))
+// Poster presentasi (/a, /b) adalah halaman terpisah di public/poster, dan /api/ adalah Vercel Function, jadi
+// keduanya tidak dibelokkan ke aplikasi.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/[ab]\/?$/, /^\/poster\//, /^\/api\//] }))
 
 // Versi baru langsung aktif begitu terunduh, lalu halaman yang terbuka dimuat ulang oleh pembaruan.ts (keputusan
 // Haidar, 7 Desember 2026: perubahan harus tampil tanpa muat ulang paksa atau hapus cache).

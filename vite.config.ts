@@ -3,11 +3,36 @@ import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Saat `npm run dev`, /api/tanya dijalankan dari api/tanya.ts seperti di Vercel. Tanpa DEEPSEEK_API_KEY di
+// lingkungan, jawabannya 503 dan aplikasi menampilkan "Tanya Jaminin sedang tidak tersedia."
+function apiLokal(): Plugin {
+  return {
+    name: 'jaminin-api-lokal',
+    configureServer(server) {
+      server.middlewares.use('/api/tanya', (req, res) => {
+        const potongan: Buffer[] = []
+        req.on('data', (c: Buffer) => potongan.push(c))
+        req.on('end', async () => {
+          const mod = (await server.ssrLoadModule('/api/tanya.ts')) as { default: { fetch: (r: Request) => Promise<Response> } }
+          const headers = new Headers()
+          for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+          const body = req.method === 'POST' ? Buffer.concat(potongan) : undefined
+          const jawab = await mod.default.fetch(new Request(`http://localhost${req.originalUrl ?? '/api/tanya'}`, { method: req.method, headers, body }))
+          res.statusCode = jawab.status
+          jawab.headers.forEach((v, k) => res.setHeader(k, v))
+          res.end(Buffer.from(await jawab.arrayBuffer()))
+        })
+      })
+    },
+  }
+}
 
 export default defineConfig({
   plugins: [
+    apiLokal(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
     react(),
     tailwindcss(),
