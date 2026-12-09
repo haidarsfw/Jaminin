@@ -15,7 +15,7 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| I8 | FAQ (Pak Rendy) | Dikerjakan. Satu halaman Pertanyaan umum yang dikelompokkan (Pembeli, Uang, Penjual); dari akun Penjual bagian Penjual tampil lebih dulu. Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan, Haidar menjawab. | |
+| I8 | FAQ (Pak Rendy) | Dikerjakan. Dua FAQ: FAQ Pembeli untuk pembeli dan FAQ Penjual untuk penjual, masing-masing paling banyak 10 pertanyaan umum yang diurutkan sesuai alur pakai (bukan disalin dari pertanyaan penguji). Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan dan pilihan jawaban, Haidar memilih. Isi final ada di bagian FAQ di bawah. | |
 | I9 | Tombol CS ke WhatsApp (Pak Rendy) | Belum dibahas | |
 | I7 | Chat CS, chat AI, chat pembeli dengan penjual (Pak Rendy) | Belum dibahas | |
 | I11 | Chat pembeli dengan penjual (Kayleena, Kel. E) | Belum dibahas | |
@@ -58,6 +58,29 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 | Hal | Keputusan | Perubahan |
 |---|---|---|
 | Halaman Masuk membingungkan bagi beberapa penguji (disampaikan Haidar, 9 Desember 2026) | Direvisi dan desainnya diperbaiki. Yang membingungkan: tidak tahu harus memilih akun yang mana, dan tiket kuning dikira bisa diketuk. Pilihan desain ditunjukkan ke Haidar lewat foto. | |
+
+## FAQ
+
+Satu kalimat tetap di bawah FAQ: pemberitahuan bahwa ini prototipe dan pembayarannya simulasi (bunyinya ditanyakan).
+
+### FAQ Pembeli (urut alur)
+
+| No | Pertanyaan | Jawaban yang dipilih Haidar |
+|---|---|---|
+| 1 | Apa itu Jaminin? | Jaminin adalah aplikasi untuk memesan makanan dan minuman dari tenant kantin BINUS @Bekasi. Pilih jam ambil, bayar di muka, lalu ambil sendiri tanpa antre. |
+| 2 | Siapa saja yang bisa pakai Jaminin? | Siapa saja yang membeli di kantin BINUS @Bekasi, termasuk mahasiswa, dosen, staf, dan tamu. |
+| 3 | Bagaimana cara memesan? | Pilih menu, pilih jam ambil, bayar, lalu simpan kode ambilnya. |
+| 4 | Jam ambil apa saja yang bisa dipilih? | Belum dijawab |
+| 5 | Bisa bayar pakai apa saja? | Belum dijawab |
+| 6 | Ada biaya tambahan? | Belum dijawab (menunggu keputusan I2) |
+| 7 | Bagaimana saya tahu pesanan sudah siap? | Belum dijawab |
+| 8 | Bagaimana cara mengambil pesanan? | Datang ke tenant pada jam ambil, tunjukkan kode ambil ke penjual, lalu pesananmu diserahkan. |
+| 9 | Bisakah pesanan dibatalkan? | Bisa, selama penjual belum mulai menyiapkan. Batalkan dari halaman pesanan, dan uangmu kembali penuh. |
+| 10 | Bagaimana cara daftar jadi mitra? | Belum dijawab. Keputusan: dibuatkan formulir Daftar jadi mitra (nama tenant, jenis, nama pemilik, nomor HP); pendaftar baru muncul di Tim Jaminin untuk disetujui. |
+
+### FAQ Penjual
+
+Belum dibahas.
 
 ## Daftar menu tambahan yang disetujui (D1 + I1)
 
