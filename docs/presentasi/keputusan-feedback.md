@@ -8,8 +8,8 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
-| D2 | Bug pemilihan jam (Fathan, Kel. C) | Bug, diperbaiki langsung | Roda jam di iPad dan laptop menunjuk jam yang berbeda dari jam yang dipakai karena tinggi barisnya dikunci 44 px. Tinggi baris kini dibaca dari layar. Dicek di HP 390 px, iPad 820 px (Safari), laptop 1024 dan 1440 px. Commit 3b952a2. |
-| D1 + I1 | Menu masih sedikit, tambah menu (Farras, Kel. A) | Belum dibahas | |
+| D2 | Bug pemilihan jam (Fathan, Kel. C) | Bug, diperbaiki langsung | Roda jam di iPad dan laptop menunjuk jam yang berbeda dari jam yang dipakai karena tinggi barisnya dikunci 44 px. Tinggi baris kini dibaca dari layar. Dicek di HP 390 px, iPad 820 px (Safari), laptop 1024 dan 1440 px. Commit 3b952a2. Fathan mencoba di laptop atau iPad, jadi penyebabnya cocok. Tambahan yang disetujui: kalau menit yang dipilih penuh, muncul kalimat singkat di bawah roda, misalnya "14.40 penuh, dipindah ke 14.45". |
+| D1 + I1 | Menu masih sedikit, tambah menu (Farras, Kel. A) | Dikerjakan. Menu boleh dikarang karena ini demo. Semua tenant jadi sekitar 5 menu sesuai daftar yang disetujui; Mamadora (6) dan Rustic Grill (5) tetap; Dapur Bu Rini jadi 4. Teks di halaman tenant menjadi "Menu, harga, dan lama menyiapkan adalah contoh untuk demo." | |
 
 ## Usulan
 
@@ -52,3 +52,26 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 | No | Poin | Keputusan | Catatan |
 |---|---|---|---|
 | L1 sampai L12 | Praktis, tanpa antre, ambil dengan kode, interaksi halus, rasa aplikasi, pesan dulu, metode bayar lengkap, otomatis, kabar Siap diambil, tampilan bersih | Belum dibahas | Setiap perubahan di atas tidak boleh merusak hal ini. |
+
+## Daftar menu tambahan yang disetujui (D1 + I1)
+
+Harga dan lama menyiapkan adalah contoh. Foto memakai foto stok berlisensi bebas seperti foto lama.
+
+| Tenant | Menu baru | Harga |
+|---|---|---|
+| Good Moments Coffee | Cappuccino (dingin atau panas) | Rp20.000 |
+| Pizzario 1$ Pizza | Margherita | Rp15.000 |
+| Pizzario 1$ Pizza | Chicken BBQ | Rp18.000 |
+| Bakso Malang Mahkota | Bakso Urat (pilihan mi) | Rp22.000 |
+| Bakso Malang Mahkota | Bakso Telur (pilihan mi) | Rp22.000 |
+| Bakso Malang Mahkota | Bakso Bakar | Rp18.000 |
+| Bakso Malang Mahkota | Es Teh Manis | Rp5.000 |
+| Mama Bento | Chicken Karaage | Rp24.000 |
+| Mie Ayam Bangka Asen | Mi Ayam Komplit (pangsit dan bakso) | Rp25.000 |
+| Mie Ayam Bangka Asen | Pangsit Goreng | Rp12.000 |
+| Mie Ayam Bangka Asen | Bakso Kuah | Rp15.000 |
+| Mie Ayam Bangka Asen | Es Teh Manis | Rp5.000 |
+| Warung Nusantara | Mie Rebus Tek Tek (level pedas) | Rp18.000 |
+| Warung Nusantara | Bihun Goreng | Rp18.000 |
+| Dapur Bu Rini (pendaftar) | Nasi Telur Balado | Rp15.000 |
+| Dapur Bu Rini (pendaftar) | Es Teh Manis | Rp5.000 |
