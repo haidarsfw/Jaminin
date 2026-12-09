@@ -14,6 +14,6 @@ export function homeOf(role: Role): '/' | '/penjual' | '/tim' {
 export function routeRole(pathname: string): Role | null {
   if (pathname.startsWith('/penjual')) return 'penjual'
   if (pathname.startsWith('/tim')) return 'tim'
-  if (pathname === '/notifikasi' || pathname === '/akun' || pathname === '/masuk' || pathname === '/bantuan') return null
+  if (pathname === '/notifikasi' || pathname === '/akun' || pathname === '/masuk' || pathname === '/bantuan' || pathname === '/daftar-mitra') return null
   return 'pembeli'
 }

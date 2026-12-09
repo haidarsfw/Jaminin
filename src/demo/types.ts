@@ -56,6 +56,8 @@ export type Tenant = {
   // Biaya bungkus sekali per pesanan Bungkus, diatur penjual (I2). Kosong pada data lama berarti bawaan Rp1.000.
   packagingFee?: number
   promo?: Promo
+  // Diisi kalau tenant mendaftar sendiri lewat halaman Daftar jadi mitra.
+  owner?: { name: string; phone: string }
 }
 
 export type OrderStatus = 'menunggu_bayar' | 'kedaluwarsa' | 'diterima' | 'disiapkan' | 'siap' | 'selesai' | 'dibatalkan'

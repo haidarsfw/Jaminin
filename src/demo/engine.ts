@@ -6,6 +6,8 @@ import {
   DemoError,
   linesSubtotal,
   MAX_QUANTITY,
+  NAME_LIMIT,
+  normalizePhone,
   NOTE_LIMIT,
   PACKAGING_FEE_MAX,
   PACKAGING_FEE_STEP,
@@ -14,6 +16,7 @@ import {
   paidAmount,
   PAYMENT_WINDOW_MINUTES,
   pickupMs,
+  PREP_LIMIT,
   priceLine,
   PROMO_LIMITS,
   PROMO_TIME_STEP,
@@ -26,7 +29,7 @@ import {
   normalizeCode,
 } from './rules'
 import { clockFromMs, clockLabel, dayLabel, MINUTE, wibDate } from './time'
-import type { CardBrand, DemoState, Promo, Notice, NoticeKind, Order, PihakChat, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, VaBank, Wallet } from './types'
+import type { CardBrand, DemoState, MenuItem, Promo, Notice, NoticeKind, Order, PihakChat, OrderLine, PayMethod, Report, ReportCategory, ReportStatus, Role, SavedCard, Tenant, VaBank, Wallet } from './types'
 
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID')
 const orderNo = (n?: number) => (n ? `#${String(n).padStart(3, '0')}` : '')
@@ -645,6 +648,72 @@ export function setItemAvailable(s: DemoState, itemId: string, available: boolea
     }
   }
   throw new DemoError('item_unavailable')
+}
+
+export type NewTenantInput = {
+  name: string
+  type: Tenant['type']
+  ownerName: string
+  phone: string
+  item: { name: string; price: number; prepMinutes: number }
+}
+
+const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'tenant'
+
+function cleanName(raw: string): string {
+  const name = raw.trim().replace(/\s+/g, ' ')
+  if (name.length < NAME_LIMIT.min || name.length > NAME_LIMIT.max) throw new DemoError('invalid_name')
+  return name
+}
+
+// Daftar jadi mitra: calon penjual mendaftar tanpa akun, lalu menunggu persetujuan tim. Jam buka, kuota, batas waktu
+// pesan, dan biaya bungkus memakai nilai bawaan yang bisa diubah penjual setelah disetujui.
+export function registerTenant(s: DemoState, input: NewTenantInput, now: number): Tenant {
+  const name = cleanName(input.name)
+  const ownerName = cleanName(input.ownerName)
+  const itemName = cleanName(input.item.name)
+  const phone = normalizePhone(input.phone)
+  if (!phone) throw new DemoError('invalid_phone')
+  if (!['makanan', 'minuman', 'keduanya'].includes(input.type)) throw new DemoError('invalid_setting')
+  const { price, prepMinutes } = input.item
+  if (!Number.isInteger(price) || price < 1000 || price > 500000 || price % 500 !== 0) throw new DemoError('invalid_price')
+  if (!Number.isInteger(prepMinutes) || prepMinutes < PREP_LIMIT.min || prepMinutes > PREP_LIMIT.max) throw new DemoError('invalid_setting')
+  if (s.tenants.some((t) => t.name.toLowerCase() === name.toLowerCase())) throw new DemoError('tenant_name_taken')
+
+  const base = slugify(name)
+  let slug = base
+  for (let n = 2; s.tenants.some((t) => t.slug === slug); n++) slug = `${base}-${n}`
+  const categoryId = `${slug}--menu`
+  const item: MenuItem = {
+    id: `${slug}--${slugify(itemName)}`,
+    tenantId: slug,
+    categoryId,
+    name: itemName,
+    price,
+    prepMinutes,
+    tags: [],
+    optionGroups: [],
+    available: true,
+  }
+  const tenant: Tenant = {
+    id: slug,
+    slug,
+    name,
+    description: `${itemName}.`,
+    kiosk: `Kantin BINUS @Bekasi, kios ${s.tenants.length + 1}`,
+    type: input.type,
+    status: 'menunggu',
+    cutoffMinutes: 5,
+    quota: 3,
+    hours: [{ open: 0, close: 24 * 60 - 1 / 60 }],
+    categories: [{ id: categoryId, name: input.type === 'minuman' ? 'Minuman' : input.type === 'makanan' ? 'Makanan' : 'Menu' }],
+    items: [item],
+    submittedAt: now,
+    owner: { name: ownerName, phone },
+  }
+  s.tenants.push(tenant)
+  notify(s, now, 'tim', 'pendaftaran_baru', 'Pendaftar penjual baru', `${name} menunggu persetujuan.`, '/tim/penjual', { tenantId: slug })
+  return tenant
 }
 
 export function reviewTenant(s: DemoState, tenantId: string, approve: boolean, reason: string, now: number): void {

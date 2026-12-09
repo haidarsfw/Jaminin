@@ -1,6 +1,6 @@
 import { DemoError } from '@/demo/rules'
 
-const MESSAGES: Record<string, string> = {
+export const MESSAGES: Record<string, string> = {
   unpaid_order_exists: 'Masih ada pesanan yang menunggu bayar. Selesaikan atau batalkan dulu.',
   tenant_unavailable: 'Tenant ini sedang tidak menerima pesanan.',
   tenant_paused: 'Tenant ini sedang tutup sementara. Coba lagi nanti atau pilih tenant lain.',
@@ -40,6 +40,9 @@ const MESSAGES: Record<string, string> = {
   story_too_long: 'Cerita maksimal 500 karakter.',
   report_not_found: 'Laporan tidak ditemukan.',
   invalid_price: 'Harga harus Rp1.000 sampai Rp500.000, kelipatan Rp500.',
+  invalid_name: 'Nama harus 2 sampai 40 huruf.',
+  invalid_phone: 'Nomor HP harus diawali 08 atau 62, 10 sampai 14 angka.',
+  tenant_name_taken: 'Nama tenant itu sudah dipakai. Pilih nama lain.',
   invalid_method: 'Metode bayar itu tidak tersedia. Pilih metode lain.',
   invalid_card: 'Data kartu tidak valid. Periksa lagi.',
   card_limit: 'Kartu tersimpan paling banyak 5. Hapus salah satu dulu.',

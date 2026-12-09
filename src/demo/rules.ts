@@ -6,6 +6,9 @@ export const SERVICE_FEE = 1000
 export const SELLER_FEE = 1000
 // Biaya bungkus per tenant (I2): sekali per pesanan Bungkus, Rp0 sampai Rp5.000 dengan langkah Rp500.
 export const PACKAGING_FEE_DEFAULT = 1000
+// Batas isian Daftar jadi mitra.
+export const NAME_LIMIT = { min: 2, max: 40 }
+export const PREP_LIMIT = { min: 1, max: 60 }
 export const PACKAGING_FEE_MAX = 5000
 export const PACKAGING_FEE_STEP = 500
 // Promo jam sepi (I4): persen 5% sampai 50% dengan langkah 5, atau Rp500 sampai Rp10.000 dengan langkah Rp500.
@@ -225,4 +228,10 @@ export function randomCode(length: number, random: () => number = Math.random): 
 
 export function normalizeCode(input: string): string {
   return input.toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+// Nomor HP Indonesia: 08… atau 62… (boleh +62), spasi dan tanda hubung diabaikan. Hasilnya angka saja, atau null.
+export function normalizePhone(raw: string): string | null {
+  const digits = raw.replace(/[\s-]/g, '').replace(/^\+/, '')
+  return /^(?:08\d{8,11}|628\d{8,11})$/.test(digits) ? digits : null
 }

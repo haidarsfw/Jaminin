@@ -49,6 +49,15 @@ function SellersPage() {
                     <p className="text-sm text-muted">{t.kiosk}</p>
                   </div>
                 </div>
+                {t.owner && (
+                  <p className="text-sm">
+                    <span className="text-muted">Pemilik</span> <span className="font-semibold">{t.owner.name}</span>
+                    <span className="text-muted"> · </span>
+                    <a href={`tel:${t.owner.phone}`} className="tabular font-semibold text-accent underline-offset-4 hover:underline">
+                      {t.owner.phone.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')}
+                    </a>
+                  </p>
+                )}
                 <div>
                   <h3 className="mb-2 text-sm font-semibold text-muted">Menu yang didaftarkan</h3>
                   <ul className="grid gap-x-8 gap-y-1.5 border-y border-line-soft py-3 md:grid-cols-2">

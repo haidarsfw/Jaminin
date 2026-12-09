@@ -81,10 +81,16 @@ function LoginPage() {
           ))}
         </ul>
         <p className="mt-6 text-sm text-muted md:text-base">Pembayaran di prototipe ini simulasi, tanpa uang sungguhan.</p>
-        <Link to="/bantuan" className="mt-2 -ml-1 inline-flex min-h-11 items-center gap-2 px-1 font-semibold text-accent underline-offset-4 hover:underline">
-          <Icon name="tanya" />
-          Pertanyaan umum
-        </Link>
+        <div className="mt-2 -ml-1 flex flex-wrap gap-x-6">
+          <Link to="/bantuan" className="inline-flex min-h-11 items-center gap-2 px-1 font-semibold text-accent underline-offset-4 hover:underline">
+            <Icon name="tanya" />
+            Pertanyaan umum
+          </Link>
+          <Link to="/daftar-mitra" className="inline-flex min-h-11 items-center gap-2 px-1 font-semibold text-accent underline-offset-4 hover:underline">
+            <Icon name="toko" />
+            Daftar jadi mitra
+          </Link>
+        </div>
       </section>
     </div>
   )

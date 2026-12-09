@@ -300,6 +300,8 @@ Setelah masuk dan melengkapi profil, calon penjual memilih "Daftarkan tenant" da
 
 Setelah dikirim, tenant berstatus "Menunggu persetujuan" dan belum tampil ke pembeli. Kalau ditolak, penjual melihat alasannya, memperbaiki data, lalu mengirim ulang (Usulan U9).
 
+Di demo (9 Desember 2026, formulir Daftar jadi mitra): formulir dibuka tanpa akun dari halaman Masuk dan hanya memuat nama tenant, jenis, nama pemilik, nomor HP, serta satu menu pertama (nama, harga, lama menyiapkan). Isian lain di atas memakai nilai bawaan yang bisa diubah penjual setelah disetujui.
+
 ### 7.2 Menangani pesanan sehari-hari
 
 1. Papan pesanan menampilkan pesanan hari ini, dikelompokkan per jam ambil, ditambah tab pesanan besok. Tiap kartu berisi nomor urut, jam ambil, nama pengambil, isi pesanan beserta pilihan tambahan, catatan, makan di sini atau bungkus, permintaan alat makan, dan statusnya.

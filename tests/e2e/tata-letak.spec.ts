@@ -40,6 +40,9 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await page.goto('/masuk')
       await kunjungi(page, hasil, 'masuk')
+      await page.goto('/daftar-mitra')
+      await page.getByRole('heading', { name: 'Daftar jadi mitra' }).waitFor()
+      await kunjungi(page, hasil, 'daftar jadi mitra')
       await login(page, 'Pembeli')
       await expect(page.getByRole('heading', { name: 'Mau makan apa di jeda nanti?' })).toBeVisible()
       await kunjungi(page, hasil, 'beranda')

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AkunRouteImport } from './routes/akun'
 import { Route as BantuanRouteImport } from './routes/bantuan'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DaftarMitraRouteImport } from './routes/daftar-mitra'
 import { Route as KeranjangRouteImport } from './routes/keranjang'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as NotifikasiRouteImport } from './routes/notifikasi'
@@ -48,6 +49,11 @@ const BantuanRoute = BantuanRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DaftarMitraRoute = DaftarMitraRouteImport.update({
+  id: '/daftar-mitra',
+  path: '/daftar-mitra',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KeranjangRoute = KeranjangRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/akun': typeof AkunRoute
   '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
+  '/daftar-mitra': typeof DaftarMitraRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
   '/notifikasi': typeof NotifikasiRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/akun': typeof AkunRoute
   '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
+  '/daftar-mitra': typeof DaftarMitraRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
   '/notifikasi': typeof NotifikasiRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/akun': typeof AkunRoute
   '/bantuan': typeof BantuanRoute
   '/checkout': typeof CheckoutRoute
+  '/daftar-mitra': typeof DaftarMitraRoute
   '/keranjang': typeof KeranjangRoute
   '/masuk': typeof MasukRoute
   '/notifikasi': typeof NotifikasiRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/bantuan'
     | '/checkout'
+    | '/daftar-mitra'
     | '/keranjang'
     | '/masuk'
     | '/notifikasi'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/bantuan'
     | '/checkout'
+    | '/daftar-mitra'
     | '/keranjang'
     | '/masuk'
     | '/notifikasi'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/bantuan'
     | '/checkout'
+    | '/daftar-mitra'
     | '/keranjang'
     | '/masuk'
     | '/notifikasi'
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   AkunRoute: typeof AkunRoute
   BantuanRoute: typeof BantuanRoute
   CheckoutRoute: typeof CheckoutRoute
+  DaftarMitraRoute: typeof DaftarMitraRoute
   KeranjangRoute: typeof KeranjangRoute
   MasukRoute: typeof MasukRoute
   NotifikasiRoute: typeof NotifikasiRoute
@@ -307,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daftar-mitra': {
+      id: '/daftar-mitra'
+      path: '/daftar-mitra'
+      fullPath: '/daftar-mitra'
+      preLoaderRoute: typeof DaftarMitraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/keranjang': {
@@ -460,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   AkunRoute: AkunRoute,
   BantuanRoute: BantuanRoute,
   CheckoutRoute: CheckoutRoute,
+  DaftarMitraRoute: DaftarMitraRoute,
   KeranjangRoute: KeranjangRoute,
   MasukRoute: MasukRoute,
   NotifikasiRoute: NotifikasiRoute,

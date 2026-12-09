@@ -42,7 +42,7 @@ Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Hai
 | Q6 | Menu habis langsung diperbarui (Atmam) | Dijawab di faq (Penjual nomor 5). | |
 | Q7 | Pemilik kantin tahu ada pesanan (Fauziah) | Dijawab di faq (Penjual nomor 1). | |
 | Q8 | Versi untuk pegawai kantin (Kayleena) | Bahan presentasi (slide cadangan tanya jawab). | |
-| Q9 | Tenant baru bisa ikut (Hanif) | Dijawab di faq (Pembeli nomor 10) dan formulir Daftar jadi mitra. | |
+| Q9 | Tenant baru bisa ikut (Hanif) | Dijawab di faq (Pembeli nomor 10) dan formulir Daftar jadi mitra. | Selesai (9 Desember). Tautan Daftar jadi mitra di halaman Masuk membuka formulir /daftar-mitra yang bisa diisi tanpa akun. Pendaftar muncul di Tim Jaminin, Penjual, lengkap dengan nama pemilik dan nomor HP, dan tampil di Beranda setelah disetujui. |
 | Q10 | Tenant yang tutup jam 7 (Ethel) | Bahan presentasi (slide cadangan tanya jawab). | |
 | Q11 | Kerja sama dengan stand (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
 | Q12 | Izin BINUS (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
@@ -79,6 +79,8 @@ Daftar jadi mitra:
 
 8. Isian: nama tenant, jenis (Makanan, Minuman, atau Makanan dan minuman), nama pemilik, nomor HP, dan satu menu pertama (nama, harga, lama menyiapkan) supaya tenant tidak tampil kosong di Beranda.
 9. Setelah dikirim muncul "Pendaftaran terkirim. Tim Jaminin akan memeriksanya." Pendaftar masuk ke Tim Jaminin, Penjual, yang sudah punya tombol Setujui dan Tolak. Setelah disetujui, tenantnya tampil di Beranda.
+
+Hasil (9 Desember): sesuai nomor 8 dan 9. Isian diperiksa sebelum dikirim: nama 2 sampai 40 huruf, nomor HP diawali 08 atau 62 (10 sampai 14 angka), harga Rp1.000 sampai Rp500.000 kelipatan Rp500 seperti harga menu lain, lama menyiapkan 1 sampai 60 menit, dan nama tenant tidak boleh sama dengan tenant yang sudah ada. Pendaftar ikut terbawa saat data demo dibuat ulang tiap hari. Usulan, perlu persetujuan: (a) tenant baru memakai nilai bawaan yang bisa diubah setelah disetujui: buka sepanjang hari, kuota 3 pesanan per jam ambil, batas waktu pesan 5 menit, biaya bungkus Rp1.000; (b) deskripsi tenant diisi otomatis dengan nama menu pertama, dan tenant tampil tanpa foto (ikon piring) sampai fotonya ada; (c) layar Pendaftaran terkirim punya tombol "Periksa sebagai Tim Jaminin" untuk mempercepat demo.
 
 Biaya bungkus (I2):
 

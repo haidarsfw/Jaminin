@@ -500,6 +500,61 @@ describe('biaya bungkus (I2)', () => {
   })
 })
 
+describe('daftar jadi mitra', () => {
+  const isian = { name: 'Kedai Senja', type: 'minuman' as const, ownerName: 'Bu Sari', phone: '0812-3456 7890', item: { name: 'Es Kopi Susu', price: 15000, prepMinutes: 4 } }
+
+  it('pendaftar menunggu persetujuan dengan nilai bawaan, dan tim diberi tahu', () => {
+    const s = state()
+    const t = engine.registerTenant(s, isian, NOW)
+    expect(t).toMatchObject({ slug: 'kedai-senja', status: 'menunggu', cutoffMinutes: 5, quota: 3, owner: { name: 'Bu Sari', phone: '081234567890' }, submittedAt: NOW })
+    expect(t.items).toEqual([expect.objectContaining({ name: 'Es Kopi Susu', price: 15000, prepMinutes: 4, available: true })])
+    expect(t.categories[0].name).toBe('Minuman')
+    expect(s.notices[0]).toMatchObject({ to: 'tim', kind: 'pendaftaran_baru', tenantId: 'kedai-senja', url: '/tim/penjual' })
+    expect(slotsFor(t, NOW, wibDate(NOW))).toEqual([])
+  })
+
+  it('setelah disetujui, tenant bisa dipesan', () => {
+    const s = state()
+    engine.registerTenant(s, isian, NOW)
+    engine.reviewTenant(s, 'kedai-senja', true, '', NOW)
+    const o = engine.createOrder(
+      s,
+      { tenantId: 'kedai-senja', pickupDate: '2026-12-01', pickupMinutes: 11 * 60 + 10, lines: [{ itemId: 'kedai-senja--es-kopi-susu', optionIds: [], quantity: 2 }], pickupName: 'Uji', dining: 'di_sini', cutlery: false, note: '' },
+      NOW,
+    )
+    expect(o.subtotal).toBe(30000)
+  })
+
+  it('menolak isian yang tidak sah dan nama yang sudah dipakai', () => {
+    const s = state()
+    const coba = (ubah: Partial<typeof isian>) => {
+      try {
+        engine.registerTenant(s, { ...isian, ...ubah }, NOW)
+        return 'ok'
+      } catch (e) {
+        return code(e)
+      }
+    }
+    expect(coba({ name: 'K' })).toBe('invalid_name')
+    expect(coba({ ownerName: ' ' })).toBe('invalid_name')
+    expect(coba({ phone: '12345' })).toBe('invalid_phone')
+    expect(coba({ phone: '0812' })).toBe('invalid_phone')
+    expect(coba({ item: { ...isian.item, price: 15200 } })).toBe('invalid_price')
+    expect(coba({ item: { ...isian.item, prepMinutes: 0 } })).toBe('invalid_setting')
+    expect(coba({ name: 'dapur bu rini' })).toBe('tenant_name_taken')
+    expect(coba({ phone: '+62 812 3456 7890' })).toBe('ok')
+    expect(coba({ name: 'KEDAI SENJA' })).toBe('tenant_name_taken')
+  })
+
+  it('pendaftar ikut terbawa saat hari berganti', () => {
+    const s = state()
+    engine.registerTenant(s, isian, NOW)
+    const next = rolloverState(s, wibToMs('2026-12-02', 7 * 60))
+    expect(next.tenants.find((t) => t.id === 'kedai-senja')?.status).toBe('menunggu')
+    expect(next.notices.some((n) => n.kind === 'pendaftaran_baru' && n.tenantId === 'kedai-senja')).toBe(true)
+  })
+})
+
 describe('promo jam sepi (I4)', () => {
   const pizza = 'pizzario-1-pizza'
   const cheese = 'pizzario-1-pizza--triple-cheese'

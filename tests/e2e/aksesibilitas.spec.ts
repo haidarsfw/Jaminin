@@ -5,6 +5,7 @@ import { login, noHorizontalScroll, openTenant } from './bantuan'
 // Pemeriksaan otomatis WCAG 2.2 AA dengan axe untuk halaman utama tiap peran, di tema terang dan gelap.
 const PAGES: { path: string; akun: string }[] = [
   { path: '/masuk', akun: '' },
+  { path: '/daftar-mitra', akun: '' },
   { path: '/', akun: 'pembeli' },
   { path: '/tenant/mama-bento', akun: 'pembeli' },
   { path: '/checkout', akun: 'pembeli' },

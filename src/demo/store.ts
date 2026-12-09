@@ -136,6 +136,7 @@ export const demo = {
   manualRefund: (orderId: string, amount: number, reason: string) => run((s, now) => void engine.manualRefund(s, orderId, amount, reason, now)),
   handover: (orderId: string, code: string) => run((s, now) => void engine.handover(s, orderId, code, now)),
   setItemAvailable: (itemId: string, available: boolean) => run((s) => engine.setItemAvailable(s, itemId, available)),
+  registerTenant: (input: engine.NewTenantInput) => run((s, now) => engine.registerTenant(s, input, now).name),
   reviewTenant: (tenantId: string, approve: boolean, reason = '') => run((s, now) => engine.reviewTenant(s, tenantId, approve, reason, now)),
   markRead: (ids: string[]) =>
     run((s) => {

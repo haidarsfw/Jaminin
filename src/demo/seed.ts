@@ -411,6 +411,10 @@ export function rolloverState(old: DemoState, nowMs: number): DemoState {
     }
     next.counters[key] = Math.max(next.counters[key] ?? 0, ...[...taken].map((n) => n ?? 0))
   }
+  // Tenant yang mendaftar sendiri tidak ada di data contoh, jadi dibawa utuh beserta kabar pendaftarannya.
+  const daftar = old.tenants.filter((t) => t.owner && !next.tenants.some((n) => n.id === t.id))
+  next.tenants.push(...daftar)
+  next.notices.push(...old.notices.filter((n) => n.kind.startsWith('pendaftaran_') && daftar.some((t) => t.id === n.tenantId)))
   next.orders.push(...kept)
   next.reports = (old.reports ?? []).filter((r) => kept.some((o) => o.id === r.orderId))
   // Kabar pembeli ikut terbawa. Kabar penjual untuk pesanan lama dianggap sudah dibaca, supaya alarm pesanan baru
