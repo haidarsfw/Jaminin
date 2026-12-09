@@ -2,6 +2,8 @@
 
 Sumber poin: `docs/presentasi/HANDOFF-FEEDBACK-KELAS.md` (uji kelas Selasa, 8 Desember 2026). Setiap poin diputuskan Haidar: dikerjakan sekarang, ditunda ke versi sungguhan, atau tidak dikerjakan. Kolom Perubahan diisi setelah pekerjaannya selesai dan menjadi bahan butir "apa yang sudah diubah" di presentasi expert 15 Desember 2026.
 
+Cara bertanya (arahan Haidar, 9 Desember 2026): hal kecil seperti isi teks ditanyakan sekaligus dalam satu daftar; hal besar, penting, dan soal tampilan ditanyakan satu per satu. Pratinjau di kotak pertanyaan tidak terlihat oleh Haidar, jadi isi pilihan ditulis di chat dan tampilan ditunjukkan lewat foto.
+
 Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu, lalu sisa daftar kerja, lalu bahan presentasi, lalu poles tampilan. Semua dikerjakan secepatnya tanpa batas unggah tertentu.
 
 ## Bug dan hal yang tidak jalan
@@ -61,7 +63,7 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 
 ## FAQ
 
-Satu kalimat tetap di bawah FAQ: pemberitahuan bahwa ini prototipe dan pembayarannya simulasi (bunyinya ditanyakan).
+Kalimat tetap di bawah kedua FAQ: "Jaminin masih prototipe. Pembayaran dan uang kembali di sini simulasi, tanpa uang sungguhan."
 
 ### FAQ Pembeli (urut alur)
 
@@ -70,17 +72,28 @@ Satu kalimat tetap di bawah FAQ: pemberitahuan bahwa ini prototipe dan pembayara
 | 1 | Apa itu Jaminin? | Jaminin adalah aplikasi untuk memesan makanan dan minuman dari tenant kantin BINUS @Bekasi. Pilih jam ambil, bayar di muka, lalu ambil sendiri tanpa antre. |
 | 2 | Siapa saja yang bisa pakai Jaminin? | Siapa saja yang membeli di kantin BINUS @Bekasi, termasuk mahasiswa, dosen, staf, dan tamu. |
 | 3 | Bagaimana cara memesan? | Pilih menu, pilih jam ambil, bayar, lalu simpan kode ambilnya. |
-| 4 | Jam ambil apa saja yang bisa dipilih? | Belum dijawab |
-| 5 | Bisa bayar pakai apa saja? | Belum dijawab |
-| 6 | Ada biaya tambahan? | Belum dijawab (menunggu keputusan I2) |
-| 7 | Bagaimana saya tahu pesanan sudah siap? | Belum dijawab |
+| 4 | Jam ambil apa saja yang bisa dipilih? | Tiap 5 menit, untuk hari ini atau besok. Jam paling awal sudah dihitung dari lama menyiapkan menumu, jadi pesanan pasti sempat disiapkan. |
+| 5 | Bisa bayar pakai apa saja? | QRIS, dompet digital (GoPay, OVO, DANA, ShopeePay), virtual account bank, kartu debit atau kredit, dan PayLater. Pembayaran dilakukan di muka, jadi belum bisa bayar tunai. |
+| 6 | Ada biaya tambahan? | Ada biaya layanan Rp1.000 per pesanan, tampil di ringkasan sebelum kamu membayar. Kalau pesanan batal, biaya ini ikut dikembalikan. (Disesuaikan lagi kalau biaya bungkus I2 dibuat.) |
+| 7 | Bagaimana saya tahu pesanan sudah siap? | Jaminin memberi kabar saat penjual menandai pesananmu siap diambil. Statusnya juga terlihat di halaman Pesanan. |
 | 8 | Bagaimana cara mengambil pesanan? | Datang ke tenant pada jam ambil, tunjukkan kode ambil ke penjual, lalu pesananmu diserahkan. |
 | 9 | Bisakah pesanan dibatalkan? | Bisa, selama penjual belum mulai menyiapkan. Batalkan dari halaman pesanan, dan uangmu kembali penuh. |
-| 10 | Bagaimana cara daftar jadi mitra? | Belum dijawab. Keputusan: dibuatkan formulir Daftar jadi mitra (nama tenant, jenis, nama pemilik, nomor HP); pendaftar baru muncul di Tim Jaminin untuk disetujui. |
+| 10 | Bagaimana cara daftar jadi mitra? | Isi formulir Daftar jadi mitra di halaman Masuk. Tim Jaminin memeriksa pendaftaranmu, dan tenantmu tampil di Beranda setelah disetujui. (Formulir baru: nama tenant, jenis, nama pemilik, nomor HP. Pendaftar muncul di Tim Jaminin untuk disetujui.) |
 
-### FAQ Penjual
+### FAQ Penjual (urut alur)
 
-Belum dibahas.
+| No | Pertanyaan | Jawaban yang disetujui Haidar |
+|---|---|---|
+| 1 | Bagaimana pesanan masuk? | Pesanan yang sudah dibayar langsung muncul di papan Pesanan dengan bunyi. Pesanan otomatis diterima, tanpa perlu dikonfirmasi. |
+| 2 | Pesanan mana yang disiapkan lebih dulu? | Papan Pesanan mengelompokkan pesanan per jam ambil. Siapkan mulai dari jam ambil yang paling dekat. |
+| 3 | Bagaimana memberi tahu pembeli bahwa pesanan siap? | Ketuk Tandai siap. Pembeli langsung mendapat kabar. |
+| 4 | Bagaimana menyerahkan pesanan? | Minta pembeli menunjukkan kode ambil. Ketik kodenya di Serahkan kode, lalu serahkan pesanannya. |
+| 5 | Bagaimana kalau menu habis? | Matikan menu itu di halaman Menu supaya tidak bisa dipesan. Kalau pesanan sudah terlanjur dibayar, tandai Habis di pesanan itu. Pembeli lalu memilih ganti menu, hapus menu, atau batal. |
+| 6 | Bisakah toko tutup sementara? | Bisa, lewat Tutup sementara. Selama tutup, pembeli tidak bisa memesan. Pesanan yang sudah masuk tetap dikerjakan. |
+| 7 | Bagaimana kalau kantin sedang ramai? | Tiap jam ambil hanya menerima 3 pesanan, jadi pesanan tidak menumpuk. |
+| 8 | Bisakah pembeli membatalkan atau menggeser jam ambil? | Bisa, selama pesanan belum mulai disiapkan. Pesanan yang batal hilang dari papan. Jam ambil yang digeser langsung terlihat di pesanan. |
+| 9 | Berapa potongan untuk penjual? | Rp1.000 per pesanan selesai. Pesanan yang batal tidak dipotong. |
+| 10 | Kapan uang penjualan diterima? | Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Di prototipe ini, pengirimannya masih simulasi. |
 
 ## Daftar menu tambahan yang disetujui (D1 + I1)
 
