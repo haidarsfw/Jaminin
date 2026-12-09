@@ -18,13 +18,13 @@ Urutan kerja minggu ini (keputusan Haidar, 9 Desember 2026): feedback lebih dulu
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
 | I8 | FAQ (Pak Rendy) | Dikerjakan. Dua FAQ: FAQ Pembeli untuk pembeli dan FAQ Penjual untuk penjual, masing-masing paling banyak 10 pertanyaan umum yang diurutkan sesuai alur pakai (bukan disalin dari pertanyaan penguji). Letaknya di Akun dan di halaman Masuk. Claude mengusulkan pertanyaan dan pilihan jawaban, Haidar memilih. Isi final ada di bagian FAQ di bawah. | |
-| I9 | Tombol CS ke WhatsApp (Pak Rendy) | Belum dibahas | |
-| I7 | Chat CS, chat AI, chat pembeli dengan penjual (Pak Rendy) | Belum dibahas | |
-| I11 | Chat pembeli dengan penjual (Kayleena, Kel. E) | Belum dibahas | |
-| I5 | Rekomendasi menu (Pak Rendy) | Belum dibahas | |
-| I6 | AI menawarkan menu sesuai jam dan rentang harga (Pak Rendy) | Belum dibahas | |
-| I10 | Dashboard penjual: cashflow, laporan, ekspor (Pak Rendy) | Belum dibahas | |
-| I2 | Biaya bungkus (Kayleena, Kel. E) | Belum dibahas | |
+| I9 | Tombol CS ke WhatsApp (Pak Rendy) | Dikerjakan. Tombol Hubungi tim Jaminin membuka WhatsApp tim di nomor 0878-3925-6171 (wa.me/6287839256171), nomor dari Haidar. Letaknya di bagian Bantuan Akun, di akhir FAQ, dan di lembar Laporkan masalah. | |
+| I7 | Chat CS, chat AI, chat pembeli dengan penjual (Pak Rendy) | Dikerjakan. Chat CS lewat WhatsApp (I9). Chat AI lewat asisten Tanya Jaminin (I5/I6). Chat pembeli dengan penjual seperti I11. | |
+| I11 | Chat pembeli dengan penjual (Kayleena, Kel. E) | Dikerjakan sebagai chat simulasi per pesanan dengan balasan cepat. Pesan pembeli muncul di akun Penjual pada perangkat yang sama dan bisa dibalas; ada pesan siap pakai seperti "Saya sudah di depan tenant" dan "Pesanan siap, silakan ambil". Tanpa server, chat tidak sampai ke HP lain. | |
+| I5 | Rekomendasi menu (Pak Rendy) | Dikerjakan dengan AI sungguhan (DeepSeek, saldo milik Haidar) lewat satu asisten Tanya Jaminin di Beranda. | |
+| I6 | AI menawarkan menu sesuai jam dan rentang harga (Pak Rendy) | Dikerjakan bersama I5. Pembeli mengetik kebutuhan (misalnya batas harga dan jam ambil); AI menyarankan menu yang benar-benar tersedia di jam itu dalam kartu yang bisa langsung diketuk, dan bisa menjawab pertanyaan seputar FAQ. Kunci API disimpan Haidar di Environment Variables Vercel, tidak di repo. Paket Vercel Hobby (dikonfirmasi Haidar) tidak bisa ditagih; pengaman dipasang supaya batas pemakaian tidak terlewati dan saldo DeepSeek tidak terkuras. | |
+| I10 | Dashboard penjual: cashflow, laporan, ekspor (Pak Rendy) | Dikerjakan. Halaman Laporan penjual dengan tab Harian, Bulanan, Tahunan: grafik penjualan, jumlah pesanan, menu terlaris, potongan, uang kembali, dan diterima bersih. Unduh PDF dan Excel. Data bulan dan tahun sebelumnya adalah data contoh berlabel. | |
+| I2 | Biaya bungkus (Kayleena, Kel. E) | Dikerjakan. Biaya bungkus sekali per pesanan saat memilih Bungkus, diatur tiap tenant oleh penjual dengan nilai bawaan Rp1.000. Uangnya untuk tenant dan ikut dikembalikan kalau pesanan batal. Aturan uang dan uji unit diperbarui. | |
 | I3 | Pakai QR, bukan kode (Kayleena, Kel. E) | Belum dibahas | |
 | I4 | Promo atau voucher (Justin, Kel. D) | Belum dibahas | |
 
