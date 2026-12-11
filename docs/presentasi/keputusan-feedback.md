@@ -116,7 +116,7 @@ Pertanyaan dan pujian:
 
 | Hal | Keputusan | Perubahan |
 |---|---|---|
-| Halaman Masuk membingungkan bagi beberapa penguji (disampaikan Haidar, 9 Desember 2026) | Direvisi dan desainnya diperbaiki. Yang membingungkan: tidak tahu harus memilih akun yang mana, dan tiket kuning dikira bisa diketuk. Pilihan desain ditunjukkan ke Haidar lewat foto. | |
+| Halaman Masuk membingungkan bagi beberapa penguji (disampaikan Haidar, 9 Desember 2026) | Direvisi dan desainnya diperbaiki. Yang membingungkan: tidak tahu harus memilih akun yang mana, dan tiket kuning dikira bisa diketuk. Pilihan desain ditunjukkan ke Haidar lewat foto. | Selesai (11 Desember). Haidar memilih Pembeli sebagai pilihan utama: kartu besar biru tua di bawah judul "Mau coba sebagai siapa?" dengan kalimat "Baru pertama kali? Mulai dari Pembeli." Penjual dan Tim Jaminin menjadi dua tombol kecil di bawah "Lihat dari sisi lain", ditambah saran urutan coba (pesan sebagai Pembeli, lalu ganti ke Penjual untuk melihat pesanan masuk). Tiket kuning tetap seperti sebelumnya atas pilihan Haidar. |
 
 ## FAQ
 

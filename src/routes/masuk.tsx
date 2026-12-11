@@ -14,10 +14,13 @@ export const Route = createFileRoute('/masuk')({
 
 const ICON: Record<Role, IconName> = { pembeli: 'pembeli', penjual: 'toko', tim: 'tim' }
 
-// Halaman pembuka demo: logo, slogan, contoh tiket kode ambil (yang didapat pembeli), dan tiga akun demo.
+// Halaman pembuka demo: logo, slogan, contoh tiket kode ambil (yang didapat pembeli), dan akun demo.
+// Pembeli dijadikan pilihan utama karena penguji bingung harus memilih akun yang mana (keputusan Haidar, 11 Desember 2026).
 function LoginPage() {
   const navigate = useNavigate()
   const { next } = Route.useSearch()
+  const pembeli = ACCOUNTS.find((a) => a.id === 'pembeli')
+  const lainnya = ACCOUNTS.filter((a) => a.id !== 'pembeli')
 
   function enter(role: Role) {
     demo.login(role)
@@ -56,30 +59,43 @@ function LoginPage() {
       </section>
       <section className="mx-auto w-full max-w-md flex-1 px-4 pt-28 pb-6 md:max-w-none md:flex-none md:px-0 md:pt-[8.5rem] md:pb-0 lg:flex lg:flex-col lg:justify-center lg:px-0 lg:pt-6" aria-labelledby="judul-masuk">
         <h2 id="judul-masuk" className="text-lg font-bold md:text-2xl">
-          Masuk sebagai
+          Mau coba sebagai siapa?
         </h2>
-        <p className="mt-1 text-sm text-muted md:text-base">Akun demo bisa diganti kapan saja dari tombol akun.</p>
-        {/* iPad tegak: tiga kartu akun berjajar memakai lebar layar; HP dan layar terbelah: bertumpuk. */}
-        <ul className="mt-4 space-y-3 md:mt-6 md:grid md:grid-cols-3 md:gap-4 md:space-y-0 lg:block lg:space-y-4">
-          {ACCOUNTS.map((a) => (
+        <p className="mt-1 text-sm text-muted md:text-base">Baru pertama kali? Mulai dari Pembeli.</p>
+        {pembeli && (
+          <button
+            type="button"
+            onClick={() => enter('pembeli')}
+            className="on-brand mt-4 flex min-h-24 w-full items-center gap-4 rounded-3xl bg-brand bg-(image:--brand-shade) px-5 py-4 text-left text-on-brand shadow-raised transition-[transform,scale] active:scale-[0.99] md:mt-6 md:p-6"
+          >
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning">
+              <Icon name="pembeli" size={28} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xl font-bold md:text-2xl">{pembeli.name}</span>
+              <span className="block text-sm text-on-brand-muted md:text-base">{pembeli.description}</span>
+            </span>
+            <Icon name="kanan" size={22} />
+          </button>
+        )}
+        <h3 className="mt-6 text-sm font-semibold text-muted md:text-base">Lihat dari sisi lain</h3>
+        <ul className="mt-2 grid grid-cols-2 gap-3">
+          {lainnya.map((a) => (
             <li key={a.id}>
               <button
                 type="button"
                 onClick={() => enter(a.id)}
-                className="kartu flex min-h-20 w-full items-center gap-4 rounded-3xl bg-surface px-4 py-3 text-left transition-[transform,scale,background-color] hover:bg-surface-2 active:scale-[0.99] md:h-full md:flex-col md:items-start md:p-5 lg:h-auto lg:flex-row lg:items-center lg:gap-5"
+                className="kartu flex h-full min-h-16 w-full items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-left transition-[transform,scale,background-color] hover:bg-surface-2 active:scale-[0.99] md:px-4"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-kuning text-on-kuning md:size-14">
-                  <Icon name={ICON[a.id]} size={26} />
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+                  <Icon name={ICON[a.id]} size={22} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold md:mt-2 md:text-xl lg:mt-0">{a.name}</span>
-                  <span className="block text-sm text-muted md:mt-1 md:text-base lg:mt-0.5">{a.description}</span>
-                </span>
-                <Icon name="kanan" size={20} className="text-muted md:hidden lg:block" />
+                <span className="font-bold">{a.name}</span>
               </button>
             </li>
           ))}
         </ul>
+        <p className="mt-4 text-sm text-muted md:text-base">Coba pesan sebagai Pembeli, lalu ganti ke Penjual lewat tombol akun untuk melihat pesananmu masuk.</p>
         <p className="mt-6 text-sm text-muted md:text-base">Pembayaran di prototipe ini simulasi, tanpa uang sungguhan.</p>
         <div className="mt-2 -ml-1 flex flex-wrap gap-x-6">
           <Link to="/bantuan" className="inline-flex min-h-11 items-center gap-2 px-1 font-semibold text-accent underline-offset-4 hover:underline">
