@@ -40,4 +40,4 @@ Vercel membaca `vercel.json`: build `npm run build`, keluaran `dist`, dan semua 
 
 ## Foto
 
-Foto menu adalah foto stok berlisensi bebas dari Unsplash dan Pexels, bukan foto asli tenant. Nama fotografer dan tautannya ada di `src/demo/photos.ts`.
+Foto menu adalah foto stok berlisensi bebas dari Unsplash dan Pexels, ditambah foto domain publik (CC0) dari StockSnap, Flickr, rawpixel, dan WordPress Photo Directory untuk menu tambahan Desember. Bukan foto asli tenant. Foto Telur Balado oleh Gary Soup di Flickr memakai lisensi CC BY 2.0 (https://creativecommons.org/licenses/by/2.0/). Nama fotografer dan tautan semua foto ada di `src/demo/photos.ts`.

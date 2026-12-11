@@ -1,6 +1,12 @@
-// Asal foto contoh di public/foto. Semua foto stok berlisensi bebas (Unsplash License dan Pexels License),
-// dipotong 4:3 dan dikompres ke WebP 640 px. Bukan foto asli tenant.
-export type PhotoCredit = { file: string; photographer: string; source: 'Unsplash' | 'Pexels'; page: string }
+// Asal foto contoh di public/foto. Semua foto stok berlisensi bebas (Unsplash License, Pexels License, atau domain publik
+// CC0 lewat Openverse untuk menu tambahan Desember; satu foto CC BY 2.0 yang wajib mencantumkan nama), dipotong 4:3 dan dikompres ke WebP 640 px. Bukan foto asli tenant.
+export type PhotoCredit = {
+  file: string
+  photographer: string
+  source: 'Unsplash' | 'Pexels' | 'StockSnap' | 'Flickr' | 'rawpixel' | 'WordPress Photo Directory'
+  license?: 'CC0' | 'Public Domain Mark' | 'CC BY 2.0'
+  page: string
+}
 
 export const PHOTO_CREDITS: PhotoCredit[] = [
   { file: 'kopi-susu.webp', photographer: "Suryadhityas", source: 'Unsplash', page: 'https://unsplash.com/photos/a-tall-glass-filled-with-liquid-sitting-on-top-of-a-wooden-table-tno6eSEQ1EI' },
@@ -32,4 +38,19 @@ export const PHOTO_CREDITS: PhotoCredit[] = [
   { file: 'kwetiau-goreng.webp', photographer: "Ahmad Shakir Shamsulbadri", source: 'Pexels', page: 'https://www.pexels.com/photo/delicious-malaysian-char-kway-teow-on-plate-38467981/' },
   { file: 'nasi-rames.webp', photographer: "Mufid Majnun", source: 'Unsplash', page: 'https://unsplash.com/photos/a-plate-of-food-PHOf-72Iw-A' },
   { file: 'sayur-lodeh.webp', photographer: "ds rexy", source: 'Pexels', page: 'https://www.pexels.com/photo/traditional-indonesian-vegetable-soup-in-black-bowl-36957554/' },
+  // Menu tambahan D1 (Desember 2026), dicari lewat Openverse dengan saringan CC0 dan domain publik.
+  { file: 'cappuccino.webp', photographer: "Hello Goodbye", source: 'StockSnap', license: 'CC0', page: 'https://stocksnap.io/photo/coffee-cappuccino-UXO5P8KFS5' },
+  { file: 'margherita.webp', photographer: "Cole Kennedy", source: 'Flickr', license: 'Public Domain Mark', page: 'https://www.flickr.com/photos/123529748@N03/16754522983' },
+  { file: 'chicken-bbq.webp', photographer: "Cole Kennedy", source: 'Flickr', license: 'Public Domain Mark', page: 'https://www.flickr.com/photos/123529748@N03/18092872879' },
+  { file: 'es-teh-manis.webp', photographer: "Saigon Time", source: 'Flickr', license: 'CC0', page: 'https://www.flickr.com/photos/117673294@N04/43670804651' },
+  { file: 'chicken-karaage.webp', photographer: "rawpixel (tanpa nama)", source: 'rawpixel', license: 'CC0', page: 'https://www.rawpixel.com/image/5939885/free-public-domain-cc0-photo' },
+  { file: 'mi-ayam-komplit.webp', photographer: "rawpixel (tanpa nama)", source: 'rawpixel', license: 'CC0', page: 'https://www.rawpixel.com/image/3304380/free-photo-image-chinese-food-malaysia-chop-stick' },
+  { file: 'mie-rebus.webp', photographer: "Foodie Girl", source: 'StockSnap', license: 'CC0', page: 'https://stocksnap.io/photo/ramen-noodles-KKMQPWQK6H' },
+  { file: 'bihun-goreng.webp', photographer: "chooyutshing", source: 'Flickr', license: 'Public Domain Mark', page: 'https://www.flickr.com/photos/25802865@N08/55294979047' },
+  { file: 'bakso-urat.webp', photographer: "rawpixel (tanpa nama)", source: 'rawpixel', license: 'CC0', page: 'https://www.rawpixel.com/image/5905520/photo-image-public-domain-food-free' },
+  { file: 'bakso-kuah.webp', photographer: "Faisal Ahammad", source: 'WordPress Photo Directory', license: 'CC0', page: 'https://wordpress.org/photos/photo/44865b8d7d/' },
+  { file: 'bakso-bakar.webp', photographer: "sarahstierch", source: 'Flickr', license: 'CC0', page: 'https://www.flickr.com/photos/7633518@N08/54131806670' },
+  { file: 'pangsit-goreng.webp', photographer: "Manjil Aryal", source: 'WordPress Photo Directory', license: 'CC0', page: 'https://wordpress.org/photos/photo/808697a13f/' },
+  { file: 'bakso-telur.webp', photographer: "rawpixel (tanpa nama)", source: 'rawpixel', license: 'CC0', page: 'https://www.rawpixel.com/image/5918976/image-public-domain-food-free' },
+  { file: 'telur-balado.webp', photographer: "Gary Soup", source: 'Flickr', license: 'CC BY 2.0', page: 'https://www.flickr.com/photos/87117631@N00/1088225259' },
 ]

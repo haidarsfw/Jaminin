@@ -1,5 +1,6 @@
 import { PACKAGING_FEE_DEFAULT, packagingFeeOf, priceLine, promoAt, promoDiscount, randomCode, SELLER_FEE, SERVICE_FEE, linesSubtotal, orderMoney, PAYMENT_WINDOW_MINUTES } from './rules'
 import { addDays, ceilToSlot, MINUTE, wibDate, wibMinutes, wibToMs } from './time'
+import { PHOTO_CREDITS } from './photos'
 import type { Category, DemoState, MenuItem, Order, OptionGroup, Promo, Tenant } from './types'
 
 // Data contoh: 8 tenant asli kantin BINUS @Bekasi dengan menu dan harga contoh, ditambah satu pendaftar baru
@@ -20,6 +21,8 @@ const suhu: SeedGroup = { name: 'Suhu', min: 1, max: 1, options: [{ name: 'Dingi
 const pedasAngka: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{ name: 'Tidak pedas' }, { name: 'Level 1' }, { name: 'Level 2' }, { name: 'Level 3' }] }
 const pedasKata: SeedGroup = { name: 'Level pedas', min: 1, max: 1, options: [{ name: 'Tidak pedas' }, { name: 'Sedang' }, { name: 'Pedas' }] }
 const extraKeju: SeedGroup = { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra keju', price_delta: 3000 }] }
+const pilihanMi: SeedGroup = { name: 'Pilihan mi', min: 1, max: 1, options: [{ name: 'Mi kuning' }, { name: 'Bihun' }, { name: 'Tanpa mi' }] }
+const esTeh: SeedItem = { name: 'Es Teh Manis', price: 5000, prep: 2, tags: ['dingin'] }
 
 // Deskripsi tenant sengaja sepanjang kira-kira 45 huruf supaya di kartu Beranda selalu tepat dua baris di semua layar
 // (permintaan Haidar, 7 Desember 2026). Ukur ulang di 320 px sebelum mengubahnya.
@@ -30,6 +33,7 @@ const TENANTS: SeedTenant[] = [
       { name: 'Kopi', items: [
         { name: 'Kopi Susu', price: 18000, prep: 4, groups: [suhu, { name: 'Gula', min: 1, max: 1, options: [{ name: 'Normal' }, { name: 'Kurang manis' }, { name: 'Tanpa gula' }] }, { name: 'Tambahan', min: 0, max: 1, options: [{ name: 'Extra shot', price_delta: 5000 }] }] },
         { name: 'Americano', price: 15000, prep: 3, groups: [suhu] },
+        { name: 'Cappuccino', price: 20000, prep: 4, groups: [suhu] },
       ] },
       { name: 'Minuman lain', items: [{ name: 'Matcha Latte', price: 22000, prep: 5, tags: ['dingin'] }] },
       { name: 'Roti', items: [{ name: 'Roti Mentega', price: 12000, prep: 2 }] },
@@ -42,6 +46,8 @@ const TENANTS: SeedTenant[] = [
         { name: 'Truffle Mushroom', price: 18000, prep: 8, tags: ['panas'], groups: [extraKeju] },
         { name: 'Triple Cheese', price: 16000, prep: 8, tags: ['panas'] },
         { name: 'Pepperoni', price: 17000, prep: 8, tags: ['panas'], groups: [extraKeju] },
+        { name: 'Margherita', price: 15000, prep: 8, tags: ['panas'], groups: [extraKeju] },
+        { name: 'Chicken BBQ', price: 18000, prep: 8, tags: ['panas'], groups: [extraKeju] },
       ] },
     ],
   },
@@ -76,8 +82,12 @@ const TENANTS: SeedTenant[] = [
     slug: 'bakso-malang-mahkota', name: 'Bakso Malang Mahkota', type: 'makanan', description: 'Bakso malang berkuah, pakai mi atau bihun.',
     categories: [
       { name: 'Bakso', items: [
-        { name: 'Bakso Malang', price: 20000, prep: 5, tags: ['panas'], groups: [{ name: 'Pilihan mi', min: 1, max: 1, options: [{ name: 'Mi kuning' }, { name: 'Bihun' }, { name: 'Tanpa mi' }] }] },
+        { name: 'Bakso Malang', price: 20000, prep: 5, tags: ['panas'], groups: [pilihanMi] },
+        { name: 'Bakso Urat', price: 22000, prep: 5, tags: ['panas'], groups: [pilihanMi] },
+        { name: 'Bakso Telur', price: 22000, prep: 5, tags: ['panas'], groups: [pilihanMi] },
+        { name: 'Bakso Bakar', price: 18000, prep: 7 },
       ] },
+      { name: 'Minuman', items: [esTeh] },
     ],
   },
   {
@@ -88,6 +98,7 @@ const TENANTS: SeedTenant[] = [
         { name: 'Chicken Katsu', price: 25000, prep: 10 },
         { name: 'Teriyaki', price: 25000, prep: 10 },
         { name: 'Chicken Wings', price: 20000, prep: 9 },
+        { name: 'Chicken Karaage', price: 24000, prep: 9 },
       ] },
     ],
   },
@@ -96,7 +107,13 @@ const TENANTS: SeedTenant[] = [
     categories: [
       { name: 'Mi ayam', items: [
         { name: 'Mi Ayam', price: 18000, prep: 6, groups: [{ name: 'Tambahan', min: 0, max: 2, options: [{ name: 'Pangsit', price_delta: 3000 }, { name: 'Bakso', price_delta: 4000 }] }] },
+        { name: 'Mi Ayam Komplit', price: 25000, prep: 7, description: 'Mi ayam dengan pangsit dan bakso.' },
       ] },
+      { name: 'Lainnya', items: [
+        { name: 'Pangsit Goreng', price: 12000, prep: 5 },
+        { name: 'Bakso Kuah', price: 15000, prep: 5, tags: ['panas'] },
+      ] },
+      { name: 'Minuman', items: [esTeh] },
     ],
   },
   {
@@ -106,6 +123,8 @@ const TENANTS: SeedTenant[] = [
         { name: 'Nasi Goreng Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
         { name: 'Mie Goreng Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
         { name: 'Kwetiau Goreng', price: 20000, prep: 9 },
+        { name: 'Mie Rebus Tek Tek', price: 18000, prep: 8, tags: ['pedas'], groups: [pedasKata] },
+        { name: 'Bihun Goreng', price: 18000, prep: 8 },
       ] },
     ],
   },
@@ -118,7 +137,9 @@ const APPLICANT: SeedTenant = {
     { name: 'Nasi rames', items: [
       { name: 'Nasi Rames Ayam', price: 20000, prep: 6 },
       { name: 'Nasi Sayur Lodeh', price: 15000, prep: 5 },
+      { name: 'Nasi Telur Balado', price: 15000, prep: 5 },
     ] },
+    { name: 'Minuman', items: [esTeh] },
   ],
 }
 
@@ -133,6 +154,8 @@ const ITEM_PHOTO: Record<string, string> = {
   'mie-goreng-tek-tek': 'mie-goreng',
   'nasi-rames-ayam': 'nasi-rames',
   'nasi-sayur-lodeh': 'sayur-lodeh',
+  'mie-rebus-tek-tek': 'mie-rebus',
+  'nasi-telur-balado': 'telur-balado',
 }
 const TENANT_PHOTO: Record<string, string> = {
   'good-moments-coffee': 'kopi-susu',
@@ -146,6 +169,8 @@ const TENANT_PHOTO: Record<string, string> = {
   'dapur-bu-rini': 'nasi-rames',
 }
 const photoPath = (key: string) => `/foto/${key}.webp`
+// Menu tanpa berkas foto (misalnya tenant dari formulir Daftar jadi mitra) memakai ikon pengganti di kartu menu.
+const ADA_FOTO = new Set(PHOTO_CREDITS.map((p) => p.file.replace(/\.webp$/, '')))
 
 // Promo jam sepi contoh (I4, keputusan Haidar 9 Desember 2026).
 const PROMO_CONTOH: Record<string, Promo> = {
@@ -168,7 +193,8 @@ function buildTenant(seed: SeedTenant, index: number, status: Tenant['status']):
         maxSelect: g.max,
         options: g.options.map((o, oi) => ({ id: `${id}--g${gi}o${oi}`, name: o.name, priceDelta: o.price_delta ?? 0 })),
       }))
-      const photo = photoPath(ITEM_PHOTO[slugify(it.name)] ?? slugify(it.name))
+      const kunciFoto = ITEM_PHOTO[slugify(it.name)] ?? slugify(it.name)
+      const photo = ADA_FOTO.has(kunciFoto) ? photoPath(kunciFoto) : undefined
       items.push({ id, tenantId: seed.slug, categoryId, name: it.name, description: it.description, price: it.price, prepMinutes: it.prep, tags: it.tags ?? [], optionGroups, available: true, photo })
     }
   }

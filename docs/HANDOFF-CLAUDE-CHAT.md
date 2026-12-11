@@ -307,7 +307,7 @@ Delapan tenant memakai nama asli tenant kantin BINUS @Bekasi. Menu diambil dari 
 Tambahan:
 
 - Dapur Bu Rini (Nasi Rames Ayam, Nasi Sayur Lodeh) adalah pendaftar rekaan untuk memperagakan persetujuan penjual.
-- Foto makanan adalah foto stok berlisensi bebas dari Unsplash dan Pexels, bukan foto asli tenant.
+- Foto makanan adalah foto stok berlisensi bebas dari Unsplash, Pexels, dan sumber domain publik lain, bukan foto asli tenant.
 - Data dibuat ulang setiap hari, lengkap dengan pesanan contoh dari pembeli rekaan yang jamnya menyesuaikan jam saat aplikasi dibuka. Beberapa jam ambil di Mama Bento sengaja dibuat penuh supaya aturan kuota bisa diperagakan.
 - Pesanan Pembeli yang sudah dibayar untuk hari ini atau besok ikut terbawa saat hari berganti.
 - Angka di ringkasan tim berlabel data contoh dan tidak boleh dipakai sebagai data asli di presentasi.
