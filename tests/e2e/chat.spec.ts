@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
+import { buka, login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 const PAGI = new Date('2026-12-01T10:47:00+07:00')
 
@@ -32,7 +32,7 @@ test('chat pembeli dan penjual selama pesanan berjalan', async ({ page }) => {
   await chat.getByRole('button', { name: 'Tutup' }).click()
 
   await switchAccount(page, 'Penjual')
-  await page.goto('/penjual?tenant=mama-bento')
+  await buka(page, '/penjual?tenant=mama-bento')
   const kartu = page.locator('article', { hasText: 'Haidar' }).filter({ visible: true }).first()
   await expect(kartu.getByText('2 pesan baru dari pembeli')).toBeVisible()
   await expect(kartu.getByText('Nasinya sedikit saja')).toBeVisible()
@@ -46,9 +46,10 @@ test('chat pembeli dan penjual selama pesanan berjalan', async ({ page }) => {
   await expect(kartu.getByRole('button', { name: 'Chat', exact: true })).toBeVisible()
 
   await switchAccount(page, 'Pembeli')
-  await page.goto('/notifikasi')
-  await expect(page.getByText('Pesan dari Mama Bento')).toBeVisible()
-  await page.goto(halamanPesanan)
+  await buka(page, '/notifikasi')
+  // Notifikasi membuka halaman pesanan di dalam aplikasi.
+  await page.getByText('Pesan dari Mama Bento').click()
+  await page.waitForURL((u) => u.pathname === halamanPesanan)
   await page.getByRole('button', { name: 'Chat penjual 1 pesan baru' }).click()
   await expect(page.getByRole('dialog', { name: 'Chat Mama Bento' }).getByText('Pesanan siap, silakan ambil')).toBeVisible()
   await page.getByRole('dialog', { name: 'Chat Mama Bento' }).getByRole('button', { name: 'Tutup' }).click()
@@ -56,7 +57,7 @@ test('chat pembeli dan penjual selama pesanan berjalan', async ({ page }) => {
 
   // Pesanan selesai: tombol chat hilang di kedua sisi.
   await switchAccount(page, 'Penjual')
-  await page.goto('/penjual?tenant=mama-bento')
+  await buka(page, '/penjual?tenant=mama-bento')
   await page.getByRole('button', { name: 'Serahkan kode' }).filter({ visible: true }).click()
   const serah = page.getByRole('dialog', { name: 'Serahkan dengan kode' })
   await serah.getByLabel('Kode ambil').fill(kode)
@@ -66,7 +67,7 @@ test('chat pembeli dan penjual selama pesanan berjalan', async ({ page }) => {
   await serah.getByRole('button', { name: 'Tutup' }).last().click()
   await expect(serah).toBeHidden()
   await switchAccount(page, 'Pembeli')
-  await page.goto(halamanPesanan)
+  await buka(page, halamanPesanan)
   await expect(page.getByRole('button', { name: /^Chat penjual/ })).toHaveCount(0)
   expect(errors, errors.join('\n')).toEqual([])
 })

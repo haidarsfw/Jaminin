@@ -82,6 +82,11 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
   },
+  // Pustaka yang dimuat saat tombol ditekan disiapkan sejak server dev menyala. Tanpa ini, Vite baru menemukannya
+  // saat Unduh atau Pindai QR ditekan lalu memuat ulang halaman, dan tekanan pertama hilang.
+  optimizeDeps: {
+    include: ['jspdf', 'jspdf-autotable', 'fflate', 'qr-scanner'],
+  },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',

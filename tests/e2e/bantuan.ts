@@ -1,13 +1,40 @@
 import { expect, type Page } from '@playwright/test'
 
+// WebKit di container sesekali gagal memuat berkas dari server dev dengan galat ini, sehingga aplikasi tidak tampil.
+// Itu galat container, bukan galat aplikasi; tidak terjadi di Safari sungguhan.
+const GALAT_WEBKIT = 'WebKit encountered an internal error'
+
 // Galat console dicatat; uji gagal kalau ada satu pun.
 export function watchErrors(page: Page): string[] {
   const errors: string[] = []
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text())
+    if (m.type() === 'error' && !m.text().includes(GALAT_WEBKIT)) errors.push(m.text())
   })
   page.on('pageerror', (e) => errors.push(e.message))
   return errors
+}
+
+// page.goto yang diulang sekali kalau WebKit container gagal memuat halaman atau berkasnya.
+export async function buka(page: Page, url: string): Promise<void> {
+  let galat = false
+  const catat = (m: { text(): string }) => {
+    if (m.text().includes(GALAT_WEBKIT)) galat = true
+  }
+  page.on('console', catat)
+  try {
+    const berhasil = await page.goto(url).then(
+      () => true,
+      (e) => {
+        if (!String(e).includes(GALAT_WEBKIT)) throw e
+        return false
+      },
+    )
+    // Navigasi gagal: halaman lama masih tampil. Navigasi jalan tetapi berkasnya gagal: layar pembuka tidak pernah hilang.
+    const tampil = berhasil && (await page.locator('#isi').waitFor({ timeout: 10_000 }).then(() => true, () => false))
+    if (!berhasil || (!tampil && galat)) await page.goto(url)
+  } finally {
+    page.off('console', catat)
+  }
 }
 
 export async function noHorizontalScroll(page: Page): Promise<void> {

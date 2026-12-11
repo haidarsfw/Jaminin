@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { login, noHorizontalScroll, openTenant } from './bantuan'
+import { buka, login, noHorizontalScroll, openTenant } from './bantuan'
 
 // Pemeriksaan otomatis WCAG 2.2 AA dengan axe untuk halaman utama tiap peran, di tema terang dan gelap.
 const PAGES: { path: string; akun: string }[] = [
@@ -18,17 +18,6 @@ const PAGES: { path: string; akun: string }[] = [
   { path: '/tim/penjual', akun: 'tim' },
   { path: '/tim/laporan', akun: 'tim' },
 ]
-
-// WebKit di container sesekali menolak navigasi penuh ke server dev dengan "WebKit encountered an internal error"
-// (tidak terulang dalam 100 percobaan di luar runner). Navigasi diulang sekali hanya untuk galat itu.
-async function buka(page: Page, url: string) {
-  try {
-    await page.goto(url)
-  } catch (e) {
-    if (!String(e).includes('WebKit encountered an internal error')) throw e
-    await page.goto(url)
-  }
-}
 
 async function seriousViolations(page: Page, where: string) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
