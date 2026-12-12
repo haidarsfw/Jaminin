@@ -941,7 +941,7 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
 /* Pita jaminin di sisi kiri tiket. Di tema gelap dan di panel biru halaman Masuk warnanya tetap biru tua; garis
    sorot putih tipis di tepinya memisahkan pita dari latar gelap (pilihan Haidar). */
 .tiket-pita {
-  background: linear-gradient(180deg, #252e3b, var(--c-on-kuning));
+  background: linear-gradient(180deg, #252e3b, var(--c-on-kuning)) var(--c-on-kuning);
   color: var(--c-kuning);
 }
 

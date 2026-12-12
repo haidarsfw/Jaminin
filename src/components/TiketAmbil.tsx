@@ -29,7 +29,7 @@ export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lep
     <div className={`@container tiket-bayang tiket-bayang-tebal ${className}`}>
       <div className="tiket tiket-tebal grid grid-cols-[auto_minmax(0,1fr)_var(--sobek)] rounded-3xl text-on-kuning [--sobek:6.25rem] min-[380px]:[--sobek:7rem] @[23rem]:[--sobek:30cqi]">
         {/* Tulisan tegak memakai cqw: cqi di writing-mode vertikal mengukur tinggi, bukan lebar tiket. */}
-        <div className={`tiket-pita flex w-8 flex-col items-center justify-between py-3 @[23rem]:w-[8cqi] @[23rem]:py-[5cqi] ${bertepi ? 'tiket-pita-tepi' : ''}`}>
+        <div className={`tiket-pita flex w-8 flex-col rounded-l-lg items-center justify-between py-3 @[23rem]:w-[8cqi] @[23rem]:py-[5cqi] ${bertepi ? 'tiket-pita-tepi' : ''}`}>
           <LogoMark size={16} />
           <Wordmark className="rotate-180 text-[0.8125rem] leading-none [writing-mode:vertical-rl] @[23rem]:text-[max(0.8125rem,3.3cqw)]" />
         </div>
@@ -38,10 +38,11 @@ export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lep
             <span className="truncate">{judul}</span>
             <span className="tabular shrink-0">{nomor}</span>
           </p>
-          <p data-testid={testId} className="tiket-tinta tabular mt-1 font-display text-[2.25rem] leading-none font-extrabold tracking-[0.1em] min-[380px]:text-[2.5rem] @[23rem]:mt-[1.5cqi] @[23rem]:text-[12cqi]">
+          <p data-testid={testId} className="tiket-tinta tabular mt-2 font-display text-[2.25rem] leading-none font-extrabold tracking-[0.1em] min-[380px]:text-[2.5rem] @[23rem]:mt-[2.5cqi] @[23rem]:text-[12cqi]">
             {kode}
           </p>
-          <dl className="mt-2.5 flex gap-4 border-t border-dashed border-on-kuning/25 pt-2 @[23rem]:mt-[3.5cqi] @[23rem]:gap-[6cqi] @[23rem]:pt-[2.5cqi] @[23rem]:[&_dd]:text-[max(1rem,5cqi)] @[23rem]:[&_dt]:text-[max(0.75rem,3.3cqi)]">
+          {/* Di HP 320 px Atas nama turun ke baris baru, supaya nama tidak terpotong. */}
+          <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-dashed border-on-kuning/25 pt-2 @[23rem]:mt-[3.5cqi] @[23rem]:gap-x-[6cqi] @[23rem]:pt-[2.5cqi] @[23rem]:[&_dd]:text-[max(1rem,5cqi)] @[23rem]:[&_dt]:text-[max(0.75rem,3.3cqi)]">
             <div className="shrink-0">
               <dt className="text-xs font-semibold whitespace-nowrap text-on-kuning/70">Jam ambil</dt>
               <dd className="tabular font-extrabold whitespace-nowrap">
@@ -59,7 +60,7 @@ export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lep
             <QRCodeSVG value={qr} size={80} level="L" aria-label={`QR kode ambil ${kode}`} className={`size-16 min-[380px]:size-[4.5rem] @[23rem]:size-[19cqi] ${lepas ? 'invisible' : ''}`} />
           </div>
           {petunjuk && (
-            <p aria-hidden="true" className="text-center text-[0.6875rem] leading-tight font-semibold text-on-kuning/70 @[23rem]:text-[max(0.6875rem,2.6cqi)]">
+            <p aria-hidden="true" className="text-center text-[0.71875rem] leading-tight font-semibold text-on-kuning/70 @[23rem]:text-[max(0.71875rem,2.6cqi)]">
               {petunjuk}
             </p>
           )}
