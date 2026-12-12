@@ -58,7 +58,12 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
       await kunjungi(page, hasil, 'checkout')
       await page.getByRole('button', { name: /^Bayar Rp/ }).first().click()
-      await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
+      // Tes memakai jam nyata. Kalau tes melewati batas 5 menit, jam ambil jadi mepet dan aplikasi menawarkan pindah.
+      const bayar = page.getByRole('heading', { name: 'Bayar pesanan' })
+      const pindah = page.getByRole('button', { name: 'Ya, pindah' })
+      await expect(bayar.or(pindah)).toBeVisible()
+      if (await pindah.isVisible()) await pindah.click()
+      await expect(bayar).toBeVisible()
       await kunjungi(page, hasil, 'bayar')
       await page.getByRole('button', { name: /^Bayar sekarang/ }).click()
       await expect(page.getByText('Kode ambil', { exact: true })).toBeVisible()

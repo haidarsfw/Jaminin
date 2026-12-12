@@ -35,14 +35,14 @@ Di dalam feedback, poin dari dosen (Pak Rendy) dikerjakan lebih dulu (arahan Hai
 | No | Poin | Keputusan | Perubahan |
 |---|---|---|---|
 | Q1 | Kenapa ada kuota tiap menu (Pak Rendy) | Teks kuota di layar diperjelas (keputusan kecil nomor 1 sampai 4 di bawah). Kuota berlaku per jam ambil per tenant, bukan per menu. | Teks kuota diganti: chip tenant "Terima 3 pesanan tiap jam ambil", roda "sisa 2 pesanan", checkout "Tiap jam ambil hanya menerima 3 pesanan, supaya dapur tidak kewalahan.", lembar menu "Satu menu paling banyak 10 porsi per pesanan." Supaya seragam, kartu Beranda ("sisa 2 pesanan") dan ringkasan jam ambil ("Sisa 2 dari 3 pesanan") ikut diganti. Di HP 320 px kolom menit roda dilebarkan supaya keterangan tidak terpotong. |
-| Q2 | Cara batal pesanan (Wanda) | Sudah ada di aplikasi, dijawab di FAQ (Pembeli nomor 9). | |
-| Q3 | Uang kembali ke mana (Kayleena) | Dijawab di faq (Pembeli nomor 9 dan kalimat tetap prototipe). | |
+| Q2 | Cara batal pesanan (Wanda) | Sudah ada di aplikasi, dijawab di FAQ (Pembeli nomor 10). | |
+| Q3 | Uang kembali ke mana (Kayleena) | Dijawab di faq (Pembeli nomor 10 dan kalimat tetap prototipe). | |
 | Q4 | Biaya admin (Hanif) | Dijawab di faq (Pembeli nomor 6). | |
 | Q5 | Bisa bayar tunai (Atmam) | Dijawab di faq (Pembeli nomor 5). | |
 | Q6 | Menu habis langsung diperbarui (Atmam) | Dijawab di faq (Penjual nomor 5). | |
 | Q7 | Pemilik kantin tahu ada pesanan (Fauziah) | Dijawab di faq (Penjual nomor 1). | |
 | Q8 | Versi untuk pegawai kantin (Kayleena) | Bahan presentasi (slide cadangan tanya jawab). | |
-| Q9 | Tenant baru bisa ikut (Hanif) | Dijawab di faq (Pembeli nomor 10) dan formulir Daftar jadi mitra. | Selesai (9 Desember). Tautan Daftar jadi mitra di halaman Masuk membuka formulir /daftar-mitra yang bisa diisi tanpa akun. Pendaftar muncul di Tim Jaminin, Penjual, lengkap dengan nama pemilik dan nomor HP, dan tampil di Beranda setelah disetujui. |
+| Q9 | Tenant baru bisa ikut (Hanif) | Dijawab di faq (Pembeli nomor 11) dan formulir Daftar jadi mitra. | Selesai (9 Desember). Tautan Daftar jadi mitra di halaman Masuk membuka formulir /daftar-mitra yang bisa diisi tanpa akun. Pendaftar muncul di Tim Jaminin, Penjual, lengkap dengan nama pemilik dan nomor HP, dan tampil di Beranda setelah disetujui. |
 | Q10 | Tenant yang tutup jam 7 (Ethel) | Bahan presentasi (slide cadangan tanya jawab). | |
 | Q11 | Kerja sama dengan stand (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
 | Q12 | Izin BINUS (Wanda) | Bahan presentasi (slide cadangan tanya jawab). | |
@@ -122,9 +122,11 @@ Pertanyaan dan pujian:
 
 Kalimat tetap di bawah kedua FAQ: "Jaminin masih prototipe. Pembayaran dan uang kembali di sini simulasi, tanpa uang sungguhan."
 
+Haidar memutuskan jumlahnya tetap 11 untuk Pembeli dan 12 untuk Penjual. Tambahan sesudah 9 Desember: Pembeli nomor 7 (promo jam sepi), Penjual nomor 10 (promo jam sepi) dan 12 (laporan bulanan dan tahunan), Penjual nomor 4 menyebut pindai QR, dan Penjual nomor 11 menyebut Laporan tab Harian.
+
 ### FAQ Pembeli (urut alur)
 
-| No | Pertanyaan | Jawaban yang dipilih Haidar |
+| No | Pertanyaan | Jawaban |
 |---|---|---|
 | 1 | Apa itu Jaminin? | Jaminin adalah aplikasi untuk memesan makanan dan minuman dari tenant kantin BINUS @Bekasi. Pilih jam ambil, bayar di muka, lalu ambil sendiri tanpa antre. |
 | 2 | Siapa saja yang bisa pakai Jaminin? | Siapa saja yang membeli di kantin BINUS @Bekasi, termasuk mahasiswa, dosen, staf, dan tamu. |
@@ -132,25 +134,28 @@ Kalimat tetap di bawah kedua FAQ: "Jaminin masih prototipe. Pembayaran dan uang 
 | 4 | Jam ambil apa saja yang bisa dipilih? | Tiap 5 menit, untuk hari ini atau besok. Jam paling awal sudah dihitung dari lama menyiapkan menumu, jadi pesanan pasti sempat disiapkan. |
 | 5 | Bisa bayar pakai apa saja? | QRIS, dompet digital (GoPay, OVO, DANA, ShopeePay), virtual account bank, kartu debit atau kredit, dan PayLater. Pembayaran dilakukan di muka, jadi belum bisa bayar tunai. |
 | 6 | Ada biaya tambahan? | Ada biaya layanan Rp1.000 per pesanan. Kalau memilih Bungkus, ada juga biaya bungkus dari tenant, biasanya Rp1.000. Keduanya tampil di ringkasan sebelum kamu membayar, dan ikut dikembalikan kalau pesanan batal. |
-| 7 | Bagaimana saya tahu pesanan sudah siap? | Jaminin memberi kabar saat penjual menandai pesananmu siap diambil. Statusnya juga terlihat di halaman Pesanan. |
-| 8 | Bagaimana cara mengambil pesanan? | Datang ke tenant pada jam ambil, tunjukkan kode ambil ke penjual, lalu pesananmu diserahkan. |
-| 9 | Bisakah pesanan dibatalkan? | Bisa, selama penjual belum mulai menyiapkan. Batalkan dari halaman pesanan, dan uangmu kembali penuh. |
-| 10 | Bagaimana cara daftar jadi mitra? | Isi formulir Daftar jadi mitra di halaman Masuk. Tim Jaminin memeriksa pendaftaranmu, dan tenantmu tampil di Beranda setelah disetujui. (Formulir baru: nama tenant, jenis, nama pemilik, nomor HP. Pendaftar muncul di Tim Jaminin untuk disetujui.) |
+| 7 | Apa arti tanda −10% di jam ambil? | Itu promo jam sepi dari tenant. Pilih jam ambil yang bertanda itu, dan potongannya langsung tampil di ringkasan sebelum kamu membayar. Menggeser jam ambil sesudah membayar tidak mengubah harga. |
+| 8 | Bagaimana saya tahu pesanan sudah siap? | Jaminin memberi kabar saat penjual menandai pesananmu siap diambil. Statusnya juga terlihat di halaman Pesanan. |
+| 9 | Bagaimana cara mengambil pesanan? | Datang ke tenant pada jam ambil, tunjukkan kode ambil ke penjual, lalu pesananmu diserahkan. |
+| 10 | Bisakah pesanan dibatalkan? | Bisa, selama penjual belum mulai menyiapkan. Batalkan dari halaman pesanan, dan uangmu kembali penuh. |
+| 11 | Bagaimana cara daftar jadi mitra? | Isi formulir Daftar jadi mitra di halaman Masuk. Tim Jaminin memeriksa pendaftaranmu, dan tenantmu tampil di Beranda setelah disetujui. |
 
 ### FAQ Penjual (urut alur)
 
-| No | Pertanyaan | Jawaban yang disetujui Haidar |
+| No | Pertanyaan | Jawaban |
 |---|---|---|
 | 1 | Bagaimana pesanan masuk? | Pesanan yang sudah dibayar langsung muncul di papan Pesanan dengan bunyi. Pesanan otomatis diterima, tanpa perlu dikonfirmasi. |
 | 2 | Pesanan mana yang disiapkan lebih dulu? | Papan Pesanan mengelompokkan pesanan per jam ambil. Siapkan mulai dari jam ambil yang paling dekat. |
 | 3 | Bagaimana memberi tahu pembeli bahwa pesanan siap? | Ketuk Tandai siap. Pembeli langsung mendapat kabar. |
-| 4 | Bagaimana menyerahkan pesanan? | Minta pembeli menunjukkan kode ambil. Ketik kodenya di Serahkan kode, lalu serahkan pesanannya. |
+| 4 | Bagaimana menyerahkan pesanan? | Minta pembeli menunjukkan kode ambil. Di Serahkan kode, ketik kodenya atau pindai QR-nya dengan kamera, lalu serahkan pesanannya. |
 | 5 | Bagaimana kalau menu habis? | Matikan menu itu di halaman Menu supaya tidak bisa dipesan. Kalau pesanan sudah terlanjur dibayar, tandai Habis di pesanan itu. Pembeli lalu memilih ganti menu, hapus menu, atau batal. |
 | 6 | Bisakah toko tutup sementara? | Bisa, lewat Tutup sementara. Selama tutup, pembeli tidak bisa memesan. Pesanan yang sudah masuk tetap dikerjakan. |
 | 7 | Bagaimana kalau kantin sedang ramai? | Tiap jam ambil hanya menerima 3 pesanan, jadi pesanan tidak menumpuk. |
 | 8 | Bisakah pembeli membatalkan atau menggeser jam ambil? | Bisa, selama pesanan belum mulai disiapkan. Pesanan yang batal hilang dari papan. Jam ambil yang digeser langsung terlihat di pesanan. |
 | 9 | Berapa potongan untuk penjual? | Rp1.000 per pesanan selesai. Pesanan yang batal tidak dipotong. |
-| 10 | Kapan uang penjualan diterima? | Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Di prototipe ini, pengirimannya masih simulasi. |
+| 10 | Bagaimana memasang promo jam sepi? | Buka Menu dan pengaturan, bagian Promo jam sepi. Pilih persen atau rupiah, besar potongan, jam mulai dan selesai, lalu nyalakan sakelarnya. Potongan ditanggung penjual dan hanya berlaku untuk pesanan baru. |
+| 11 | Kapan uang penjualan diterima? | Setoran dihitung dari pesanan selesai tiap hari, lalu dikirim ke rekening penjual setelah hari itu berakhir. Rinciannya ada di Laporan, tab Harian. Di prototipe ini, pengirimannya masih simulasi. |
+| 12 | Di mana melihat penjualan bulanan atau tahunan? | Di halaman Laporan. Pilih Harian, Bulanan, atau Tahunan untuk melihat penjualan, menu terlaris, potongan, dan uang yang diterima. Laporan bisa diunduh sebagai PDF atau Excel. |
 
 ## Daftar menu tambahan yang disetujui (D1 + I1)
 
