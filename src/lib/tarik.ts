@@ -1,7 +1,7 @@
 // Tarik ke bawah untuk menutup lembar bawah, seperti lembar di iOS dan aplikasi pesan antar besar.
 // Hanya di layar sempit (lembar menempel di bawah) dan hanya saat isi lembar sudah di posisi paling atas,
 // supaya menggulir isi lembar tetap bekerja seperti biasa.
-import { GERAK, KURVA_PEGAS } from './gerak'
+import { GERAK, kubik, LAJU_AWAL_LEMBAR, LEMBAR } from './gerak'
 
 const LEBAR = '(min-width: 640px)'
 
@@ -66,12 +66,16 @@ export function pasangTarikTutup(el: HTMLElement, tutup: () => void) {
     const akhir = jejak[jejak.length - 1]
     // Jari yang sempat diam sebelum diangkat tidak dihitung sebagai lemparan.
     const laju = akhir.t > awal.t && e.timeStamp - akhir.t < 100 ? (akhir.y - awal.y) / (akhir.t - awal.t) : 0
-    // Lepas cukup jauh atau dilempar cepat ke bawah: tutup dari posisi sekarang. Selain itu kembali ke tempat dengan pegas.
+    // Lepas cukup jauh atau dilempar cepat ke bawah: tutup dari posisi sekarang. Lamanya dihitung supaya laju awal kurva
+    // lembar sama dengan laju jari, jadi lembar langsung meluncur tanpa berhenti sesaat.
     if (dy > Math.min(140, el.offsetHeight * 0.3) || laju > 0.5) {
+      const sisa = Math.max(el.offsetHeight - dy, 0)
+      const lama = laju > 0 ? (LAJU_AWAL_LEMBAR * sisa) / laju : GERAK.sedang
+      el.style.setProperty('--lama-tutup', `${Math.round(Math.min(Math.max(lama, GERAK.cepat), GERAK.sedang))}ms`)
       tutup()
       return
     }
-    const kembali = el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: GERAK.cepat, easing: KURVA_PEGAS })
+    const kembali = el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: GERAK.sedang, easing: kubik(LEMBAR) })
     lepasGaya()
     kembali.finished.catch(() => {})
   }

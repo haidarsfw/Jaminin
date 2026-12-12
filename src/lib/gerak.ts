@@ -1,6 +1,6 @@
 // Token gerak yang sama dengan :root di src/styles.css (pilihan Haidar lewat Video 65), untuk Motion dan Web Animations.
-// Yang masuk atau berpindah memakai pegas, yang keluar layar memakai percepatan satu tingkat lebih cepat, yang hanya
-// memudar memakai kurva pudar, dan pantulan hanya untuk umpan balik tambah ke keranjang.
+// Yang masuk atau berpindah memakai pegas, yang hanya memudar memakai kurva pudar, dan lembar bawah memakai kurva
+// lembar untuk buka, tutup, dan lepas tarikan. Tidak ada gerak yang memantul (keputusan Haidar, 12 Desember).
 export const GERAK = { kilat: 120, cepat: 200, sedang: 320, lambat: 420 } as const
 
 // Pegas tanpa pantulan yang terlihat (rasio redaman 0,9), dicuplik di titik yang sama dengan --kurva-pegas.
@@ -12,7 +12,10 @@ export const TITIK_PEGAS = [
 export const KURVA_PEGAS = `linear(${TITIK_PEGAS.join(', ')})`
 export const KELUAR = [0.4, 0, 1, 1] as const
 export const PUDAR = [0.22, 1, 0.36, 1] as const
-export const PANTUL = [0.34, 1.56, 0.64, 1] as const
+// Kurva lembar bawah: langsung melaju lalu melambat rata (kuadrat) tanpa lewat. Kemiringan awalnya 1 / 0,5,
+// dipakai tarik.ts supaya lembar yang dilepas meneruskan laju jari, bukan berhenti dulu lalu jatuh.
+export const LEMBAR = [0.5, 1, 0.89, 1] as const
+export const LAJU_AWAL_LEMBAR = LEMBAR[1] / LEMBAR[0]
 
 export const kubik = (k: readonly number[]) => `cubic-bezier(${k.join(', ')})`
 

@@ -1,6 +1,7 @@
-// Umpan balik tambah ke keranjang: foto menu terbang melengkung ke lencana jumlah keranjang, lalu lencananya berdenyut
-// saat foto mendarat. Hanya transform dan opacity yang digerakkan, jadi ringan di HP murah.
-import { GERAK, kubik, PANTUL } from './gerak'
+// Umpan balik tambah ke keranjang: foto menu meluncur melengkung ke lencana jumlah keranjang, lalu lencananya membesar
+// sedikit saat foto mendarat. Tanpa loncatan dan tanpa pantulan (keputusan Haidar, 12 Desember). Hanya transform dan
+// opacity yang digerakkan, jadi ringan di HP murah.
+import { GERAK, kubik, LEMBAR } from './gerak'
 
 const TUJUAN = '[data-keranjang-tujuan]'
 
@@ -23,9 +24,9 @@ function tujuanTampak(): HTMLElement | null {
 export function denyutKeranjang() {
   const el = tujuanTampak()
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], {
+  el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], {
     duration: GERAK.sedang,
-    easing: kubik(PANTUL),
+    easing: 'ease-in-out',
   })
 }
 
@@ -66,17 +67,16 @@ export function terbangKeKeranjang(dari: Element | null) {
       document.body.append(luar)
       if (atas) luar.showPopover()
 
-      // Durasi mengikuti token lambat. Dua kurva berbeda untuk sumbu mendatar dan tegak sengaja dipertahankan, karena
-      // perbedaan itulah yang membuat jalurnya melengkung seperti dilempar.
+      // Sumbu mendatar memakai kurva lembar dan sumbu tegak memakai kurva yang melaju pelan di awal. Bedanya membuat
+      // jalurnya melengkung halus ke keranjang tanpa naik dulu.
       const lama = GERAK.lambat
-      luar.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: lama, easing: 'cubic-bezier(0.3, 0, 0.6, 1)', fill: 'forwards' })
+      luar.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: lama, easing: kubik(LEMBAR), fill: 'forwards' })
       dalam.animate(
         [
           { transform: 'translateY(0) scale(1)', opacity: 1 },
-          { transform: `translateY(${Math.min(-40, dy * 0.15)}px) scale(${(1 + akhir) / 2})`, opacity: 1, offset: 0.3 },
           { transform: `translateY(${dy}px) scale(${akhir})`, opacity: 0.9 },
         ],
-        { duration: lama, easing: 'cubic-bezier(0.55, 0, 0.75, 0.4)', fill: 'forwards' },
+        { duration: lama, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' },
       ).finished.then(
         () => {
           luar.remove()

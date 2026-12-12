@@ -21,7 +21,8 @@
   --kurva-pegas: linear(0, 0.042, 0.14, 0.261, 0.386, 0.504, 0.608, 0.697, 0.771, 0.83, 0.876, 0.911, 0.938, 0.958, 0.973, 0.983, 0.99, 0.995, 0.998, 1, 1.001, 1.001, 1.001, 1.002, 1);
   --kurva-keluar: cubic-bezier(0.4, 0, 1, 1);
   --kurva-pudar: cubic-bezier(0.22, 1, 0.36, 1);
-  --kurva-pantul: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Kurva lembar bawah (sama dengan LEMBAR di src/lib/gerak.ts): buka, tutup, lepas tarikan, dan latarnya. */
+  --kurva-lembar: cubic-bezier(0.5, 1, 0.89, 1);
   /* Gerak berulang hanya untuk keadaan yang sungguh sedang berjalan, misalnya langkah pesanan yang sedang dikerjakan:
      periodenya panjang dan kurvanya mengayun pelan supaya tidak menarik mata terus-menerus. */
   --gerak-ulang: 1800ms;
@@ -1076,12 +1077,13 @@ dialog::backdrop {
 }
 
 dialog:not([data-menarik])::backdrop {
-  transition: opacity var(--gerak-cepat) var(--kurva-pegas);
+  transition: opacity var(--gerak-sedang) var(--kurva-lembar);
 }
 
-/* Jendela muncul dari bawah di HP (lembar bawah) dan memudar naik sedikit di layar lebar. */
+/* Buka, tutup, dan lepas tarikan memakai satu kurva dan satu lama yang sama, jadi semua lembar terasa sama (keputusan
+   Haidar, 12 Desember). Lembar muncul dari bawah di HP dan memudar naik sedikit di layar lebar. */
 dialog[open] {
-  animation: lembar-masuk var(--gerak-sedang) var(--kurva-pegas);
+  animation: lembar-masuk var(--gerak-sedang) var(--kurva-lembar);
 }
 
 @media (min-width: 640px) {
@@ -1092,24 +1094,25 @@ dialog[open] {
 }
 
 dialog[open]::backdrop {
-  animation: latar-masuk var(--gerak-cepat) var(--kurva-pudar);
+  animation: latar-masuk var(--gerak-sedang) var(--kurva-lembar);
 }
 
-/* Tutup: satu tingkat lebih cepat dari buka (200 ms di HP, 120 ms di layar lebar), dengan percepatan supaya terasa dilepas. */
+/* Tutup meneruskan laju: kurvanya langsung melaju lalu melambat. --lama-tutup diisi src/lib/tarik.ts saat lembar
+   dilepas dari tarikan, supaya laju awalnya sama dengan laju jari. */
 dialog[open][data-tutup] {
-  animation: lembar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
+  animation: lembar-keluar var(--lama-tutup, var(--gerak-sedang)) var(--kurva-lembar) both;
 }
 
-/* Latar memakai kurva yang sama dengan jendela, jadi redupnya hilang sejalan dengan turunnya lembar. Dengan kurva
-   pudar, latar sudah hampir hilang saat lembar baru mulai turun, sehingga terlihat mati dulu baru lembar bergerak. */
+/* Latar memakai kurva dan lama yang sama dengan lembar, jadi redupnya hilang sejalan dengan turunnya lembar. */
 dialog[open][data-tutup]::backdrop {
-  animation: latar-keluar var(--gerak-cepat) var(--kurva-keluar) both;
+  animation: latar-keluar var(--lama-tutup, var(--gerak-sedang)) var(--kurva-lembar) both;
 }
 
 @media (min-width: 640px) {
+  dialog[open]::backdrop,
   dialog[open][data-tutup],
   dialog[open][data-tutup]::backdrop {
-    animation-duration: var(--gerak-kilat);
+    animation-duration: var(--gerak-cepat);
   }
 
   dialog[open][data-tutup] {
@@ -1194,9 +1197,9 @@ dialog[open][data-tutup]::backdrop {
   }
 }
 
-/* Stepper menggantikan tombol Tambah: isinya muncul dari tengah dengan pantulan kecil, ikon menyusul. */
+/* Stepper menggantikan tombol Tambah: melebar halus dari tengah tanpa pantulan, ikon menyusul. */
 .stepper-masuk {
-  animation: stepper-muncul var(--gerak-sedang) var(--kurva-pantul) both;
+  animation: stepper-muncul var(--gerak-sedang) var(--kurva-lembar) both;
 }
 
 .stepper-masuk > * {

@@ -475,7 +475,7 @@ export function Stepper({
   format?: (v: number) => string
   label: string
   compact?: boolean
-  // Baru muncul karena ketukan Tambah: melebar dari ukuran tombol dengan sedikit pantulan.
+  // Baru muncul karena ketukan Tambah: melebar halus dari ukuran tombol.
   masuk?: boolean
   className?: string
 }) {
@@ -543,6 +543,7 @@ export function Dialog({ open, onClose, onExited, title, subtitle, aksi, full, c
       // Sisa posisi tarikan dilepas setelah jendela tertutup, jadi gerak keluar mulai dari posisi jari terakhir.
       el.style.removeProperty('transform')
       el.style.removeProperty('--tarik')
+      el.style.removeProperty('--lama-tutup')
       then()
     }
     const onEnd = (e: AnimationEvent) => {
