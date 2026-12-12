@@ -2,6 +2,7 @@
 // membesar menjadi kartu penuh layar; saat ditutup, kartu mengecil kembali ke tempat asalnya di tiket.
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type RefObject } from 'react'
+import { LogoMark, Wordmark } from './Brand'
 import { Icon } from './icons'
 import { GERAK, kubik, KURVA_PEGAS, PUDAR } from '@/lib/gerak'
 import { bunyi } from '@/lib/sound'
@@ -141,8 +142,13 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
       }}
     >
       <div className="safe-top safe-bottom flex h-full flex-col items-center justify-center gap-5 px-4">
-        <div ref={kartuRef} className="tiket-tegak w-full max-w-[22rem] rounded-[2rem] text-center text-on-kuning">
-          <div className="px-5 pt-5 pb-4">
+        <div ref={kartuRef} className="tiket-tegak tiket-tebal w-full max-w-[22rem] overflow-hidden rounded-[2rem] text-center text-on-kuning">
+          {/* Tiket yang sama diputar tegak, jadi pita jaminin di sisi kiri tiket menjadi pita di atas kartu. */}
+          <div aria-hidden="true" className="tiket-pita flex h-9 items-center justify-center gap-1.5 rounded-t-[2rem]">
+            <LogoMark size={18} />
+            <Wordmark className="text-[0.9375rem] leading-none" />
+          </div>
+          <div className="px-5 pt-4 pb-4">
             <p data-pudar className="truncate text-sm font-semibold text-on-kuning/75">
               {tempat}
             </p>
@@ -154,7 +160,7 @@ export function KodeBesar({ nilai, kode, baris, jam, tempat, sumber, onClose }: 
             <div ref={qrRef} className="tiket-qr mx-auto w-fit rounded-2xl bg-white p-3">
               <QRCodeSVG value={nilai} size={240} level="L" aria-label={`QR kode ambil ${kode}`} className="size-[min(62vw,15rem,38dvh)]" />
             </div>
-            <p data-pudar data-testid="kode-besar" className="tabular mt-5 font-display text-[2.75rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-5xl">
+            <p data-pudar data-testid="kode-besar" className="tiket-tinta tabular mt-5 font-display text-[2.75rem] leading-none font-extrabold tracking-[0.12em] min-[380px]:text-5xl">
               {kode}
             </p>
             <p data-pudar className="mt-3 font-semibold">

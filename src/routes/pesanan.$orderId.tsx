@@ -1,12 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
-import { QRCodeSVG } from 'qrcode.react'
 import { TombolWa } from '@/components/TombolWa'
 import { ChatPesanan, TombolChat } from '@/components/ChatPesanan'
 import { waLapor } from '@/lib/bantuan'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { keadaanRuas, Ruas } from '@/components/Langkah'
 import { KodeBesar } from '@/components/KodeBesar'
+import { TiketAmbil } from '@/components/TiketAmbil'
 import { RodaJam, useSlots } from '@/components/SlotPicker'
 import { Button, ButtonLink, Card, Choice, ChoiceGroup, confirmDialog, Dialog, EmptyState, Field, FoodPhoto, Notice, PageHeader, StatusText, TextArea, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
@@ -97,7 +97,7 @@ function OrderPage() {
       />
 
       {/* Bilah langkah selalu paling atas, di atas tiket, dan selebar halaman di laptop (butir 79). */}
-      <Timeline order={o} />
+      <Timeline order={o} sisa={beforePickup && o.pickupDate === today ? sisaWaktu((atPickup - now) / 1000) : undefined} />
 
       {/* Laptop: tiket dan tempat ambil (atau ringkasan pesanan yang sudah berakhir) di kiri; rincian dan tombol di kanan.
           Pesanan yang sudah berakhir dibuat sama tinggi supaya tidak berat sebelah (butir 80). */}
@@ -118,50 +118,24 @@ function OrderPage() {
 
           {tiket && (
             <>
-              <div className={`tiket-bayang transition-transform duration-(--gerak-kilat) has-[.tiket-tombol:active]:scale-[0.98] ${cetak ? 'karcis-cetak' : ''}`}>
-                <div className="tiket grid grid-cols-[minmax(0,1fr)_var(--sobek)] rounded-3xl text-on-kuning [--sobek:7rem] min-[380px]:[--sobek:8.5rem]">
-                  {/* Tiket memuat kode, jam ambil, dan nama pengambil, jadi terisi rata dari kiri ke kanan (butir 77). */}
-                  <div className="@container flex min-w-0 flex-col p-5">
-                    <p className="text-sm font-semibold text-on-kuning/75">{o.status === 'siap' ? 'Tunjukkan kode ini ke penjual' : 'Kode ambil'}</p>
-                    <p data-testid="kode-ambil" className="tabular mt-1.5 mb-4 font-display text-[2.25rem] leading-none font-extrabold tracking-[0.1em] min-[380px]:text-[2.75rem]">
-                      {o.pickupCode}
-                    </p>
-                    {/* Tiket sempit (HP 320 px): jam ambil dan nama ditumpuk supaya tidak terpotong. */}
-                    <dl className="mt-auto grid grid-cols-1 gap-x-3 gap-y-2 border-t border-dashed border-on-kuning/25 pt-3 @[11rem]:grid-cols-2">
-                      <div className="min-w-0">
-                        <dt className="text-xs font-semibold text-on-kuning/70">Jam ambil</dt>
-                        <dd className="tabular text-xl leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</dd>
-                        <dd className="text-xs font-semibold text-on-kuning/75">
-                          <span role={beforePickup && o.pickupDate === today ? 'timer' : undefined}>
-                            {beforePickup && o.pickupDate === today ? sisaWaktu((atPickup - now) / 1000) : dayLabel(o.pickupDate, today)}
-                          </span>
-                        </dd>
-                      </div>
-                      <div className="min-w-0">
-                        <dt className="text-xs font-semibold text-on-kuning/70">Atas nama</dt>
-                        <dd className="text-xl leading-tight font-extrabold break-words">{o.pickupName}</dd>
-                        <dd className="tabular text-xs font-semibold text-on-kuning/75">Pesanan {orderNo(o.number)}</dd>
-                      </div>
-                    </dl>
-                  </div>
-                  <div className="tiket-potongan flex flex-col items-center justify-center gap-1.5 p-3">
-                    {/* Saat diperbesar, kotak QR "terlepas" dari tiket: tempatnya tinggal garis putus-putus. */}
-                    <div ref={qrRef} className={`rounded-xl p-1.5 ${besar ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'tiket-qr bg-white'}`}>
-                      <QRCodeSVG value={kode} size={88} level="L" aria-label={`QR kode ambil ${o.pickupCode}`} className={`size-18 min-[380px]:size-22 ${besar ? 'invisible' : ''}`} />
-                    </div>
-                    <p aria-hidden="true" className="text-center text-xs leading-tight font-semibold text-on-kuning/70">Ketuk untuk perbesar</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      bunyi.kodeBuka()
-                      setBesar(true)
-                    }}
-                    aria-label="Perbesar kode ambil untuk ditunjukkan ke penjual"
-                    className="tiket-tombol absolute inset-0 rounded-3xl"
-                  />
-                </div>
-              </div>
+              <TiketAmbil
+                judul={o.status === 'siap' ? 'Tunjukkan ke penjual' : 'Kode ambil'}
+                kode={o.pickupCode!}
+                nomor={orderNo(o.number)}
+                jam={clockLabel(o.pickupMinutes)}
+                hari={dayLabel(o.pickupDate, today).toLowerCase()}
+                nama={o.pickupName}
+                qr={kode}
+                qrRef={qrRef}
+                lepas={besar}
+                petunjuk="Ketuk untuk perbesar"
+                onBuka={() => {
+                  bunyi.kodeBuka()
+                  setBesar(true)
+                }}
+                testId="kode-ambil"
+                className={`transition-transform duration-(--gerak-kilat) has-[.tiket-tombol:active]:scale-[0.98] ${cetak ? 'karcis-cetak' : ''}`}
+              />
               {besar && tenant && (
                 <KodeBesar
                   nilai={kode}
@@ -633,7 +607,8 @@ function MoveDialog({ order: o, onClose }: { order: Order; onClose: () => void }
 // sudah menjelaskan batal dan geser jam).
 const KETERANGAN_LANGKAH = ['Pesanan sudah masuk ke penjual.', 'Penjual sedang menyiapkan pesananmu.', 'Pesanan sudah menunggu di kios.']
 
-function Timeline({ order: o }: { order: Order }) {
+// Hitung mundur ke jam ambil duduk di kartu ini, bukan di tiket (keputusan Haidar, 12 Desember).
+function Timeline({ order: o, sisa }: { order: Order; sisa?: string }) {
   const steps: { label: string; at?: number }[] = [
     { label: 'Diterima', at: o.paidAt },
     { label: 'Disiapkan', at: o.preparingAt },
@@ -649,8 +624,18 @@ function Timeline({ order: o }: { order: Order }) {
       {/* Pesanan yang sudah diambil diberi judul oleh kartu ringkasan di bawahnya, jadi di sini cukup bilahnya. */}
       {o.status !== 'selesai' && (
         <>
-          <p className="font-bold">{steps[langkah]?.label}</p>
-          <p className="mb-3 text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-bold">{steps[langkah]?.label}</p>
+              <p className="text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
+            </div>
+            {sisa && (
+              <p role="timer" className="tabular flex shrink-0 items-center gap-1 rounded-full bg-surface-2 py-1 pr-2.5 pl-2 text-xs font-semibold">
+                <Icon name="jam" size={14} />
+                {sisa}
+              </p>
+            )}
+          </div>
         </>
       )}
       <ol className="grid grid-cols-4 gap-1.5">
