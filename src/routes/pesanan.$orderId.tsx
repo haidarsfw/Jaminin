@@ -609,10 +609,10 @@ const KETERANGAN_LANGKAH = ['Pesanan sudah masuk ke penjual.', 'Penjual sedang m
 
 // Hitung mundur ke jam ambil duduk di kartu ini, bukan di tiket (keputusan Haidar, 12 Desember).
 function Timeline({ order: o, sisa }: { order: Order; sisa?: string }) {
-  const steps: { label: string; at?: number }[] = [
+  const steps: { label: string; pendek?: string; at?: number }[] = [
     { label: 'Diterima', at: o.paidAt },
     { label: 'Disiapkan', at: o.preparingAt },
-    { label: 'Siap diambil', at: o.readyAt },
+    { label: 'Siap diambil', pendek: 'Siap ambil', at: o.readyAt },
     { label: 'Diambil', at: o.completedAt },
   ]
   if (!o.paidAt || o.status === 'dibatalkan') return null
@@ -621,32 +621,43 @@ function Timeline({ order: o, sisa }: { order: Order; sisa?: string }) {
   return (
     <Card>
       <h2 className="sr-only">Tahap pesanan</h2>
-      {/* Pesanan yang sudah diambil diberi judul oleh kartu ringkasan di bawahnya, jadi di sini cukup bilahnya. */}
-      {o.status !== 'selesai' && (
-        <>
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-bold">{steps[langkah]?.label}</p>
-              <p className="text-sm text-pretty text-muted">{KETERANGAN_LANGKAH[langkah]}</p>
+      {/* Di kartu sempit (HP 320 sampai 360 px) huruf dibuat bertingkat dan label langkah diringkas, supaya semuanya
+          satu baris tanpa terasa padat (keputusan Haidar, 12 Desember). */}
+      <div className="@container">
+        {/* Pesanan yang sudah diambil diberi judul oleh kartu ringkasan di bawahnya, jadi di sini cukup bilahnya. */}
+        {o.status !== 'selesai' && (
+          <div className="mb-3">
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 font-bold">{steps[langkah]?.label}</p>
+              {sisa && (
+                <p role="timer" className="tabular flex shrink-0 items-center gap-1 rounded-full bg-surface-2 py-1 pr-2.5 pl-2 text-xs font-semibold">
+                  <Icon name="jam" size={14} />
+                  {sisa}
+                </p>
+              )}
             </div>
-            {sisa && (
-              <p role="timer" className="tabular flex shrink-0 items-center gap-1 rounded-full bg-surface-2 py-1 pr-2.5 pl-2 text-xs font-semibold">
-                <Icon name="jam" size={14} />
-                {sisa}
-              </p>
-            )}
+            <p className="text-sm text-pretty text-muted @max-[19rem]:text-[0.8125rem]">{KETERANGAN_LANGKAH[langkah]}</p>
           </div>
-        </>
-      )}
-      <ol className="grid grid-cols-4 gap-1.5">
-        {steps.map((s, i) => (
-          <li key={s.label} className="flex min-w-0 flex-col">
-            <Ruas keadaan={keadaanRuas(i, langkah, o.status !== 'selesai')} />
-            <span className={`mt-2 block text-xs leading-tight ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>{s.label}</span>
-            <span className="tabular mt-auto block pt-0.5 text-xs text-muted">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
-          </li>
-        ))}
-      </ol>
+        )}
+        <ol className="grid grid-cols-4 gap-1.5">
+          {steps.map((s, i) => (
+            <li key={s.label} className="flex min-w-0 flex-col">
+              <Ruas keadaan={keadaanRuas(i, langkah, o.status !== 'selesai')} />
+              <span className={`mt-2 block text-xs leading-tight @max-[19rem]:text-[0.71875rem] ${s.at ? 'font-semibold text-ink' : 'text-muted'}`}>
+                {s.pendek ? (
+                  <>
+                    <span className="@max-[19rem]:hidden">{s.label}</span>
+                    <span className="hidden @max-[19rem]:inline">{s.pendek}</span>
+                  </>
+                ) : (
+                  s.label
+                )}
+              </span>
+              <span className="tabular mt-auto block pt-0.5 text-xs text-muted @max-[19rem]:text-[0.71875rem]">{s.at ? clockFromMs(s.at) : <span className="sr-only">belum</span>}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </Card>
   )
 }
