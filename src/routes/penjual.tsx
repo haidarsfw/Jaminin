@@ -52,7 +52,7 @@ function StoreHeader() {
   }
 
   const buka = !tenant.paused
-  // Di HP kartu toko duduk di pita biru yang menyambung bilah atas (butir 22, Usulan, perlu persetujuan).
+  // Di HP kartu toko duduk di pita biru yang menyambung bilah atas (butir 22, disetujui Haidar 12 Desember).
   return (
     <div className="pita-kepala">
     <section aria-label="Toko" className="kartu rounded-3xl bg-surface p-3 pr-4">

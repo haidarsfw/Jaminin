@@ -466,13 +466,9 @@ Semua ini sengaja ditunda karena demo tidak memakai uang sungguhan. Kemungkinan 
 - Memindai QR poster dari layar proyektor dengan HP sungguhan.
 - Banyak butir di daftar cek Haidar sebelum demo (21 butir HP, 5 penjual, 2 tim, 2 iPad, 7 laptop) masih menunggu dicek langsung oleh Haidar.
 
-### 18.3 Usulan yang masih menunggu persetujuan Haidar
+### 18.3 Usulan yang dulu menunggu persetujuan Haidar
 
-- Daftar menu tenant dan hasil cari muncul berurutan dengan animasi halus.
-- Halaman kosong memakai ikon di lingkaran kuning.
-- Reset demo ikut menghapus pilihan terakhir pembeli (jam, pilihan menu, catatan).
-- Pilihan poster A atau B.
-- Tambah ke keranjang tetap tanpa bunyi.
+Semua sudah diputuskan Haidar: menu dan hasil cari muncul berurutan, halaman kosong dengan ikon di lingkaran kuning, Reset demo ikut menghapus pilihan terakhir pembeli, dan Tambah ke keranjang tanpa bunyi disetujui 12 Desember. Poster B menjadi poster utama, poster A tetap tayang.
 
 ## 19. Cara Haidar bekerja dengan Claude Code
 

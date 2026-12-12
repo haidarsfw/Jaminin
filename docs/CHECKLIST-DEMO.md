@@ -1,6 +1,8 @@
-# Checklist cek Haidar sebelum demo (8 Desember 2026)
+# Checklist cek Haidar sebelum presentasi expert (15 Desember 2026)
 
-Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomornya (contoh "HP 7 masih patah"). Butir bertanda **Baru** diperbaiki pagi ini (commit 93c56f3).
+Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomornya (contoh "HP 7 masih patah"). Bagian "Fitur baru sejak 9 Desember" berisi hasil feedback kelas; butir lain sama seperti checklist demo 8 Desember dan tetap perlu benar.
+
+Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `docs/presentasi/LAPORAN-UNTUK-CLAUDE-CHAT.md` bagian 4.
 
 ## 0. Persiapan (wajib, sekali saja)
 
@@ -9,14 +11,30 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 - [ ] 0.3 Sakelar senyap di samping iPhone dalam posisi berbunyi, supaya efek suara terdengar.
 - [ ] 0.4 Akun > Reset demo, supaya pesanan latihan hilang.
 - [ ] 0.5 Jangan deploy apa pun selama demo.
-- [ ] 0.6 Buka poster di jaminin-demo.vercel.app/a (tiket terpisah) atau /b (tiket lebar), atau berkasnya di `docs/poster/` di laptop presentasi, layar penuh, lalu scan QR dari kursi belakang dengan HP untuk memastikan langsung terbuka.
+- [ ] 0.6 Buka poster utama di jaminin-demo.vercel.app/b (tiket lebar) di laptop presentasi, layar penuh (F11), lalu pindai QR dari kursi belakang dengan HP untuk memastikan langsung terbuka. Poster A (/a) tetap ada sebagai cadangan.
+- [ ] 0.7 Buka situs sekali di HP yang dipakai peragaan dengan sinyal, supaya foto menu baru tersimpan untuk dipakai tanpa sinyal.
+
+## Fitur baru sejak 9 Desember (feedback kelas)
+
+- [ ] F 1. Halaman Masuk: judul "Mau coba sebagai siapa?", kartu besar Pembeli, Penjual dan Tim Jaminin sebagai dua tombol kecil di bawah "Lihat dari sisi lain". Tiket kuning tetap. Tautan Pertanyaan umum dan Daftar jadi mitra berfungsi.
+- [ ] F 2. Pertanyaan umum: tab Pembeli (11 pertanyaan) dan Penjual (12 pertanyaan), jawaban terbuka saat diketuk. Dari Akun, tab yang terbuka sesuai akun.
+- [ ] F 3. Hubungi tim Jaminin membuka WhatsApp ke 0878-3925-6171 dengan teks awal. Dari Laporkan masalah, teks awal berisi kode pesanan dan nama tenant.
+- [ ] F 4. Tanya Jaminin: HP lewat tab Tanya (lembar bisa diperbesar), iPad lewat ikon bulat di pojok kanan bawah Beranda, laptop lewat item Tanya di menu samping. Contoh "Makan berat di bawah Rp20.000" menjawab dalam beberapa detik dengan kartu menu yang bisa diketuk. Tombol Chat CS di kepala lembar membuka WhatsApp.
+- [ ] F 5. Chat penjual: setelah bayar, tombol Chat penjual di detail pesanan. Ganti ke Penjual: kartu pesanan menunjukkan pesan baru, tombol Chat bisa membalas. Balasan muncul di Notifikasi pembeli.
+- [ ] F 6. Roda jam: "sisa 2 pesanan" terbaca utuh di HP. Menit penuh yang diketuk memunculkan kalimat "… penuh, dipindah ke …". Di iPad dan laptop, jam yang ditunjuk sama dengan jam di ringkasan (bug D2).
+- [ ] F 7. Promo: Pizzario jam ambil 14.00 sampai 14.55 bertanda −10% di roda jam dan chip halaman tenant; potongan tampil di ringkasan checkout.
+- [ ] F 8. Bungkus: memilih Bungkus menambah baris Biaya bungkus di ringkasan checkout.
+- [ ] F 9. Menu baru: tiap tenant sekitar 5 menu dengan foto, ada catatan menu contoh di halaman tenant.
+- [ ] F 10. Penjual, Pindai QR: kamera HP atau laptop terbuka, QR tiket dari HP lain terbaca dan menampilkan ringkasan pesanan. Kalau kamera ditolak, bisa pilih foto QR dari galeri.
+- [ ] F 11. Penjual, Laporan: tab Harian, Bulanan, Tahunan. Ketuk batang untuk angka, ketuk lagi untuk rincian. Unduh PDF dan Excel terbuka benar di iPhone dan laptop.
+- [ ] F 12. Daftar jadi mitra: isi formulir tanpa akun, Periksa sebagai Tim Jaminin, Setujui, lalu tenant baru tampil di Beranda Pembeli.
 
 ## HP (iPhone, PWA) sebagai Pembeli
 
 - [ ] HP 1. Beranda: kartu Paling cepat diambil memakai foto, jam putih besar, tanpa kuning. Deret Siap paling cepat tetap bersudut bulat saat digulir ke samping.
 - [ ] HP 2. Kartu tenant: foto di tengah tinggi kartu, deskripsi dua baris, baris Siap sejajar di semua kartu. Urutkan berupa ikon kecil di kanan judul Semua tenant.
 - [ ] HP 3. Gulir ke bawah: menu bawah mengecil jadi pil ikon di tengah, pil keranjang di sampingnya. Gulir ke atas: membesar lagi. Sampai dasar halaman: menu tidak ikut membesar.
-- [ ] HP 4. **Baru.** Pindah tab Beranda, Pesanan, Akun lewat menu: menu tidak mengecil sendiri, tidak berkedip, posisi gulir tiap tab diingat. Ketuk tab yang sedang aktif: halaman menggulir halus ke atas.
+- [ ] HP 4. Pindah tab Beranda, Pesanan, Akun lewat menu: menu tidak mengecil sendiri, tidak berkedip, posisi gulir tiap tab diingat. Ketuk tab yang sedang aktif: halaman menggulir halus ke atas.
 - [ ] HP 5. Kepala halaman tidak buram saat diam (setelah langkah 0.1).
 - [ ] HP 6. Tarik ke bawah di puncak Beranda, Pesanan, Akun: pita biru turun dan logo jam berputar.
 - [ ] HP 7. Halaman tenant: chip kategori tidak melompatkan layar. Tambah menu: foto terbang ke keranjang. Rincian menu terbuka dan tertutup halus, bisa ditarik ke bawah untuk menutup. Maksimal 10 porsi per menu.
@@ -40,12 +58,12 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 - [ ] P 1. Tampilan besar, sekali lihat langsung paham; kepala toko satu baris.
 - [ ] P 2. Pesanan baru berbunyi tiga ketukan dengan bel, lonceng berayun sekali.
 - [ ] P 3. Siapkan, lalu Siap diambil: kartu meluncur keluar (iPad mendatar: terbang ke kolom Siap diambil).
-- [ ] P 4. Serahkan dengan kode ambil; tutup sementara dan buka lagi.
-- [ ] P 5. Menu dan pengaturan: sakelar Tersedia ringkas, bukan kaca.
+- [ ] P 4. Serahkan dengan kode ambil atau Pindai QR; tutup sementara dan buka lagi.
+- [ ] P 5. Menu dan pengaturan: sakelar Tersedia ringkas, bukan kaca. Biaya bungkus dan Promo jam sepi bisa diatur.
 
 ## Tim
 
-- [ ] T 1. Ringkasan hari ini tampil lengkap.
+- [ ] T 1. Ringkasan hari ini tampil lengkap, termasuk pendaftar dari Daftar jadi mitra.
 - [ ] T 2. Laporan: pilihan Status berupa pil meluncur; formulir Uang kembali terbuka halus.
 
 ## iPad
@@ -56,7 +74,7 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 ## Laptop (MacBook dan Windows, Chrome dan Safari)
 
 - [ ] L 1. Menu samping terbuka sekitar 280 px dengan teks; diciutkan menjadi ikon saja tanpa teks.
-- [ ] L 2. **Baru.** Jarak menu samping ke isi 27 px.
+- [ ] L 2. Jarak menu samping ke isi 27 px.
 - [ ] L 3. Kepala biru Beranda seukuran sebelum skala dinaikkan (judul 45 px), foto di samping judul.
 - [ ] L 4. Bilah keranjang rata tengah terhadap isi.
 - [ ] L 5. Kembali dari detail pesanan dan klik Bayar sekarang: tidak ada kedip blur.
@@ -66,6 +84,7 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 ## Yang belum bisa saya pastikan
 
 - Kehalusan animasi di iPhone asli. Saya hanya bisa mengukur di Chromium dan WebKit di server, jadi penilaian akhirnya ada di HP 3, 4, 7, 8, 12, dan P 3.
-- Kepala halaman buram (HP 5). Perbaikannya terpasang sejak 6 Desember tetapi belum pernah terbukti di iPhone, dan hanya berlaku setelah ikon dipasang ulang (0.1). Kalau masih buram setelah itu, kirim foto.
+- Kepala halaman buram (HP 5). Perbaikannya hanya berlaku setelah ikon dipasang ulang (0.1). Kalau masih buram setelah itu, kirim foto.
 - Suara, getar, Simpan ke Kalender, dan kabar perangkat hanya bisa diuji di perangkat sungguhan.
-- Animasi tambahan di lebih banyak tempat (permintaan 7 Desember) baru sebagian.
+- Kamera untuk Pindai QR (F 10) dan membuka berkas PDF atau Excel di iPhone (F 11) hanya bisa dicek di perangkat sungguhan.
+- Memindai QR poster dari layar proyektor (0.6).

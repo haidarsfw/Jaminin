@@ -206,7 +206,7 @@ Daftar dari `docs/HANDOFF-CLAUDE-CHAT.md` bagian 18.2. Semua sudah diuji otomati
 | PWA tanpa sinyal di iPhone | Belum dicek Haidar |
 | Memindai QR poster dari layar proyektor dengan HP | Belum dicek Haidar |
 | Pindai QR tiket dengan kamera HP atau laptop penjual (fitur baru I3) | Belum dicek Haidar |
-| Daftar cek Haidar sebelum demo (21 butir HP, 5 penjual, 2 tim, 2 iPad, 7 laptop) | Belum dicek Haidar |
+| Daftar cek Haidar sebelum presentasi (`docs/CHECKLIST-DEMO.md`: persiapan, 12 butir fitur baru, 21 butir HP, 5 penjual, 2 tim, 2 iPad, 7 laptop) | Belum dicek Haidar |
 
 Saran untuk slide: jangan menjanjikan butir di atas sebagai sudah teruji di iPhone, kecuali Haidar sudah mengeceknya.
 
