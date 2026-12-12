@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon, type IconName } from '@/components/icons'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { AngkaGulir, Button, confirmDialog, Dialog, EmptyState, Field, Input, Notice, Tabs, useNow } from '@/components/ui'
+import { AngkaGulir, Button, confirmDialog, Dialog, EmptyState, Field, FoodPhoto, Input, Notice, Tabs, useNow } from '@/components/ui'
 import { demo, useDemo } from '@/demo/store'
 import { pickupMs } from '@/demo/rules'
 import { chatBelumDibaca, chatTerbuka, findByCode } from '@/demo/engine'
@@ -181,10 +181,11 @@ function Board() {
         <DaftarSelesai orders={finished} />
       </Dialog>
       {detail && (
-        <Dialog open onClose={() => setRincian(null)} title={`Pesanan ${orderNo(detail.number)}`} subtitle={`${detail.pickupName} · ${statusLabel(detail)}`}>
+        <Dialog open onClose={() => setRincian(null)} title={`Pesanan ${orderNo(detail.number)}`} subtitle={`${detail.pickupName} · ${statusLabel(detail)}${detail.paidAt ? ` · masuk ${clockFromMs(detail.paidAt)}` : ''}${detail.rescheduledFrom ? ` · digeser dari ${clockLabel(detail.rescheduledFrom.minutes)}` : ''}`}>
           <Rincian
             order={detail}
             today={isToday}
+            foto={(id) => tenant.items.find((i) => i.id === id)?.photo}
             onAct={act}
             onSerah={() => {
               setRincian(null)
@@ -377,43 +378,57 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian, onChat 
 }
 
 // Semua yang tidak perlu terlihat setiap saat: data pengambilan, tanda menu habis, dan langkah selain langkah berikutnya.
-// Dirancang ulang 13 Desember (foto Haidar): info dikelompokkan dalam petak, tombol Tandai habis jelas sebagai aksi,
-// dan Langsung serahkan jadi tombol utama.
-function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boolean; onAct: (run: () => void, suara?: () => void) => void; onSerah: () => void }) {
+// Versi kelima 13 Desember (foto Haidar): susunan versi ketiga yang sudah disetujui, tanpa karcis karena penjual butuh
+// cepat dibaca, bukan hiasan. Kedalaman dan gaya mengikuti halaman penjual: kartu terangkat, jam dalam pil kuning seperti
+// di daftar pesanan, foto menu, dan jumlah porsi tertulis tebal di depan nama menu seperti di kartu pesanan.
+function Rincian({ order: o, today, foto, onAct, onSerah }: { order: Order; today: boolean; foto: (itemId: string) => string | undefined; onAct: (run: () => void, suara?: () => void) => void; onSerah: () => void }) {
   const aktif = o.status === 'diterima' || o.status === 'disiapkan'
-  const info: [string, string][] = [
+  const porsi = o.lines.reduce((n, l) => n + l.quantity, 0)
+  const bisaTandaiSiap = o.status === 'diterima'
+  const ringkas: [string, ReactNode][] = [
+    [
+      'Jam ambil',
+      <span className="jam-lembut tabular rounded-xl px-2.5 py-1 font-display text-2xl leading-none font-extrabold">{clockLabel(o.pickupMinutes)}</span>,
+    ],
     ['Cara makan', o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'],
     ['Alat makan', o.cutlery ? 'Minta' : 'Tidak minta'],
-    ['Masuk', o.paidAt ? clockFromMs(o.paidAt) : '-'],
   ]
-  if (o.rescheduledFrom) info.push(['Digeser dari', clockLabel(o.rescheduledFrom.minutes)])
-  const porsi = o.lines.reduce((n, l) => n + l.quantity, 0)
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="jam-lembut col-span-2 flex items-baseline justify-between gap-3 rounded-2xl px-4 py-3 sm:col-span-1 sm:block">
-          <dt className="text-sm font-semibold">Jam ambil</dt>
-          <dd className="tabular font-display text-2xl leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</dd>
-        </div>
-        {info.map(([k, v]) => (
-          <div key={k} className="rounded-2xl bg-surface-2 px-4 py-3">
-            <dt className="text-sm text-muted">{k}</dt>
-            <dd className="tabular mt-0.5 font-semibold">{v}</dd>
+    <div className="@container">
+      <dl className="kartu grid grid-cols-3 divide-x divide-line-soft rounded-2xl bg-surface-2">
+        {ringkas.map(([k, v]) => (
+          // Label dan isi tiap kolom berada di garis yang sama: isi diberi tinggi tetap, label mengecil di HP 320.
+          <div key={k} className="flex min-w-0 flex-col items-center gap-2 px-1.5 py-3.5 text-center">
+            <dt className="text-sm text-muted @max-xs:text-[0.8125rem]">{k}</dt>
+            <dd className="flex min-h-9 items-center justify-center text-lg leading-tight font-bold">{v}</dd>
           </div>
         ))}
       </dl>
-      <section aria-label="Menu pesanan">
-        <h3 className="mb-2 text-sm font-semibold text-muted">
-          Menu, {porsi} porsi
+      {o.note && (
+        <div className="mt-3 flex items-start gap-3 rounded-2xl bg-warn-bg px-4 py-3 text-warn-ink">
+          <Icon name="obrolan" size={20} className="mt-0.5 shrink-0" />
+          <p className="min-w-0 font-semibold text-pretty">
+            <span className="sr-only">Catatan pembeli: </span>
+            {o.note}
+          </p>
+        </div>
+      )}
+      <section aria-label="Menu pesanan" className="kartu mt-3 rounded-2xl bg-surface-2 px-4 pt-3 pb-1">
+        <h3 className="flex items-baseline justify-between gap-3 font-semibold">
+          Menu
+          <span className="tabular text-sm font-normal text-muted">{porsi} porsi</span>
         </h3>
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line-soft">
           {o.lines.map((l, i) => {
             const waiting = o.soldOut?.itemIds.includes(l.itemId)
             return (
-              <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line-soft p-3">
-                <span className="tabular flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-lg font-extrabold">{l.quantity}x</span>
-                <span className="min-w-[8rem] flex-1">
-                  <span className="block text-lg leading-snug font-semibold">{l.name}</span>
+              <li key={i} className="flex items-center gap-3 py-3">
+                {/* Di HP 320 foto disembunyikan supaya nama menu tetap satu baris. */}
+                <FoodPhoto src={foto(l.itemId)} kecil className={`size-12 shrink-0 @max-xs:hidden ${waiting ? 'grayscale' : ''}`} iconSize={20} />
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-snug font-bold text-pretty">
+                    <span className="tabular">{l.quantity}x</span> {l.name}
+                  </span>
                   {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
                   {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
                 </span>
@@ -422,13 +437,15 @@ function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boo
                     small
                     variant="garisBahaya"
                     icon={<Icon name="batal" size={18} />}
-                    className="ml-auto"
+                    aria-label={`Tandai ${l.name} habis`}
+                    className="shrink-0"
                     onClick={async () => {
                       if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
                         onAct(() => demo.markLineSoldOut(o.id, l.itemId), bunyi.hapus)
                     }}
                   >
-                    Tandai habis
+                    <span className="@sm:hidden">Habis</span>
+                    <span className="hidden @sm:inline">Tandai habis</span>
                   </Button>
                 )}
               </li>
@@ -436,17 +453,20 @@ function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boo
           })}
         </ul>
       </section>
-      {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 font-semibold text-warn-ink">Catatan: {o.note}</p>}
       {today && aktif && !o.soldOut && (
-        <div className="baris-tombol">
-          {o.status === 'diterima' && (
-            <Button icon={<Icon name="centang" />} onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>
-              Langsung tandai siap
+        // Menempel di bawah lembar supaya langkah berikutnya selalu terlihat tanpa menggulir. HP: bertumpuk, tombol utama
+        // di atas. Wadah lebar: dua kolom sama besar, tombol utama di kanan.
+        <div className="sticky bottom-0 -mx-5 mt-4 -mb-6 border-t border-line-soft bg-surface px-5 pt-4 pb-6 sm:-mx-7 sm:-mb-7 sm:px-7 sm:pb-7">
+          <div className={`grid gap-3 ${bisaTandaiSiap ? '@lg:grid-cols-2' : ''}`}>
+            <Button full variant="primary" icon={<Icon name="serahkan" />} onClick={onSerah} className="@lg:order-2">
+              Langsung serahkan
             </Button>
-          )}
-          <Button variant="primary" icon={<Icon name="serahkan" />} onClick={onSerah}>
-            Langsung serahkan
-          </Button>
+            {bisaTandaiSiap && (
+              <Button full icon={<Icon name="centang" />} onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)} className="@lg:order-1">
+                Langsung tandai siap
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </div>
