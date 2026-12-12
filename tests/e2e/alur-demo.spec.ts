@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
+import { buka, login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 // Naskah demo di satu perangkat: pembeli memesan dan membayar, penjual menyiapkan dan menyerahkan dengan kode ambil,
 // pembeli melihat pesanan selesai, lalu tim melihat ringkasan.
@@ -140,5 +140,23 @@ test('buka akun sebelum masuk, lalu keluar, tanpa galat', async ({ page }) => {
   await page.getByRole('button', { name: 'Keluar' }).click()
   await expect(page).toHaveURL(/\/masuk$/)
   await expect(page.getByRole('button', { name: /^Penjual/ })).toBeVisible()
+  expect(errors, errors.join('\n')).toEqual([])
+})
+
+// Halaman indeks /penjual dan /tim tercatat di router sebagai /penjual/ dan /tim/. Dulu penjaga akun mengira halaman
+// masih berpindah dan tertahan di Memuat, misalnya saat menekan Kembali sesudah ganti akun.
+test('halaman indeks peran lain menawarkan ganti akun, tanpa akun diarahkan ke Masuk', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/tim')
+  await expect(page).toHaveURL(/\/masuk\?next=%2Ftim$/)
+  // Alamat tujuan milik peran lain, jadi Pembeli dibawa ke Beranda.
+  await page.getByRole('button', { name: /^Pembeli/ }).click()
+  await expect(page.getByRole('heading', { name: 'Mau makan apa di jeda nanti?' })).toBeVisible()
+  await buka(page, '/tim')
+  await page.getByRole('button', { name: 'Ganti ke akun Tim Jaminin' }).click()
+  await expect(page.getByRole('button', { name: /^Tim Jaminin, ganti akun/ }).filter({ visible: true }).first()).toBeVisible()
+  await buka(page, '/penjual')
+  await page.getByRole('button', { name: 'Ganti ke akun Penjual' }).click()
+  await expect(page.getByRole('button', { name: /^Penjual, ganti akun/ }).filter({ visible: true }).first()).toBeVisible()
   expect(errors, errors.join('\n')).toEqual([])
 })

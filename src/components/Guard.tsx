@@ -26,13 +26,18 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const { accountId } = useDemo()
   const target = useLocation()
   const shown = useRouterState({ select: (s) => s.matches[s.matches.length - 1]?.pathname ?? s.location.pathname })
-  const moving = shown !== target.pathname
+  // Halaman indeks seperti /penjual dan /tim tercatat di router dengan garis miring di akhir (/penjual/).
+  const moving = tanpaGarisAkhir(shown) !== tanpaGarisAkhir(target.pathname)
   // Halaman Masuk, Pertanyaan umum, dan Daftar jadi mitra bisa dibuka tanpa akun.
   if (shown === '/masuk' || shown === '/bantuan' || shown === '/daftar-mitra') return <>{children}</>
   if (!accountId) return moving ? <LoadingState /> : <Redirect href={`/masuk?next=${encodeURIComponent(target.href)}`} />
   const needed = routeRole(shown)
   if (needed && needed !== accountId) return moving ? <LoadingState /> : <SwitchPrompt role={needed} />
   return <>{children}</>
+}
+
+function tanpaGarisAkhir(path: string) {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path
 }
 
 function SwitchPrompt({ role }: { role: Role }) {
