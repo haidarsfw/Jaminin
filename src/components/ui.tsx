@@ -13,12 +13,14 @@ import { Icon, type IconName } from './icons'
 // dengan garis tipis dan bayangan lembut, isi di dalam kartu bersudut 12 px (sudut bertingkat). Huruf: judul 700,
 // label dan tombol 600, isi 400. Target sentuh minimal 44 px.
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'quiet' | 'kuning' | 'gelap'
+type Variant = 'primary' | 'secondary' | 'danger' | 'garisBahaya' | 'quiet' | 'kuning' | 'gelap'
 
 const variantClass: Record<Variant, string> = {
   primary: 'bg-accent text-on-accent border border-accent shadow-button hover:brightness-110 dark:hover:brightness-95',
   secondary: 'bg-surface-2 text-ink border border-line-soft hover:bg-line-soft',
   danger: 'bg-danger-soft text-danger border border-transparent hover:brightness-95',
+  // Aksi merusak yang kecil di dalam daftar (Tandai habis): bergaris supaya terbaca sebagai tombol, bukan label status.
+  garisBahaya: 'bg-transparent text-danger border border-danger/50 hover:bg-danger-soft',
   quiet: 'bg-transparent text-accent border border-transparent underline-offset-4 hover:underline',
   kuning: 'bg-kuning text-on-kuning border border-kuning shadow-button hover:brightness-95',
   // Untuk tombol di atas bidang kuning: biru tua gelap di kedua tema.
@@ -27,9 +29,15 @@ const variantClass: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = 'secondary', full = false, small = false, large = false): string {
   return [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[transform,scale,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
+    // Label panjang turun ke baris kedua di wadah sempit, bukan keluar dari tombol (foto Haidar, 13 Desember).
+    'inline-flex max-w-full items-center justify-center gap-2 rounded-full py-2 text-center leading-tight text-balance font-semibold [&>svg]:shrink-0 transition-[transform,scale,background-color,color,filter] active:scale-[0.97] disabled:active:scale-100',
     'disabled:cursor-not-allowed disabled:opacity-60',
-    small ? 'min-h-11 px-4 text-sm' : large ? 'min-h-14 px-6 text-lg' : 'min-h-12 px-5 text-base',
+    // Tombol berikon di depan: sisi teks sedikit lebih lega dari sisi ikon supaya teks tidak terasa mepet ke kanan.
+    small
+      ? 'min-h-11 px-4 text-sm has-[>svg:first-child]:pr-5 has-[>svg:first-child]:pl-3.5'
+      : large
+        ? 'min-h-14 px-6 text-lg has-[>svg:first-child]:pr-7 has-[>svg:first-child]:pl-5'
+        : 'min-h-12 px-5 text-base has-[>svg:first-child]:pr-6 has-[>svg:first-child]:pl-4.5',
     full ? 'w-full' : '',
     variantClass[variant],
   ].join(' ')
@@ -509,7 +517,7 @@ export function Stepper({
 
 // full: layar penuh di HP dan panel tinggi di iPad atau laptop, untuk isi dengan bagian bawah tetap seperti jendela chat.
 // onExited: dipanggil setelah gerak tutup selesai saat induk sendiri yang mengubah open menjadi false.
-export function Dialog({ open, onClose, onExited, title, subtitle, aksi, full, children }: { open: boolean; onClose: () => void; onExited?: () => void; title: string; subtitle?: string; aksi?: ReactNode; full?: boolean; children: ReactNode }) {
+export function Dialog({ open, onClose, onExited, title, subtitle, aksi, ikon, full, children }: { open: boolean; onClose: () => void; onExited?: () => void; title: string; subtitle?: string; aksi?: ReactNode; ikon?: ReactNode; full?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   // Klik di latar gelap di luar kotak menutup jendela. Tekanan harus mulai dan selesai di luar kotak,
@@ -610,14 +618,20 @@ export function Dialog({ open, onClose, onExited, title, subtitle, aksi, full, c
       }
     >
       {rendered && (
-        <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6'}>
+        <div className={full ? 'flex h-full flex-col' : 'px-5 pb-6 sm:px-7 sm:pb-7'}>
           {!full && <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line-soft sm:hidden" />}
-          <div className={`flex items-center justify-between gap-3 ${full ? 'border-b border-line-soft pt-[max(0.375rem,env(safe-area-inset-top))] pr-2 pb-1.5 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 rounded-t-[2rem] bg-surface pt-2 pr-3 pb-1 pl-5'}`}>
-            <div className="min-w-0">
-              <h2 id={titleId} className="text-lg font-bold">
-                {title}
-              </h2>
-              {subtitle && <p className="truncate text-sm text-muted">{subtitle}</p>}
+          <div className={`flex items-start justify-between gap-3 ${full ? 'items-center border-b border-line-soft pt-[max(0.375rem,env(safe-area-inset-top))] pr-2 pb-1.5 pl-4' : 'sticky top-0 z-10 -mx-5 mb-2 rounded-t-[2rem] bg-surface pt-2 pr-3 pb-1 pl-5 sm:-mx-7 sm:mb-3 sm:pt-5 sm:pr-4 sm:pl-7'}`}>
+            <div className="flex min-w-0 items-center gap-3">
+              {/* Foto atau tanda lawan bicara di kepala chat, seperti aplikasi pesan. */}
+              {ikon}
+              {/* Setinggi tombol Tutup, supaya judul satu baris sejajar dengan tombol di kanan. */}
+              <div className="flex min-h-11 min-w-0 flex-col justify-center">
+                <h2 id={titleId} className="text-lg font-bold">
+                  {title}
+                </h2>
+                {/* Subjudul panjang turun ke baris berikut, tidak dipotong dengan titik-titik. */}
+                {subtitle && <p className="text-sm text-pretty text-muted">{subtitle}</p>}
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               {aksi}
@@ -738,7 +752,7 @@ export function Tabs<T extends string>({
             if (item.value !== value) bunyi.pilih()
             onChange(item.value)
           }}
-          className={`relative rounded-full font-semibold ${penuh ? 'min-w-0 flex-1' : 'shrink-0'} transition-colors duration-(--gerak-sedang) ${besar ? 'min-h-12 px-6 text-base' : 'min-h-11 px-5 text-sm'} ${value === item.value ? `text-on-accent ${pil ? '' : 'bg-accent shadow-button'}` : 'text-muted hover:text-ink'}`}
+          className={`relative rounded-full font-semibold ${penuh ? 'min-w-0 flex-1 px-2' : besar ? 'shrink-0 px-6' : 'shrink-0 px-5'} transition-colors duration-(--gerak-sedang) ${besar ? 'min-h-12 text-base' : 'min-h-11 text-sm'} ${value === item.value ? `text-on-accent ${pil ? '' : 'bg-accent shadow-button'}` : 'text-muted hover:text-ink'}`}
         >
           {item.label}
         </button>

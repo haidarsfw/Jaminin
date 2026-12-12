@@ -109,6 +109,7 @@ function ReportCard({ report: r, order: o }: { report: Report; order: Order }) {
           </p>
           <Tabs<ReportStatus>
             peran="radio"
+            penuh
             label="Status"
             value={status}
             onChange={setStatus}

@@ -181,7 +181,7 @@ function Board() {
         <DaftarSelesai orders={finished} />
       </Dialog>
       {detail && (
-        <Dialog open onClose={() => setRincian(null)} title={`Pesanan ${orderNo(detail.number)}`} subtitle={detail.pickupName}>
+        <Dialog open onClose={() => setRincian(null)} title={`Pesanan ${orderNo(detail.number)}`} subtitle={`${detail.pickupName} · ${statusLabel(detail)}`}>
           <Rincian
             order={detail}
             today={isToday}
@@ -377,57 +377,76 @@ function KartuPesanan({ order: o, today, now, onAct, onSerah, onRincian, onChat 
 }
 
 // Semua yang tidak perlu terlihat setiap saat: data pengambilan, tanda menu habis, dan langkah selain langkah berikutnya.
+// Dirancang ulang 13 Desember (foto Haidar): info dikelompokkan dalam petak, tombol Tandai habis jelas sebagai aksi,
+// dan Langsung serahkan jadi tombol utama.
 function Rincian({ order: o, today, onAct, onSerah }: { order: Order; today: boolean; onAct: (run: () => void, suara?: () => void) => void; onSerah: () => void }) {
   const aktif = o.status === 'diterima' || o.status === 'disiapkan'
-  const rows: [string, string][] = [
-    ['Jam ambil', clockLabel(o.pickupMinutes)],
+  const info: [string, string][] = [
     ['Cara makan', o.dining === 'bungkus' ? 'Bungkus' : 'Makan di sini'],
     ['Alat makan', o.cutlery ? 'Minta' : 'Tidak minta'],
     ['Masuk', o.paidAt ? clockFromMs(o.paidAt) : '-'],
-    ['Status', statusLabel(o)],
   ]
-  if (o.rescheduledFrom) rows.splice(1, 0, ['Digeser dari', clockLabel(o.rescheduledFrom.minutes)])
+  if (o.rescheduledFrom) info.push(['Digeser dari', clockLabel(o.rescheduledFrom.minutes)])
+  const porsi = o.lines.reduce((n, l) => n + l.quantity, 0)
   return (
-    <div className="space-y-4">
-      <dl className="space-y-2 text-base">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-3">
-            <dt className="text-muted">{k}</dt>
-            <dd className="tabular font-semibold">{v}</dd>
+    <div className="space-y-5 sm:space-y-6">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="jam-lembut col-span-2 flex items-baseline justify-between gap-3 rounded-2xl px-4 py-3 sm:col-span-1 sm:block">
+          <dt className="text-sm font-semibold">Jam ambil</dt>
+          <dd className="tabular font-display text-2xl leading-tight font-extrabold">{clockLabel(o.pickupMinutes)}</dd>
+        </div>
+        {info.map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-surface-2 px-4 py-3">
+            <dt className="text-sm text-muted">{k}</dt>
+            <dd className="tabular mt-0.5 font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
-      <ul className="divide-y divide-line-soft border-y border-line-soft">
-        {o.lines.map((l, i) => {
-          const waiting = o.soldOut?.itemIds.includes(l.itemId)
-          return (
-            <li key={i} className="flex min-h-12 items-center justify-between gap-2 py-2">
-              <span className="min-w-0 text-lg">
-                <span className="tabular font-bold">{l.quantity}x</span> {l.name}
-                {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
-                {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
-              </span>
-              {aktif && !waiting && (
-                <Button
-                  small
-                  variant="danger"
-                  onClick={async () => {
-                    if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
-                      onAct(() => demo.markLineSoldOut(o.id, l.itemId), bunyi.hapus)
-                  }}
-                >
-                  Habis
-                </Button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      <section aria-label="Menu pesanan">
+        <h3 className="mb-2 text-sm font-semibold text-muted">
+          Menu, {porsi} porsi
+        </h3>
+        <ul className="space-y-2">
+          {o.lines.map((l, i) => {
+            const waiting = o.soldOut?.itemIds.includes(l.itemId)
+            return (
+              <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line-soft p-3">
+                <span className="tabular flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-lg font-extrabold">{l.quantity}x</span>
+                <span className="min-w-[8rem] flex-1">
+                  <span className="block text-lg leading-snug font-semibold">{l.name}</span>
+                  {l.options.length > 0 && <span className="block text-sm text-muted">{l.options.map((x) => x.name).join(', ')}</span>}
+                  {waiting && <span className="block text-sm font-semibold text-warn-ink">Habis, menunggu pilihan pembeli</span>}
+                </span>
+                {aktif && !waiting && (
+                  <Button
+                    small
+                    variant="garisBahaya"
+                    icon={<Icon name="batal" size={18} />}
+                    className="ml-auto"
+                    onClick={async () => {
+                      if (await confirmDialog(`Tandai ${l.name} habis? Pembeli diminta memilih ganti, hapus, atau batal, dan menu ini tidak bisa dipesan lagi sampai dibuka di halaman Menu.`))
+                        onAct(() => demo.markLineSoldOut(o.id, l.itemId), bunyi.hapus)
+                    }}
+                  >
+                    Tandai habis
+                  </Button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
       {o.note && <p className="rounded-2xl bg-warn-bg px-4 py-3 font-semibold text-warn-ink">Catatan: {o.note}</p>}
       {today && aktif && !o.soldOut && (
         <div className="baris-tombol">
-          {o.status === 'diterima' && <Button onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>Langsung tandai siap</Button>}
-          <Button onClick={onSerah}>Langsung serahkan</Button>
+          {o.status === 'diterima' && (
+            <Button icon={<Icon name="centang" />} onClick={() => onAct(() => demo.setStatus(o.id, 'siap'), bunyi.tandaiSiap)}>
+              Langsung tandai siap
+            </Button>
+          )}
+          <Button variant="primary" icon={<Icon name="serahkan" />} onClick={onSerah}>
+            Langsung serahkan
+          </Button>
         </div>
       )}
     </div>

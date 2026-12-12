@@ -280,7 +280,7 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
 
   if (active.length > 0) {
     return (
-      <section aria-labelledby="judul-pesananku" className="space-y-2">
+      <section aria-labelledby="judul-pesananku" className="@container space-y-2">
         <div className="flex items-baseline justify-between gap-2">
           <h2 id="judul-pesananku" className="text-lg font-bold">
             Pesanan berjalan
@@ -291,7 +291,8 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
             </Link>
           )}
         </div>
-        <ul className={`grid grid-cols-1 gap-2 ${active.length > 1 ? 'md:grid-cols-2' : ''}`}>
+        {/* Dua kartu berdampingan hanya kalau masing-masing cukup lebar; iPad tegak memakai satu kolom (foto 13 Desember). */}
+        <ul className={`grid grid-cols-1 gap-2 ${active.length > 1 ? '@2xl:grid-cols-2' : ''}`}>
           {active.slice(0, 2).map((o) => (
             <li key={o.id}>
               <KartuBerjalan order={o} tenant={tenantOf(o)} today={today} />
@@ -444,9 +445,9 @@ function TenantCard({ tenant, earliest, today, chosen, prep }: { tenant: Tenant;
           Satu kolom di HP tidak disamakan, supaya nama dua baris di 320 px tidak membuat celah kosong di kartu lain. */}
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
         {/* Nama satu baris. Deskripsi dua baris di kartu sempit (lebar 12em membuat baris patahnya sama di semua ukuran)
-            dan satu baris utuh kalau kartu cukup lebar, isi kartu mulai 24,25rem (Haidar, 7 Desember). Di HP 320 px nama boleh
-            turun baris supaya tidak terpotong. */}
-        <p className="truncate font-semibold max-[22.5rem]:whitespace-normal">{tenant.name}</p>
+            dan satu baris utuh kalau kartu cukup lebar, isi kartu mulai 24,25rem (Haidar, 7 Desember). Nama yang tidak muat
+            turun baris, tidak dipotong (Haidar, 13 Desember: tidak boleh ada teks terpotong). */}
+        <p className="font-semibold text-balance">{tenant.name}</p>
         <p className="mt-0.5 line-clamp-2 min-h-[2lh] max-w-[12em] text-sm text-muted @[24.25rem]/kartu:line-clamp-1 @[24.25rem]/kartu:min-h-0 @[24.25rem]/kartu:max-w-none">{tenant.description}</p>
         <p className="mt-auto pt-1.5 text-sm">
           {tenant.paused ? (

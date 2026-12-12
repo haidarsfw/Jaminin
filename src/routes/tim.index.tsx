@@ -85,7 +85,7 @@ function Dashboard() {
             <dl className="grid gap-4 @lg:grid-cols-[minmax(0,1fr)_auto] @lg:items-end @lg:gap-8">
               <div>
                 <dt className="text-sm font-semibold text-on-brand-muted">Nilai transaksi hari ini</dt>
-                <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold md:text-[3rem]">{rupiah(value)}</dd>
+                <dd className="tabular mt-2 text-[clamp(1.75rem,11.5cqi,3rem)] leading-none font-extrabold">{rupiah(value)}</dd>
                 <dd className="mt-2 text-sm text-on-brand-muted">Yang dibayar pembeli, setelah uang kembali.</dd>
               </div>
               <div className="@lg:text-right">

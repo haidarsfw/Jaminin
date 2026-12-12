@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
@@ -10,17 +10,24 @@ import { katalogTanya, TANYA_CATATAN, TANYA_MAKS, TANYA_TIDAK_TERSEDIA, tanyaJam
 import { WA_TANYA } from '@/lib/bantuan'
 import { detik, GERAK, KELUAR, pegas } from '@/lib/gerak'
 import { bunyi } from '@/lib/sound'
+import { LogoMark } from './Brand'
 import { Icon } from './icons'
+import { Gelembung, KotakKetik, TitikMengetik } from './Obrolan'
 import { TombolWa } from './TombolWa'
-import { Dialog, FoodPhoto, Input, Notice, useMedia, useNow } from './ui'
+import { Dialog, FoodPhoto, Notice, useMedia, useNow } from './ui'
 
 // Contoh pertanyaan, sesuai dua permintaan dosen: menu sesuai jam dan rentang harga (I6), dan pertanyaan umum.
 const CONTOH = ['Makan berat di bawah Rp20.000', 'Minuman dingin yang paling cepat diambil', 'Bagaimana cara membatalkan pesanan?']
 
 // Percakapan disimpan di luar komponen, supaya jawaban terakhir masih ada setelah pembeli membuka menu yang disarankan
 // lalu kembali, atau berpindah tab di HP. Jawaban yang datang saat halaman sudah ditinggal tetap tersimpan.
-type Percakapan = { ditanya: string | null; hasil: HasilTanya | null; memuat: boolean; gagal: boolean }
-let percakapan: Percakapan = { ditanya: null, hasil: null, memuat: false, gagal: false }
+// Riwayat menyimpan beberapa tanya-jawab terakhir supaya terasa seperti percakapan (butir 105); tiap pertanyaan tetap
+// dijawab sendiri-sendiri dari daftar menu saat itu.
+const RIWAYAT_MAKS = 8
+type Giliran = { id: number; tanya: string; hasil: HasilTanya | null; gagal: boolean }
+type Percakapan = { riwayat: Giliran[]; memuat: boolean }
+let percakapan: Percakapan = { riwayat: [], memuat: false }
+let nomorGiliran = 0
 const pendengar = new Set<() => void>()
 const dengar = (f: () => void) => {
   pendengar.add(f)
@@ -31,16 +38,19 @@ function ubah(p: Partial<Percakapan>) {
   percakapan = { ...percakapan, ...p }
   pendengar.forEach((f) => f())
 }
+const ubahGiliran = (id: number, g: Partial<Giliran>) => percakapan.riwayat.map((x) => (x.id === id ? { ...x, ...g } : x))
 
 async function kirim(isi: string, state: DemoState, now: number) {
   const q = isi.trim()
   if (!q || percakapan.memuat) return
-  ubah({ ditanya: q, hasil: null, memuat: true, gagal: false })
+  const id = ++nomorGiliran
+  ubah({ riwayat: [...percakapan.riwayat, { id, tanya: q, hasil: null, gagal: false }].slice(-RIWAYAT_MAKS), memuat: true })
   bunyi.kirim()
   try {
-    ubah({ hasil: await tanyaJaminin(q, state, now), memuat: false })
+    const hasil = await tanyaJaminin(q, state, now)
+    ubah({ riwayat: ubahGiliran(id, { hasil }), memuat: false })
   } catch {
-    ubah({ gagal: true, memuat: false })
+    ubah({ riwayat: ubahGiliran(id, { gagal: true }), memuat: false })
   }
 }
 
@@ -183,7 +193,7 @@ export function TombolTanya({ naik }: { naik: boolean }) {
 function PercakapanTanya({ tetap = false }: { tetap?: boolean }) {
   const state = useDemo()
   const now = useNow(15_000)
-  const { ditanya, hasil, memuat, gagal } = useSyncExternalStore(dengar, ambil)
+  const { riwayat, memuat } = useSyncExternalStore(dengar, ambil)
   const [teks, setTeks] = useState('')
   const idTeks = useId()
   const tanya = (isi: string) => {
@@ -191,134 +201,143 @@ function PercakapanTanya({ tetap = false }: { tetap?: boolean }) {
     setTeks('')
     void kirim(isi, state, now)
   }
+  // Giliran yang sudah ada saat lembar dibuka tampil diam; hanya yang baru masuk dengan gerak.
+  const [lamaSampai] = useState(nomorGiliran)
 
   // Kartu menu memakai data Jaminin saat ini, bukan teks AI, jadi harga dan jam ambil selalu benar.
-  const katalog = hasil ? katalogTanya(state, now) : []
-  const saran = (hasil?.menu ?? [])
-    .map((id) => {
-      const tenant = state.tenants.find((t) => t.items.some((i) => i.id === id))
-      const item = tenant?.items.find((i) => i.id === id)
-      const info = katalog.find((k) => k.id === id)
-      return tenant && item && info ? { tenant, item, jam: info.jam } : null
-    })
-    .filter((x) => x !== null)
+  const katalog = riwayat.some((g) => g.hasil) ? katalogTanya(state, now) : []
+  const saranDari = (hasil: HasilTanya) =>
+    hasil.menu
+      .map((id) => {
+        const tenant = state.tenants.find((t) => t.items.some((i) => i.id === id))
+        const item = tenant?.items.find((i) => i.id === id)
+        const info = katalog.find((k) => k.id === id)
+        return tenant && item && info ? { tenant, item, jam: info.jam } : null
+      })
+      .filter((x) => x !== null)
 
   // Di panel, percakapan bergulir sendiri dan kotak ketik tetap di bawah; jawaban baru digulir ke pandangan.
   const gulir = useRef<HTMLDivElement>(null)
+  const terakhir = riwayat.at(-1)
   useEffect(() => {
-    if (tetap) gulir.current?.scrollTo({ top: gulir.current.scrollHeight, behavior: 'smooth' })
-  }, [tetap, ditanya, hasil, memuat, gagal])
+    if (tetap) gulir.current?.scrollTo({ top: gulir.current.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }, [tetap, riwayat.length, terakhir?.hasil, terakhir?.gagal, memuat])
+
+  const asisten = (isi: ReactNode, baru: boolean) => (
+    <div className="flex items-end gap-2">
+      <LogoMark size={28} />
+      <div className="min-w-0 flex-1">
+        <Gelembung milikku={false} awal akhir baru={baru}>
+          {isi}
+        </Gelembung>
+      </div>
+    </div>
+  )
 
   return (
     <div className={tetap ? 'flex min-h-0 flex-1 flex-col' : 'contents'}>
-      <div ref={gulir} aria-live="polite" className={`space-y-3 ${tetap ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-4' : ''}`}>
-        {!ditanya && (
+      <div ref={gulir} aria-live="polite" className={`flex flex-col gap-4 ${tetap ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain bg-canvas px-4 pt-4 pb-4 sm:px-5' : 'pb-1'}`}>
+        {asisten(
           <>
-            <p className="text-muted">Tulis kebutuhanmu, misalnya batas harga, jam ambil, atau jenis makanan. Jawabannya dibuat AI DeepSeek dari daftar menu Jaminin saat ini.</p>
-            {/* Sudut 2xl, bukan pil: di HP sempit contoh yang panjang turun ke baris kedua. */}
-            <div role="group" aria-label="Contoh pertanyaan" className="flex flex-col items-start gap-2">
-              {CONTOH.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => tanya(c)}
-                  className="min-h-11 max-w-full rounded-2xl border border-line-soft bg-surface-2 px-4 py-2.5 text-left text-sm font-semibold transition-[transform,background-color] duration-(--gerak-kilat) hover:bg-line-soft active:scale-[0.97]"
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </>
+            <span className="sr-only">Tanya Jaminin: </span>
+            Tulis kebutuhanmu, misalnya batas harga, jam ambil, atau jenis makanan. Jawabannya dibuat AI DeepSeek dari daftar menu Jaminin saat ini.
+          </>,
+          false,
         )}
-        {ditanya && (
-          <p className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-lg bg-accent px-4 py-2 text-pretty text-on-accent">
-            <span className="sr-only">Pertanyaanmu: </span>
-            {ditanya}
-          </p>
-        )}
-        {memuat && (
-          <p role="status" className="flex items-center gap-2 text-muted">
-            <Icon name="jam" size={18} className="motion-safe:animate-spin" />
-            Mencari jawaban
-          </p>
-        )}
-        {gagal && (
-          <Notice tone="warn" title={TANYA_TIDAK_TERSEDIA}>
-            Kamu tetap bisa mencari menu sendiri di Beranda.
-          </Notice>
-        )}
-        {hasil && (
-          <div className="@container space-y-3">
-            <p className="w-fit max-w-[92%] rounded-3xl rounded-bl-lg bg-surface-2 px-4 py-2 text-pretty">
-              <span className="sr-only">Jawaban Tanya Jaminin: </span>
-              {hasil.jawaban}
-            </p>
-            {saran.length > 0 && (
-              <ul aria-label="Menu yang disarankan" className="grid gap-2 @[36rem]:grid-cols-2">
-                {saran.map(({ tenant, item, jam }) => (
-                  <li key={item.id}>
-                    <Link
-                      to="/tenant/$slug"
-                      params={{ slug: tenant.slug }}
-                      search={{ menu: item.id }}
-                      onClick={tutupTanya}
-                      className="kartu flex h-full gap-3 rounded-3xl bg-surface p-3 transition-colors hover:bg-surface-2"
-                    >
-                      <FoodPhoto src={item.photo} kecil className="size-16" />
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="block font-semibold">{item.name}</span>
-                        <span className="block text-sm text-muted">{tenant.name}</span>
-                        <span className="tabular mt-auto block text-sm">
-                          {rupiah(item.price)}
-                          {jam && <span className="text-muted"> · siap {jam.replace(/^hari ini /, '')}</span>}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+        {riwayat.length === 0 && (
+          // Sudut 2xl, bukan pil: di HP sempit contoh yang panjang turun ke baris kedua.
+          <div role="group" aria-label="Contoh pertanyaan" className="flex flex-col items-start gap-2 pl-9">
+            {CONTOH.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => tanya(c)}
+                className="min-h-11 max-w-full rounded-2xl border border-line-soft bg-surface px-4 py-2.5 text-left text-sm font-semibold transition-[scale,background-color] duration-(--gerak-kilat) hover:bg-surface-2 active:scale-[0.97]"
+              >
+                {c}
+              </button>
+            ))}
           </div>
         )}
+        {riwayat.map((g) => {
+          const baru = g.id > lamaSampai
+          const saran = g.hasil ? saranDari(g.hasil) : []
+          return (
+            <div key={g.id} className="flex flex-col gap-3">
+              <div className="flex max-w-[85%] flex-col items-end self-end">
+                <Gelembung milikku awal akhir baru={baru}>
+                  <span className="sr-only">Pertanyaanmu: </span>
+                  {g.tanya}
+                </Gelembung>
+              </div>
+              {!g.hasil && !g.gagal && memuat && g.id === terakhir?.id && asisten(<TitikMengetik label="Mencari jawaban" />, true)}
+              {g.gagal && (
+                <div className="pl-9">
+                  <Notice tone="warn" title={TANYA_TIDAK_TERSEDIA}>
+                    Kamu tetap bisa mencari menu sendiri di Beranda.
+                  </Notice>
+                </div>
+              )}
+              {g.hasil && (
+                <div className="@container flex flex-col gap-3">
+                  {asisten(
+                    <>
+                      <span className="sr-only">Jawaban Tanya Jaminin: </span>
+                      {g.hasil.jawaban}
+                    </>,
+                    baru,
+                  )}
+                  {saran.length > 0 && (
+                    <ul aria-label="Menu yang disarankan" className={`grid gap-2 pl-9 @[36rem]:grid-cols-2 ${baru ? 'saran-masuk' : ''}`}>
+                      {saran.map(({ tenant, item, jam }) => (
+                        <li key={item.id}>
+                          <Link
+                            to="/tenant/$slug"
+                            params={{ slug: tenant.slug }}
+                            search={{ menu: item.id }}
+                            onClick={tutupTanya}
+                            className="kartu flex h-full gap-3 rounded-3xl bg-surface p-3 transition-[background-color,scale] duration-(--gerak-kilat) hover:bg-surface-2 active:scale-[0.98]"
+                          >
+                            <FoodPhoto src={item.photo} kecil className="size-16" />
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="block font-semibold">{item.name}</span>
+                              <span className="block text-sm text-muted">{tenant.name}</span>
+                              <span className="tabular mt-auto block text-sm">
+                                {rupiah(item.price)}
+                                {jam && <span className="text-muted"> · siap {jam.replace(/^hari ini /, '')}</span>}
+                              </span>
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
-      <div className={tetap ? 'shrink-0 border-t border-line-soft px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]' : 'mt-4'}>
-      <form
-        className="flex items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          tanya(teks)
-        }}
-      >
-        <label htmlFor={idTeks} className="sr-only">
-          Pertanyaan untuk Tanya Jaminin
-        </label>
-        <Input
+      <div className={tetap ? 'shrink-0 border-t border-line-soft bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-5' : 'mt-4'}>
+        <KotakKetik
           id={idTeks}
+          label="Pertanyaan untuk Tanya Jaminin"
           value={teks}
-          onChange={(e) => setTeks(e.target.value.slice(0, TANYA_MAKS))}
-          placeholder={ditanya ? 'Tanya lagi' : 'Contoh: nasi pedas, ambil 12.15'}
-          maxLength={TANYA_MAKS}
-          autoComplete="off"
-          enterKeyHint="send"
-          className="min-w-0 flex-1"
+          onChange={setTeks}
+          onSubmit={() => tanya(teks)}
+          placeholder={riwayat.length ? 'Tanya lagi' : 'Contoh: nasi pedas, ambil 12.15'}
+          maks={TANYA_MAKS}
+          bisaKirim={!!teks.trim() && !memuat}
+          labelKirim="Kirim pertanyaan"
         />
-        <button
-          type="submit"
-          aria-label="Kirim pertanyaan"
-          disabled={!teks.trim() || memuat}
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-on-accent shadow-button transition-[transform,opacity] duration-(--gerak-kilat) active:scale-[0.95] disabled:opacity-50"
-        >
-          <Icon name="kirim" size={22} />
-        </button>
-      </form>
-      <div className="relative mt-2 px-12 text-center text-xs text-muted">
-        <p>{TANYA_CATATAN}</p>
-        {teks.length > TANYA_MAKS - 50 && (
-          <p className="tabular absolute top-0 right-1">
-            {teks.length}/{TANYA_MAKS}
-          </p>
-        )}
-      </div>
+        <div className="relative mt-2 px-12 text-center text-xs text-muted">
+          <p>{TANYA_CATATAN}</p>
+          {teks.length > TANYA_MAKS - 50 && (
+            <p className="tabular absolute top-0 right-1">
+              {teks.length}/{TANYA_MAKS}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   )

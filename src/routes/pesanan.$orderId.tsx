@@ -287,7 +287,7 @@ function OrderPage() {
         </div>
       </div>
       {moving && <MoveDialog order={o} onClose={() => setMoving(false)} />}
-      {chat && <ChatPesanan order={o} sebagai="pembeli" lawan={tenant?.name ?? 'penjual'} subjudul={`${orderNo(o.number)} atas nama ${o.pickupName}`} onClose={() => setChat(false)} />}
+      {chat && <ChatPesanan order={o} sebagai="pembeli" lawan={tenant?.name ?? 'penjual'} foto={tenant?.photo} subjudul={`${orderNo(o.number)} atas nama ${o.pickupName}`} onClose={() => setChat(false)} />}
     </div>
   )
 }

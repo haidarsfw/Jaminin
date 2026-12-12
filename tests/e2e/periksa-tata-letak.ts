@@ -23,9 +23,17 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
     }
     // Elemen yang langsung memuat teks, tanpa yang tersembunyi untuk pembaca layar saja.
     const texts: Element[] = []
+    // Teks khusus pembaca layar dikenali dari gayanya juga, karena kelas bersyarat (max-[22.5rem]:sr-only) tidak bernama sr-only.
+    const srOnly = (el: Element) => {
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const s = getComputedStyle(n)
+        if (s.position === 'absolute' && s.overflow === 'hidden' && parseFloat(s.width) <= 1 && parseFloat(s.height) <= 1) return true
+      }
+      return false
+    }
     document.querySelectorAll('body *').forEach((el) => {
       if (el.closest('.sr-only, [aria-hidden="true"] .sr-only, svg, dialog:not([open])')) return
-      if (el.classList.contains('sr-only')) return
+      if (el.classList.contains('sr-only') || srOnly(el)) return
       const own = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim().length > 0)
       if (own && vis(el)) texts.push(el)
     })
@@ -141,6 +149,20 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
         else if (tumpangH > 4 && jarakV > -2 && jarakV < 6) out.push({ jenis: 'mepet tombol', teks: `${label(t.el)} / ${label(k) || k.getAttribute('aria-label') || k.tagName}`, detail: `atas-bawah ${Math.round(jarakV)} px` })
       }
     }
+    // Deret geser yang isinya terpotong di tepi dalam (tepi lembar atau kartu, bukan tepi layar) terlihat seperti rusak,
+    // misalnya chip balasan cepat di lembar chat laptop (foto Haidar, 13 Desember).
+    const lebarLayar = document.documentElement.clientWidth
+    document.querySelectorAll('body *').forEach((el) => {
+      if (!vis(el) || (modal && !modal.contains(el))) return
+      const s = getComputedStyle(el)
+      if (!['auto', 'scroll'].includes(s.overflowX) || el.scrollWidth <= el.clientWidth + 1) return
+      // Deret bertepi pudar (.geser-baris) memang dirancang menggeser; tepinya memudar sebagai tanda ada lanjutan.
+      if (el.classList.contains('geser-baris')) return
+      const r = el.getBoundingClientRect()
+      const dalamLembar = !!el.closest('dialog')
+      if (dalamLembar || (r.left > 1 && r.right < lebarLayar - 1))
+        out.push({ jenis: 'deret terpotong', teks: label(el).slice(0, 30) || el.tagName, detail: `isi ${el.scrollWidth} > bidang ${el.clientWidth}` })
+    })
     // Simetri: bidang lebar di dalam isi halaman yang menempel ke satu tepi layar harus menempel juga ke tepi lainnya.
     const lebar = document.documentElement.clientWidth
     document.querySelectorAll('main *').forEach((el) => {

@@ -19,6 +19,35 @@ export const LAJU_AWAL_LEMBAR = LEMBAR[1] / LEMBAR[0]
 
 export const kubik = (k: readonly number[]) => `cubic-bezier(${k.join(', ')})`
 
+// Fungsi waktu dari titik cubic-bezier, untuk gerak yang dijalankan sendiri tiap bingkai (gulir roda jam), supaya
+// kurvanya persis sama dengan yang dipakai CSS. x dicari dengan Newton lalu bagi dua kalau Newton tidak menyatu.
+export function bezier([x1, y1, x2, y2]: readonly number[]): (t: number) => number {
+  const kx = (s: number) => ((1 - 3 * x2 + 3 * x1) * s + (3 * x2 - 6 * x1)) * s * s + 3 * x1 * s
+  const ky = (s: number) => ((1 - 3 * y2 + 3 * y1) * s + (3 * y2 - 6 * y1)) * s * s + 3 * y1 * s
+  const dx = (s: number) => (3 * (1 - 3 * x2 + 3 * x1) * s + 2 * (3 * x2 - 6 * x1)) * s + 3 * x1
+  return (t) => {
+    if (t <= 0) return 0
+    if (t >= 1) return 1
+    let s = t
+    for (let i = 0; i < 6; i++) {
+      const d = dx(s)
+      if (Math.abs(d) < 1e-6) break
+      s -= (kx(s) - t) / d
+    }
+    if (s < 0 || s > 1 || Math.abs(kx(s) - t) > 1e-4) {
+      let lo = 0
+      let hi = 1
+      s = t
+      for (let i = 0; i < 30; i++) {
+        if (kx(s) < t) lo = s
+        else hi = s
+        s = (lo + hi) / 2
+      }
+    }
+    return ky(s)
+  }
+}
+
 // Motion tidak membaca linear() dari CSS, jadi pegasnya diberikan sebagai fungsi dengan titik yang sama.
 export function pegas(t: number) {
   const n = TITIK_PEGAS.length - 1

@@ -3,6 +3,7 @@ import { useDemo } from '@/demo/store'
 import { jamTerdekat, promoJam, promoLabel, slotsFor, type Slot } from '@/demo/rules'
 import { addDays, clockLabel, wibDate } from '@/demo/time'
 import type { Tenant } from '@/demo/types'
+import { bezier, GERAK, LEMBAR } from '@/lib/gerak'
 import { bunyi } from '@/lib/sound'
 import { AngkaGulir, Button, buttonClass, Dialog, Notice, Tabs, TandaPromo, useNow } from './ui'
 
@@ -392,13 +393,58 @@ function lukisKolom(el: HTMLElement) {
   }
 }
 
+// Luncuran roda sendiri (jam penuh dipindah, baris diketuk, jam terpilih berubah): 200 sampai 320 ms tergantung jauhnya,
+// dengan kurva lembar yang langsung melaju lalu melambat tanpa memantul. Gulir halus bawaan browser bisa hampir satu
+// detik di Safari, jadi pembeli menunggu terlalu lama (Haidar, 13 Desember). Selama meluncur, magnet baris dimatikan
+// supaya browser tidak menarik roda ke baris di tengah jalan; di akhir roda tepat di baris tujuan.
+const kurvaLuncur = bezier(LEMBAR)
+const luncuran = new WeakMap<HTMLElement, number>()
+
+function hentikanLuncur(el: HTMLElement) {
+  const id = luncuran.get(el)
+  if (id === undefined) return
+  cancelAnimationFrame(id)
+  luncuran.delete(el)
+  el.style.removeProperty('scroll-snap-type')
+  delete el.dataset.luncur
+}
+
+function luncur(el: HTMLElement, top: number) {
+  hentikanLuncur(el)
+  if (gerakDikurangi()) {
+    el.scrollTo({ top, behavior: 'instant' })
+    return
+  }
+  const awal = el.scrollTop
+  const jarak = top - awal
+  const lama = Math.min(GERAK.sedang, GERAK.cepat + (Math.abs(jarak) / tinggiBaris(el)) * 30)
+  let mulai = -1
+  el.style.scrollSnapType = 'none'
+  el.dataset.luncur = ''
+  const langkah = (t: number) => {
+    // Bingkai pertama sudah bergerak satu langkah, jadi tidak ada jeda diam sebelum roda meluncur.
+    if (mulai < 0) mulai = t - 1000 / 60
+    const p = Math.min((t - mulai) / lama, 1)
+    el.scrollTop = awal + jarak * kurvaLuncur(p)
+    if (p < 1) {
+      luncuran.set(el, requestAnimationFrame(langkah))
+      return
+    }
+    luncuran.delete(el)
+    el.style.removeProperty('scroll-snap-type')
+    delete el.dataset.luncur
+    el.dispatchEvent(new Event('luncurselesai'))
+  }
+  luncuran.set(el, requestAnimationFrame(langkah))
+}
+
 // Meluncur ke baris i. data-tuju menahan scrollend dari gulir sebelumnya supaya tidak memotong luncuran ini.
 function geserKe(el: HTMLElement, i: number) {
   const top = i * tinggiBaris(el)
   if (Math.abs(el.scrollTop - top) < 2) return
   el.dataset.aktif = ''
   el.dataset.tuju = String(i)
-  el.scrollTo({ top, behavior: gerakDikurangi() ? 'instant' : 'smooth' })
+  luncur(el, top)
 }
 
 // Penempatan dari jam terpilih. Kolom yang sedang digulir pembeli dibiarkan.
@@ -407,7 +453,10 @@ function luncurkan(el: HTMLElement, i: number, instan: boolean) {
   const top = i * tinggiBaris(el)
   if (Math.abs(el.scrollTop - top) < 2) return
   el.dataset.tuju = String(i)
-  el.scrollTo({ top, behavior: instan || gerakDikurangi() ? 'instant' : 'smooth' })
+  if (instan) {
+    hentikanLuncur(el)
+    el.scrollTo({ top, behavior: 'instant' })
+  } else luncur(el, top)
 }
 
 function tombolKolom(e: KeyboardEvent<HTMLDivElement>, jumlah: number) {
@@ -453,16 +502,23 @@ function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks
       delete el.dataset.tuju
       selesai(i)
     }
-    const akhir = () => tuntas(true)
+    // Selama luncuran roda sendiri, scroll dan scrollend dari tiap bingkai tidak dihitung sebagai gulir berhenti;
+    // luncuranlah yang memberi tahu lewat luncurselesai.
+    const meluncur = () => el.dataset.luncur !== undefined
+    const akhir = () => {
+      if (!meluncur()) tuntas(true)
+    }
+    const selesaiLuncur = () => tuntas(false)
     const tunda = () => {
       window.clearTimeout(jeda)
-      jeda = window.setTimeout(tuntas, 150, false)
+      if (!meluncur()) jeda = window.setTimeout(tuntas, 150, false)
     }
     const gulir = () => {
       if (!bingkai) bingkai = requestAnimationFrame(lukis)
       tunda()
     }
     const sentuh = () => {
+      hentikanLuncur(el)
       jari = true
       el.dataset.aktif = ''
       delete el.dataset.tuju
@@ -472,12 +528,14 @@ function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks
       tunda()
     }
     const putar = () => {
+      hentikanLuncur(el)
       el.dataset.aktif = ''
       tunda()
     }
     lukisKolom(el)
     el.addEventListener('scroll', gulir, { passive: true })
     el.addEventListener('scrollend', akhir)
+    el.addEventListener('luncurselesai', selesaiLuncur)
     el.addEventListener('touchstart', sentuh, { passive: true })
     el.addEventListener('touchend', lepas)
     el.addEventListener('touchcancel', lepas)
@@ -487,7 +545,9 @@ function useKolom(ref: RefObject<HTMLDivElement | null>, kunci: string, onIndeks
       window.clearTimeout(jeda)
       el.removeEventListener('scroll', gulir)
       el.removeEventListener('scrollend', akhir)
+      el.removeEventListener('luncurselesai', selesaiLuncur)
       el.removeEventListener('touchstart', sentuh)
+      hentikanLuncur(el)
       el.removeEventListener('touchend', lepas)
       el.removeEventListener('touchcancel', lepas)
       el.removeEventListener('wheel', putar)

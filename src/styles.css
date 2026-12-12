@@ -2151,3 +2151,50 @@ dialog.kode-besar[open][data-tutup]::backdrop {
 .batang-contoh {
   background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in oklab, var(--c-surface) 55%, transparent) 3px 5px);
 }
+
+/* Chat (butir 105, 13 Desember): pesan baru tumbuh dari sisi pengirimnya, dan tiga titik berdenyut bergantian selama
+   jawaban Tanya Jaminin disiapkan. Hanya kejernihan yang berubah pada titik, tanpa lompatan. */
+@keyframes pesan-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+.pesan-masuk {
+  animation: pesan-masuk var(--gerak-cepat) var(--kurva-lembar) both;
+}
+/* Kartu menu saran menyusul sesaat setelah gelembung jawaban. */
+.saran-masuk {
+  animation: isi-naik var(--gerak-sedang) var(--kurva-lembar) var(--gerak-kilat) both;
+}
+@keyframes titik-ketik {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.titik-ketik > span:not(.sr-only) {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.55;
+  animation: titik-ketik 1.2s linear infinite;
+}
+.titik-ketik > span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.titik-ketik > span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pesan-masuk,
+  .saran-masuk,
+  .titik-ketik > span {
+    animation: none;
+  }
+}

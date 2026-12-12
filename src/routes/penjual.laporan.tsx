@@ -142,9 +142,10 @@ function Ringkasan({ lap, today }: { lap: Laporan; today: string }) {
   const judul = lap.periode === 'harian' ? (hariIni ? 'Setoran hari ini, masih berjalan' : 'Setoran terkirim (simulasi)') : `Diterima bersih, ${namaPeriode(lap.periode, lap.kunci)}`
   return (
     <dl className="grid gap-3 md:gap-4 lg:grid-cols-2">
-      <div className="kartu rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
+      <div className="kartu @container rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
         <dt className="text-sm font-semibold text-on-brand-muted">{judul}</dt>
-        <dd className="tabular mt-2 text-[2.5rem] leading-none font-extrabold lg:text-[3rem]">{rupiah(lap.net)}</dd>
+        {/* Ukuran mengikuti lebar kartu, supaya angka tahunan (Rp139.477.000) tidak keluar kartu di laptop 1280 px. */}
+        <dd className="tabular mt-2 text-[clamp(1.75rem,11.5cqi,3rem)] leading-none font-extrabold">{rupiah(lap.net)}</dd>
         <dd className="mt-2 text-sm text-on-brand-muted">
           {lap.done} pesanan selesai{lap.cancelled > 0 ? `, ${lap.cancelled} batal tanpa potongan` : ''}
         </dd>
@@ -214,7 +215,9 @@ function Grafik({ lap, today, onPilih }: { lap: Laporan; today: string; onPilih:
   }
 
   // Label sumbu bawah di layar sempit: jam genap, atau tanggal 1, 5, 10 dan seterusnya. Layar lebar menampilkan semua.
-  const tampilLabel = (i: number) => lap.periode === 'tahunan' || (lap.periode === 'harian' ? Number(data[i].label) % 2 === 0 : i === 0 || (i + 1) % 5 === 0)
+  // Di kartu sempit (HP 320 px) label bulan berselang satu, supaya Agu dan Sep tidak saling menimpa.
+  const tampilLabel = (i: number) => (lap.periode === 'tahunan' ? i % 2 === 0 : lap.periode === 'harian' ? Number(data[i].label) % 2 === 0 : i === 0 || (i + 1) % 5 === 0)
+  const labelLengkap = lap.periode === 'tahunan' ? '@md:visible' : '@xl:visible'
   return (
     <Card as="section" className="@container">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -255,7 +258,7 @@ function Grafik({ lap, today, onPilih }: { lap: Laporan; today: string; onPilih:
         <div className="relative mr-2 ml-11 h-40 @md:h-48">
           {[0, 0.5, 1].map((t) => (
             <div key={t} aria-hidden="true" className="absolute inset-x-0 border-t border-line-soft" style={{ bottom: `${t * 100}%` }}>
-              <span className="tabular absolute -left-11 w-9.5 -translate-y-1/2 text-right text-[11px] leading-none whitespace-nowrap text-muted">{ringkas(atas * t)}</span>
+              <span className="tabular absolute -left-11 w-9.5 -translate-y-1/2 text-right text-xs leading-none whitespace-nowrap text-muted">{ringkas(atas * t)}</span>
             </div>
           ))}
           <div className="absolute inset-0 grid items-end" style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}>
@@ -274,7 +277,7 @@ function Grafik({ lap, today, onPilih }: { lap: Laporan; today: string; onPilih:
                   />
                 )}
                 {i === puncak && d.sales > 0 && aktif === null && (
-                  <span className="tabular absolute left-1/2 -translate-x-1/2 text-[11px] font-semibold whitespace-nowrap text-ink" style={{ bottom: `calc(${(d.sales / atas) * 100}% + 4px)` }}>
+                  <span className="tabular absolute left-1/2 -translate-x-1/2 text-xs font-semibold whitespace-nowrap text-ink" style={{ bottom: `calc(${(d.sales / atas) * 100}% + 4px)` }}>
                     {ringkas(d.sales)}
                   </span>
                 )}
@@ -284,7 +287,7 @@ function Grafik({ lap, today, onPilih }: { lap: Laporan; today: string; onPilih:
         </div>
         <div aria-hidden="true" className="mt-1.5 mr-2 ml-11 grid" style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}>
           {data.map((d, i) => (
-            <span key={d.key} className={`tabular text-center text-[11px] text-muted ${tampilLabel(i) ? '' : 'invisible @xl:visible'}`}>
+            <span key={d.key} className={`tabular text-center text-xs text-muted ${tampilLabel(i) ? '' : `invisible ${labelLengkap}`}`}>
               {d.label}
             </span>
           ))}
