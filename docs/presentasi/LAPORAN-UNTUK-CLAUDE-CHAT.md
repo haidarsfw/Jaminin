@@ -301,7 +301,7 @@ Disertakan atas persetujuan Haidar.
 
 ## 14. Perubahan 13 Desember 2026
 
-Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan sudah tayang di situs, dan setiap perubahan tampilan dipilih Haidar lewat foto, video, atau rekaman suara. Foto di bagian 5 (tiap peran di HP, iPad, dan laptop), foto "sesudah" di bagian 2, dan foto fitur baru I5-I6, I8, I10, I11, serta Q9 sudah diganti dengan tampilan terbaru (diambil 13 Desember, jam demo diatur ke 15 Desember pukul 10.47). Foto I3, I4, dan D1 masih dari 11 Desember: isinya tetap benar, hanya belum memakai kedalaman UI yang baru.
+Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan sudah tayang di situs, dan setiap perubahan tampilan dipilih Haidar lewat foto, video, atau rekaman suara. Foto di bagian 5 (tiap peran di HP, iPad, dan laptop), foto "sesudah" di bagian 2, dan foto fitur baru I5-I6, I8, I10, I11, serta Q9 sudah diganti dengan tampilan terbaru (diambil 13 Desember, jam demo diatur ke 15 Desember pukul 10.47). Foto I3 dan D1, serta foto I4 di halaman tenant, diambil ulang 13 Desember dengan kedalaman UI yang baru. Foto I4 di roda jam ambil sama persis dengan pengambilan 11 Desember karena lembar roda tidak berubah.
 
 | Bagian | Yang berubah |
 |---|---|
