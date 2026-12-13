@@ -19,13 +19,25 @@ function apply(pref: ThemePref): void {
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1a2531' : '#27323f'))
 }
 
+// Ganti tema dari Akun memudar halus lewat View Transition: tampilan lama larut di atas tampilan baru (butir 108).
+// Browser tanpa View Transition atau dengan gerak dikurangi langsung berganti.
 export function setThemePref(pref: ThemePref): void {
   try {
     localStorage.setItem(KEY, pref)
   } catch {
     // Mode privat: tema tetap berlaku untuk sesi ini.
   }
-  apply(pref)
+  const tenang = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (tenang || typeof document.startViewTransition !== 'function') {
+    apply(pref)
+    return
+  }
+  try {
+    document.startViewTransition({ update: () => apply(pref), types: ['tema'] })
+  } catch {
+    // Browser yang belum mengenal jenis transisi.
+    document.startViewTransition(() => apply(pref))
+  }
 }
 
 export function initTheme(): void {

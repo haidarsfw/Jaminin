@@ -1290,6 +1290,17 @@ dialog[open][data-tutup]::backdrop {
   z-index: 1;
 }
 
+/* Ganti tema: tampilan lama pekat di atas lalu larut, tampilan baru diam di bawahnya, jadi warna berpindah tanpa
+   kedip dan tanpa teks bergeser. */
+:root:active-view-transition-type(tema)::view-transition-old(*) {
+  z-index: 1;
+  animation: var(--gerak-sedang) var(--kurva-pudar) both halaman-keluar;
+}
+
+:root:active-view-transition-type(tema)::view-transition-new(*) {
+  animation: none;
+}
+
 /* HP: maju mendorong halaman baru dari kanan menutup halaman lama yang bergeser sedikit ke kiri; mundur menarik
    halaman atas ke kanan sampai halaman di bawahnya terlihat penuh. Keduanya pekat, jadi tidak ada teks bertumpuk. */
 @media (max-width: 47.99rem) {

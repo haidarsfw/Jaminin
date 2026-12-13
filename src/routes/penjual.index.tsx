@@ -87,8 +87,8 @@ function Board() {
         <h1 className="mr-auto text-[1.75rem] font-bold md:text-[2rem]">Pesanan</h1>
         <div className="hidden gap-2.5 @[48rem]:flex">
           <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
-          <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
-          <Alat icon="selesai" label="Selesai" sub={String(finished.length)} onClick={() => setLembar('selesai')} />
+          <Alat icon="masak" label="Rekap masak" sub={<AngkaGulir teks={`${portions} porsi`} nilai={portions} />} onClick={() => setLembar('rekap')} />
+          <Alat icon="selesai" label="Selesai" sub={<AngkaGulir teks={String(finished.length)} nilai={finished.length} />} onClick={() => setLembar('selesai')} />
         </div>
         <Tabs
           besar
@@ -122,7 +122,7 @@ function Board() {
       </div>
       <div className="grid grid-cols-2 gap-2.5 @max-[22rem]:gap-2 @[48rem]:hidden">
         <Alat icon="qr" label="Serahkan kode" onClick={() => setLembar('kode')} />
-        <Alat icon="masak" label="Rekap masak" sub={`${portions} porsi`} onClick={() => setLembar('rekap')} />
+        <Alat icon="masak" label="Rekap masak" sub={<AngkaGulir teks={`${portions} porsi`} nilai={portions} />} onClick={() => setLembar('rekap')} />
       </div>
 
       {error && <Notice tone="error">{error}</Notice>}
@@ -200,7 +200,7 @@ function Board() {
   )
 }
 
-function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; sub?: string; onClick: () => void }) {
+function Alat({ icon, label, sub, onClick }: { icon?: IconName; label: string; sub?: ReactNode; onClick: () => void }) {
   return (
     <button
       type="button"
@@ -249,7 +249,9 @@ function KolomPesanan({
     <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 ${groups.length === 0 ? 'flex-col @[48rem]:flex' : '@[48rem]:block'}`}>
       <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[48rem]:flex">
         {judul}
-        <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">{orders.length}</span>
+        <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">
+          <AngkaGulir teks={String(orders.length)} nilai={orders.length} />
+        </span>
       </h2>
       {groups.length === 0 && (
         // Saat kedua kolom kosong, kartunya sama tinggi di layar lebar walau teksnya beda panjang.
