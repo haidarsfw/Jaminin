@@ -215,7 +215,7 @@ Pada 13 Desember 2026, semua butir `docs/CHECKLIST-DEMO.md` (persiapan, 12 butir
 | Cek | Hasil |
 |---|---|
 | Butir fitur baru, HP, penjual, tim, iPad, dan laptop | Lolos. Satu temuan tampilan kecil (label "Laporkan masalah" di pesanan selesai turun ke dua baris) sudah dibetulkan sesuai pilihan Haidar. |
-| Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari) | 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya di proyek Safari dan berhenti di galat alat uji saat membuka halaman sesudah masuk akun, bukan di pemeriksaan isi. Diulang, uji yang gagal berganti tetapi galatnya sama. |
+| Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari) | Diulang pada versi final (tayang 17.33 WIB): 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya di proyek Safari dan berasal dari alat uji, bukan dari aplikasi: dua berhenti di galat "Navigation interrupted by another navigation" saat membuka halaman sesudah masuk akun, dan dua di uji roda jam dialog Geser jam ambil, karena klik alat uji dimulai selagi roda masih bergerak. Pembeli sungguhan tidak mengalami keduanya. |
 | Uji unit (aturan harga, jam ambil, kuota, promo, dan bungkus, serta chat, laporan, kalender, QR, dan Tanya Jaminin) | 113 lolos dari 113, dijalankan di lingkungan pengembangan (bukan di situs online). |
 | Suara | 21 berkas suara bisa diunduh dan diputar; tiap aksi memutar bunyi yang benar dan aksi yang harus senyap memang senyap. |
 | QR situs dan poster | Terbaca dari gambar penuh dan dari gambar yang diperkecil ke 25%. |
