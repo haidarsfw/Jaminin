@@ -6,5 +6,20 @@
       "maxChars": 8000
     }
   },
-  "buildPath": "comp"
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles.css"
+        ],
+        "createdAt": "2026-12-13T01:18:37.542Z",
+        "reason": "Claude: L907 .tiket-tebal memakai bayangan dalam tepi atas/bawah sebagai tebal karton tiket yang disetujui Haidar, bukan garis aksen di satu sisi"
+      }
+    ]
+  }
 }
