@@ -49,7 +49,7 @@ function AccountPage() {
       </div>
       <div className="min-w-0 space-y-6">
 
-      <Group title="Suara" footer={buyer ? 'Bunyi pendek saat memilih, menambah menu, membayar, dan saat pesanan siap diambil. Di iPhone, bunyi ikut sakelar senyap di samping HP.' : 'Bunyi saat ada pesanan baru, saat menandai siap, dan saat serah terima. Di iPhone, bunyi ikut sakelar senyap di samping HP.'}>
+      <Group title="Suara" footer={buyer ? 'Bunyi pendek saat menambah menu, mengirim pesan, membayar, dan saat pesanan siap diambil. Di iPhone, bunyi ikut sakelar senyap di samping HP.' : 'Bunyi saat ada pesanan baru, saat menandai siap, dan saat serah terima. Di iPhone, bunyi ikut sakelar senyap di samping HP.'}>
         <li className="flex min-h-14 items-center gap-3 px-4 py-2">
           <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
             <Icon name="suara" size={20} />

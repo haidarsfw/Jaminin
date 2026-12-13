@@ -50,13 +50,16 @@ export function ChatPesanan({ order: o, sebagai, lawan, foto, subjudul, onClose 
 
   // Pesan terbaru selalu terlihat: langsung di bawah saat dibuka, bergulir halus saat ada pesan baru.
   const jumlahLalu = useRef(-1)
+  const terakhirDariLawan = pesan.length > 0 && pesan[pesan.length - 1].from !== sebagai
   useLayoutEffect(() => {
     const el = gulir.current
     if (!el) return
     const halus = jumlahLalu.current >= 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollTo({ top: el.scrollHeight, behavior: halus ? 'smooth' : 'instant' })
+    // Pesan baru dari lawan bicara selagi chat terbuka berbunyi; pesan sendiri sudah berbunyi saat dikirim.
+    if (jumlahLalu.current >= 0 && pesan.length > jumlahLalu.current && terakhirDariLawan) bunyi.terima()
     jumlahLalu.current = pesan.length
-  }, [pesan.length])
+  }, [pesan.length, terakhirDariLawan])
 
   function kirim(isi: string) {
     setError(null)

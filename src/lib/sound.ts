@@ -1,5 +1,4 @@
-// Efek suara memakai berkas pendek dari earshot (rekaman benda asli yang dirender ulang, pilihan Haidar 8 Desember 2026)
-// di public/suara, ikut disimpan service worker jadi tetap jalan tanpa sinyal. Suara buatan Web Audio yang lama (RESEP)
+// Efek suara memakai berkas pendek tema halus (soft) dari earshot, pilihan Haidar 13 Desember 2026, di public/suara, ikut disimpan service worker jadi tetap jalan tanpa sinyal. Suara buatan Web Audio yang lama (RESEP)
 // tetap ada sebagai cadangan: dipakai selama berkas belum termuat, dan semuanya kembali ke suara lama kalau
 // PAKAI_BERKAS diubah ke false. Browser hanya mengizinkan bunyi setelah ada ketukan, jadi suara dinyalakan pada
 // ketukan pertama di mana pun dalam aplikasi.
@@ -21,8 +20,18 @@ function baca(): boolean {
 
 const PAKAI_BERKAS = true
 
-// Nama berkas di public/suara yang masih dibunyikan; ketukan kecil kini senyap (lihat `bunyi` di bawah).
+// Nama berkas di public/suara.
 const BERKAS = [
+  'tambah',
+  'kurang',
+  'hapus',
+  'kirim',
+  'terima',
+  'sakelar_nyala',
+  'sakelar_mati',
+  'roda',
+  'kode_buka',
+  'kode_tutup',
   'berhasil',
   'gagal',
   'siap',
@@ -105,10 +114,34 @@ export function useBunyi(): boolean {
   )
 }
 
-// Getar hanya ada di HP Android. iPhone tidak mendukung getar dari web, dan browser menolak getar sebelum
-// pengguna pernah mengetuk halaman.
+// Android memakai navigator.vibrate. iPhone tidak punya API getar untuk web; Safari iOS 18 ke atas memberi satu ketukan
+// haptic saat sakelar <input switch> diketuk, jadi sakelar tersembunyi diketuk lewat kode di dalam ketukan pengguna.
+// Cara ini tidak resmi dan hanya bisa dipastikan di iPhone sungguhan. iPad dan trackpad tidak punya getar untuk web.
+const IPHONE = typeof navigator !== 'undefined' && /iPhone/.test(navigator.userAgent) && !('vibrate' in navigator)
+let sakelarGetar: HTMLLabelElement | null = null
+
+function ketukIphone(): void {
+  if (!sakelarGetar) {
+    const label = document.createElement('label')
+    label.setAttribute('aria-hidden', 'true')
+    label.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.setAttribute('switch', '')
+    input.tabIndex = -1
+    label.append(input)
+    document.body.append(label)
+    sakelarGetar = label
+  }
+  sakelarGetar.click()
+}
+
 function getar(pola: number[]): void {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator && navigator.userActivation?.hasBeenActive) navigator.vibrate(pola)
+  const aktif = typeof navigator === 'undefined' ? undefined : navigator.userActivation
+  if (!aktif?.hasBeenActive) return
+  if (IPHONE) {
+    if (aktif.isActive) ketukIphone()
+  } else if ('vibrate' in navigator) navigator.vibrate(pola)
 }
 
 type Ctx = BaseAudioContext
@@ -328,7 +361,7 @@ export const RESEP = {
 }
 
 // Memutar berkas earshot; selama berkasnya belum siap, suara buatan cadangan yang dipakai.
-function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1): void {
+function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1, kuat = 1): void {
   if (!nyala) return
   const k = keluaran()
   const b = termuat.get(nama)
@@ -336,43 +369,65 @@ function putar(nama: NamaBerkas, cadangan: Resep, pola?: number[], laju = 1): vo
     const s = k.ctx.createBufferSource()
     s.buffer = b.buf
     s.playbackRate.value = laju
-    s.connect(k.out)
+    if (kuat === 1) s.connect(k.out)
+    else {
+      const g = k.ctx.createGain()
+      g.gain.value = kuat
+      s.connect(g).connect(k.out)
+    }
     s.start(k.t, b.mulai)
   } else if (k) cadangan(k.ctx, k.out, k.t)
   if (pola) getar(pola)
 }
 
-// Haidar menilai bunyi terlalu ramai dan ketukan kecil tidak cocok (8 Desember 2026), jadi ketukan yang sering terjadi
-// (pilihan, stepper, tambah ke keranjang, tab, sakelar, roda jam, kirim, kode, tarik segarkan) kini senyap dan hanya
-// bergetar di Android. Bunyi tersisa untuk momen penting: bayar berhasil atau gagal, pesanan siap, kabar, batal, dan
-// langkah penjual. Berkasnya tetap ada di public/suara supaya mudah dinyalakan lagi.
+// Tambah beruntun naik setengah nada tiap ketukan (paling tinggi empat), supaya ketukan cepat terdengar seperti tangga
+// nada, bukan bunyi yang sama berulang. Hitungan kembali ke awal setelah jeda 1,2 detik.
+let naik = 0
+let tambahTerakhir = 0
+function tambah(): void {
+  const kini = performance.now()
+  naik = kini - tambahTerakhir < 1200 ? Math.min(naik + 1, 4) : 0
+  tambahTerakhir = kini
+  putar('tambah', RESEP.tambah(naik), [12], 2 ** (naik / 12))
+}
+
+// Detak roda jam dibatasi satu per 35 ms supaya roda yang diputar cepat tidak berdengung.
+let rodaTerakhir = 0
+function roda(): void {
+  const kini = performance.now()
+  if (kini - rodaTerakhir < 35) return
+  rodaTerakhir = kini
+  putar('roda', RESEP.roda, undefined, 1, 0.35)
+}
+
+// Haidar menilai bunyi terlalu ramai (8 Desember 2026), lalu meminta bunyi kembali dengan tema halus (13 Desember 2026):
+// keranjang, chat, dan detak roda jam berbunyi lagi, ditambah sakelar dan layar kode ambil (usulan, perlu persetujuan).
+// Pilihan, tab, pilih jam, dan tarik segarkan tetap senyap karena terlalu sering, hanya bergetar di Android.
 const senyap = (pola?: number[]) => () => {
   if (nyala && pola) getar(pola)
 }
 
 export const bunyi = {
-  tambah: senyap([12]),
-  kurang: senyap([8]),
-  hapus: senyap([10, 40, 10]),
+  tambah,
+  kurang: () => putar('kurang', RESEP.kurang, [8]),
+  hapus: () => putar('hapus', RESEP.hapus, [10, 40, 10]),
   pilih: senyap([6]),
   pilihJam: senyap([6]),
-  sakelar: (_on: boolean) => senyap([8])(),
-  kirim: senyap([12]),
-  // Bayar berhasil: koin jatuh lalu denting kasir. Gagal: dua ketukan rendah.
+  sakelar: (on: boolean) => putar(on ? 'sakelar_nyala' : 'sakelar_mati', RESEP.sakelar(on), [8]),
+  kirim: () => putar('kirim', RESEP.kirim, [12]),
+  // Pesan masuk di chat atau jawaban Tanya Jaminin.
+  terima: () => putar('terima', RESEP.kabar, [10, 40, 10]),
   berhasil: () => putar('berhasil', RESEP.berhasil, [15, 60, 25]),
   gagal: () => putar('gagal', RESEP.gagal, [40, 60, 40]),
-  // Pembeli: pesanan siap diambil, bel meja dua kali.
   siap: () => putar('siap', RESEP.siap, [20, 70, 20, 70, 30]),
   kabar: () => putar('kabar', RESEP.kabar, [12, 50, 12]),
-  // Batal: kertas disobek.
   batal: () => putar('batal', RESEP.batal, [30]),
   segar: senyap([10]),
   ambang: senyap([8]),
-  roda: senyap(),
-  kodeBuka: senyap(),
-  kodeTutup: senyap(),
-  // Penjual: mulai disiapkan (desis wajan), tandai siap (bel meja sekali, sama dengan yang didengar pembeli), serah
-  // terima (cap stempel), tutup sementara (pintu ditutup), buka lagi (lonceng pintu toko).
+  roda,
+  kodeBuka: () => putar('kode_buka', RESEP.kodeBuka),
+  kodeTutup: () => putar('kode_tutup', RESEP.kodeTutup),
+  // Penjual: mulai disiapkan, tandai siap (bunyi yang sama dengan pesanan siap di pembeli), serah terima, tutup dan buka.
   masak: () => putar('masak', RESEP.masak, [12]),
   tandaiSiap: () => putar('tandai_siap', RESEP.tandaiSiap, [20]),
   serah: () => putar('serah', RESEP.serah, [25]),
@@ -381,7 +436,7 @@ export const bunyi = {
 }
 
 // Dering pesanan baru di halaman penjual, diulang oleh OrderAlarm sampai penjual menekan Lihat.
-// Bel meja tiga kali, paling nyaring karena kantin ramai.
+// Denting kaca (pilihan Haidar 13 Desember 2026), diulang tiap 2,5 detik.
 export function beep(): void {
   putar('pesanan_baru', RESEP.pesananBaru, [180, 80, 180])
 }

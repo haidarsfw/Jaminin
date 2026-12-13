@@ -49,8 +49,10 @@ async function kirim(isi: string, state: DemoState, now: number) {
   try {
     const hasil = await tanyaJaminin(q, state, now)
     ubah({ riwayat: ubahGiliran(id, { hasil }), memuat: false })
+    bunyi.terima()
   } catch {
     ubah({ riwayat: ubahGiliran(id, { gagal: true }), memuat: false })
+    bunyi.gagal()
   }
 }
 
