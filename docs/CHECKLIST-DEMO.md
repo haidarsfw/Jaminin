@@ -43,8 +43,8 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] HP 10. Checkout: Ganti jam membuka lembar roda dua kolom (jam dan menit) dengan sisa kuota. Makan di sini terpilih dan ada di depan. Minta alat makan berupa kotak centang.
 - [ ] HP 11. Checkout, metode bayar: logo rata dan sama besar, nama di samping logo, PayLater dengan tiga logo (SPayLater, Kredivo, Akulaku). Kartu 4000 0000 0000 0002 ditolak; Tolak di dompet digital membuka layar gagal.
 - [ ] HP 12. Bayar: layar Pembayaran berhasil tampil 1,5 detik, lalu larut ke tiket kode ambil.
-- [ ] HP 13. Detail pesanan: bilah langkah paling atas dengan kilau hijau; tiket berisi kode, jam ambil, sisa menit, atas nama, nomor pesanan, QR. Ketuk tiket: layar Tunjukkan ke penjual membesar, tanpa ikon perbesar.
-- [ ] HP 14. Detail pesanan: Ingatkan aku memakai ubin jam; Simpan ke Kalender membuka Tambah ke Kalender di iPhone. Setelah Geser jam ambil dipakai, Bagikan kode melebar penuh. Batalkan pesanan selebar baris.
+- [ ] HP 13. Detail pesanan: bilah langkah paling atas dengan kilau hijau; tiket berisi kode, jam ambil, atas nama, nomor pesanan, QR, dan tanggal kecil di atas QR (tanpa tulisan "hari ini" di samping jam). Ketuk tiket: layar Tunjukkan ke penjual membesar, tanpa ikon perbesar, tetap menulis "Jam ambil hari ini".
+- [ ] HP 14. Detail pesanan: Ingatkan aku memakai ubin jam; Simpan ke Kalender membuka Tambah ke Kalender di iPhone. Di bawah Ingatkan: Bagikan kode dan Chat penjual sejajar, Geser jam ambil selebar baris di bawahnya. Setelah jam digeser sekali, Geser jam ambil hilang dan dua tombol lain tetap sejajar. Batalkan pesanan selebar baris.
 - [ ] HP 15. Status hanya memakai satu nama, Siap diambil (tidak ada Siap dan Siap diambil terpisah).
 - [ ] HP 16. Tab Pesanan: kartu Sedang berjalan biru merek; Riwayat berupa kartu selebar halaman dengan Pesan lagi.
 - [ ] HP 17. Pesan lagi dari tenant yang sama: jam ambil, pilihan menu, dan catatan terakhir sudah terisi.
@@ -52,6 +52,7 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] HP 19. Tidak bisa zoom, memilih teks, klik kanan, atau menahan foto. Tombol tidak bergaris tepi saat diketuk.
 - [ ] HP 20. Efek suara tema halus (pilihan 13 Desember) terdengar lembut dan tidak ramai: tambah dan kurangi di keranjang, kirim dan terima chat, detak roda jam saat diputar, sakelar, buka dan tutup kode ambil, bayar berhasil, batal, dan pesanan siap. Pilih menu, pindah tab, dan pilih jam tetap senyap. Di iPhone, ketukan penting terasa bergetar halus (butir 107).
 - [ ] HP 21. Tidak ada teks yang berulang tanpa perlu: detail pesanan tanpa chip status di bawah nama toko, status paling banyak 2 kali.
+- [ ] HP 22. Tampilan tidak datar tapi tidak berlebihan (butir 108, 13 Desember): latar bercahaya lembut dari atas, kartu sedikit lebih gelap ke bawah, tombol abu dan kotak ikon timbul tipis. Teks tetap paling mudah dibaca. Cek di tema Terang dan Gelap.
 
 ## Penjual (HP dan iPad)
 
