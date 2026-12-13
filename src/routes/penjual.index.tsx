@@ -127,7 +127,7 @@ function Board() {
 
       {error && <Notice tone="error">{error}</Notice>}
 
-      <div className="grid gap-8 @[48rem]:grid-cols-2 @[48rem]:items-start @[48rem]:gap-7">
+      <div className={`grid gap-8 @[48rem]:grid-cols-2 @[48rem]:gap-7 ${perlu.length === 0 && siap.length === 0 ? '' : '@[48rem]:items-start'}`}>
         <KolomPesanan
           judul="Perlu disiapkan"
           tampil={kolom === 'perlu'}
@@ -246,14 +246,15 @@ function KolomPesanan({
   }, [orders])
   const kolom = siapKolom ? 'siap' : 'perlu'
   return (
-    <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 @[48rem]:block`}>
+    <section aria-label={judul} className={`${tampil ? '' : 'hidden'} min-w-0 ${groups.length === 0 ? 'flex-col @[48rem]:flex' : '@[48rem]:block'}`}>
       <h2 className="mb-1 hidden items-center gap-2.5 text-2xl font-bold @[48rem]:flex">
         {judul}
         <span className="tabular rounded-full bg-surface-2 px-3 py-0.5 font-sans text-base text-muted">{orders.length}</span>
       </h2>
       {groups.length === 0 && (
-        <div data-vt={namaPapan('kosong', kolom)} className="mt-4">
-          <EmptyState title={kosong} body={siapKolom ? undefined : 'Pesanan yang sudah dibayar muncul di sini dan berbunyi.'} />
+        // Saat kedua kolom kosong, kartunya sama tinggi di layar lebar walau teksnya beda panjang.
+        <div data-vt={namaPapan('kosong', kolom)} className="mt-4 grid flex-1">
+          <EmptyState title={kosong} body={siapKolom ? 'Pesanan yang ditandai siap menunggu pembeli di sini.' : 'Pesanan yang sudah dibayar muncul di sini dan berbunyi.'} />
         </div>
       )}
       {groups.map(([minutes, list]) => {

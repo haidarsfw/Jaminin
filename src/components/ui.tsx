@@ -180,6 +180,8 @@ const IKON_KOSONG: [RegExp, IconName][] = [
   [/setoran/i, 'setoran'],
   [/pendaftar|tenant/i, 'toko'],
   [/cocok/i, 'cari'],
+  [/disiapkan/i, 'masak'],
+  [/siap diambil/i, 'serahkan'],
   [/pesanan/i, 'pesanan'],
 ]
 

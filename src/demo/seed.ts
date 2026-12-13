@@ -262,6 +262,13 @@ const PAST_SAMPLES: { tenant: string; item: string; options?: string[]; qty?: nu
 
 const PAST_NAMES = ['Kevin', 'Laras', 'Hana', 'Rizky', 'Tasya', 'Gilang', 'Intan', 'Bayu', 'Sekar', 'Arif']
 
+// Riwayat contoh akun Pembeli, supaya halaman Pesanan dan Notifikasi tidak kosong saat demo dimulai (butir 108,
+// disetujui Haidar 13 Desember 2026).
+const BUYER_PAST: { tenant: string; item: string; options?: string[]; qty?: number; daysAgo: number; minutes: number; dining: Order['dining'] }[] = [
+  { tenant: 'mama-bento', item: 'Chicken Katsu', daysAgo: 1, minutes: 12 * 60 + 15, dining: 'bungkus' },
+  { tenant: 'good-moments-coffee', item: 'Kopi Susu', options: ['Dingin', 'Kurang manis'], daysAgo: 2, minutes: 10 * 60 + 20, dining: 'di_sini' },
+]
+
 // Pembangkit acak sederhana dengan benih tetap, supaya data contoh sama setiap kali demo di-reset.
 function seeded(seed: number): () => number {
   let s = seed >>> 0
@@ -359,6 +366,13 @@ export function seedOrders(tenants: Tenant[], nowMs: number): { orders: Order[];
     })
   }
 
+  for (const spec of BUYER_PAST) {
+    const pickup = wibToMs(addDays(today, -spec.daysAgo), spec.minutes)
+    const order = makeOrder(byId.get(spec.tenant)!, spec, pickup, 'selesai', 'Haidar', spec.dining, random, counters, nowMs)
+    order.buyer = 'pembeli'
+    orders.push(order)
+  }
+
   // Hari ini, diurutkan menurut jam ambil supaya nomor urut naik mengikuti jam.
   const todaySamples = [...TODAY_SAMPLES].sort((a, b) => a.offset - b.offset)
   for (const spec of todaySamples) {
@@ -399,6 +413,20 @@ export function freshState(nowMs: number): DemoState {
     tenants,
     orders,
     notices: [
+      ...orders
+        .filter((o) => o.buyer === 'pembeli')
+        .map((o) => ({
+          id: `n-${o.id}`,
+          to: 'pembeli' as const,
+          tenantId: o.tenantId,
+          orderId: o.id,
+          kind: 'pesanan_selesai' as const,
+          title: `Pesanan #${String(o.number).padStart(3, '0')} sudah diambil`,
+          body: `Selamat makan. Terima kasih sudah memesan di ${tenants.find((t) => t.id === o.tenantId)?.name}.`,
+          url: `/pesanan/${o.id}`,
+          at: o.completedAt ?? o.createdAt,
+          read: true,
+        })),
       {
         id: 'n-daftar',
         to: 'tim',
@@ -423,7 +451,10 @@ export function rolloverState(old: DemoState, nowMs: number): DemoState {
   const next = freshState(nowMs)
   const today = next.seedDate
   next.accountId = old.accountId
-  if (old.profile) next.profile = old.profile
+  if (old.profile) {
+    next.profile = old.profile
+    for (const o of next.orders) if (o.buyer === 'pembeli') o.pickupName = old.profile.name
+  }
   const kept = old.orders.filter((o) => o.buyer === 'pembeli' && o.paidAt && o.pickupDate >= today && ['diterima', 'disiapkan', 'siap'].includes(o.status))
   for (const o of kept) {
     const key = `${o.tenantId}|${o.pickupDate}`

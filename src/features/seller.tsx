@@ -29,6 +29,8 @@ export function selectTenant(id: string): void {
   listeners.forEach((l) => l())
 }
 
+const TENANT_BAWAAN = 'mama-bento'
+
 export function useActiveTenant(): Tenant | null {
   const state = useDemo()
   const id = useSyncExternalStore(
@@ -39,7 +41,9 @@ export function useActiveTenant(): Tenant | null {
     () => selected,
   )
   const approved = state.tenants.filter((t) => t.status === 'disetujui')
-  return approved.find((t) => t.id === id) ?? approved[0] ?? null
+  // Bawaan akun penjual adalah tenant paling ramai di data contoh, supaya papan pesanan tidak kosong saat demo dibuka
+  // (butir 108, disetujui Haidar 13 Desember 2026).
+  return approved.find((t) => t.id === id) ?? approved.find((t) => t.slug === TENANT_BAWAAN) ?? approved[0] ?? null
 }
 
 // Lonceng berayun dari engselnya dan mereda, sekali tiap dering.
