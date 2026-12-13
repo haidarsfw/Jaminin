@@ -309,7 +309,7 @@ function MenuTerlaris({ lap }: { lap: Laporan }) {
           {lap.menu.map((m, i) => (
             <li key={m.name} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-baseline gap-x-2">
               <span className="tabular text-sm font-bold text-muted">{i + 1}</span>
-              <span className="min-w-0 truncate font-semibold">{m.name}</span>
+              <span className="min-w-0 font-semibold leading-snug break-words">{m.name}</span>
               <span className="tabular text-sm font-semibold whitespace-nowrap">{m.qty} porsi</span>
               <span aria-hidden="true" className="col-start-2 mt-1.5 h-1 rounded-full bg-surface-2">
                 <span className="block h-full rounded-full bg-accent" style={{ width: `${(m.qty / teratas) * 100}%` }} />
