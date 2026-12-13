@@ -50,13 +50,13 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] HP 17. Pesan lagi dari tenant yang sama: jam ambil, pilihan menu, dan catatan terakhir sudah terisi.
 - [ ] HP 18. Pindah ke aplikasi lain lalu kembali: tidak memuat ulang dan tidak layar hitam.
 - [ ] HP 19. Tidak bisa zoom, memilih teks, klik kanan, atau menahan foto. Tombol tidak bergaris tepi saat diketuk.
-- [ ] HP 20. Efek suara baru (earshot) terdengar dan cocok: tambah (ketukan kaca yang naik nada), pilih jam (detak jam), bayar berhasil (koin dan denting kasir), batal (kertas disobek), pesanan siap (bel meja dua kali). Kalau tidak suka, bilang saja, suara lama bisa dikembalikan.
+- [ ] HP 20. Efek suara tema halus (pilihan 13 Desember) terdengar lembut dan tidak ramai: tambah dan kurangi di keranjang, kirim dan terima chat, detak roda jam saat diputar, sakelar, buka dan tutup kode ambil, bayar berhasil, batal, dan pesanan siap. Pilih menu, pindah tab, dan pilih jam tetap senyap. Di iPhone, ketukan penting terasa bergetar halus (butir 107).
 - [ ] HP 21. Tidak ada teks yang berulang tanpa perlu: detail pesanan tanpa chip status di bawah nama toko, status paling banyak 2 kali.
 
 ## Penjual (HP dan iPad)
 
 - [ ] P 1. Tampilan besar, sekali lihat langsung paham; kepala toko satu baris.
-- [ ] P 2. Pesanan baru berbunyi tiga ketukan dengan bel, lonceng berayun sekali.
+- [ ] P 2. Pesanan baru berbunyi denting kaca, diulang tiap 2,5 detik sampai Lihat ditekan, dan lonceng berayun.
 - [ ] P 3. Siapkan, lalu Siap diambil: kartu meluncur keluar (iPad mendatar: terbang ke kolom Siap diambil).
 - [ ] P 4. Serahkan dengan kode ambil atau Pindai QR; tutup sementara dan buka lagi.
 - [ ] P 5. Menu dan pengaturan: sakelar Tersedia ringkas, bukan kaca. Biaya bungkus dan Promo jam sepi bisa diatur.
