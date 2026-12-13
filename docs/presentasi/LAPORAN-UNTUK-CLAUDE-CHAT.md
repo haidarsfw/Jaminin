@@ -150,7 +150,7 @@ Kalimat tetap di bawah kedua FAQ: "Jaminin masih prototipe. Pembayaran dan uang 
 
 Satu HP cukup. Data demo tersimpan di perangkat, jadi pesanan Pembeli hanya terlihat oleh akun Penjual di HP yang sama. Ganti akun lewat tombol akun di pojok kanan atas (di laptop, di menu samping).
 
-Persiapan sebelum maju: buka situs sekali di HP yang dipakai supaya foto tersimpan, lalu reset demo dari halaman Akun supaya papan Penjual bersih. Jangan mengunggah perubahan apa pun ke situs selama hari presentasi, karena versi baru terpasang sendiri saat aplikasi dibuka.
+Persiapan sebelum maju: buka situs sekali di HP yang dipakai supaya foto tersimpan, lalu reset demo dari halaman Akun supaya data kembali ke awal. Sesudah reset, papan Penjual tetap berisi beberapa pesanan contoh dari pembeli lain, dan akun Penjual langsung terbuka di Mama Bento, tenant yang sama dengan alur di bawah. Jangan mengunggah perubahan apa pun ke situs selama hari presentasi, karena versi baru terpasang sendiri saat aplikasi dibuka.
 
 | Detik | Akun | Layar | Yang dilakukan dan disebut |
 |---|---|---|---|
@@ -298,3 +298,20 @@ Disertakan atas persetujuan Haidar.
 ## 13. Catatan unggahan
 
 - Unggahan terakhir sebelum presentasi: diisi setelah unggahan terakhir.
+
+## 14. Perubahan 13 Desember 2026
+
+Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan sudah tayang di situs, dan setiap perubahan tampilan dipilih Haidar lewat foto, video, atau rekaman suara. Foto di bagian 5 dan foto fitur baru I11 serta I5-I6 sudah diganti dengan tampilan terbaru.
+
+| Bagian | Yang berubah |
+|---|---|
+| Chat pembeli dan penjual (I11) | Dirombak menjadi satu layar penuh di HP dan jendela di iPad serta laptop. Kepala chat memakai foto tenant, pesan beruntun digabung dengan jam dan tanda Dibaca, dan balasan cepat menjadi empat ubin sama besar dalam dua kolom. |
+| Tanya Jaminin (I5, I6) | Memakai gelembung dan kotak ketik yang sama dengan chat penjual, menyimpan beberapa tanya-jawab terakhir seperti percakapan, dan contoh pertanyaan tampil sebagai baris selebar kolom. |
+| Rincian pesanan di papan penjual | Ditata ulang supaya penjual sekali lihat langsung paham: jam ambil, cara makan, dan alat makan dalam satu ringkasan tiga kolom, catatan pembeli berikon, foto tiap menu dengan jumlah porsi tebal, tombol Tandai habis bergaris merah, dan tombol aksi yang menempel di bawah. |
+| Roda jam ambil | Kalau jam yang dipilih penuh atau lewat, roda meluncur sendiri ke jam berikutnya dalam sekitar seperempat detik, cukup cepat supaya pembeli sadar tetapi tetap halus. |
+| Efek suara dan getar | Semua bunyi memakai satu tema halus. Pesanan baru di papan penjual berbunyi denting kaca yang diulang tiap 2,5 detik sampai penjual membukanya. Keranjang, chat, dan detak roda jam ikut berbunyi pelan. Di Android, ketukan penting bergetar; di iPhone, getar halus dicoba lewat sakelar sistem dan masih perlu dicek di iPhone asli. |
+| Data contoh saat demo dibuka | Riwayat Pembeli berisi dua pesanan yang sudah selesai (Mama Bento kemarin, Good Moments Coffee dua hari lalu) lengkap dengan Pesan lagi, Notifikasi berisi kabarnya, dan akun Penjual langsung terbuka di Mama Bento yang punya pesanan, bukan tenant yang kosong. |
+| Gerak | Ganti tema Terang dan Gelap memudar halus tanpa kedip, dan angka di papan penjual laptop (jumlah pesanan per kolom, Rekap masak, Selesai) bergulir saat berubah. Halaman kosong memakai ikon yang sesuai isinya. |
+| Teks dan tata letak | Teks yang keluar kotak atau mepet tepi dibetulkan di semua halaman: angka besar Laporan, chip balasan cepat, nama tenant dan menu yang panjang, tombol berlabel panjang. Diperiksa otomatis di 14 lebar layar, tema terang dan gelap. |
+
+Untuk slide "apa yang sudah diubah", perubahan 13 Desember paling cocok disebut sebagai polesan setelah uji kelas: chat yang lebih rapi, papan penjual yang lebih mudah dibaca, dan suara pesanan masuk yang terdengar di kantin ramai.
