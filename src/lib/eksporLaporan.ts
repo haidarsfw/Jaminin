@@ -3,7 +3,7 @@
 import { jsPDF } from 'jspdf'
 import { autoTable, type CellHookData } from 'jspdf-autotable'
 import { namaPeriode, type Batang, type Laporan } from '@/demo/laporan'
-import { clockFromMs, dayLabel, longDateLabel, wibDate } from '@/demo/time'
+import { clockFromMs, longDateLabel, wibDate } from '@/demo/time'
 import { rupiah } from '@/lib/format'
 import { buatXlsx, type Sel } from '@/lib/xlsx'
 
@@ -15,9 +15,10 @@ function judulPeriode(lap: Laporan): string {
   return lap.periode === 'harian' ? longDateLabel(lap.kunci) : namaPeriode(lap.periode, lap.kunci)
 }
 
-function namaBaris(lap: Laporan, b: Batang, today: string): string {
+// Berkas unduhan bisa dibuka hari lain, jadi baris hari memakai tanggal tetap, bukan "Hari ini" atau "Kemarin".
+function namaBaris(lap: Laporan, b: Batang): string {
   if (lap.periode === 'harian') return `${b.label}.00 sampai ${b.label}.59`
-  if (lap.periode === 'bulanan') return dayLabel(b.key, today)
+  if (lap.periode === 'bulanan') return longDateLabel(b.key).replace(/ \d{4}$/, '')
   return namaPeriode('bulanan', b.key)
 }
 
@@ -87,7 +88,7 @@ export async function unduhPdf(isi: IsiEkspor): Promise<void> {
     ...gaya,
     startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
     head: [[kolomPertama(lap), 'Selesai', 'Batal', 'Penjualan', 'Potongan', 'Uang kembali', 'Diterima']],
-    body: rincian.map((b) => [namaBaris(lap, b, isi.today), String(b.done), String(b.cancelled), rupiah(b.sales), `-${rupiah(b.fee)}`, b.charged > 0 ? `-${rupiah(b.charged)}` : '0', rupiah(b.net)]),
+    body: rincian.map((b) => [namaBaris(lap, b), String(b.done), String(b.cancelled), rupiah(b.sales), `-${rupiah(b.fee)}`, b.charged > 0 ? `-${rupiah(b.charged)}` : '0', rupiah(b.net)]),
     foot: [['Jumlah', String(lap.done), String(lap.cancelled), rupiah(lap.sales), `-${rupiah(lap.fee)}`, lap.charged > 0 ? `-${rupiah(lap.charged)}` : '0', rupiah(lap.net)]],
     footStyles: { fillColor: [238, 241, 245], textColor: 30, fontStyle: 'bold' },
     didParseCell: rataKanan(1),
@@ -139,7 +140,7 @@ export async function unduhExcel(isi: IsiEkspor): Promise<void> {
       name: 'Rincian',
       rows: [
         [kolomPertama(lap), 'Selesai', 'Batal', 'Penjualan (Rp)', 'Potongan (Rp)', 'Uang kembali (Rp)', 'Diterima (Rp)', 'Data'],
-        ...rincian.map((b): Sel[] => [namaBaris(lap, b, isi.today), b.done, b.cancelled, b.sales, -b.fee, -b.charged, b.net, b.contoh ? 'Contoh' : 'Pesanan demo']),
+        ...rincian.map((b): Sel[] => [namaBaris(lap, b), b.done, b.cancelled, b.sales, -b.fee, -b.charged, b.net, b.contoh ? 'Contoh' : 'Pesanan demo']),
         ['Jumlah', lap.done, lap.cancelled, lap.sales, -lap.fee, -lap.charged, lap.net, null],
       ],
       widths: [26, 10, 8, 16, 15, 18, 16, 14],
