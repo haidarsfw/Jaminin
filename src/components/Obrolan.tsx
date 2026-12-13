@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Icon } from './icons'
+import { Icon, type IconName } from './icons'
 
 // Bagian bersama chat pembeli-penjual dan Tanya Jaminin (butir 105, 13 Desember): gelembung, kotak ketik, catatan
 // sistem, dan titik mengetik, supaya kedua chat terasa sebagai satu aplikasi pesan yang sama.
@@ -23,6 +23,21 @@ export function Gelembung({ milikku, awal, akhir, baru, children }: { milikku: b
   const sudut = milikku ? `${awal ? '' : 'rounded-tr-lg'} ${akhir ? 'rounded-br-md' : 'rounded-br-lg'}` : `${awal ? '' : 'rounded-tl-lg'} ${akhir ? 'rounded-bl-md' : 'rounded-bl-lg'}`
   const warna = milikku ? 'bg-accent text-on-accent shadow-button' : 'kartu bg-surface text-ink'
   return <div className={`w-fit max-w-full rounded-[1.375rem] px-4 py-2.5 text-pretty break-words ${warna} ${sudut} ${baru ? (milikku ? 'pesan-masuk origin-bottom-right' : 'pesan-masuk origin-bottom-left') : ''}`}>{children}</div>
+}
+
+// Pilihan cepat sebagai ubin sama besar dalam kisi, bergaya baris Ingatkan di detail pesanan, supaya rapi dan simetris di
+// semua lebar (foto Haidar, 13 Desember: chip berukuran acak menumpuk tidak rapi). Ikon disembunyikan di kisi tersempit.
+export function UbinCepat({ ikon, label, onClick }: { ikon: IconName; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-14 w-full items-center gap-2.5 rounded-2xl bg-surface-2 px-3 py-2 text-left text-sm leading-snug font-semibold text-balance transition-[scale,background-color] duration-(--gerak-kilat) hover:bg-line-soft active:scale-[0.97] active:bg-line-soft"
+    >
+      <Icon name={ikon} size={20} className="shrink-0 text-muted @max-xs:hidden" />
+      <span className="min-w-0 flex-1">{label}</span>
+    </button>
+  )
 }
 
 // Tiga titik yang berdenyut bergantian selama jawaban disiapkan. Gerak dimatikan kalau pengguna meminta gerak dikurangi.

@@ -245,16 +245,19 @@ function PercakapanTanya({ tetap = false }: { tetap?: boolean }) {
           false,
         )}
         {riwayat.length === 0 && (
-          // Sudut 2xl, bukan pil: di HP sempit contoh yang panjang turun ke baris kedua.
-          <div role="group" aria-label="Contoh pertanyaan" className="flex flex-col items-start gap-2 pl-9">
+          // Baris selebar kolom jawaban dengan panah, seperti baris Ingatkan di detail pesanan, supaya contoh yang panjang
+          // dan pendek tetap rata kiri dan kanan (foto Haidar, 13 Desember).
+          <div role="group" aria-label="Contoh pertanyaan" className="flex flex-col gap-2 pl-9">
             {CONTOH.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => tanya(c)}
-                className="min-h-11 max-w-full rounded-2xl border border-line-soft bg-surface px-4 py-2.5 text-left text-sm font-semibold transition-[scale,background-color] duration-(--gerak-kilat) hover:bg-surface-2 active:scale-[0.97]"
+                className="kartu flex min-h-12 w-full items-center gap-3 rounded-2xl bg-surface px-3 py-2.5 text-left text-sm font-semibold text-pretty transition-[scale,background-color] duration-(--gerak-kilat) hover:bg-surface-2 active:scale-[0.98]"
               >
-                {c}
+                <Icon name="tanya" size={20} className="shrink-0 text-muted" />
+                <span className="min-w-0 flex-1">{c}</span>
+                <Icon name="kanan" size={18} className="shrink-0 text-muted" />
               </button>
             ))}
           </div>

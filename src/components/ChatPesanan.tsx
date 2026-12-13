@@ -5,14 +5,24 @@ import { clockFromMs } from '@/demo/time'
 import type { Order, PihakChat } from '@/demo/types'
 import { errorMessage } from '@/lib/errors'
 import { bunyi } from '@/lib/sound'
-import { Icon } from './icons'
-import { CatatanSistem, Gelembung, Inisial, KotakKetik } from './Obrolan'
+import { Icon, type IconName } from './icons'
+import { CatatanSistem, Gelembung, Inisial, KotakKetik, UbinCepat } from './Obrolan'
 import { Button, Dialog, FoodPhoto } from './ui'
 
 // Balasan cepat yang disetujui Haidar (keputusan kecil nomor 18).
-const BALASAN: Record<PihakChat, string[]> = {
-  pembeli: ['Saya sudah di depan tenant', 'Saya terlambat 5 menit', 'Tolong tanpa sambal', 'Terima kasih'],
-  penjual: ['Pesanan siap, silakan ambil', 'Mohon tunggu sebentar', 'Ada menu yang habis', 'Terima kasih'],
+const BALASAN: Record<PihakChat, [string, IconName][]> = {
+  pembeli: [
+    ['Saya sudah di depan tenant', 'toko'],
+    ['Saya terlambat 5 menit', 'jam'],
+    ['Tolong tanpa sambal', 'masak'],
+    ['Terima kasih', 'centang'],
+  ],
+  penjual: [
+    ['Pesanan siap, silakan ambil', 'serahkan'],
+    ['Mohon tunggu sebentar', 'jam'],
+    ['Ada menu yang habis', 'peringatan'],
+    ['Terima kasih', 'centang'],
+  ],
 }
 
 // Pesan beruntun dari pengirim yang sama dalam 3 menit digabung menjadi satu kelompok gelembung.
@@ -105,20 +115,12 @@ export function ChatPesanan({ order: o, sebagai, lawan, foto, subjudul, onClose 
         {terbuka ? (
           <>
             {/* Balasan cepat menyingkir selama pengguna mengetik, supaya ruang pesan di HP tidak habis saat papan ketik muncul.
-                Di HP satu baris geser dari tepi ke tepi layar seperti chat Gojek; di jendela iPad dan laptop turun ke baris
-                berikut, supaya tidak ada chip yang terpotong di tepi jendela (foto Haidar, 13 Desember). */}
-            <div className={`-mx-4 grid transition-[grid-template-rows,opacity] duration-(--gerak-cepat) ease-(--kurva-lembar) sm:mx-0 ${teks ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'}`} inert={!!teks}>
-              <div className="min-h-0 overflow-hidden">
-                <div role="group" aria-label="Balasan cepat" className="geser-baris no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none]">
-                  {BALASAN[sebagai].map((b) => (
-                    <button
-                      key={b}
-                      type="button"
-                      onClick={() => kirim(b)}
-                      className="min-h-11 shrink-0 rounded-full border border-line-soft bg-surface-2 px-4 text-sm font-semibold transition-[scale,background-color] duration-(--gerak-kilat) hover:bg-line-soft active:scale-[0.96]"
-                    >
-                      {b}
-                    </button>
+                Empat ubin sama besar: dua kolom di HP dan iPad, satu baris di jendela lebar. */}
+            <div className={`grid transition-[grid-template-rows,opacity] duration-(--gerak-cepat) ease-(--kurva-lembar) ${teks ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr]'}`} inert={!!teks}>
+              <div className="@container min-h-0 overflow-hidden">
+                <div role="group" aria-label="Balasan cepat" className="grid auto-rows-fr grid-cols-2 gap-2 pb-3 @2xl:grid-cols-4">
+                  {BALASAN[sebagai].map(([b, ikon]) => (
+                    <UbinCepat key={b} ikon={ikon} label={b} onClick={() => kirim(b)} />
                   ))}
                 </div>
               </div>

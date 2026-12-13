@@ -626,7 +626,7 @@ export function Dialog({ open, onClose, onExited, title, subtitle, aksi, ikon, f
               {ikon}
               {/* Setinggi tombol Tutup, supaya judul satu baris sejajar dengan tombol di kanan. */}
               <div className="flex min-h-11 min-w-0 flex-col justify-center">
-                <h2 id={titleId} className="text-lg font-bold">
+                <h2 id={titleId} className="text-lg leading-snug font-bold text-balance">
                   {title}
                 </h2>
                 {/* Subjudul panjang turun ke baris berikut, tidak dipotong dengan titik-titik. */}
