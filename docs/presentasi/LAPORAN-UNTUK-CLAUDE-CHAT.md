@@ -214,7 +214,7 @@ Pada 13 Desember 2026, semua butir `docs/CHECKLIST-DEMO.md` (persiapan, 12 butir
 
 | Cek | Hasil |
 |---|---|
-| Butir fitur baru, HP, penjual, tim, iPad, dan laptop | Lolos, kecuali satu temuan tampilan kecil: label "Laporkan masalah" di pesanan selesai turun ke dua baris. Perbaikannya menunggu pilihan Haidar. |
+| Butir fitur baru, HP, penjual, tim, iPad, dan laptop | Lolos. Satu temuan tampilan kecil (label "Laporkan masalah" di pesanan selesai turun ke dua baris) sudah dibetulkan sesuai pilihan Haidar. |
 | Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari) | 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya di proyek Safari dan berhenti di galat alat uji saat membuka halaman sesudah masuk akun, bukan di pemeriksaan isi. Diulang, uji yang gagal berganti tetapi galatnya sama. |
 | Uji unit (aturan harga, jam ambil, kuota, promo, dan bungkus, serta chat, laporan, kalender, QR, dan Tanya Jaminin) | 113 lolos dari 113, dijalankan di lingkungan pengembangan (bukan di situs online). |
 | Suara | 21 berkas suara bisa diunduh dan diputar; tiap aksi memutar bunyi yang benar dan aksi yang harus senyap memang senyap. |
@@ -326,7 +326,6 @@ Disertakan atas persetujuan Haidar.
 ## 13. Catatan unggahan
 
 - Unggahan terakhir yang mengubah aplikasi: Minggu, 13 Desember 2026, tayang pukul 17.13 WIB (unduhan Laporan memakai tanggal tetap). Unggahan sesudahnya hanya mengubah dokumen, sampai ada catatan baru di baris ini.
-- Satu perbaikan tampilan kecil masih menunggu pilihan Haidar (label "Laporkan masalah" di pesanan selesai, bagian 7). Kalau dikerjakan, baris di atas diperbarui.
 
 ## 14. Perubahan 13 Desember 2026
 
@@ -346,5 +345,6 @@ Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan su
 | Detail pesanan | Tombol di bawah Ingatkan disusun dua sejajar (Bagikan kode, Chat penjual) dengan Geser jam ambil selebar baris di bawahnya. Tulisan "hari ini" di tiket kode ambil diganti tanggal kecil di atas QR; layar besar Tunjukkan ke penjual tetap menulis "Jam ambil hari ini". |
 | Unduhan Laporan penjual | Berkas PDF dan Excel tab Bulanan menulis tanggal tetap (misalnya "Minggu, 13 Desember") di tiap baris, bukan "Hari ini" atau "Kemarin", karena berkasnya bisa dibuka di hari lain. Tampilan di aplikasi tidak berubah. Usulan, perlu persetujuan. |
 | Cek otomatis | Semua butir daftar cek presentasi dijalankan di situs online. Hasilnya ada di bagian 7. |
+| Detail pesanan selesai atau batal | Pesan lagi selebar baris, Laporkan masalah menjadi tombol tenang di bawahnya (sebelumnya dua tombol sejajar dengan label Laporkan masalah terlipat dua baris). Dipilih Haidar lewat foto. |
 
 Untuk slide "apa yang sudah diubah", perubahan 13 Desember paling cocok disebut sebagai polesan setelah uji kelas: chat yang lebih rapi, papan penjual yang lebih mudah dibaca, dan suara pesanan masuk yang terdengar di kantin ramai.

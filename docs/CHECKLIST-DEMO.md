@@ -10,7 +10,7 @@ Atas permintaan Haidar, Claude menjalankan semua butir di bawah langsung di situ
 
 - Lolos: F 1 sampai F 12, HP 1 sampai HP 4, HP 6 sampai HP 19, HP 21 sampai HP 25, P 1 sampai P 5, T 1, T 2, I 1, I 2, dan L 1 sampai L 7.
 - HP 20 (suara dan getar): setiap aksi memutar berkas suara yang benar dan mengirim perintah getar yang benar, dan aksi yang harus senyap memang senyap. Enak atau tidaknya bunyi dan getar tetap dinilai Haidar di iPhone.
-- Satu temuan tampilan: di pesanan yang sudah selesai atau batal, label tombol "Laporkan masalah" turun ke dua baris di HP, iPad mendatar, dan laptop, sedangkan "Pesan lagi" di sebelahnya satu baris. Pilihan perbaikannya menunggu keputusan Haidar.
+- Satu temuan tampilan, sudah dibetulkan: di pesanan yang sudah selesai atau batal, label tombol "Laporkan masalah" dulu turun ke dua baris di HP, iPad mendatar, dan laptop. Sesuai pilihan Haidar (Pilihan A), Pesan lagi kini selebar baris dan Laporkan masalah menjadi tombol tenang di bawahnya, sama seperti di pesanan yang masih berjalan.
 - Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari): 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya ada di proyek Safari, dan semuanya berhenti di galat alat uji "Navigation interrupted by another navigation" sesaat setelah masuk akun, bukan di pemeriksaan isi halaman. Saat diulang, uji yang gagal berganti tetapi galatnya sama. Artinya alat uji WebKit membuka halaman baru sebelum aplikasi selesai berpindah halaman sesudah masuk; pengguna tidak mengalami apa pun.
 
 Yang tetap harus dicek Haidar di perangkat sendiri, karena server tidak punya iPhone, speaker, kamera asli, atau proyektor:
@@ -186,9 +186,11 @@ Semua di situs online jaminin-demo.vercel.app. "Chrome" berarti Chromium dan "Sa
 - L 3: judul 45 px, foto di samping judul.
 - L 4: bilah keranjang tepat di tengah isi (selisih 0 px).
 - L 5: gaya menu samping tidak berubah selama klik Bayar sekarang dan kembali. Halaman bayar memang tidak punya menu samping.
-- L 6: Riwayat berisi 2 pesanan dengan Pesan lagi. Di detail pesanan selesai, tepi bawah kartu kiri sejajar dengan tepi bawah tombol di kolom kanan.
+- L 6: Riwayat berisi 2 pesanan dengan Pesan lagi. Di detail pesanan selesai, kolom kiri dan kanan berakhir sejajar.
 - L 7: foto tema terang dan gelap rapi.
 
-### Perubahan kecil dari cek ini
+### Perubahan dari cek ini
+
+- Detail pesanan selesai atau batal (pilihan Haidar, Pilihan A): Pesan lagi selebar baris, Laporkan masalah menjadi tombol tenang di bawahnya. Sesudah perubahan, tidak ada label tombol yang terlipat di Beranda, Pesanan, detail pesanan, Akun, dan halaman tenant pada lebar 360, 390, 820, 1180, 1280, dan 1440 px.
 
 - Usulan, perlu persetujuan: berkas PDF dan Excel dari Laporan tab Bulanan dulu menulis baris "Hari ini" dan "Kemarin". Karena berkas bisa dibuka di hari lain, baris itu sekarang menulis tanggal tetap, misalnya "Minggu, 13 Desember". Tampilan di aplikasi tidak berubah.

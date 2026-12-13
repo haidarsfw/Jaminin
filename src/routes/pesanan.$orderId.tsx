@@ -268,21 +268,12 @@ function OrderPage() {
             </p>
           )}
           <Reports order={o} />
-          {finished ? (
-            <div className="baris-tombol">
-              <div className="sm:order-2">
-                <RetryOrderButton order={o} label="Pesan lagi" />
-              </div>
-              <Button icon={<Icon name="laporan" />} full onClick={() => setReporting(true)}>
-                Laporkan masalah
-              </Button>
-            </div>
-          ) : (
-            o.paidAt && (
-              <Button icon={<Icon name="laporan" />} full variant="quiet" onClick={() => setReporting(true)}>
-                Laporkan masalah
-              </Button>
-            )
+          {finished && <RetryOrderButton order={o} label="Pesan lagi" />}
+          {/* Selalu tombol tenang selebar baris: di samping Pesan lagi labelnya terlipat dua baris (pilihan Haidar, 13 Desember). */}
+          {(finished || o.paidAt) && (
+            <Button icon={<Icon name="laporan" />} full variant="quiet" onClick={() => setReporting(true)}>
+              Laporkan masalah
+            </Button>
           )}
           {reporting && <ReportDialog order={o} onClose={() => setReporting(false)} />}
         </div>
