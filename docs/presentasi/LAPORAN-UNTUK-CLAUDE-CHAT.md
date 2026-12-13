@@ -325,7 +325,7 @@ Disertakan atas persetujuan Haidar.
 
 ## 13. Catatan unggahan
 
-- Unggahan terakhir yang mengubah aplikasi: Minggu, 13 Desember 2026, tayang pukul 17.13 WIB (unduhan Laporan memakai tanggal tetap). Unggahan sesudahnya hanya mengubah dokumen, sampai ada catatan baru di baris ini.
+- Unggahan terakhir yang mengubah aplikasi: Minggu, 13 Desember 2026, tayang pukul 17.33 WIB (tombol Pesan lagi dan Laporkan masalah di pesanan selesai atau batal). Unggahan sebelumnya pukul 17.13 WIB mengubah unduhan Laporan menjadi bertanggal tetap. Unggahan sesudahnya hanya mengubah dokumen, sampai ada catatan baru di baris ini.
 
 ## 14. Perubahan 13 Desember 2026
 

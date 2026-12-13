@@ -191,6 +191,6 @@ Semua di situs online jaminin-demo.vercel.app. "Chrome" berarti Chromium dan "Sa
 
 ### Perubahan dari cek ini
 
-- Detail pesanan selesai atau batal (pilihan Haidar, Pilihan A): Pesan lagi selebar baris, Laporkan masalah menjadi tombol tenang di bawahnya. Sesudah perubahan, tidak ada label tombol yang terlipat di Beranda, Pesanan, detail pesanan, Akun, dan halaman tenant pada lebar 360, 390, 820, 1180, 1280, dan 1440 px.
+- Detail pesanan selesai atau batal (pilihan Haidar, Pilihan A): Pesan lagi selebar baris, Laporkan masalah menjadi tombol tenang di bawahnya. Sesudah perubahan, tidak ada label tombol yang terlipat di Beranda, Pesanan, detail pesanan, Akun, dan halaman tenant pada lebar 360, 390, 820, 1180, 1280, dan 1440 px. Tayang di situs online 13 Desember pukul 17.33 WIB dan dicek ulang di sana dengan hasil yang sama.
 
 - Usulan, perlu persetujuan: berkas PDF dan Excel dari Laporan tab Bulanan dulu menulis baris "Hari ini" dan "Kemarin". Karena berkas bisa dibuka di hari lain, baris itu sekarang menulis tanggal tetap, misalnya "Minggu, 13 Desember". Tampilan di aplikasi tidak berubah.
