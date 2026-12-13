@@ -1,5 +1,5 @@
 // Tiket kode ambil: karcis lebar dengan pita jaminin di kiri, kode, jam ambil, nama, dan QR di potongan kanan
-// (pilihan Haidar, 12 Desember). Dipakai di detail pesanan dan sebagai contoh di halaman Masuk. Mulai lebar 23rem
+// (pilihan Haidar, 12 Desember). Tanggal ambil kecil di atas QR, menggantikan "hari ini" di samping jam (Haidar, 13 Desember). Dipakai di detail pesanan dan sebagai contoh di halaman Masuk. Mulai lebar 23rem
 // isinya membesar mengikuti lebar tiket (satuan cqi), supaya tiket di iPad dan laptop tidak pendek dan tipis.
 import { QRCodeSVG } from 'qrcode.react'
 import type { Ref } from 'react'
@@ -10,7 +10,8 @@ type Props = {
   kode: string
   nomor: string
   jam: string
-  hari: string
+  // Tanggal ambil pendek, misalnya "13 Des".
+  tanggal: string
   nama: string
   qr: string
   qrRef?: Ref<HTMLDivElement>
@@ -24,7 +25,7 @@ type Props = {
   className?: string
 }
 
-export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lepas = false, petunjuk, onBuka, bertepi = false, testId, className = '' }: Props) {
+export function TiketAmbil({ judul, kode, nomor, jam, tanggal, nama, qr, qrRef, lepas = false, petunjuk, onBuka, bertepi = false, testId, className = '' }: Props) {
   return (
     <div className={`@container tiket-bayang tiket-bayang-tebal ${className}`}>
       <div className="tiket tiket-tebal grid grid-cols-[auto_minmax(0,1fr)_var(--sobek)] rounded-3xl text-on-kuning [--sobek:6.25rem] min-[380px]:[--sobek:7rem] @[23rem]:[--sobek:30cqi]">
@@ -46,7 +47,7 @@ export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lep
             <div className="shrink-0">
               <dt className="text-xs font-semibold whitespace-nowrap text-on-kuning/70">Jam ambil</dt>
               <dd className="tabular font-extrabold whitespace-nowrap">
-                {jam} <span className="text-xs font-semibold text-on-kuning/75 @[23rem]:text-[max(0.75rem,2.8cqi)]">{hari}</span>
+                {jam}
               </dd>
             </div>
             <div className="min-w-0">
@@ -56,6 +57,7 @@ export function TiketAmbil({ judul, kode, nomor, jam, hari, nama, qr, qrRef, lep
           </dl>
         </div>
         <div className="tiket-potongan flex flex-col items-center justify-center gap-1 p-2.5 @[23rem]:gap-[1.5cqi] @[23rem]:p-[3cqi]">
+          <p className="tabular text-[0.71875rem] leading-tight font-semibold text-on-kuning/70 @[23rem]:text-[max(0.71875rem,2.6cqi)]">{tanggal}</p>
           <div ref={qrRef} className={`rounded-lg p-1 @[23rem]:rounded-xl @[23rem]:p-1.5 ${lepas ? 'outline-2 -outline-offset-2 outline-on-kuning/30 outline-dashed' : 'tiket-qr bg-white'}`}>
             <QRCodeSVG value={qr} size={80} level="L" aria-label={`QR kode ambil ${kode}`} className={`size-16 min-[380px]:size-[4.5rem] @[23rem]:size-[19cqi] ${lepas ? 'invisible' : ''}`} />
           </div>

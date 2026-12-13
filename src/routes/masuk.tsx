@@ -3,8 +3,12 @@ import { LogoMark, Wordmark } from '@/components/Brand'
 import { Icon, type IconName } from '@/components/icons'
 import { TiketAmbil } from '@/components/TiketAmbil'
 import { demo } from '@/demo/store'
+import { shortDateLabel, wibDate } from '@/demo/time'
 import type { Role } from '@/demo/types'
 import { ACCOUNTS, homeOf, routeRole } from '@/lib/roles'
+
+// Tiket contoh memakai tanggal hari ini, dihitung sekali saat halaman dimuat.
+const TANGGAL_CONTOH = shortDateLabel(wibDate(Date.now()))
 
 export const Route = createFileRoute('/masuk')({
   validateSearch: (search: Record<string, unknown>): { next?: string } =>
@@ -43,7 +47,7 @@ function LoginPage() {
           {/* Contoh tiket yang didapat pembeli setelah membayar, selebar teks di atasnya supaya simetris. Bentuknya sama
               dengan tiket di detail pesanan. */}
           <div aria-hidden="true" className="relative mt-8 -mb-16 w-full -rotate-2 md:-mb-36 lg:mt-12 lg:mb-0">
-            <TiketAmbil judul="Kode ambil" kode="J4M1" nomor="#003" jam="11.10" hari="hari ini" nama="Kamu" qr="https://jaminin-demo.vercel.app" bertepi />
+            <TiketAmbil judul="Kode ambil" kode="J4M1" nomor="#003" jam="11.10" tanggal={TANGGAL_CONTOH} nama="Kamu" qr="https://jaminin-demo.vercel.app" bertepi />
           </div>
         </div>
       </section>
@@ -77,7 +81,7 @@ function LoginPage() {
                 onClick={() => enter(a.id)}
                 className="kartu flex h-full min-h-16 w-full items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-left transition-[transform,scale,background-color] hover:bg-surface-2 active:scale-[0.99] md:px-4"
               >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+                <span className="kotak-ikon flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
                   <Icon name={ICON[a.id]} size={22} />
                 </span>
                 <span className="font-bold">{a.name}</span>

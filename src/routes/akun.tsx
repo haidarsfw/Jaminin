@@ -51,7 +51,7 @@ function AccountPage() {
 
       <Group title="Suara" footer={buyer ? 'Bunyi pendek saat menambah menu, mengirim pesan, membayar, dan saat pesanan siap diambil. Di iPhone, bunyi ikut sakelar senyap di samping HP.' : 'Bunyi saat ada pesanan baru, saat menandai siap, dan saat serah terima. Di iPhone, bunyi ikut sakelar senyap di samping HP.'}>
         <li className="flex min-h-14 items-center gap-3 px-4 py-2">
-          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+          <span aria-hidden="true" className="kotak-ikon flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
             <Icon name="suara" size={20} />
           </span>
           <span className="min-w-0 flex-1">Efek suara</span>
@@ -125,7 +125,7 @@ function Group({ title, footer, children }: { title: string; footer?: ReactNode;
 function Row({ icon, label, value, onClick, href, danger }: { icon: IconName; label: string; value?: string; onClick?: () => void; href?: string; danger?: boolean }) {
   const inner = (
     <>
-      <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-ink'}`}>
+      <span aria-hidden="true" className={`kotak-ikon flex size-9 shrink-0 items-center justify-center rounded-xl ${danger ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-ink'}`}>
         <Icon name={icon} size={20} />
       </span>
       <span className={`min-w-0 flex-1 ${danger ? 'font-semibold text-danger' : ''}`}>{label}</span>

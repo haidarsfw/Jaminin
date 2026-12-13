@@ -141,36 +141,34 @@ function Ringkasan({ lap, today }: { lap: Laporan; today: string }) {
   const hariIni = lap.periode === 'harian' && lap.kunci === today
   const judul = lap.periode === 'harian' ? (hariIni ? 'Setoran hari ini, masih berjalan' : 'Setoran terkirim (simulasi)') : `Diterima bersih, ${namaPeriode(lap.periode, lap.kunci)}`
   return (
-    <dl className="grid gap-3 md:gap-4 lg:grid-cols-2">
-      <div className="kartu @container rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
+    <div className="grid gap-3 md:gap-4 lg:grid-cols-2">
+      <dl className="kartu @container rounded-3xl bg-brand bg-(image:--brand-shade) p-5 text-on-brand md:p-6">
         <dt className="text-sm font-semibold text-on-brand-muted">{judul}</dt>
         {/* Ukuran mengikuti lebar kartu, supaya angka tahunan (Rp139.477.000) tidak keluar kartu di laptop 1280 px. */}
         <dd className="tabular mt-2 text-[clamp(1.75rem,11.5cqi,3rem)] leading-none font-extrabold">{rupiah(lap.net)}</dd>
         <dd className="mt-2 text-sm text-on-brand-muted">
           {lap.done} pesanan selesai{lap.cancelled > 0 ? `, ${lap.cancelled} batal tanpa potongan` : ''}
         </dd>
-      </div>
-      <div className="kartu rounded-3xl bg-surface p-5 text-sm md:p-6">
-        <div className="space-y-2">
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted">Penjualan</dt>
-            <dd className="tabular font-semibold whitespace-nowrap">{rupiah(lap.sales)}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted">Potongan Jaminin (Rp1.000 x {lap.done})</dt>
-            <dd className="tabular whitespace-nowrap">-{rupiah(lap.fee)}</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt className="text-muted">Uang kembali dibebankan ke tenant</dt>
-            <dd className="tabular whitespace-nowrap">{lap.charged > 0 ? `-${rupiah(lap.charged)}` : rupiah(0)}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-2">
-            <dt className="text-base font-semibold">Diterima penjual</dt>
-            <dd className="tabular text-xl font-extrabold">{rupiah(lap.net)}</dd>
-          </div>
+      </dl>
+      <dl className="kartu space-y-2 rounded-3xl bg-surface p-5 text-sm md:p-6">
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Penjualan</dt>
+          <dd className="tabular font-semibold whitespace-nowrap">{rupiah(lap.sales)}</dd>
         </div>
-      </div>
-    </dl>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Potongan Jaminin (Rp1.000 x {lap.done})</dt>
+          <dd className="tabular whitespace-nowrap">-{rupiah(lap.fee)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-muted">Uang kembali dibebankan ke tenant</dt>
+          <dd className="tabular whitespace-nowrap">{lap.charged > 0 ? `-${rupiah(lap.charged)}` : rupiah(0)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 border-t border-dashed border-line pt-2">
+          <dt className="text-base font-semibold">Diterima penjual</dt>
+          <dd className="tabular text-xl font-extrabold">{rupiah(lap.net)}</dd>
+        </div>
+      </dl>
+    </div>
   )
 }
 

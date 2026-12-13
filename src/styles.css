@@ -66,6 +66,15 @@
   /* Versi HP untuk kepala beranda yang menyambung ke kepala atas: tepi atasnya sama persis dengan biru kepala, cahaya
      dipindah ke bawah supaya tidak ada garis sambungan. */
   --shadow-sambung: 0 2px 6px rgb(16 24 40 / 0.08), 0 18px 40px -12px rgb(16 24 40 / 0.3);
+  /* Lapisan volume (butir 108, disetujui Haidar 13 Desember): cahaya lembut dari atas kanvas, kartu sedikit lebih gelap
+     ke bawah, tombol abu dan kotak ikon timbul tipis. Gradasinya lapisan tembus pandang, jadi warna sorot tetap terlihat. */
+  --kanvas-cahaya: rgb(39 50 63 / 0.2);
+  --kanvas-atas: #d3dbe5;
+  --kartu-kilap: linear-gradient(180deg, rgb(16 24 40 / 0) 40%, rgb(16 24 40 / 0.028) 100%);
+  --tombol-kilap: linear-gradient(180deg, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0) 100%);
+  --tombol-timbul: inset 0 1px 0 #ffffff, 0 1px 2px rgb(16 24 40 / 0.1);
+  --ikon-kilap: linear-gradient(180deg, rgb(255 255 255 / 0.65) 0%, rgb(255 255 255 / 0) 100%);
+  --ikon-timbul: inset 0 1px 0 #ffffff, 0 1px 2px rgb(16 24 40 / 0.1);
   --brand-shade-sambung:
     radial-gradient(80% 100% at 100% 100%, rgb(255 239 77 / 0.12) 0%, transparent 60%),
     radial-gradient(90% 80% at 0% 100%, #3a4b5f 0%, transparent 65%), linear-gradient(180deg, #27323f 0%, #1f2a36 100%);
@@ -105,6 +114,13 @@
     radial-gradient(120% 90% at 0% 100%, #2d3d50 0%, transparent 60%), linear-gradient(165deg, #1f2b38 0%, #121922 100%);
   /* Tanpa sorot tepi atas, supaya tidak tampak garis di bawah kepala atas HP. */
   --shadow-sambung: 0 24px 48px -14px rgb(0 0 0 / 0.95);
+  --kanvas-cahaya: rgb(78 104 136 / 0.55);
+  --kanvas-atas: #121b27;
+  --kartu-kilap: linear-gradient(180deg, rgb(255 255 255 / 0.025) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.2) 100%);
+  --tombol-kilap: linear-gradient(180deg, rgb(255 255 255 / 0.03) 0%, rgb(255 255 255 / 0) 100%);
+  --tombol-timbul: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4);
+  --ikon-kilap: linear-gradient(180deg, rgb(255 255 255 / 0.035) 0%, rgb(255 255 255 / 0) 100%);
+  --ikon-timbul: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
   --brand-shade-sambung:
     radial-gradient(80% 100% at 100% 100%, rgb(255 239 77 / 0.09) 0%, transparent 60%),
     radial-gradient(90% 80% at 0% 100%, #2d3d50 0%, transparent 65%), linear-gradient(180deg, #1a2531 0%, #121922 100%);
@@ -148,7 +164,10 @@
    berbasis rem ikut membesar, dan zoom atau ukuran huruf pilihan pengguna tetap berlaku. */
 html {
   font-size: clamp(100%, 87.5% + 0.4vw, 112.5%);
-  background: var(--c-canvas);
+  background:
+    radial-gradient(140% 40rem at 50% -10rem, var(--kanvas-cahaya) 0%, transparent 75%) no-repeat,
+    linear-gradient(180deg, var(--kanvas-atas) 0rem, var(--c-canvas) 34rem) no-repeat,
+    var(--c-canvas);
   color: var(--c-ink);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -832,6 +851,22 @@ html[data-masukan='tunjuk'] .lg-slider:has(input:focus-visible) .lg-slider-thumb
   box-shadow: var(--shadow-card);
 }
 
+/* Hanya kartu putih: kartu biru dan kuning punya gradasinya sendiri. */
+.kartu.bg-surface {
+  background-image: var(--kartu-kilap);
+}
+
+button.bg-surface-2,
+a.bg-surface-2 {
+  background-image: var(--tombol-kilap);
+  box-shadow: var(--tombol-timbul);
+}
+
+.kotak-ikon {
+  background-image: var(--ikon-kilap);
+  box-shadow: var(--ikon-timbul);
+}
+
 /* Tanda khas Jaminin: tiket ambil kuning dengan sobekan. Garis putus-putus memisahkan bagian utama dari potongan
    tiket di kanan, dengan lekukan setengah lingkaran di atas dan bawahnya. --sobek adalah lebar potongan kanan. */
 .tiket {
@@ -1151,6 +1186,19 @@ dialog[open][data-tutup]::backdrop {
   display: grid;
   gap: 0.5rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+/* Dua tombol sebaris, tombol ganjil terakhir selebar baris di bawahnya (detail pesanan, pilihan Haidar 13 Desember). */
+.baris-tombol-dua {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.baris-tombol-dua > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+/* Tepi dalam lebih rapat supaya dua label atas tetap satu baris dari HP 360 px sampai kolom detail pesanan iPad dan laptop. */
+.baris-tombol-dua > * {
+  gap: 0.3125rem;
+  padding-inline: 0.5rem 0.625rem;
 }
 
 /* Deret geser satu baris: tepi memudar hanya di sisi yang masih bisa digeser, jadi terlihat ada isi lanjutan. */

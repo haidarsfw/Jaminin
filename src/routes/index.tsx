@@ -310,15 +310,16 @@ function MyOrders({ orders, tenants, today }: { orders: Order[]; tenants: Tenant
       <h2 id="judul-pesan-lagi" className="text-lg font-bold">
         Pesan lagi
       </h2>
-      <div className="flex items-center gap-3 kartu rounded-3xl bg-surface p-3">
+      {/* Kartu lebih sempit dari 20rem (HP sampai 375 px): tombol turun ke baris sendiri selebar kartu supaya isi pesanan tidak terlipat per kata. */}
+      <div className="@container flex flex-wrap items-center gap-3 kartu rounded-3xl bg-surface p-3">
         <Link to="/pesanan/$orderId" params={{ orderId: last.id }} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
           <FoodPhoto src={tenant?.photo} kecil className="size-14" />
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{tenant?.name}</span>
-            <span className="block truncate text-sm text-muted">{last.lines.map((l) => `${l.quantity}x ${l.name}`).join(', ')}</span>
+            <span className="block font-semibold leading-snug break-words">{tenant?.name}</span>
+            <span className="line-clamp-2 text-sm text-muted">{last.lines.map((l) => `${l.quantity}x ${l.name}`).join(', ')}</span>
           </span>
         </Link>
-        <div className="shrink-0">
+        <div className="shrink-0 @max-[20rem]:w-full @max-[20rem]:*:w-full">
           <RetryOrderButton order={last} label="Pesan lagi" variant="secondary" small />
         </div>
       </div>

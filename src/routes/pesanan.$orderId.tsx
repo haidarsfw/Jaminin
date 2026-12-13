@@ -12,7 +12,7 @@ import { Button, ButtonLink, Card, Choice, ChoiceGroup, confirmDialog, Dialog, E
 import { demo, useDemo } from '@/demo/store'
 import { chatBelumDibaca, chatTerbuka, reminderOf, replacementsFor } from '@/demo/engine'
 import { canBuyerReschedule, jamTerdekat, paidAmount, pickupMs, promoLabel } from '@/demo/rules'
-import { clockFromMs, clockLabel, dayLabel, sisaWaktu, wibDate } from '@/demo/time'
+import { clockFromMs, clockLabel, dayLabel, shortDateLabel, sisaWaktu, wibDate } from '@/demo/time'
 import type { Order, ReportCategory, Tenant } from '@/demo/types'
 import { RetryOrderButton } from '@/features/retry'
 import { karcisBaru, lupakanKarcis } from '@/lib/arah'
@@ -123,7 +123,7 @@ function OrderPage() {
                 kode={o.pickupCode!}
                 nomor={orderNo(o.number)}
                 jam={clockLabel(o.pickupMinutes)}
-                hari={dayLabel(o.pickupDate, today).toLowerCase()}
+                tanggal={shortDateLabel(o.pickupDate)}
                 nama={o.pickupName}
                 qr={kode}
                 qrRef={qrRef}
@@ -163,16 +163,17 @@ function OrderPage() {
                 )}
                 {o.rescheduledFrom && <p className="text-sm text-muted">Jam ambil digeser dari {clockLabel(o.rescheduledFrom.minutes)}.</p>}
                 {beforePickup && <Pengingat order={o} tenant={tenant} menit={reminderOf(state, o)} now={now} />}
-                <div className="baris-tombol">
+                {/* Dua tombol di atas, Geser jam ambil selebar baris di bawah (pilihan Haidar, 13 Desember). */}
+                <div className="baris-tombol baris-tombol-dua">
                   <Button small icon={<Icon name="bagikan" />} onClick={() => void share()}>
                     Bagikan kode
                   </Button>
+                  {chatTerbuka(o) && <TombolChat belum={chatBelumDibaca(o, 'pembeli')} label="Chat penjual" onClick={() => setChat(true)} />}
                   {canBuyerReschedule(o) && (
                     <Button small icon={<Icon name="geser" />} onClick={() => setMoving(true)}>
                       Geser jam ambil
                     </Button>
                   )}
-                  {chatTerbuka(o) && <TombolChat belum={chatBelumDibaca(o, 'pembeli')} label="Chat penjual" onClick={() => setChat(true)} />}
                 </div>
                 {shared && (
                   <Notice tone="info" onDismiss={() => setShared(null)}>
@@ -778,7 +779,7 @@ function Pengingat({ order, tenant, menit, now }: { order: Order; tenant?: Tenan
           onClick={kalender}
           className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-surface-2 px-3 py-2 text-left transition-colors hover:bg-line-soft active:bg-line-soft"
         >
-          <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+          <span aria-hidden="true" className="kotak-ikon flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
             <Icon name="kalender" size={20} />
           </span>
           <span className="min-w-0 flex-1">

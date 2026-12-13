@@ -338,7 +338,7 @@ export function Centang({ checked, onChange, judul, keterangan, disabled, ikon }
         className="sr-only"
       />
       {ikon && (
-        <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
+        <span aria-hidden="true" className="kotak-ikon flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-ink">
           <Icon name={ikon} size={20} />
         </span>
       )}

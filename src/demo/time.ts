@@ -64,6 +64,12 @@ export function dayLabel(date: string, today: string): string {
   return `${DAYS[weekday]}, ${d} ${MONTHS[m - 1]}`
 }
 
+// "13 Des" untuk tiket kode ambil.
+export function shortDateLabel(date: string): string {
+  const [, m, d] = date.split('-').map(Number)
+  return `${d} ${MONTHS[m - 1].slice(0, 3)}`
+}
+
 export function longDateLabel(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay()

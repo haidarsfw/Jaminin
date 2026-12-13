@@ -226,6 +226,14 @@ Kedalaman berlapis tiga tingkat: kartu duduk tipis di atas kanvas, yang terangka
 - **Tombol** (`inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 24 40 / 0.16)`): tombol utama, tombol kuning, dan tab aktif.
 - **Tiket** (`drop-shadow` ganda lewat `.tiket-bayang`): tiket kode ambil memakai filter karena mask sobekannya memotong `box-shadow`.
 
+### Lapisan volume (disetujui Haidar 13 Desember, butir 108)
+Haidar menilai tampilan masih datar di bagian UI, bukan di teks atau data. Empat lapisan halus ditambahkan, masing-masing disetujui lewat foto satu per satu, dengan syarat tidak berlebihan dan teks tetap lebih menonjol daripada tombol. Semua gradasi berupa lapisan tembus pandang di atas warna latar, jadi warna sorot (hover) tetap terlihat.
+- **Latar bercahaya** (`--kanvas-cahaya`, `--kanvas-atas`, di `html`): cahaya biru lembut dari atas yang memudar ke warna kanvas biasa sekitar 34rem ke bawah. Di tema gelap cahayanya lebih terasa karena kanvas hampir hitam.
+- **Kartu bervolume** (`--kartu-kilap`, hanya `.kartu.bg-surface`): permukaan kartu sedikit lebih gelap ke bawah, seperti diterangi dari atas. Kartu biru dan kuning tetap memakai gradasinya sendiri.
+- **Tombol timbul tipis** (`--tombol-kilap`, `--tombol-timbul`, `button.bg-surface-2` dan `a.bg-surface-2`): sorot satu tingkat di atas dan bayangan 1 px. Sengaja lebih halus dari usulan pertama, sesuai syarat Haidar.
+- **Kotak ikon timbul** (kelas `kotak-ikon`): kotak ikon di kiri baris daftar (Akun, pengaturan, pengingat, pilihan akun di Masuk) memakai timbul yang sama halusnya dengan tombol.
+- Usulan sumur (kolom isian cekung) tidak dipakai, keputusan Haidar 13 Desember.
+
 ### Named Rules
 **Aturan Kaca Satu Lapis.** Kaca glisse (blur 4 px, kaca putih 50%, gelap 58%) hanya di menu bawah HP dan tombol bulat di atas foto. Elemen kaca tidak boleh berada di dalam elemen yang punya `view-transition-name`, karena backdrop-nya jadi tidak bisa memburamkan isi halaman. Saat pengguna memilih kurangi transparansi, atau browser tidak mendukung blur, kacanya dibuat pekat.
 
@@ -299,7 +307,7 @@ Gerak kaya tapi cepat dan tidak mengganggu: tiap pindah halaman hanya punya satu
 - **Tombol ganti akun:** di HP cukup ikon peran dan panah kecil, tanpa kaca, dengan titik kuning saat akun lain punya kabar.
 
 ### Tiket Kode Ambil (komponen khas)
-Bidang kuning tiket dengan kode 4 karakter berhuruf Bricolage Grotesque tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan. Permukaannya seperti karcis kertas tebal (keputusan Haidar 7 Desember): gradasi kuning tipis dari atas ke bawah, sorot putih di tepi atas, bayangan dalam di tepi bawah, potongan kanan sedikit lebih gelap, dan QR di kotak putih yang terangkat dengan tulisan kecil "Ketuk untuk perbesar", tanpa ikon perbesar. Layar Tunjukkan ke penjual memakai tiket yang sama dalam posisi tegak: sobekan mendatar memisahkan tempat dan judul dari QR dan kode.
+Bidang kuning tiket dengan kode 4 karakter berhuruf Bricolage Grotesque tebal 800 dan angka tabular, sobekan di sisi kanan, dan QR. Selalu yang paling menonjol di detail pesanan. Permukaannya seperti karcis kertas tebal (keputusan Haidar 7 Desember): gradasi kuning tipis dari atas ke bawah, sorot putih di tepi atas, bayangan dalam di tepi bawah, potongan kanan sedikit lebih gelap, dan QR di kotak putih yang terangkat dengan tulisan kecil "Ketuk untuk perbesar", tanpa ikon perbesar. Tanggal ambil pendek ("13 Des") kecil di atas QR, menggantikan "hari ini" di samping jam (keputusan Haidar 13 Desember). Layar Tunjukkan ke penjual memakai tiket yang sama dalam posisi tegak: sobekan mendatar memisahkan tempat dan judul dari QR dan kode.
 
 ### Kartu Pesanan Berjalan
 Kartu di halaman Pesanan: foto tenant, nama dengan nomor pesanan, jam ambil, dan kode ambil kuning di kanan. Di layar di bawah 380 px kode ambil turun ke bawah jam ambil supaya nama dan jam tetap satu baris (foto 30 dan 31, pilihan B). Di bawahnya ada empat garis langkah dan status.

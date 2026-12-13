@@ -187,6 +187,16 @@ export async function periksaTataLetak(page: Page): Promise<Temuan[]> {
         const px = (v: string) => Math.min(0, parseFloat(v) || 0)
         target = { width: Math.max(r.width, r.width - px(luar.left) - px(luar.right)), height: Math.max(r.height, r.height - px(luar.top) - px(luar.bottom)) }
       }
+      // Tautan yang direntangkan lewat ::after selebar kartu (kartu Riwayat): area ketuknya seluruh kartu.
+      const rentang = getComputedStyle(el, '::after')
+      if (rentang.content !== 'none' && rentang.position === 'absolute' && el.parentElement) {
+        let induk: Element | null = el.parentElement
+        while (induk && getComputedStyle(induk).position === 'static') induk = induk.parentElement
+        if (induk) {
+          const ri = induk.getBoundingClientRect()
+          target = { width: Math.max(target.width, ri.width), height: Math.max(target.height, ri.height) }
+        }
+      }
       // 44 px seperti Apple HIG dan WCAG 2.2 AAA. Tautan di dalam kalimat dikecualikan, sesuai WCAG.
       if (el.tagName === 'A' && el.closest('p') && !el.closest('p')!.isSameNode(el)) return
       if (target.width < 44 || target.height < 44) out.push({ jenis: 'target kecil', teks: label(el) || el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') ? label(document.getElementById(el.getAttribute('aria-labelledby')!)!) : '') || el.tagName, detail: `${Math.round(target.width)}x${Math.round(target.height)}` })
