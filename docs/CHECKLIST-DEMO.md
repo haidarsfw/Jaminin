@@ -19,8 +19,8 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] F 1. Halaman Masuk: judul "Mau coba sebagai siapa?", kartu besar Pembeli, Penjual dan Tim Jaminin sebagai dua tombol kecil di bawah "Lihat dari sisi lain". Tiket kuning tetap. Tautan Pertanyaan umum dan Daftar jadi mitra berfungsi.
 - [ ] F 2. Pertanyaan umum: tab Pembeli (11 pertanyaan) dan Penjual (12 pertanyaan), jawaban terbuka saat diketuk. Dari Akun, tab yang terbuka sesuai akun.
 - [ ] F 3. Hubungi tim Jaminin membuka WhatsApp ke 0878-3925-6171 dengan teks awal. Dari Laporkan masalah, teks awal berisi kode pesanan dan nama tenant.
-- [ ] F 4. Tanya Jaminin: HP lewat tab Tanya (lembar bisa diperbesar), iPad lewat ikon bulat di pojok kanan bawah Beranda, laptop lewat item Tanya di menu samping. Contoh "Makan berat di bawah Rp20.000" menjawab dalam beberapa detik dengan kartu menu yang bisa diketuk. Tombol Chat CS di kepala lembar membuka WhatsApp.
-- [ ] F 5. Chat penjual: setelah bayar, tombol Chat penjual di detail pesanan. Ganti ke Penjual: kartu pesanan menunjukkan pesan baru, tombol Chat bisa membalas. Balasan muncul di Notifikasi pembeli.
+- [ ] F 4. Tanya Jaminin: HP lewat tab Tanya (lembar bisa diperbesar), iPad lewat ikon bulat di pojok kanan bawah Beranda, laptop lewat item Tanya di menu samping. Contoh "Makan berat di bawah Rp20.000" menjawab dalam beberapa detik dengan kartu menu yang bisa diketuk. Sebelum bertanya, contoh pertanyaan tampil sebagai baris selebar kolom dengan panah di kanan. Tombol Chat CS di kepala lembar membuka WhatsApp.
+- [ ] F 5. Chat penjual: setelah bayar, tombol Chat penjual di detail pesanan. Balasan cepat berupa empat ubin sama besar dengan ikon (dua kolom di HP dan iPad), menyingkir saat mengetik. Ganti ke Penjual: kartu pesanan menunjukkan pesan baru, tombol Chat bisa membalas. Balasan muncul di Notifikasi pembeli.
 - [ ] F 6. Roda jam: "sisa 2 pesanan" terbaca utuh di HP. Menit penuh yang diketuk memunculkan kalimat "… penuh, dipindah ke …". Di iPad dan laptop, jam yang ditunjuk sama dengan jam di ringkasan (bug D2).
 - [ ] F 7. Promo: Pizzario jam ambil 14.00 sampai 14.55 bertanda −10% di roda jam dan chip halaman tenant; potongan tampil di ringkasan checkout.
 - [ ] F 8. Bungkus: memilih Bungkus menambah baris Biaya bungkus di ringkasan checkout.
@@ -53,10 +53,11 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] HP 20. Efek suara tema halus (pilihan 13 Desember) terdengar lembut dan tidak ramai: tambah dan kurangi di keranjang, kirim dan terima chat, detak roda jam saat diputar, sakelar, buka dan tutup kode ambil, bayar berhasil, batal, dan pesanan siap. Pilih menu, pindah tab, dan pilih jam tetap senyap. Di iPhone, ketukan penting terasa bergetar halus (butir 107).
 - [ ] HP 21. Tidak ada teks yang berulang tanpa perlu: detail pesanan tanpa chip status di bawah nama toko, status paling banyak 2 kali.
 - [ ] HP 22. Tampilan tidak datar tapi tidak berlebihan (butir 108, 13 Desember): latar bercahaya lembut dari atas, kartu sedikit lebih gelap ke bawah, tombol abu dan kotak ikon timbul tipis. Teks tetap paling mudah dibaca. Cek di tema Terang dan Gelap.
+- [ ] HP 23. Aplikasi terasa cepat (butir 29 dan 40): foto menu langsung tampil saat membuka tenant dan rincian menu, tanpa kotak kosong yang lama.
 
 ## Penjual (HP dan iPad)
 
-- [ ] P 1. Tampilan besar, sekali lihat langsung paham; kepala toko satu baris.
+- [ ] P 1. Tampilan besar, sekali lihat langsung paham; kepala toko satu baris. Akun Penjual langsung membuka Mama Bento, tenant paling ramai di data contoh, jadi papan pesanan tidak kosong.
 - [ ] P 2. Pesanan baru berbunyi denting kaca, diulang tiap 2,5 detik sampai Lihat ditekan, dan lonceng berayun.
 - [ ] P 3. Siapkan, lalu Siap diambil: kartu meluncur keluar (iPad mendatar: terbang ke kolom Siap diambil).
 - [ ] P 4. Serahkan dengan kode ambil atau Pindai QR; tutup sementara dan buka lagi.
