@@ -183,7 +183,7 @@ Semua di `docs/presentasi/foto/peran/`. Foto HP berukuran lebar 390 px, tema ter
 | Penjual | `penjual-1-papan-pesanan.jpg`, `penjual-2-siap-diambil.jpg`, `penjual-3-serahkan.jpg`, `penjual-4-laporan-harian.jpg`, `penjual-5-menu-dan-pengaturan.jpg` |
 | Tim Jaminin | `tim-1-ringkasan.jpg` |
 | Laptop (1440 px) | `laptop-beranda.jpg`, `laptop-papan-penjual.jpg`, `laptop-laporan-penjual.jpg`, `laptop-tim.jpg` |
-| iPad (820 px) | `ipad-beranda.jpg`, `ipad-papan-penjual.jpg` |
+| iPad mendatar (1180 × 820 px) | `ipad-beranda.jpg`, `ipad-papan-penjual.jpg` |
 
 Catatan: dulu ada halaman Setoran. Sejak I10, isinya pindah ke Laporan tab Harian, jadi foto `penjual-4-laporan-harian.jpg` menggantikan foto Setoran.
 
@@ -301,7 +301,7 @@ Disertakan atas persetujuan Haidar.
 
 ## 14. Perubahan 13 Desember 2026
 
-Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan sudah tayang di situs, dan setiap perubahan tampilan dipilih Haidar lewat foto, video, atau rekaman suara. Foto di bagian 5 dan foto fitur baru I11 serta I5-I6 sudah diganti dengan tampilan terbaru.
+Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan sudah tayang di situs, dan setiap perubahan tampilan dipilih Haidar lewat foto, video, atau rekaman suara. Foto di bagian 5 (tiap peran di HP, iPad, dan laptop), foto "sesudah" di bagian 2, dan foto fitur baru I5-I6, I8, I10, I11, serta Q9 sudah diganti dengan tampilan terbaru (diambil 13 Desember, jam demo diatur ke 15 Desember pukul 10.47). Foto I3, I4, dan D1 masih dari 11 Desember: isinya tetap benar, hanya belum memakai kedalaman UI yang baru.
 
 | Bagian | Yang berubah |
 |---|---|
@@ -313,5 +313,7 @@ Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan su
 | Data contoh saat demo dibuka | Riwayat Pembeli berisi dua pesanan yang sudah selesai (Mama Bento kemarin, Good Moments Coffee dua hari lalu) lengkap dengan Pesan lagi, Notifikasi berisi kabarnya, dan akun Penjual langsung terbuka di Mama Bento yang punya pesanan, bukan tenant yang kosong. |
 | Gerak | Ganti tema Terang dan Gelap memudar halus tanpa kedip, dan angka di papan penjual laptop (jumlah pesanan per kolom, Rekap masak, Selesai) bergulir saat berubah. Halaman kosong memakai ikon yang sesuai isinya. |
 | Teks dan tata letak | Teks yang keluar kotak atau mepet tepi dibetulkan di semua halaman: angka besar Laporan, chip balasan cepat, nama tenant dan menu yang panjang, tombol berlabel panjang. Diperiksa otomatis di 14 lebar layar, tema terang dan gelap. |
+| Kedalaman tampilan | Tampilan tidak lagi datar: latar bercahaya lembut dari atas, kartu sedikit lebih gelap ke bawah, serta tombol abu dan kotak ikon yang timbul tipis. Teks dan angka tetap paling menonjol. |
+| Detail pesanan | Tombol di bawah Ingatkan disusun dua sejajar (Bagikan kode, Chat penjual) dengan Geser jam ambil selebar baris di bawahnya. Tulisan "hari ini" di tiket kode ambil diganti tanggal kecil di atas QR; layar besar Tunjukkan ke penjual tetap menulis "Jam ambil hari ini". |
 
 Untuk slide "apa yang sudah diubah", perubahan 13 Desember paling cocok disebut sebagai polesan setelah uji kelas: chat yang lebih rapi, papan penjual yang lebih mudah dibaca, dan suara pesanan masuk yang terdengar di kantin ramai.
