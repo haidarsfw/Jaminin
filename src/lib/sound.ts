@@ -130,9 +130,12 @@ function ketukIphone(): void {
     input.setAttribute('switch', '')
     input.tabIndex = -1
     label.append(input)
-    document.body.append(label)
     sakelarGetar = label
   }
+  // Selama dialog modal terbuka, isi di luarnya tidak aktif (inert), jadi sakelar dipindah ke dialog teratas.
+  const terbuka = document.querySelectorAll('dialog[open]')
+  const wadah = terbuka[terbuka.length - 1] ?? document.body
+  if (sakelarGetar.parentElement !== wadah) wadah.append(sakelarGetar)
   sakelarGetar.click()
 }
 

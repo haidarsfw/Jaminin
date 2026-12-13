@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { login, noHorizontalScroll, openTenant, watchErrors } from './bantuan'
+import { ketukBayar, login, noHorizontalScroll, openTenant, watchErrors } from './bantuan'
 
 async function pesanWaffle(page: Page) {
   await page.goto('/')
@@ -26,9 +26,8 @@ test('pilih metode bayar, gagal, coba lagi, dan ganti metode', async ({ page }) 
   await gantiMetode(page, 'GoPay')
   await expect(page.getByRole('button', { name: /^Ganti metode bayar, sekarang GoPay/ }).filter({ visible: true })).toBeVisible()
   await noHorizontalScroll(page)
-  await page.getByRole('button', { name: 'Bayar Rp16.000' }).filter({ visible: true }).click()
+  await ketukBayar(page, page.getByRole('button', { name: 'Bayar Rp16.000' }).filter({ visible: true }))
 
-  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
   await page.getByRole('button', { name: 'Buka GoPay' }).click()
   await page.getByRole('button', { name: 'Tolak' }).click()
   await expect(page.getByRole('alert').getByText('Pembayaran belum masuk')).toBeVisible()
@@ -54,7 +53,7 @@ test('pilih metode bayar, gagal, coba lagi, dan ganti metode', async ({ page }) 
   await kartu.getByRole('button', { name: 'Simpan dan pakai' }).click()
   await expect(kartu).toBeHidden()
   await expect(page.getByRole('button', { name: /^Ganti metode bayar, sekarang Visa •••• 0002/ }).filter({ visible: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Bayar Rp16.000' }).filter({ visible: true }).click()
+  await ketukBayar(page, page.getByRole('button', { name: 'Bayar Rp16.000' }).filter({ visible: true }))
   await page.getByRole('button', { name: 'Bayar Rp16.000' }).click()
   await expect(page.getByRole('alert').getByText(/Bank menolak kartu ini/)).toBeVisible()
   await gantiMetode(page, 'BCA')

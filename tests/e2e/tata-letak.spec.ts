@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import fs from 'node:fs'
-import { login, openTenant } from './bantuan'
+import { ketukBayar, login, openTenant } from './bantuan'
 import { periksaDasar, periksaTataLetak, type Temuan } from './periksa-tata-letak'
 
 // Keterbacaan di semua halaman utama: teks tidak terpotong, tidak keluar kartu, tidak mepet tepi, tidak saling
@@ -57,13 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
       await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
       await kunjungi(page, hasil, 'checkout')
-      await page.getByRole('button', { name: /^Bayar Rp/ }).first().click()
-      // Tes memakai jam nyata. Kalau tes melewati batas 5 menit, jam ambil jadi mepet dan aplikasi menawarkan pindah.
-      const bayar = page.getByRole('heading', { name: 'Bayar pesanan' })
-      const pindah = page.getByRole('button', { name: 'Ya, pindah' })
-      await expect(bayar.or(pindah)).toBeVisible()
-      if (await pindah.isVisible()) await pindah.click()
-      await expect(bayar).toBeVisible()
+      await ketukBayar(page, page.getByRole('button', { name: /^Bayar Rp/ }).first())
       await kunjungi(page, hasil, 'bayar')
       await page.getByRole('button', { name: /^Bayar sekarang/ }).click()
       await expect(page.getByText('Kode ambil', { exact: true })).toBeVisible()

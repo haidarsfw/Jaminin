@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { buka, login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
+import { buka, ketukBayar, login, noHorizontalScroll, openTenant, switchAccount, watchErrors } from './bantuan'
 
 // Naskah demo di satu perangkat: pembeli memesan dan membayar, penjual menyiapkan dan menyerahkan dengan kode ambil,
 // pembeli melihat pesanan selesai, lalu tim melihat ringkasan.
@@ -24,9 +24,8 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   await page.getByLabel('Nama pengambil').fill('Haidar')
   await page.getByLabel(/Catatan untuk penjual/).fill('Saus dipisah')
   await noHorizontalScroll(page)
-  await page.getByRole('button', { name: 'Bayar Rp51.000' }).click()
+  await ketukBayar(page, page.getByRole('button', { name: 'Bayar Rp51.000' }))
 
-  await expect(page.getByRole('heading', { name: 'Bayar pesanan' })).toBeVisible()
   await expect(page.getByText('QR simulasi, bukan QRIS sungguhan.')).toBeVisible()
   await expect(page.getByRole('timer')).toContainText(/Sisa waktu bayar [45]:\d\d/)
   await page.getByRole('button', { name: 'Bayar sekarang Rp51.000' }).click()

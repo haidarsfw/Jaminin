@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { buka, login, noHorizontalScroll, openTenant } from './bantuan'
+import { buka, ketukBayar, login, noHorizontalScroll, openTenant } from './bantuan'
 
 // Pemeriksaan otomatis WCAG 2.2 AA dengan axe untuk halaman utama tiap peran, di tema terang dan gelap.
 const PAGES: { path: string; akun: string }[] = [
@@ -32,7 +32,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await openTenant(page, 'Mama Bento')
     await page.getByRole('button', { name: 'Tambah Chicken Katsu' }).click()
     await page.getByRole('link', { name: /Keranjang \(1\)/ }).click()
-    await page.getByRole('button', { name: /^Bayar Rp/ }).click()
+    await ketukBayar(page, page.getByRole('button', { name: /^Bayar Rp/ }))
     await page.getByRole('button', { name: /^Bayar sekarang/ }).click()
     await expect(page.getByText('Kode ambil', { exact: true })).toBeVisible()
     await page.waitForTimeout(300)

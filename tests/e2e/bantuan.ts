@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 // WebKit di container sesekali gagal memuat berkas dari server dev dengan galat ini, sehingga aplikasi tidak tampil.
 // Itu galat container, bukan galat aplikasi; tidak terjadi di Safari sungguhan.
@@ -71,4 +71,16 @@ export async function switchAccount(page: Page, account: 'Pembeli' | 'Penjual' |
 export async function openTenant(page: Page, name: string): Promise<void> {
   await page.getByRole('link', { name: new RegExp(`^${name}`) }).last().click()
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
+}
+
+// Mengetuk Bayar di checkout sampai layar Bayar pesanan terbuka. Uji ini memakai jam nyata (jam palsu menahan animasi
+// keluar Motion), jadi kalau jam melewati batas 5 menit selagi checkout terbuka, aplikasi menawarkan jam berikutnya dan
+// uji menerimanya seperti pembeli.
+export async function ketukBayar(page: Page, tombol: Locator): Promise<void> {
+  await tombol.click()
+  const bayar = page.getByRole('heading', { name: 'Bayar pesanan' })
+  const pindah = page.getByRole('button', { name: 'Ya, pindah' })
+  await expect(bayar.or(pindah)).toBeVisible()
+  if (await pindah.isVisible()) await pindah.click()
+  await expect(bayar).toBeVisible()
 }

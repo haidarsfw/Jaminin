@@ -54,6 +54,8 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] HP 21. Tidak ada teks yang berulang tanpa perlu: detail pesanan tanpa chip status di bawah nama toko, status paling banyak 2 kali.
 - [ ] HP 22. Tampilan tidak datar tapi tidak berlebihan (butir 108, 13 Desember): latar bercahaya lembut dari atas, kartu sedikit lebih gelap ke bawah, tombol abu dan kotak ikon timbul tipis. Teks tetap paling mudah dibaca. Cek di tema Terang dan Gelap.
 - [ ] HP 23. Aplikasi terasa cepat (butir 29 dan 40): foto menu langsung tampil saat membuka tenant dan rincian menu, tanpa kotak kosong yang lama.
+- [ ] HP 24. Bagikan kode di detail pesanan membuka lembar Bagikan iPhone berisi kode ambil.
+- [ ] HP 25. Setelah 0.7, nyalakan mode pesawat lalu buka Jaminin dari layar utama: Beranda, tenant, dan foto tetap tampil. Tanya Jaminin memang butuh sinyal.
 
 ## Penjual (HP dan iPad)
 
@@ -82,6 +84,10 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - [ ] L 5. Kembali dari detail pesanan dan klik Bayar sekarang: tidak ada kedip blur.
 - [ ] L 6. Detail pesanan selesai atau batal dan Riwayat tidak kosong; kotak bersebelahan sama tinggi.
 - [ ] L 7. Tema terang dan gelap sama-sama rapi.
+
+## Catatan saat peragaan
+
+- Kalau checkout dibiarkan terbuka sampai jam melewati kelipatan 5 menit, jam ambil yang dipilih bisa jadi terlalu mepet. Saat Bayar diketuk, aplikasi bertanya "Pindah ke jam …?". Ketuk Ya, pindah, lalu lanjut bayar. Ini aturan yang disengaja (jam tercepat dihitung dari waktu sekarang), bukan galat.
 
 ## Yang belum bisa saya pastikan
 
