@@ -205,7 +205,7 @@ Catatan: dulu ada halaman Setoran. Sejak I10, isinya pindah ke Laporan tab Haria
 
 - Situs: https://jaminin-demo.vercel.app (gratis, paket Vercel Hobby).
 - Poster proyektor: https://jaminin-demo.vercel.app/b (utama) dan https://jaminin-demo.vercel.app/a (cadangan). Lihat bagian 9.
-- Waktu unggah terakhir: ditulis di bagian 13 setelah unggahan terakhir sebelum presentasi.
+- Waktu unggah terakhir: lihat bagian 13.
 - Batas unggah: Haidar ingin semua diunggah secepatnya. Yang pasti, tidak boleh ada unggahan selama presentasi Selasa, 15 Desember 2026 pukul 11.00, karena versi baru terpasang sendiri saat aplikasi dibuka.
 
 ## 7. Hasil cek dan butir yang belum terbukti di perangkat asli
@@ -325,7 +325,8 @@ Disertakan atas persetujuan Haidar.
 
 ## 13. Catatan unggahan
 
-- Unggahan terakhir sebelum presentasi: diisi setelah unggahan terakhir.
+- Unggahan terakhir yang mengubah aplikasi: Minggu, 13 Desember 2026, tayang pukul 17.13 WIB (unduhan Laporan memakai tanggal tetap). Unggahan sesudahnya hanya mengubah dokumen, sampai ada catatan baru di baris ini.
+- Satu perbaikan tampilan kecil masih menunggu pilihan Haidar (label "Laporkan masalah" di pesanan selesai, bagian 7). Kalau dikerjakan, baris di atas diperbarui.
 
 ## 14. Perubahan 13 Desember 2026
 
