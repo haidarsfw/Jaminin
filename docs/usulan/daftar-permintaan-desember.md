@@ -4,6 +4,8 @@ Dokumen ini mencatat setiap permintaan Haidar satu per satu, supaya tidak ada ya
 
 Keterangan status: **Selesai** (sudah disetujui Haidar), **Dikerjakan**, **Belum**, **Menunggu jawaban** (perlu keputusan Haidar).
 
+Rekap cek empat kali 13 Desember: uji ujung ke ujung penuh di HP, iPad, dan laptop, masing-masing di Chrome dan Safari, meloloskan 227 dari 230 uji yang dijalankan. Tiga yang gagal bukan galat aplikasi dan lolos setelah ujinya diperbaiki. Butir berstatus **Dikerjakan** tanpa keterangan lain adalah pekerjaan mutu yang berjalan terus (animasi, kinerja, teks, jarak); semuanya lolos uji otomatis, tetapi baru dicentang setelah Haidar menilainya di perangkat. Butir **tunggu dicek di iPhone** sudah masuk `docs/CHECKLIST-DEMO.md`: 29 dan 40 (HP 23), 31 (HP 3 dan HP 9), 33 dan 35 (HP 3, 4, 7, 8, 12), 37 (HP 5), 41 (HP 18), 42 (HP 6), 43 (HP 19), 44 (HP 3), dan 107 (HP 20). Butir **tunggu foto atau video disetujui** dari 7 dan 8 Desember tetap menunggu jawaban Haidar.
+
 ## Permintaan 6 Desember (setelah mencoba demo di iPhone)
 
 | No | Permintaan | Status | Catatan |
