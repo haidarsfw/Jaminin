@@ -33,6 +33,8 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
 
   const kode = (await page.getByTestId('kode-ambil').textContent())!.trim()
   expect(kode).toMatch(/^[A-Z2-9]{4}$/)
+  // Riwayat contoh juga berisi pesanan Mama Bento yang selesai, jadi pesanan ini dikenali dari nomornya.
+  const nomor = (await page.getByRole('heading', { name: /^Mama Bento #\d{3}$/ }).textContent())!.match(/#\d{3}/)![0]
   await noHorizontalScroll(page)
 
   // Penjual: notifikasi pesanan baru ditandai titik di tombol akun.
@@ -64,7 +66,7 @@ test('pesan, bayar, siapkan, serahkan dengan kode ambil', async ({ page }) => {
   // Pembeli melihat pesanan selesai.
   await switchAccount(page, 'Pembeli')
   await page.goto('/pesanan')
-  await expect(page.getByRole('link', { name: /Mama Bento #\d{3}.*Selesai/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`Mama Bento ${nomor}.*Selesai`) })).toBeVisible()
 
   // Tim melihat ringkasan dan menyetujui penjual baru.
   await switchAccount(page, 'Tim Jaminin')
