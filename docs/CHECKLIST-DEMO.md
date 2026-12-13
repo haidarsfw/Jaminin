@@ -4,6 +4,25 @@ Centang setiap butir setelah dicek di perangkat. Yang tidak sesuai, kirim nomorn
 
 Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `docs/presentasi/LAPORAN-UNTUK-CLAUDE-CHAT.md` bagian 4.
 
+## Hasil cek otomatis (13 Desember 2026)
+
+Atas permintaan Haidar, Claude menjalankan semua butir di bawah langsung di situs online jaminin-demo.vercel.app. Cek memakai Chromium (mesin Chrome) dan WebKit (mesin Safari) di server, pada ukuran HP, iPad tegak, iPad mendatar, dan laptop, dengan tema terang dan gelap. Rincian tiap butir ada di bagian "Rincian hasil cek otomatis" di akhir berkas ini.
+
+- Lolos: F 1 sampai F 12, HP 1 sampai HP 4, HP 6 sampai HP 19, HP 21 sampai HP 25, P 1 sampai P 5, T 1, T 2, I 1, I 2, dan L 1 sampai L 7.
+- HP 20 (suara dan getar): setiap aksi memutar berkas suara yang benar dan mengirim perintah getar yang benar, dan aksi yang harus senyap memang senyap. Enak atau tidaknya bunyi dan getar tetap dinilai Haidar di iPhone.
+- Satu temuan tampilan: di pesanan yang sudah selesai atau batal, label tombol "Laporkan masalah" turun ke dua baris di HP, iPad mendatar, dan laptop, sedangkan "Pesan lagi" di sebelahnya satu baris. Pilihan perbaikannya menunggu keputusan Haidar.
+- Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari): 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya ada di proyek Safari, dan semuanya berhenti di galat alat uji "Navigation interrupted by another navigation" sesaat setelah masuk akun, bukan di pemeriksaan isi halaman. Saat diulang, uji yang gagal berganti tetapi galatnya sama. Artinya alat uji WebKit membuka halaman baru sebelum aplikasi selesai berpindah halaman sesudah masuk; pengguna tidak mengalami apa pun.
+
+Yang tetap harus dicek Haidar di perangkat sendiri, karena server tidak punya iPhone, speaker, kamera asli, atau proyektor:
+
+1. Persiapan 0.1, 0.3, 0.4, 0.6, dan 0.7.
+2. HP 5 setelah ikon dipasang ulang (0.1).
+3. HP 20: dengar suara dan rasakan getar di iPhone.
+4. Kehalusan animasi di iPhone asli: HP 3, 4, 7, 8, 12, dan P 3.
+5. HP 14 Simpan ke Kalender dan HP 24 lembar Bagikan di iPhone (teks yang dibagikan sudah benar di server).
+6. F 10 dengan kamera asli, dan F 11 membuka berkas PDF serta Excel di iPhone.
+7. HP 25 dengan mode pesawat di iPhone.
+
 ## 0. Persiapan (wajib, sekali saja)
 
 - [ ] 0.1 iPhone dan iPad: hapus ikon Jaminin dari layar utama, buka jaminin-demo.vercel.app di Safari, lalu Bagikan > Tambah ke Layar Utama. iOS hanya membaca gaya bilah status saat ikon dipasang, jadi tanpa langkah ini kepala halaman tetap buram (butir HP 5).
@@ -88,6 +107,8 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 ## Catatan saat peragaan
 
 - Kalau checkout dibiarkan terbuka sampai jam melewati kelipatan 5 menit, jam ambil yang dipilih bisa jadi terlalu mepet. Saat Bayar diketuk, aplikasi bertanya "Pindah ke jam …?". Ketuk Ya, pindah, lalu lanjut bayar. Ini aturan yang disengaja (jam tercepat dihitung dari waktu sekarang), bukan galat.
+- Pindai QR (F 10): jangan dekatkan HP pembeli terlalu rapat ke kamera. Pemindai membaca bagian tengah gambar, jadi QR yang memenuhi seluruh layar kamera justru gagal terbaca. Kalau belum terbaca, jauhkan sedikit sampai QR kira-kira sepertiga lebar layar kamera. Di server, QR seukuran itu terbaca dalam sekitar 2,5 detik.
+- Suara: berkas suara dimuat saat layar pertama kali disentuh. Ketukan pertama sesudah aplikasi dibuka atau dimuat ulang memakai bunyi cadangan yang sedikit berbeda, ketukan berikutnya memakai bunyi tema. Ketuk layar sekali (misalnya pilih akun di halaman Masuk) sebelum memperagakan suara.
 
 ## Yang belum bisa saya pastikan
 
@@ -96,3 +117,78 @@ Presentasi Selasa, 15 Desember 2026 pukul 11.00. Alur peragaan 2 menit ada di `d
 - Suara, getar, Simpan ke Kalender, dan kabar perangkat hanya bisa diuji di perangkat sungguhan.
 - Kamera untuk Pindai QR (F 10) dan membuka berkas PDF atau Excel di iPhone (F 11) hanya bisa dicek di perangkat sungguhan.
 - Memindai QR poster dari layar proyektor (0.6).
+
+## Rincian hasil cek otomatis (13 Desember 2026)
+
+Semua di situs online jaminin-demo.vercel.app. "Chrome" berarti Chromium dan "Safari" berarti WebKit di server, bukan aplikasi di perangkat asli. Foto hasil cek disimpan di luar repo dan bisa diminta kalau perlu.
+
+### Persiapan
+
+- 0.2: versi baru tampil setelah muat ulang. Langkahnya tetap dikerjakan Haidar di laptop presentasi.
+- 0.6: QR poster A dan B terbaca dari tangkapan layar penuh 1920 × 1080 dan dari tangkapan yang diperkecil ke 25%. Memindai dari layar proyektor tetap perlu dicoba di ruangan.
+- Manifest PWA, ikon, dan mode tanpa sinyal di Chrome: benar. 21 berkas suara bisa diunduh dan diputar, panjangnya 0,18 sampai 1,70 detik.
+
+### Fitur baru
+
+- F 1: judul, tiga kartu peran, tiket kuning, tautan Pertanyaan umum dan Daftar jadi mitra benar.
+- F 2: tab Pembeli 11 pertanyaan dan Penjual 12 pertanyaan; dari Akun, tab mengikuti akun.
+- F 3: Laporkan masalah membuka WhatsApp ke 6287839256171 dengan teks "Halo tim Jaminin, saya mau melaporkan masalah pesanan JGAD di Mama Bento: ". Tombol di Akun juga membuka WhatsApp tim.
+- F 4: satu pertanyaan sungguhan ke AI. Contoh "Makan berat di bawah Rp20.000" dijawab dalam sekitar 2 detik dengan 4 kartu menu (semua Rp18.000, siap 17.05), dan kartu yang diketuk membuka halaman tenant di menu itu. Contoh pertanyaan selebar kolom (314 px di HP). Chat CS membuka WhatsApp. iPad: ikon bulat 65 sampai 69 px di pojok kanan bawah. Laptop: item Tanya di menu samping.
+- F 5: empat ubin balasan cepat dalam dua kolom berikon, tersembunyi saat mengetik. Akun Penjual melihat "Chat, 1 pesan baru" di kartu pesanan dan bisa membalas. Notifikasi Pembeli menampilkan "Pesan dari Mama Bento: Baik, ditunggu ya".
+- F 6: "sisa 2 pesanan" terbaca utuh di HP. Di laptop, jam yang ditunjuk roda (17.20) sama dengan jam di ringkasan, di Chrome dan Safari. Kalimat "… penuh, dipindah ke …" diperiksa uji ujung ke ujung.
+- F 7: chip "Promo −10% jam 14.00 sampai 15.00" di halaman Pizzario, roda jam Besok 14.00, 14.05, dan 14.10 bertanda promo −10%, dan checkout menulis "Promo jam sepi (−10%) −Rp1.600".
+- F 8: memilih Bungkus menambah baris Biaya bungkus.
+- F 9: tiap tenant 5 menu berfoto (Mamadora 6), dengan catatan menu contoh.
+- F 10: kamera tiruan di server membaca QR tiket dalam sekitar 2,5 sampai 3 detik dan menampilkan "#010 Rani, Kode PRE6, ambil 17.05, 1x Chicken Katsu". Serahkan menampilkan "Pesanan #010 atas nama Rani diserahkan." Kalau kamera ditolak, muncul "Kamera tidak bisa dibuka" dan foto QR dari galeri tetap terbaca.
+- F 11: tab Harian, Bulanan, Tahunan berfungsi. Berkas PDF (19,7 KB) dan Excel (3,8 KB) terbuka dengan isi yang benar. Ketuk batang diperiksa uji ujung ke ujung.
+- F 12: alur daftar, periksa, setujui, lalu tenant tampil di Beranda lolos di uji ujung ke ujung.
+
+### HP sebagai Pembeli
+
+- HP 1 sampai HP 4: benar.
+- HP 6: pita biru turun dan logo berputar saat ditarik.
+- HP 7: chip kategori tidak melompat, rincian menu tertutup saat ditarik ke bawah, dan batas 10 porsi berlaku.
+- HP 8 sampai HP 10: benar.
+- HP 11: logo metode bayar diukur sama besar di lembar metode bayar.
+- HP 12: layar Pembayaran berhasil tampil sekitar 0,1 detik setelah bayar, lalu tiket kode ambil tampil sekitar 1,6 sampai 2 detik kemudian.
+- HP 13 sampai HP 17: benar. Berkas kalender (HP 14) berisi jam ambil dan pengingat yang benar menurut uji ujung ke ujung.
+- HP 18: halaman dibekukan 2 detik lalu dibuka lagi, tidak memuat ulang.
+- HP 19: benar.
+- HP 20: Tambah memutar bunyi tambah dan getar 12 ms, dengan nada naik saat diketuk cepat. Kurangi memutar bunyi kurang dan getar 8 ms. Hapus memutar bunyi hapus. Roda jam berdetak. Pilih jam dan buka rincian menu senyap. Bayar berhasil memutar bunyi berhasil. Buka dan tutup kode ambil memutar bunyi buka dan tutup. Kirim chat memutar bunyi kirim.
+- HP 21: benar.
+- HP 22: diperiksa lewat foto di tema terang dan gelap; tidak ada yang rusak.
+- HP 23: foto menu tampil sekitar 0,27 detik setelah halaman tenant dibuka, baik pertama kali maupun sesudahnya.
+- HP 24: teks yang dibagikan berisi kode ambil.
+- HP 25: Beranda, tenant, dan foto tetap tampil tanpa sinyal di Chrome.
+
+### Penjual
+
+- P 1: akun Penjual membuka Mama Bento, kepala toko satu baris.
+- P 2: pesanan baru memutar denting kaca dan getar, diulang tiap 2,5 detik (tiga kali terekam), dan berhenti setelah Lihat ditekan.
+- P 3: Mulai siapkan memutar bunyi masak, Tandai siap memutar bunyi siap.
+- P 4: kode ambil, Cari pesanan, lalu Serahkan berhasil. Tutup sementara 15 menit menampilkan "Tutup sampai 16.59", dan Buka berfungsi.
+- P 5: sakelar Tersedia 56 × 44 px tanpa kaca. Pengaturan Biaya bungkus dan Promo jam sepi ada.
+
+### Tim
+
+- T 1: ringkasan menampilkan "1 laporan baru dari pembeli" dan "2 pendaftar penjual menunggu persetujuan", di Chrome dan Safari.
+- T 2: pilihan Status berupa pil, dan formulir Uang kembali terbuka dengan teks "Sisa yang bisa dikembalikan Rp26.000".
+
+### iPad
+
+- I 1 (tegak): menu samping 111 px ikon saja, huruf isi 18,5 px, daftar Semua tenant satu kolom dengan deskripsi satu baris, foto kartu utama di bawah judul.
+- I 2 (mendatar): menu samping 118 px, kartu tenant dua per baris dengan deskripsi dua baris, foto kartu utama di samping judul.
+
+### Laptop (Chrome dan Safari)
+
+- L 1: menu samping 280 px dengan teks; diciutkan menjadi 120 px tanpa teks.
+- L 2: jarak menu samping ke isi 27 px.
+- L 3: judul 45 px, foto di samping judul.
+- L 4: bilah keranjang tepat di tengah isi (selisih 0 px).
+- L 5: gaya menu samping tidak berubah selama klik Bayar sekarang dan kembali. Halaman bayar memang tidak punya menu samping.
+- L 6: Riwayat berisi 2 pesanan dengan Pesan lagi. Di detail pesanan selesai, tepi bawah kartu kiri sejajar dengan tepi bawah tombol di kolom kanan.
+- L 7: foto tema terang dan gelap rapi.
+
+### Perubahan kecil dari cek ini
+
+- Usulan, perlu persetujuan: berkas PDF dan Excel dari Laporan tab Bulanan dulu menulis baris "Hari ini" dan "Kemarin". Karena berkas bisa dibuka di hari lain, baris itu sekarang menulis tanggal tetap, misalnya "Minggu, 13 Desember". Tampilan di aplikasi tidak berubah.

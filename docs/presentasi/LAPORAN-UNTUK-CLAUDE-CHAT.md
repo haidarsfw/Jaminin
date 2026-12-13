@@ -6,7 +6,21 @@ Berkas ini menjawab permintaan di `docs/presentasi/HANDOFF-FEEDBACK-KELAS.md` ba
 - Situs demo: https://jaminin-demo.vercel.app
 - Foto layar: folder `docs/presentasi/foto/` (indeks di bagian 2 dan 5).
 - Sumber keputusan per poin: `docs/presentasi/keputusan-feedback.md`. Sumber poin feedback dan Feedback Grid: `docs/presentasi/HANDOFF-FEEDBACK-KELAS.md` bagian 4 dan 5.
-- Laporan disusun 12 Desember 2026. Semua angka di sini berasal dari repo. Tidak ada angka pengguna, testimoni, atau data tenant yang dikarang.
+- Laporan disusun 12 Desember 2026 dan diperbarui 13 Desember 2026 (bagian 7, 9, 12, 13, dan 14). Semua angka di sini berasal dari repo. Tidak ada angka pengguna, testimoni, atau data tenant yang dikarang.
+- Bahan merek siap pakai (logo, QR situs, poster): folder `docs/presentasi/merek/` (bagian 12).
+
+### Isi paket untuk Claude Chat
+
+Kalau berkas ini dikirim bersama berkas lain, urutan bacanya:
+
+1. Berkas ini: bahan slide langsung.
+2. `docs/presentasi/HANDOFF-FEEDBACK-KELAS.md`: permintaan asli tim, poin feedback kelas, dan Feedback Grid.
+3. `docs/presentasi/keputusan-feedback.md`: keputusan Haidar untuk 41 poin feedback.
+4. `docs/HANDOFF-CLAUDE-CHAT.md`: konteks lengkap produk (masalah, wawancara, aturan, pesaing). Ditulis 9 Desember; kalau berbeda dengan berkas ini, berkas ini yang berlaku.
+5. `PRODUCT.md` dan `DESIGN.md`: arah produk dan design system.
+6. `docs/PRD.md`: rencana produk lengkap. Bagian teknis berbasis Supabase tidak berlaku untuk demo.
+7. `docs/CHECKLIST-DEMO.md`: daftar cek sebelum presentasi beserta hasil cek otomatis 13 Desember.
+8. Folder `docs/presentasi/foto/` (foto layar) dan `docs/presentasi/merek/` (logo, QR, poster).
 
 ## 1. Tabel perubahan per poin feedback
 
@@ -194,21 +208,32 @@ Catatan: dulu ada halaman Setoran. Sejak I10, isinya pindah ke Laporan tab Haria
 - Waktu unggah terakhir: ditulis di bagian 13 setelah unggahan terakhir sebelum presentasi.
 - Batas unggah: Haidar ingin semua diunggah secepatnya. Yang pasti, tidak boleh ada unggahan selama presentasi Selasa, 15 Desember 2026 pukul 11.00, karena versi baru terpasang sendiri saat aplikasi dibuka.
 
-## 7. Butir yang belum terbukti di perangkat asli
+## 7. Hasil cek dan butir yang belum terbukti di perangkat asli
 
-Daftar dari `docs/HANDOFF-CLAUDE-CHAT.md` bagian 18.2. Semua sudah diuji otomatis di mesin Chrome dan Safari di server, tetapi butir di bawah hanya bisa dipastikan di perangkat sungguhan. Sampai laporan ini ditulis, belum ada konfirmasi dari Haidar bahwa butir ini sudah dicek.
+Pada 13 Desember 2026, semua butir `docs/CHECKLIST-DEMO.md` (persiapan, 12 butir fitur baru, 25 butir HP, 5 penjual, 2 tim, 2 iPad, 7 laptop) dijalankan otomatis di situs online dengan mesin Chrome dan Safari di server, pada ukuran HP, iPad, dan laptop, tema terang dan gelap. Rincian per butir ada di akhir berkas checklist itu.
+
+| Cek | Hasil |
+|---|---|
+| Butir fitur baru, HP, penjual, tim, iPad, dan laptop | Lolos, kecuali satu temuan tampilan kecil: label "Laporkan masalah" di pesanan selesai turun ke dua baris. Perbaikannya menunggu pilihan Haidar. |
+| Uji ujung ke ujung di situs online (6 proyek: HP, iPad, laptop, masing-masing Chrome dan Safari) | 226 lolos, 4 gagal, 16 dilewati. Keempat kegagalan hanya di proyek Safari dan berhenti di galat alat uji saat membuka halaman sesudah masuk akun, bukan di pemeriksaan isi. Diulang, uji yang gagal berganti tetapi galatnya sama. |
+| Uji unit (aturan harga, jam ambil, kuota, promo, dan bungkus, serta chat, laporan, kalender, QR, dan Tanya Jaminin) | 113 lolos dari 113, dijalankan di lingkungan pengembangan (bukan di situs online). |
+| Suara | 21 berkas suara bisa diunduh dan diputar; tiap aksi memutar bunyi yang benar dan aksi yang harus senyap memang senyap. |
+| QR situs dan poster | Terbaca dari gambar penuh dan dari gambar yang diperkecil ke 25%. |
+
+Butir di bawah hanya bisa dipastikan di perangkat sungguhan. Sampai laporan ini diperbarui, belum ada konfirmasi dari Haidar bahwa butir ini sudah dicek.
 
 | Butir | Status |
 |---|---|
 | Kehalusan animasi di iPhone asli | Belum dicek Haidar |
 | Kepala halaman yang sempat buram di PWA iPhone (perbaikan berlaku setelah ikon di layar utama dipasang ulang) | Belum dicek Haidar |
-| Suara, getar, Simpan ke Kalender, dan kabar perangkat | Belum dicek Haidar |
-| PWA tanpa sinyal di iPhone | Belum dicek Haidar |
+| Suara dan getar terdengar dan terasa di iPhone | Belum dicek Haidar; di server bunyi dan perintah getar sudah benar |
+| Simpan ke Kalender dan lembar Bagikan di iPhone | Belum dicek Haidar; isi berkas kalender dan teks bagikan sudah benar di server |
+| PWA tanpa sinyal di iPhone | Belum dicek Haidar; di Chrome server sudah berjalan |
 | Memindai QR poster dari layar proyektor dengan HP | Belum dicek Haidar |
-| Pindai QR tiket dengan kamera HP atau laptop penjual (fitur baru I3) | Belum dicek Haidar |
-| Daftar cek Haidar sebelum presentasi (`docs/CHECKLIST-DEMO.md`: persiapan, 12 butir fitur baru, 21 butir HP, 5 penjual, 2 tim, 2 iPad, 7 laptop) | Belum dicek Haidar |
+| Pindai QR tiket dengan kamera asli HP atau laptop penjual (fitur baru I3) | Belum dicek Haidar; dengan kamera tiruan di server QR terbaca dalam sekitar 2,5 detik |
+| Membuka unduhan PDF dan Excel Laporan di iPhone | Belum dicek Haidar; isi kedua berkas sudah benar di server |
 
-Saran untuk slide: jangan menjanjikan butir di atas sebagai sudah teruji di iPhone, kecuali Haidar sudah mengeceknya.
+Saran untuk slide: jangan menjanjikan butir di tabel kedua sebagai sudah teruji di iPhone, kecuali Haidar sudah mengeceknya.
 
 ## 8. Hal yang sengaja tidak diubah, dan alasannya
 
@@ -241,6 +266,7 @@ Pertanyaan kelas yang dijadikan slide cadangan tanya jawab. Bahan jawabannya han
 - Poster B: https://jaminin-demo.vercel.app/b (tiket lebar yang memuat logo, slogan, QR besar, dan alamat situs).
 - Poster A: https://jaminin-demo.vercel.app/a (tiket terpisah di samping logo dan slogan).
 - Ukuran 16:9. Tekan F11 untuk layar penuh. Poster butuh internet.
+- Gambar poster untuk ditempel di slide (1920 × 1080 px): `docs/presentasi/merek/poster-b.png` dan `poster-a.png`. QR di kedua gambar sudah dicek terbaca dan mengarah ke https://jaminin-demo.vercel.app.
 
 ## 10. Daftar fitur yang disebut saat peragaan
 
@@ -280,7 +306,9 @@ Disertakan atas persetujuan Haidar.
 
 - Nama: Jaminin. Slogan: "Pesan dulu, ambil tanpa antre."
 - Logo "Piring jam": piring dilihat dari atas dengan jarum jam berupa garpu dan sendok, disertai tulisan "jaminin" huruf kecil.
-- Berkas logo: `public/favicon.svg` (SVG), `public/icons/icon-512.png` dan `icon-192.png` (PNG), `public/icons/maskable-512.png` (ikon dengan ruang aman), `public/icons/apple-touch-icon.png`. Komponen logo dan tulisan ada di `src/components/Brand.tsx`.
+- Logo lengkap (tanda dan tulisan) siap tempel, latar transparan, 1386 × 432 px: `docs/presentasi/merek/logo-jaminin-terang.png` (tulisan arang, untuk slide berlatar terang) dan `logo-jaminin-gelap.png` (tulisan putih, untuk slide berlatar gelap). Perbandingan tanda, tulisan, dan jaraknya sama dengan logo di aplikasi.
+- QR ke situs demo: `docs/presentasi/merek/qr-situs.svg` (bisa diperbesar tanpa pecah) dan `qr-situs.png` (2048 × 2048 px). Sudah dicek terbaca sampai diperkecil ke 10%.
+- Berkas logo lain: `public/favicon.svg` (tanda saja, SVG), `public/icons/icon-512.png` dan `icon-192.png` (PNG), `public/icons/maskable-512.png` (ikon dengan ruang aman), `public/icons/apple-touch-icon.png`. Komponen logo dan tulisan ada di `src/components/Brand.tsx`.
 - Huruf: Plus Jakarta Sans untuk isi, Bricolage Grotesque untuk judul dan angka besar. Keduanya gratis di Google Fonts.
 
 | Warna | Kode | Dipakai untuk |
@@ -315,5 +343,7 @@ Bagian ini ditambahkan setelah laporan pertama (12 Desember). Semua perubahan su
 | Teks dan tata letak | Teks yang keluar kotak atau mepet tepi dibetulkan di semua halaman: angka besar Laporan, chip balasan cepat, nama tenant dan menu yang panjang, tombol berlabel panjang. Diperiksa otomatis di 14 lebar layar, tema terang dan gelap. |
 | Kedalaman tampilan | Tampilan tidak lagi datar: latar bercahaya lembut dari atas, kartu sedikit lebih gelap ke bawah, serta tombol abu dan kotak ikon yang timbul tipis. Teks dan angka tetap paling menonjol. |
 | Detail pesanan | Tombol di bawah Ingatkan disusun dua sejajar (Bagikan kode, Chat penjual) dengan Geser jam ambil selebar baris di bawahnya. Tulisan "hari ini" di tiket kode ambil diganti tanggal kecil di atas QR; layar besar Tunjukkan ke penjual tetap menulis "Jam ambil hari ini". |
+| Unduhan Laporan penjual | Berkas PDF dan Excel tab Bulanan menulis tanggal tetap (misalnya "Minggu, 13 Desember") di tiap baris, bukan "Hari ini" atau "Kemarin", karena berkasnya bisa dibuka di hari lain. Tampilan di aplikasi tidak berubah. Usulan, perlu persetujuan. |
+| Cek otomatis | Semua butir daftar cek presentasi dijalankan di situs online. Hasilnya ada di bagian 7. |
 
 Untuk slide "apa yang sudah diubah", perubahan 13 Desember paling cocok disebut sebagai polesan setelah uji kelas: chat yang lebih rapi, papan penjual yang lebih mudah dibaca, dan suara pesanan masuk yang terdengar di kantin ramai.

@@ -6,6 +6,17 @@ Dokumen ini berisi konteks lengkap tentang aplikasi Jaminin tanpa pembahasan kod
 
 Beberapa hal di sini adalah keputusan yang sudah diambil Haidar. Hal yang belum diputuskan atau belum terbukti ditulis terang sebagai "belum diputuskan" atau "belum dicek".
 
+> **Pembaruan 13 Desember 2026.** Dokumen ini menggambarkan keadaan 9 Desember, sebelum feedback kelas dikerjakan. Keadaan terbaru ada di `docs/presentasi/LAPORAN-UNTUK-CLAUDE-CHAT.md` bagian 1 dan 14. Kalau isinya berbeda, laporan itu yang berlaku. Bagian yang sudah berubah:
+>
+> - Bagian 1: perbaikan minggu ini sudah diputuskan per poin (41 poin, `docs/presentasi/keputusan-feedback.md`) dan sudah tayang. Poster B dipilih sebagai poster utama, poster A tetap ada.
+> - Bagian 6: Pembeli kini punya tab Tanya di menu bawah HP (asisten AI Tanya Jaminin), pilihan Bungkus dengan biaya bungkus per tenant, tanda promo jam sepi di roda jam, Chat penjual per pesanan, Pertanyaan umum, dan tombol WhatsApp tim Jaminin.
+> - Bagian 7: menu Penjual menjadi Pesanan, Menu, Laporan, Notifikasi, Akun. Setoran (7.3) diganti Laporan dengan tab Harian, Bulanan, Tahunan dan unduhan PDF serta Excel. Serahkan bisa lewat Pindai QR. Menu dan pengaturan (7.2) bertambah Biaya bungkus dan Promo jam sepi.
+> - Bagian 8: pendaftar dari formulir Daftar jadi mitra masuk ke akun Tim Jaminin untuk disetujui.
+> - Bagian 12.4: sejak 13 Desember semua bunyi memakai satu tema halus pilihan Haidar. Tambah dan kurangi di keranjang, chat, detak roda jam, sakelar, serta buka dan tutup kode ambil berbunyi pelan lagi. Pilih menu, pindah tab, dan pilih jam tetap senyap. Pesanan baru di penjual berbunyi denting kaca tiap 2,5 detik sampai Lihat ditekan. Keputusan "Tambah ke keranjang tanpa bunyi" di 18.3 sudah diganti.
+> - Bagian 12 dan 13: logo lengkap (PNG transparan, versi terang dan gelap), QR situs (SVG dan PNG), dan gambar poster A dan B ada di `docs/presentasi/merek/`.
+> - Bagian 14: Pindai QR dengan kamera, pendaftaran tenant lewat formulir, chat per pesanan, dan promo jam sepi kini ada. Tombol WhatsApp ke penjual tetap tidak ada; yang ada WhatsApp ke tim Jaminin.
+> - Bagian 18: hasil cek otomatis seluruh daftar cek di situs online pada 13 Desember ada di laporan bagian 7 dan `docs/CHECKLIST-DEMO.md`.
+
 ## Daftar isi
 
 1. Situasi sekarang
